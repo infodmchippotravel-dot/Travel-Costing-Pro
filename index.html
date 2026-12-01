@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-11-29-2';   /* change with every new version */
+window.SITE_BUILD='2026-12-01-1';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10652,7 +10652,7 @@ try{(function(){
     var msg=(editing?'Updated: ':'Added: ')+baseName(line.name);
     cancelEdit(true);
     calculate();
-    flashRow(editing?editingRowIndexAfter:services.length-1);
+    flashRow(services.indexOf(line));   /* the list is in date order: the entry may not be the last one */
     if(window.showToast)showToast('✅ '+msg,'success');
   });
   var editingRowIndexAfter=null;
@@ -11009,7 +11009,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 29 Nov 2026 (2)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (1)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -15837,7 +15837,13 @@ try{(function(){
   /* ---- keep the list in date order (a ticket or transfer that belongs to an entry stays right under it) ---- */
   var RANK={arr:0,move:1,hotel:2,tour:3,dep:4};
   function sortByDate(focus){
-    var all=list();if(all.length<2){if(typeof window.calculate==='function')calculate();return;}
+    order();
+    if(typeof window.calculate==='function')calculate();
+    var all=list();
+    if(focus){var j=all.indexOf(focus),r=j>=0&&body.querySelector('tr[data-i="'+j+'"]');if(r){r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');}}
+  }
+  function order(){
+    var all=list();if(all.length<2)return false;
     var blocks=[];
     all.forEach(function(x,i){
       if(x&&x.linked&&x.groupId){var b=blocks.filter(function(b){return b.head.groupId===x.groupId;})[0];if(b){b.items.push(x);return;}}
@@ -15853,8 +15859,21 @@ try{(function(){
     var out=[];blocks.forEach(function(b){out.push.apply(out,b.items);});
     var changed=out.some(function(x,i){return x!==all[i];});
     if(changed)all.splice.apply(all,[0,all.length].concat(out));
-    if(typeof window.calculate==='function')calculate();
-    if(focus){var j=all.indexOf(focus),r=j>=0&&body.querySelector('tr[data-i="'+j+'"]');if(r){r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');}}
+    return changed;
+  }
+  /* every add / change / opened saved costing → the list is in date order (not while an entry is open for editing:
+     the edit forms remember the entry by its place in the list) */
+  function busy(){
+    if(editing())return true;
+    try{if(editingCurrentTicketIdx!=null||editingCurrentTransferIdx!=null||editingCurrentCustomServiceIdx!=null)return true;}catch(e){}
+    return false;
+  }
+  var baseCalc=window.calculate,inOrder=false;
+  if(typeof baseCalc==='function'){
+    window.calculate=function(){
+      if(!inOrder&&!busy()){inOrder=true;try{order();}catch(e){console.error('Date order failed:',e);}inOrder=false;}
+      return baseCalc.apply(this,arguments);
+    };
   }
   /* a date changed in Edit (Save change) → the list goes in date order too */
   document.addEventListener('click',function(e){

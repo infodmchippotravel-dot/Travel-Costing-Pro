@@ -1142,11 +1142,35 @@ function fixVoucher(v) {
   o.hotels = (o.hotels || []).map(h => Object.assign({ name: '', checkIn: '', checkOut: '', room: '', conf: '' }, h));
   o.flights = (o.flights || []).map(f => Object.assign({ date: '', flight: '', from: '', to: '', dep: '', arr: '', pnr: '' }, f));
   o.tickets = (Array.isArray(o.tickets) ? o.tickets : []).filter(t => t && t.id).map(t => ({ id: String(t.id), name: String(t.name || 'Ticket') }));
+  dateOrder(o);
   o.adults = +o.adults || 0; o.kids = +o.kids || 0; o.total = +o.total || 0; o.advance = +o.advance || 0;
   return o;
 }
 let draft = fixVoucher(LS.get(K.draft, null) || newVoucher());
 let dirty = false;
+// hotels (by check-in) and flights (by date) in date order; one without a date stays right after the one before it
+function dateOrder(v) {
+  const st = v.start ? new Date(v.start + 'T00:00:00') : null, ok = st && !isNaN(st);
+  const key = t => {
+    const m = /^\s*(\d{1,2})[\s\-\/.]*([A-Za-z]{3})[A-Za-z]*[\s\-\/.]*(\d{2,4})?/.exec(t || ''); if (!m) return null;
+    const mo = MON.indexOf(m[2].toUpperCase()); if (mo < 0) return null;
+    let y = m[3] ? (m[3].length === 2 ? 2000 + +m[3] : +m[3]) : (ok ? st.getFullYear() : 2000);
+    let d = new Date(y, mo, +m[1]);
+    if (!m[3] && ok && d < st - 60 * 864e5) d = new Date(y + 1, mo, +m[1]);   // a trip over New Year
+    return +d;
+  };
+  let changed = false;
+  const sortBy = (arr, f) => {
+    if (!Array.isArray(arr) || arr.length < 2) return;
+    let prev = -Infinity;
+    const rows = arr.map((x, i) => { const k = key(f(x)); if (k != null) prev = k; return { x, i, k: k != null ? k : prev }; });
+    rows.sort((a, b) => a.k - b.k || a.i - b.i);
+    if (rows.some((r, i) => r.i !== i)) { changed = true; arr.splice(0, arr.length, ...rows.map(r => r.x)); }
+  };
+  sortBy(v.hotels, h => h && h.checkIn);
+  sortBy(v.flights, x => x && x.date);
+  return changed;
+}
 function dayDate(v, i) {
   if (!v.start) return null;
   const d = new Date(v.start + 'T00:00:00'); if (isNaN(d)) return null;
@@ -1658,6 +1682,14 @@ function comboShow(el, all) {
 }
 const comboHide = el => { const b = comboBox(el); if (b) b.innerHTML = ''; };
 document.addEventListener('focusin', e => { if (tm(e, '[data-combo]') && (!e.target.value.trim() || /meal|cab/.test(e.target.dataset.combo))) comboShow(e.target, true); });
+// the hotel / flight list goes in date order when you leave it (not while you are still typing in it)
+document.addEventListener('focusout', e => {
+  const box = e.target.closest && e.target.closest('#hotelsBox,#flightsBox'); if (!box) return;
+  setTimeout(() => {
+    if (box.contains(document.activeElement) || !dateOrder(draft)) return;
+    touch(); renderMake(); toast('Hotels and flights are in date order');
+  }, 150);
+});
 document.addEventListener('focusout', e => { if (tm(e, '[data-combo]')) { const el = e.target; setTimeout(() => { if (document.activeElement !== el) comboHide(el); }, 120); } });
 // keep the focus (and the selected words) while clicking a choice or the Yellow button
 document.addEventListener('mousedown', e => { if (e.target.closest('.sopt,.hl-btn,.bu-btn')) e.preventDefault(); });
@@ -2340,7 +2372,8 @@ window.tvFromCosting = function (rec) {
   // hotels whose dates sit on top of the hotel before (e.g. every check-in left at the travel date): one after the other
   hs.forEach((x, k) => {
     const pv = hs[k - 1];
-    if (k && pv.cout && x.cin && (x.cin < pv.cout || (pv.cin && x.cin <= pv.cin))) { x.cin = pv.cout; x.cout = addD(x.cin, Math.max(1, x.nts)); }
+    // (only a hotel that starts on the same day as the one before: a check-in the user chose is kept, even if it overlaps)
+    if (k && pv.cout && x.cin && pv.cin && x.cin <= pv.cin) { x.cin = pv.cout; x.cout = addD(x.cin, Math.max(1, x.nts)); }
   });
     // hotel dates outside the trip (e.g. the travel date was changed after the hotels were added): move the whole block to the travel date
   if (start && hs.length && hs[0].cin) {
@@ -2359,7 +2392,8 @@ window.tvFromCosting = function (rec) {
   const ends = hs.map(x => x.cout).concat(lines.map(l => l.d)).filter(Boolean);
   let n = 1;
   if (start) { const last = ends.length ? new Date(Math.max.apply(null, ends)) : start; n = Math.round((last - start) / 864e5) + 1; }
-  n = Math.max(n, tripNights + 1, hs.reduce((t, x) => t + x.nts, 0) + 1);
+  // (the hotels' nights added up only when there is no start date: with dates, the last check-out already gives the length)
+  n = Math.max(n, tripNights + 1, start ? 0 : hs.reduce((t, x) => t + x.nts, 0) + 1);
   if (!start && lines.length + 1 > n) n = Math.max(n, lines.length + 2);
   n = Math.max(1, Math.min(45, n));
   const days = Array.from({ length: n }, () => []);
