@@ -2478,6 +2478,15 @@ window.tvFromCosting = function (rec) {
     lei: { t: 'Day at Leisure', it: ['• Breakfast at hotel.', '• Day Free at Leisure', '• Overnight at Hotel.'], m: 'B', tr: 'No Transfer' },
     move: c => ({ t: 'Transfer to ' + (c || 'next hotel'), it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + (c ? c + ' ' : 'the next ') + 'hotel.', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' })
   };
+  // the costing has no transfer at all (only hotels / tours): the voucher must not promise a transfer that is not booked
+  const anyTransfer = lines.some(l => /transfer/i.test(l.type) || /airport/i.test(l.name));
+  const OWN = {
+    arr: c => ({ t: c ? 'Arrival in ' + c : 'Arrival', it: ['• Arrive at Airport. Transfer to the hotel on your own (no transfer booked).', '• Check in at hotel.', '• Overnight at hotel.'], m: '', tr: 'No Transfer' }),
+    dep: { t: 'Departure', it: ['• Breakfast at hotel. Check out Hotel.', '• Transfer to the Airport on your own (no transfer booked).'], m: 'B', tr: 'No Transfer' },
+    move: c => ({ t: 'Transfer to ' + c, it: ['• Breakfast at hotel. Check out Hotel.', '• Travel to ' + c + ' on your own (no transfer booked).', '• Check in at hotel.', '• Overnight at hotel.'], m: 'B', tr: 'No Transfer' })
+  };
+  // the hotel that starts on day i (for a hotel change inside the same city)
+  const hotelOnDay = i => { const x = hs.find(x => x.cin && dayOfD(x.cin) === i); return x ? String(x.h.name || '').trim() : ''; };
   const out = days.map((items, i) => {
     const parts = [];
     if (!city && nightCity[i]) city = nightCity[i];
@@ -2497,11 +2506,18 @@ window.tvFromCosting = function (rec) {
       let p = null;
       if (k.k === 'arr') p = presetBy(x => /^Arrival in /i.test(x.t) && !/\+/.test(x.t) && x.c === (k.city || city), k.city || city) || GEN.arr;
       else if (k.k === 'dep') p = presetBy(x => /^Departure$/i.test(x.t), k.city || city) || GEN.dep;
+      else if (k.k === 'move' && k.from && k.from === k.city && hotelOnDay(i)) {
+        const hn = hotelOnDay(i);
+        p = { t: 'Transfer to ' + hn, it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + hn + '.', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' };
+      }
       else if (k.k === 'move') p = (l === mv && ep) || presetBy(x => /^Transfer to /i.test(x.t) && !/·|\+/.test(x.t) && x.c === k.city, k.city) || GEN.move(k.city);
       else { const own = x => !/^(Transfer to|Arrival|Departure)\b/i.test(x.t) || new RegExp('^\\s*(transfer|arrival|departure)', 'i').test(l.name); p = bestPreset(l.name, city, own) || (l.tk ? bestPreset(l.tk, city, own) : null); }
       parts.push({ l, p });
     });
+    if (!anyTransfer && i > 0 && i < n - 1 && nightCity[i] && nightCity[i - 1] && nightCity[i] !== nightCity[i - 1]) { city = nightCity[i]; parts.unshift({ l: null, p: OWN.move(city) }); }
     if (city && !cities.includes(city)) cities.push(city);
+    if (!anyTransfer && n > 1 && i === 0 && !parts.some(x => x.l && x.l.kind.k === 'arr')) parts.unshift({ l: null, p: OWN.arr(city || nightCity[0]) });
+    if (!anyTransfer && n > 1 && i === n - 1 && !parts.some(x => x.l && x.l.kind.k === 'dep')) parts.push({ l: null, p: OWN.dep });
     if (!parts.length) {
       const p = i === 0 ? (presetBy(x => /^Arrival in /i.test(x.t) && !/\+/.test(x.t) && x.c === city, city) || GEN.arr)
         : i === n - 1 && n > 1 ? (presetBy(x => /^Departure$/i.test(x.t), city) || GEN.dep)
@@ -2552,8 +2568,16 @@ window.tvFromCosting = function (rec) {
   const old = cid ? savedList().filter(v => v && v.id && v.fromCosting && String(v.fromCosting.id) === cid && (me.admin || (v.createdBy && v.createdBy.key === me.key)))
     .sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')))[0] : null;
   if (old) { o.id = old.id; o.no = old.no; o.created = old.created; o.createdBy = old.createdBy; if (old.adminEditedAt) o.adminEditedAt = old.adminEditedAt; }
+  const warn = [];
+  if (start) changes.forEach(c => {
+    if (!c.d || !hs.slice(1).some(x => x.cin)) return;
+    if (hs.some(x => x.cin && +x.cin === +c.d)) return;
+    const nx = hs.slice(1).filter(x => x.cin).sort((a, b) => Math.abs(a.cin - c.d) - Math.abs(b.cin - c.d))[0];
+    warn.push(`"${c.name}" is on ${fmtShort(c.d)}, but no hotel starts that day` + (nx ? ` (${String(nx.h.name || '').trim()} check-in is ${fmtShort(nx.cin)})` : '') + '.');
+  });
   snap(); draft = o; touch(); goPage('make'); renderMake();
   try { window.scrollTo(0, 0); } catch (e) {}
+  if (warn.length) setTimeout(() => alert('⚠️ Please check the costing:\n\n' + warn.join('\n') + '\n\nIn the costing, change the date of the transfer or of the hotel so they are the same day, then press Create Itinerary again.'), 50);
   toast(old ? `Itinerary ${old.no} made again from ${rec.costingNumber || 'the costing'} — check it, then press Save to update ${old.no}`
             : `Itinerary made from ${rec.costingNumber || 'the costing'} — check it, then press Save`, true);
   return true;
