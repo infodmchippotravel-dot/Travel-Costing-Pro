@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-01-2';   /* change with every new version */
+window.SITE_BUILD='2026-12-01-3';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10174,7 +10174,7 @@ try{(function(){
   function nightsBetween(a,b){if(!a||!b)return 0;var x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');if(isNaN(x)||isNaN(y))return 0;return Math.round((y-x)/86400000);}
   function shortDate(d){var t=new Date((d||'')+'T00:00:00');return isNaN(t)?'':t.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});}
   function syncNights(){var o=el('efNts');if(!o||document.activeElement===o)return;var n=nightsBetween(el('efCheckIn').value,el('efCheckOut').value);o.value=n>0?n:'';}
-  var ntsTyped=false;   /* nights typed in this form → a new check-in keeps the same nights */
+  var ntsTyped=false,typedHotels=new WeakSet();   /* nights typed in this form → a new check-in keeps the same nights */
   /* hotel names typed before come up again (kept on this device + the hotels in the saved costings) */
   var HN_KEY='travelHotelNames';
   function hotelNames(){
@@ -10312,7 +10312,13 @@ try{(function(){
       var ci=(el('travelDate')&&el('travelDate').value)||'',tripEnd=ci?addDays(ci,Math.max(1,int(el('sheetNights').value)||1)):'';
       /* the next hotel starts where the hotel before ends (not again on the travel date) */
       var lastOut='';(typeof services!=='undefined'&&Array.isArray(services)?services:[]).forEach(function(x){if(x&&x.type==='Hotel'&&x.checkOut&&x.checkOut>lastOut)lastOut=x.checkOut;});
-      if(ci&&lastOut&&lastOut>ci&&lastOut<tripEnd){el('efCheckIn').value=lastOut;el('efCheckOut').value=tripEnd;}
+      /* also when the trip nights are not filled in, or the nights of the hotels before were chosen (typed, or dates
+         changed) and already reach the end of the trip: then 1 night to start with. A first hotel left untouched
+         (travel date → end of the trip) keeps the old way: the next hotel starts on the travel date too. */
+      var hsB=(typeof services!=='undefined'&&Array.isArray(services)?services:[]).filter(function(x){return x&&x.type==='Hotel'&&x.checkOut;});
+      var chosen=hsB.some(function(x){return typedHotels.has(x)||x.checkIn!==ci||x.checkOut!==tripEnd;});
+      var noTrip=!(int(el('sheetNights').value)>0);
+      if(ci&&lastOut&&lastOut>ci&&(lastOut<tripEnd||noTrip||chosen)){el('efCheckIn').value=lastOut;el('efCheckOut').value=tripEnd>lastOut?tripEnd:addDays(lastOut,1);}
       else{el('efCheckIn').value=ci;el('efCheckOut').value=tripEnd;}
       el('efHA1').value=0;el('efHA').value=c.a;el('efHA3').value=0;el('efHCB').value=0;el('efHCN').value=c.c;
       ['efHA1R','efHAR','efHA3R','efHCBR','efHCNR'].forEach(function(id){el(id).value='';});
@@ -10661,7 +10667,7 @@ try{(function(){
     e.preventDefault();
     clearErr();
     var line=readLine(true);if(!line)return;
-    if(line.type==='Hotel')rememberHotel(line.name);
+    if(line.type==='Hotel'){rememberHotel(line.name);if(ntsTyped)typedHotels.add(line);}
     var tks=line._tickets||(line._ticket?[line._ticket]:[]);delete line._ticket;delete line._tickets;
     var editing=editIndex!=null&&services[editIndex];
     if(editing){
@@ -11040,7 +11046,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (2)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (3)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
