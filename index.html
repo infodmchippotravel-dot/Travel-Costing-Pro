@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-01-6';   /* change with every new version */
+window.SITE_BUILD='2026-12-01-7';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10690,6 +10690,7 @@ try{(function(){
     cancelEdit(true);
     calculate();
     flashRow(services.indexOf(line));   /* the list is in date order: the entry may not be the last one */
+    try{if(window.hxAddedNote)hxAddedNote(line,!!editing);}catch(er){}
     if(window.showToast)showToast('✅ '+msg,'success');
   });
   var editingRowIndexAfter=null;
@@ -11046,7 +11047,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (6)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (7)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -15920,6 +15921,159 @@ try{(function(){
     if(e.target.closest&&e.target.closest('#efAdd')&&editing())setTimeout(function(){if(!editing())sortByDate();},120);
   },true);
 })();}catch(err){console.error('Costing dates failed to start:',err);}
+</script>
+<style id="sheetClearCss">
+/* the steps stay at the top while you scroll; the step you are on is marked */
+#sheetSteps{position:sticky;top:var(--ssTop,74px);z-index:40;background:var(--ssBg,#F7F3EA);padding:6px 0;box-shadow:0 6px 10px -10px rgba(11,31,58,.35)}
+#sheetSteps li{transition:border-color .15s,box-shadow .15s}
+#sheetSteps li.is-here{border-color:var(--gold,#C6A76B);box-shadow:0 0 0 2px var(--gold,#C6A76B) inset}
+#sheetSteps li:focus-visible{outline:3px solid var(--navy,#0B1F3A);outline-offset:2px}
+#detailsCard,#sheetStatement,#sheetTotals,#stmtTable{scroll-margin-top:calc(var(--ssTop,74px) + var(--ssH,70px) + 14px)}
+#stmtBody tr[data-i]{scroll-margin-top:calc(var(--ssTop,74px) + var(--ssH,70px) + 10px);scroll-margin-bottom:110px}
+/* after "Add to Costing": what was added, and a button to see it in the list */
+.ef-done{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#ECF7EF;border:1px solid #9FD3AE;color:#14532D;font-weight:650}
+.ef-done[hidden]{display:none}
+.ef-done button{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid #14532D;background:#fff;color:#14532D;font-weight:750;cursor:pointer}
+body.dark .ef-done{background:#12301f;border-color:#2f6b45;color:#c9f0d6}
+body.dark .ef-done button{background:transparent;color:#c9f0d6;border-color:#c9f0d6}
+.c-mdate,.st-more{display:none}
+@media (max-width:720px){
+  #sheetSteps{padding:4px 0;gap:6px}
+  #sheetSteps li{min-height:0!important;padding:5px 7px!important;gap:6px!important}
+  #sheetSteps .ss-n{width:24px;height:24px;min-width:24px}
+  #sheetSteps li:not(.is-done) .ss-n{font-size:13px}
+  #sheetSteps li.is-done .ss-n::after{font-size:13px}
+  #sheetSteps .ss-x{display:none}
+  #sheetSteps .ss-t b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+  #sheetSteps .ss-t{min-width:0}
+}
+/* phones / small tablets: each item is one short line (date · name · price); press it to see the details, Edit and Delete */
+@media (max-width:860px){
+  #stmtBody tr[data-i]{cursor:pointer;grid-template-columns:30px minmax(0,1fr) auto}
+  #stmtBody tr[data-i]:not(.is-open) .c-cat,#stmtBody tr[data-i]:not(.is-open) .c-date,#stmtBody tr[data-i]:not(.is-open) .c-qty,
+  #stmtBody tr[data-i]:not(.is-open) .c-rate,#stmtBody tr[data-i]:not(.is-open) .c-act,#stmtBody tr[data-i]:not(.is-open) .c-det small{display:none!important}
+  #stmtBody .c-mdate{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+  #stmtBody tr.is-open .c-mdate{display:none}
+  #stmtBody .c-amt{display:flex;align-items:center;gap:6px}
+  #stmtBody .st-more{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:15px;cursor:pointer}
+  body.dark #stmtBody .st-more{color:var(--gold)}
+  #stmtBody tr.is-open{border-color:var(--gold-line,#D8C9A6)}
+  #stmtBody tr.is-open .st-more{transform:rotate(180deg)}
+  #stmtBody tr[data-i]{padding:10px 10px}
+}
+</style>
+<script>
+/* =====================================================================
+   COSTING PAGE — EASIER TO FOLLOW
+     • the 3 steps stay at the top while you scroll and show where you are
+       (press a step to go there)
+     • after "Add to Costing": what was added + "See it in the list"
+     • phones: each item is one short line; press it for details / Edit / Delete
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var steps=$('sheetSteps'),body=$('stmtBody'),form=$('entryForm');
+  if(!steps||!body)return;
+  var SECS=['detailsCard','sheetStatement','sheetTotals'];
+  function list(){return typeof services!=='undefined'&&Array.isArray(services)?services:[];}
+  /* sticky steps: right under the top bar, with the page colour behind them */
+  function place(){
+    var tb=document.querySelector('.topbar'),t=0;
+    if(tb){var cs=getComputedStyle(tb);if(/sticky|fixed/.test(cs.position))t=Math.max(0,Math.round(tb.getBoundingClientRect().height));}
+    document.documentElement.style.setProperty('--ssTop',t+'px');
+    document.documentElement.style.setProperty('--ssH',Math.round(steps.getBoundingClientRect().height)+'px');
+    var bg=getComputedStyle(document.body).backgroundColor;
+    if(bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg))document.documentElement.style.setProperty('--ssBg',bg);
+  }
+  function here(){
+    var lim=steps.getBoundingClientRect().bottom+Math.min(160,innerHeight*0.3),cur=0;
+    SECS.forEach(function(id,k){var e=$(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cur=k;});
+    /* at the very bottom of the costing (Save is on screen) → step 3 */
+    var tot=$('sheetTotals');if(tot&&tot.offsetParent){var r=tot.getBoundingClientRect();if(r.top<innerHeight*0.55&&r.bottom>0)cur=2;}
+    [].forEach.call(steps.children,function(li,k){li.classList.toggle('is-here',k===cur);if(k===cur)li.setAttribute('aria-current','step');else li.removeAttribute('aria-current');});
+  }
+  /* the top bar gets smaller once you scroll, so the page moves a little: go to the step again when that is done */
+  steps.addEventListener('click',function(e){
+    var li=e.target.closest('[data-go]'),t=li&&$(li.dataset.go);if(!t)return;
+    setTimeout(function(){place();t.scrollIntoView({block:'start'});here();},520);
+  });
+  /* phones: "Client" instead of "Client details" (fits on one line) */
+  var b0=steps.children[0]&&steps.children[0].querySelector('.ss-t b');
+  if(b0&&/^Client details$/.test(b0.textContent))b0.innerHTML='Client<span class="ss-x"> details</span>';
+  [].forEach.call(steps.children,function(li){
+    li.setAttribute('role','button');li.tabIndex=0;
+    li.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();li.click();}});
+  });
+  var tk=0;function onScroll(){if(tk)return;tk=requestAnimationFrame(function(){tk=0;place();here();});}
+  addEventListener('scroll',onScroll,{passive:true});
+  addEventListener('resize',function(){place();here();});
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[onclick*="toggleTheme"],#themeToggle'))setTimeout(place,60);});
+  place();here();setTimeout(function(){place();here();},800);
+
+  /* phones: short lines */
+  var open=typeof WeakSet==='function'?new WeakSet():null;
+  function pad(n){return String(n).padStart(2,'0');}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dm(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[3])+' '+MON[+m[2]-1]:'';}
+  function decorate(){
+    [].forEach.call(body.querySelectorAll('tr[data-i]'),function(tr){
+      var sv=list()[+tr.dataset.i];if(!sv)return;
+      var det=tr.querySelector('.c-det'),amt=tr.querySelector('.c-amt');
+      if(det&&!det.querySelector('.c-mdate')){
+        var t=sv.type==='Hotel'?(sv.checkIn?dm(sv.checkIn)+(sv.checkOut?' → '+dm(sv.checkOut):'')+(sv.nights?' · '+sv.nights+(sv.nights==1?' night':' nights'):''):''):dm(sv.date);
+        var sp=document.createElement('span');sp.className='c-mdate';sp.textContent=t||'No date';det.appendChild(sp);
+      }
+      if(amt&&!amt.querySelector('.st-more')){
+        var b=document.createElement('button');b.type='button';b.className='st-more';b.textContent='▾';
+        var nm=(det&&det.querySelector('b')||{}).textContent||'item';
+        b.setAttribute('aria-label','Details, Edit and Delete for '+nm);amt.appendChild(b);
+      }
+      var isOpen=!!(open&&open.has(sv));tr.classList.toggle('is-open',isOpen);
+      var mb=tr.querySelector('.st-more');if(mb)mb.setAttribute('aria-expanded',isOpen?'true':'false');
+    });
+  }
+  new MutationObserver(decorate).observe(body,{childList:true});
+  decorate();
+  function small(){return matchMedia('(max-width:860px)').matches;}
+  function toggle(tr){
+    var sv=list()[+tr.dataset.i];if(!sv)return;
+    var on=!tr.classList.contains('is-open');tr.classList.toggle('is-open',on);
+    if(open){if(on)open.add(sv);else open.delete(sv);}
+    var mb=tr.querySelector('.st-more');if(mb)mb.setAttribute('aria-expanded',on?'true':'false');
+  }
+  body.addEventListener('click',function(e){
+    var tr=e.target.closest('tr[data-i]');if(!tr)return;
+    if(e.target.closest('.st-more')){toggle(tr);return;}
+    if(!small()||e.target.closest('button,input,select,textarea,a,label'))return;
+    toggle(tr);
+  });
+
+  /* after "Add to Costing": what was added + a button to see it */
+  if(form){
+    var note=document.createElement('p');note.className='ef-done';note.id='efDone';note.hidden=true;note.setAttribute('role','status');
+    var err=$('efError');(err&&err.parentNode===form?err:form.lastChild).insertAdjacentElement('afterend',note);
+    var last=null;
+    window.hxAddedNote=function(line,updated){
+      if(!line)return;last=line;
+      var d=line.type==='Hotel'?dm(line.checkIn):dm(line.date),nm=String(line.name||'').split(' • ')[0];
+      note.innerHTML='';
+      var t=document.createElement('span');t.textContent='✅ '+(updated?'Updated: ':'Added: ')+nm+(d?' · '+d:'');
+      var b=document.createElement('button');b.type='button';b.textContent='See it in the list ↓';
+      b.addEventListener('click',function(){
+        var j=list().indexOf(last),r=j>=0&&body.querySelector('tr[data-i="'+j+'"]');
+        if(!r)return;
+        r.scrollIntoView({block:'center',behavior:'smooth'});
+        r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');
+        var f=r.querySelector('.st-more,[data-st-edit]');if(f)setTimeout(function(){try{f.focus({preventScroll:true});}catch(er){}},400);
+      });
+      note.appendChild(t);note.appendChild(b);note.hidden=false;
+    };
+    /* a new item is started, or the costing is cleared: the note goes */
+    document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#dashboard .efc,[data-st-edit],#newCostingBtn'))note.hidden=true;},true);
+    new MutationObserver(function(){if(!list().length)note.hidden=true;}).observe(body,{childList:true});
+  }
+})();}catch(err){console.error('Costing page helpers failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
