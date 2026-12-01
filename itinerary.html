@@ -1056,6 +1056,9 @@ function mergeData() {
   PRESETS = bp.concat((IMPORTS.presets || []).filter(p => p && p.t && !sp.has(pkey(p)) && sp.add(pkey(p))));
   const bh = (window.SLIP_HOTELS || []).filter(h => h && h.n), sh = new Set(bh.map(hkey));
   HOTELS = bh.concat((IMPORTS.hotels || []).filter(h => h && h.n && !sh.has(hkey(h)) && sh.add(hkey(h))));
+  // hotel names typed before in the costing or here (same device)
+  let typed = []; try { typed = JSON.parse(localStorage.getItem('travelHotelNames') || '[]'); } catch (e) {}
+  if (Array.isArray(typed)) HOTELS = HOTELS.concat(typed.filter(n => typeof n === 'string' && n.trim()).map(n => ({ n: n.trim(), c: '', r: '' })).filter(h => !sh.has(hkey(h)) && sh.add(hkey(h))));
   const added = IMPORTS.vouchers || [];
   VOUCHERS = !(window.ITIN_SESSION && ITIN_SESSION.admin) ? [] : added.concat((window.SLIP_VOUCHERS || []).filter(v => !added.some(x => x.file === v.file)));
 }
@@ -1682,10 +1685,22 @@ function comboShow(el, all) {
 }
 const comboHide = el => { const b = comboBox(el); if (b) b.innerHTML = ''; };
 document.addEventListener('focusin', e => { if (tm(e, '[data-combo]') && (!e.target.value.trim() || /meal|cab/.test(e.target.dataset.combo))) comboShow(e.target, true); });
+// hotel names typed here come up again next time (here and in the costing)
+function rememberHotels() {
+  let st = []; try { st = JSON.parse(localStorage.getItem('travelHotelNames') || '[]'); } catch (e) {}
+  if (!Array.isArray(st)) st = [];
+  const names = (draft.hotels || []).map(h => String(h.name || '').trim()).filter(Boolean);
+  const fresh = names.filter(n => !st.some(x => String(x).toLowerCase() === n.toLowerCase()));
+  if (!fresh.length) return;
+  st = fresh.concat(st).slice(0, 300);
+  try { localStorage.setItem('travelHotelNames', JSON.stringify(st)); } catch (e) {}
+  fresh.forEach(n => { if (!HOTELS.some(h => hkey(h) === hkey({ n, c: '' }))) HOTELS.push({ n, c: '', r: '' }); });
+}
 // the hotel / flight list goes in date order when you leave it (not while you are still typing in it)
 document.addEventListener('focusout', e => {
   const box = e.target.closest && e.target.closest('#hotelsBox,#flightsBox'); if (!box) return;
   setTimeout(() => {
+    if (box.id === 'hotelsBox' && !box.contains(document.activeElement)) rememberHotels();
     if (box.contains(document.activeElement) || !dateOrder(draft)) return;
     touch(); renderMake(); toast('Hotels and flights are in date order');
   }, 150);

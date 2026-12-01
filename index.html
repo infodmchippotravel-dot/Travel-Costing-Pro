@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-01-1';   /* change with every new version */
+window.SITE_BUILD='2026-12-01-2';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -2502,7 +2502,7 @@ body.dark .ef-amt output{color:var(--gold)!important}
 .ef-hcat{flex:1 1 160px}
 .ef-meal{flex:0 1 220px}
 .ef-nts{flex:0 0 96px}
-.ef-nts output{height:44px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--cream);border:1px dashed var(--gold-line,#D8C9A6);font-weight:700;white-space:nowrap}
+.ef-nts input{text-align:center;font-weight:700}
 .ef-hpx{display:flex;flex-wrap:wrap;gap:10px;flex:0 1 auto}
 .ef-hpx[hidden]{display:none!important}
 .ef-hgrp{display:flex;gap:8px;align-items:flex-end;margin:0;padding:6px 10px 10px;border:1px solid var(--gold-line,#D8C9A6);border-radius:12px;background:var(--card);min-width:0}
@@ -2648,8 +2648,6 @@ body.dark .cb-opt:hover,body.dark .cb-opt.is-act{background:#1E3150}
 @media (max-width:720px){
   .efc-main .efc:last-child:nth-child(odd){grid-column:1/-1}
   .ef-nts{grid-column:1/-1}
-  .ef-nts .ef-lbl{display:none}
-  .ef-nts output{height:36px!important;min-height:36px}
   .ef-vf{width:auto}
   .ef-hgrp .ef-mini,.ef-hgrp .ef-rate{flex:none}
 }
@@ -10010,7 +10008,7 @@ try{(function(){
    +'</select></div>'
    +'<div class="ef-f ef-item"><label for="efPick" id="efItemLabel">Item</label>'
    +'<select id="efPick"></select>'
-   +'<input type="text" id="efName" autocomplete="off" placeholder="Description" hidden aria-labelledby="efItemLabel"></div>'
+   +'<input type="text" id="efName" autocomplete="off" placeholder="Description" hidden aria-labelledby="efItemLabel"><datalist id="efHotelList"></datalist></div>'
    +'<div class="ef-f ef-desc" data-d="1" hidden><label for="efDesc">Note <span class="opt-tag">optional</span></label><input type="text" id="efDesc" autocomplete="off" placeholder="e.g. Hotel to pier, 2 cars"></div>'
 
    +'<div class="ef-f ef-hcat" data-h="1" hidden><label for="efRoomCat">Room category</label><input type="text" id="efRoomCat" list="efRoomCatList" autocomplete="off" placeholder="e.g. Deluxe room">'
@@ -10022,7 +10020,7 @@ try{(function(){
    +'<div class="ef-f ef-mini" data-q="pax"><label for="efC">Children</label><input type="number" id="efC" min="0" max="99" step="1" inputmode="numeric"></div>'
    +'<div class="ef-f ef-date" data-h="1" hidden><label for="efCheckIn">Check-in</label><input type="date" id="efCheckIn"></div>'
    +'<div class="ef-f ef-date" data-h="1" hidden><label for="efCheckOut">Check-out</label><input type="date" id="efCheckOut"></div>'
-   +'<div class="ef-f ef-nts" data-h="1" hidden><span class="ef-lbl" id="efNtsLbl">Nights</span><output id="efNts" aria-labelledby="efNtsLbl">—</output></div>'
+   +'<div class="ef-f ef-nts" data-h="1" hidden><label for="efNts" id="efNtsLbl">Nights</label><input type="number" id="efNts" min="1" max="60" step="1" inputmode="numeric" placeholder="e.g. 2"></div>'
    +'<div class="ef-hpx" data-h="1" hidden>'
    +[['efHA1','efHA1R','Adult – Single sharing',''],['efHA','efHAR','Adult – Double sharing','e.g. 2'],['efHA3','efHA3R','Adult – Triple sharing',''],['efHCB','efHCBR','Child with extra bed',''],['efHCN','efHCNR','Child without extra bed','']].map(function(g){
       return '<fieldset class="ef-hgrp"><legend>'+g[2]+'</legend>'
@@ -10175,7 +10173,27 @@ try{(function(){
     return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
   function nightsBetween(a,b){if(!a||!b)return 0;var x=new Date(a+'T00:00:00'),y=new Date(b+'T00:00:00');if(isNaN(x)||isNaN(y))return 0;return Math.round((y-x)/86400000);}
   function shortDate(d){var t=new Date((d||'')+'T00:00:00');return isNaN(t)?'':t.toLocaleDateString('en-GB',{day:'2-digit',month:'short'});}
-  function syncNights(){var o=el('efNts');if(!o)return;var n=nightsBetween(el('efCheckIn').value,el('efCheckOut').value);o.textContent=n>0?plural(n,'night','nights'):'—';}
+  function syncNights(){var o=el('efNts');if(!o||document.activeElement===o)return;var n=nightsBetween(el('efCheckIn').value,el('efCheckOut').value);o.value=n>0?n:'';}
+  var ntsTyped=false;   /* nights typed in this form → a new check-in keeps the same nights */
+  /* hotel names typed before come up again (kept on this device + the hotels in the saved costings) */
+  var HN_KEY='travelHotelNames';
+  function hotelNames(){
+    var seen={},out=[];
+    function add(n){n=String(n||'').split(' • ')[0].trim();if(!n||n.length>90)return;var k=n.toLowerCase().replace(/\s+/g,' ');if(seen[k])return;seen[k]=1;out.push(n);}
+    var st=[];try{st=JSON.parse(localStorage.getItem(HN_KEY)||'[]');}catch(e){}
+    if(Array.isArray(st))st.forEach(add);
+    try{services.forEach(function(x){if(x&&x.type==='Hotel')add(x.name);});}catch(e){}
+    try{savedCostings.forEach(function(r){(r&&r.services||[]).forEach(function(x){if(x&&x.type==='Hotel')add(x.name);});});}catch(e){}
+    return out;
+  }
+  function rememberHotel(n){
+    n=String(n||'').split(' • ')[0].trim();if(!n)return;
+    var st=[];try{st=JSON.parse(localStorage.getItem(HN_KEY)||'[]');}catch(e){}
+    if(!Array.isArray(st))st=[];
+    st=[n].concat(st.filter(function(x){return String(x).toLowerCase()!==n.toLowerCase();})).slice(0,300);
+    try{localStorage.setItem(HN_KEY,JSON.stringify(st));}catch(e){}
+  }
+  function fillHotelList(){var dl=el('efHotelList');if(!dl)return;dl.innerHTML=hotelNames().map(function(n){return '<option value="'+escapeHtml(n)+'">';}).join('');}
   function hotelDetail(h){
     return [h.roomCategory,h.mealPlan].filter(Boolean).join(' · ');
   }
@@ -10279,17 +10297,18 @@ try{(function(){
     }
     el('efItemLabel').htmlFor=info.saved?(pick._combo?pick._combo.input.id:'efPick'):'efName';
     el('efItemLabel').textContent={transfer:'Transfer',sic:'SIC transfer','private':'Private transfer',ticket:'Ticket',hotel:'Hotel name',activity:'Activity',meal:'Meal',other:'What for?',ctransfer:'Transfer name',cservice:'Service name'}[cat]||info.label;
+    if(cat==='hotel'){name.setAttribute('list','efHotelList');fillHotelList();}else name.removeAttribute('list');
     name.placeholder={hotel:'e.g. Hilton Phuket',activity:'e.g. City tour',other:'e.g. Visa fee, guide, tips',ctransfer:'e.g. Krabi to Phuket transfer',cservice:'e.g. Private photographer'}[cat]||'Name';
     el('efDesc').placeholder=cat==='cservice'?'e.g. 2 hours, beach photoshoot':'e.g. Hotel to pier, 2 cars';
     show('[data-d]',false); // no Note box for custom entries (old notes are kept on their lines)
     el('efCustomNote').hidden=!info.custom&&cat!=='hotel';
-    el('efCustomNote').innerHTML=cat==='hotel'?'Only for <b>this costing</b>. The hotel name and price are not saved to any list.':'Only for <b>this costing</b>. It is not added to the price list.';
+    el('efCustomNote').innerHTML=cat==='hotel'?'The <b>hotel name</b> is remembered: next time start typing it and pick it from the list. Type the <b>nights</b> and the check-out date is filled in. The price is only for this costing.':'Only for <b>this costing</b>. It is not added to the price list.';
     show('[data-dt]',cat!=='hotel');
     el('entryForm').classList.toggle('is-custom',!!info.custom);
     if(resetValues){
       name.value='';el('efDesc').value='';
       el('efA').value=c.a;el('efC').value=c.c;
-      el('efRoomCat').value='';el('efMeal').value='With breakfast';
+      el('efRoomCat').value='';el('efMeal').value='With breakfast';ntsTyped=false;
       var ci=(el('travelDate')&&el('travelDate').value)||'',tripEnd=ci?addDays(ci,Math.max(1,int(el('sheetNights').value)||1)):'';
       /* the next hotel starts where the hotel before ends (not again on the travel date) */
       var lastOut='';(typeof services!=='undefined'&&Array.isArray(services)?services:[]).forEach(function(x){if(x&&x.type==='Hotel'&&x.checkOut&&x.checkOut>lastOut)lastOut=x.checkOut;});
@@ -10568,9 +10587,20 @@ try{(function(){
   });
   el('efCheckIn').addEventListener('change',function(){
     var ci=this.value,co=el('efCheckOut').value;
-    if(ci&&(!co||nightsBetween(ci,co)<1))el('efCheckOut').value=addDays(ci,Math.max(1,int(el('sheetNights').value)||1));
+    var tn=int(el('efNts').value);
+    if(ci&&ntsTyped&&tn>=1)el('efCheckOut').value=addDays(ci,tn);
+    else if(ci&&(!co||nightsBetween(ci,co)<1))el('efCheckOut').value=addDays(ci,Math.max(1,int(el('sheetNights').value)||1));
     syncNights();updateAmount();
   });
+  /* nights typed → check-out = check-in + nights (no check-in yet: the travel date) */
+  el('efNts').addEventListener('input',function(){
+    var n=int(this.value);if(n<1||n>60)return;
+    var ci=el('efCheckIn').value||(el('travelDate')&&el('travelDate').value)||'';if(!ci)return;
+    ntsTyped=true;el('efCheckIn').value=ci;el('efCheckOut').value=addDays(ci,n);
+    clearErr();updateAmount();
+  });
+  el('efNts').addEventListener('blur',syncNights);
+  el('efName').addEventListener('focus',function(){if(el('efCat').value==='hotel')fillHotelList();});
   el('efCheckOut').addEventListener('change',function(){syncNights();updateAmount();});
   function syncHotelPax(){
     var c=counts(),cb=int(el('efHCB').value),cn=int(el('efHCN').value),a=int(el('efHA1').value)+int(el('efHA').value)+int(el('efHA3').value),h=el('efHPaxHint');
@@ -10631,6 +10661,7 @@ try{(function(){
     e.preventDefault();
     clearErr();
     var line=readLine(true);if(!line)return;
+    if(line.type==='Hotel')rememberHotel(line.name);
     var tks=line._tickets||(line._ticket?[line._ticket]:[]);delete line._ticket;delete line._tickets;
     var editing=editIndex!=null&&services[editIndex];
     if(editing){
@@ -10758,7 +10789,7 @@ try{(function(){
         el('efRC').value=s.type==='Ticket'?ticketChildPriceOf(s):num(s.childPrice);
       }
     }else if(info.qty==='hotel'){
-      el('efRoomCat').value=s.roomCategory||'';el('efMeal').value=s.mealPlan||'With breakfast';if(!el('efMeal').value)el('efMeal').value='With breakfast';
+      ntsTyped=false;el('efRoomCat').value=s.roomCategory||'';el('efMeal').value=s.mealPlan||'With breakfast';if(!el('efMeal').value)el('efMeal').value='With breakfast';
       if(s.checkIn){
         el('efCheckIn').value=s.checkIn;el('efCheckOut').value=s.checkOut||addDays(s.checkIn,int(s.nights)||1);
         var hav=hotelAdults(s);
@@ -11009,7 +11040,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (1)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 1 Dec 2026 (2)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
