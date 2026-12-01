@@ -2547,9 +2547,15 @@ window.tvFromCosting = function (rec) {
     hotels: hs.map(({ h, cin, cout }) => ({ name: String(h.name || '').trim(), checkIn: cin ? fmtShort(cin) : '', checkOut: cout ? fmtShort(cout) : '', room: [h.roomCategory, h.mealPlan].filter(Boolean).join(' · '), conf: '' })),
     fromCosting: { id: String(rec.id || ''), no: String(rec.costingNumber || '') }
   }));
+  // made from this costing before and saved: the same voucher (same number) — Save updates it, no 2nd voucher
+  const me = window.ITIN_SESSION || {}, cid = String(rec.id || '');
+  const old = cid ? savedList().filter(v => v && v.id && v.fromCosting && String(v.fromCosting.id) === cid && (me.admin || (v.createdBy && v.createdBy.key === me.key)))
+    .sort((a, b) => String(b.updated || '').localeCompare(String(a.updated || '')))[0] : null;
+  if (old) { o.id = old.id; o.no = old.no; o.created = old.created; o.createdBy = old.createdBy; if (old.adminEditedAt) o.adminEditedAt = old.adminEditedAt; }
   snap(); draft = o; touch(); goPage('make'); renderMake();
   try { window.scrollTo(0, 0); } catch (e) {}
-  toast(`Itinerary made from ${rec.costingNumber || 'the costing'} — check it, then press Save`, true);
+  toast(old ? `Itinerary ${old.no} made again from ${rec.costingNumber || 'the costing'} — check it, then press Save to update ${old.no}`
+            : `Itinerary made from ${rec.costingNumber || 'the costing'} — check it, then press Save`, true);
   return true;
 };
 </script>
