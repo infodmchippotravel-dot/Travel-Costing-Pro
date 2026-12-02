@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-02-3';   /* change with every new version */
+window.SITE_BUILD='2026-12-02-4';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11047,7 +11047,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (3)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (4)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -15833,7 +15833,7 @@ try{(function(){
   function fill(){if(touched||editing())return;var d=smart();if(d)dateEl.value=d;}
   ['input','change'].forEach(function(t){dateEl.addEventListener(t,function(e){if(e.isTrusted)touched=true;});});
   document.addEventListener('click',function(e){
-    var c=e.target.closest&&e.target.closest('#dashboard .efc');
+    var c=e.target.closest&&e.target.closest('#dashboard .efc,#dpSheet .efc');
     if(c){touched=false;setTimeout(fill,0);}
     if(e.target.closest&&e.target.closest('#efAdd'))setTimeout(function(){touched=false;fill();},60);
   },true);
@@ -16000,8 +16000,6 @@ try{(function(){
     if(bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg))document.documentElement.style.setProperty('--ssBg',bg);
   }
   function here(){
-    /* the 3 steps are shown one at a time: the step on the screen is marked by the steps code */
-    if(window.hxWizardStep)return;
     var lim=steps.getBoundingClientRect().bottom+Math.min(160,innerHeight*0.3),cur=0;
     SECS.forEach(function(id,k){var e=$(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cur=k;});
     /* at the very bottom of the costing (Save is on screen) → step 3 */
@@ -16088,254 +16086,236 @@ try{(function(){
       note.appendChild(t);note.appendChild(b);note.hidden=false;
     };
     /* a new item is started, or the costing is cleared: the note goes */
-    document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#dashboard .efc,[data-st-edit],#newCostingBtn'))note.hidden=true;},true);
+    document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('#dashboard .efc,#dpSheet .efc,[data-st-edit],#newCostingBtn'))note.hidden=true;},true);
     new MutationObserver(function(){if(!list().length)note.hidden=true;}).observe(body,{childList:true});
   }
 })();}catch(err){console.error('Costing page helpers failed to start:',err);}
 </script>
-<style id="sheetWizardCss">
-/* ===== Costing in 3 steps: one step on the screen at a time ===== */
-#dashboard.wz-on.wz-1 #sheetStatement,#dashboard.wz-on.wz-1 #sheetTotals,#dashboard.wz-on.wz-1 #wzReview,
-#dashboard.wz-on.wz-2 #detailsCard,#dashboard.wz-on.wz-2 #sheetTotals,#dashboard.wz-on.wz-2 #wzReview,#dashboard.wz-on.wz-2 #sheetSaved,
-#dashboard.wz-on.wz-3 #detailsCard,#dashboard.wz-on.wz-3 #sheetStatement,#dashboard.wz-on.wz-3 #sheetSaved{display:none!important}
-#dashboard.wz-on #sheetSteps li.is-here{border-color:var(--gold,#C6A76B);box-shadow:0 0 0 2px var(--gold,#C6A76B) inset;background:var(--cream,#FBF6EC)}
-.wz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
-.wz-nav .wz-next{margin-left:auto}
-.wz-nav button{min-height:52px;padding:0 22px;border-radius:12px;font-size:16.5px;font-weight:800;cursor:pointer}
-.wz-nav .wz-next{background:var(--navy,#0B1F3A);color:#fff;border:0;box-shadow:0 6px 16px rgba(11,31,58,.25)}
-.wz-nav .wz-back{background:var(--card,#fff);color:var(--navy,#0B1F3A);border:1px solid var(--gold-line,#D8C9A6)}
-body.dark .wz-nav .wz-next{background:linear-gradient(135deg,#C6A76B,#a8874a);color:#0B1F3A}
-body.dark .wz-nav .wz-back{background:transparent;color:var(--gold,#C6A76B);border-color:var(--gold,#C6A76B)}
-.wz-nav button:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
-.wz-msg{flex-basis:100%;margin:0;color:#B42318;font-weight:700}
-.wz-msg:empty{display:none}
-/* who / when — on steps 2 and 3 */
-.wz-who{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--cream,#FBF6EC);border:1px solid var(--gold-line,#D8C9A6);font-weight:650;color:var(--text)}
-.wz-who b{color:var(--navy,#0B1F3A)}
-body.dark .wz-who{background:transparent}
-body.dark .wz-who b{color:var(--gold,#C6A76B)}
-.wz-who button{margin-left:auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--gold-line,#D8C9A6);background:var(--card,#fff);color:var(--navy,#0B1F3A);font-weight:750;cursor:pointer}
-body.dark .wz-who button{background:transparent;color:var(--gold,#C6A76B)}
-/* step 3: the whole costing, like the quotation */
-#wzReview .rv-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#wzReview .rv-table th{background:var(--navy,#0B1F3A);color:#fff;text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px}
-#wzReview .rv-table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
-#wzReview .rv-table .num{text-align:right;white-space:nowrap}
-#wzReview .rv-table td small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
-#wzReview .rv-table tr.rv-sub td{background:var(--cream,#FBF6EC);font-size:13.5px;padding-top:6px;padding-bottom:6px}
-body.dark #wzReview .rv-table tr.rv-sub td{background:rgba(198,167,107,.08)}
-#wzReview .rv-table tfoot td{font-weight:800;font-size:17px;border-bottom:0;background:var(--cream,#FBF6EC)}
-body.dark #wzReview .rv-table tfoot td{background:rgba(198,167,107,.12)}
-#wzReview .rv-empty{padding:18px;text-align:center;color:var(--muted)}
-#wzReview .rv-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-#wzReview .rv-acts button{min-height:46px;padding:0 16px;border-radius:12px;font-weight:750;cursor:pointer;border:1px solid var(--gold-line,#D8C9A6);background:var(--card,#fff);color:var(--navy,#0B1F3A)}
-body.dark #wzReview .rv-acts button{background:transparent;color:var(--gold,#C6A76B)}
-#dashboard.wz-on #totTitle .step-no{display:none}
-.ss-z3{display:none}
-.wz-nav .wz-s{display:none}
-.wz-mode{display:flex;justify-content:flex-end;margin:-8px 0 10px}
-.wz-mode button{min-height:36px;padding:0 12px;border-radius:10px;border:1px dashed var(--gold-line,#D8C9A6);background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer}
-.wz-mode button:hover{color:var(--navy,#0B1F3A);border-style:solid}
-body.dark .wz-mode button:hover{color:var(--gold,#C6A76B)}
-#dashboard:not(.wz-on) .wz-nav,#dashboard:not(.wz-on) .wz-who,#dashboard:not(.wz-on) #wzReview{display:none!important}
+<style id="dayPlanCss">
+/* ===== Trip plan, day by day: every item sits in its day; "+ Add" on each day opens the add form ===== */
+#dashboard.dp-on #sheetStatement .stmt-wrap{display:none}
+.dp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+.dp-top p{margin:0;color:var(--muted);font-size:14.5px}
+.dp-addall{min-height:50px;padding:0 20px;border-radius:12px;border:0;background:var(--navy,#0B1F3A);color:#fff;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(11,31,58,.22)}
+body.dark .dp-addall{background:linear-gradient(135deg,#C6A76B,#a8874a);color:#0B1F3A}
+.dp-days{display:grid;gap:12px}
+.dp-day{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:12px 14px}
+.dp-day.is-out{border-style:dashed}
+.dp-h{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.dp-h h3{margin:0;font-size:16.5px;font-weight:800;color:var(--navy,#0B1F3A)}
+body.dark .dp-h h3{color:var(--gold,#C6A76B)}
+.dp-h .dp-dt{font-weight:650;color:var(--muted)}
+.dp-h .dp-tag{font-size:12px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--cream,#FBF6EC);border:1px solid var(--gold-line,#D8C9A6);color:var(--text)}
+.dp-add{margin-left:auto;min-height:44px;padding:0 16px;border-radius:12px;border:2px dashed var(--gold,#C6A76B);background:transparent;color:var(--navy,#0B1F3A);font-size:15px;font-weight:800;cursor:pointer}
+body.dark .dp-add{color:var(--gold,#C6A76B)}
+.dp-add:hover{background:var(--cream,#FBF6EC)}
+.dp-stay{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:var(--cream,#FBF6EC);color:var(--muted);font-size:13.5px}
+body.dark .dp-stay{background:rgba(198,167,107,.10)}
+.dp-stay b{color:var(--text)}
+.dp-list{margin:6px 0 0;padding:0;list-style:none}
+.dp-it{display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line)}
+.dp-list .dp-it:first-child{border-top:0}
+.dp-it .dp-ic{font-size:19px;text-align:center}
+.dp-it .dp-nm{min-width:0}
+.dp-it .dp-nm b{display:block;font-weight:700;color:var(--text);overflow-wrap:anywhere}
+.dp-it .dp-nm small{display:block;color:var(--muted);font-size:13px;margin-top:1px}
+.dp-it .dp-sub{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.dp-it .dp-pr{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--navy,#0B1F3A)}
+body.dark .dp-it .dp-pr{color:var(--gold,#C6A76B)}
+.dp-btns{display:flex;gap:6px}
+.dp-btns button{min-height:40px;min-width:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--text);font-weight:700;font-size:14px;cursor:pointer}
+.dp-btns button.dp-del{color:#B42318}
+body.dark .dp-btns button.dp-del{color:#ff8a80}
+.dp-free{margin:8px 0 2px;color:var(--muted);font-size:14px}
+.dp-it.is-new{animation:dpFlash 1.8s ease-out}
+@keyframes dpFlash{0%{background:#DFF3E5}100%{background:transparent}}
+body.dark .dp-it.is-new{animation-name:dpFlashD}
+@keyframes dpFlashD{0%{background:#1d3b28}100%{background:transparent}}
+@media (prefers-reduced-motion:reduce){.dp-it.is-new{animation:none;outline:2px solid #1E7B4A}}
+.dp-empty{padding:22px 14px;text-align:center;color:var(--muted);border:2px dashed var(--line);border-radius:14px}
+/* the add form opens in its own window */
+.dp-sheet{--accent:var(--blue);position:fixed;inset:0;z-index:2500;background:rgba(11,31,58,.5);display:flex;align-items:center;justify-content:center;padding:16px}
+.dp-sheet[hidden]{display:none}
+.dp-panel{width:min(1040px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:var(--card,#fff);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.dp-ph{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--navy,#0B1F3A);color:#fff}
+.dp-ph h2{margin:0;font-size:18px;color:#fff;flex:1 1 auto}
+.dp-close{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.dp-close:focus-visible,.dp-add:focus-visible,.dp-addall:focus-visible,.dp-btns button:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+.dp-panel .entry-form{margin:0;border:0;border-radius:0}
+body.dp-open{overflow:hidden}
+body.dp-open #dashboard,body.dp-open main{transform:none!important;animation:none!important;filter:none!important;will-change:auto!important;contain:none!important;z-index:auto!important}
+body.dp-open #chatbotFab,body.dp-open #easyBar,body.dp-open .sfx-top{visibility:hidden}
+.dp-add-b{display:none}
 @media (max-width:720px){
-  .ss-y3{display:none}.ss-z3{display:inline}
-  .wz-nav .wz-l{display:none}.wz-nav .wz-s{display:inline}
-  .wz-who{gap:4px 10px;padding:8px 10px;font-size:14px}
-  .wz-who button{min-height:38px;padding:0 10px;font-size:13.5px}
-  .wz-nav button{flex:1 1 0;padding:0 12px;font-size:15.5px}
-  .wz-nav .wz-next{margin-left:0}
-  #wzReview .rv-table thead{display:none}
-  #wzReview .rv-table,#wzReview .rv-table tbody,#wzReview .rv-table tfoot{display:block}
-  #wzReview .rv-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line)}
-  #wzReview .rv-table td{border:0;padding:0}
-  #wzReview .rv-table td.rv-d{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted)}
-  #wzReview .rv-table td.rv-q{grid-column:1;font-size:13px;color:var(--muted)}
-  #wzReview .rv-table td.rv-t{grid-column:2;grid-row:2/4;align-self:center}
-  #wzReview .rv-table tr.rv-sub{padding:6px 4px 6px 14px}
-  #wzReview .rv-table tfoot tr{padding:12px 8px;border-radius:10px}
-  #wzReview .rv-table tfoot td:first-child{grid-column:1}
+  .dp-sheet{padding:0;align-items:flex-end}
+  .dp-panel{width:100%;max-height:94vh;max-height:94dvh;border-radius:18px 18px 0 0}
+  .dp-it{grid-template-columns:28px minmax(0,1fr) auto;grid-template-areas:"i n p" "i b b"}
+  .dp-it .dp-ic{grid-area:i;align-self:start;padding-top:2px}.dp-it .dp-nm{grid-area:n}.dp-it .dp-pr{grid-area:p;align-self:start}
+  .dp-btns{grid-area:b;justify-content:flex-end}
+  .dp-add{margin-left:0;width:100%}
+  .dp-h .dp-add{display:none}
+  .dp-add-b{display:block;margin-top:10px}
+  .dp-addall{width:100%}
 }
 </style>
 <script>
 /* =====================================================================
-   COSTING IN 3 STEPS — one step on the screen at a time
-     Step 1  Client details                → Next
-     Step 2  Add items (the list is right under the form)  ← Back · Next →
-     Step 3  Review: the whole costing in one table, Total, margin,
-             advance, Save, Print / PDF                     ← Back
-   Anything that needs a box of another step (a message "please type the
-   client name", the Help chat, Edit…) opens that step by itself.
+   TRIP PLAN, DAY BY DAY
+     Day 1 · 10 Dec · Arrival   [+ Add]
+       🚐 BKK Airport - Pattaya Hotel        1,000   Edit  Delete
+       🏨 Hilton Pattaya (2 nights)          6,000   Edit  Delete
+     Day 2 · 11 Dec             [+ Add]
+       🏨 Staying at Hilton Pattaya
+       🏝️ Coral Island Tour                  1,600   Edit  Delete
+   "+ Add" opens the same add form as before (in its own window) with the
+   date of that day already filled in. The numbers are the costing's own
+   (the same list, the same Edit / Delete).
    ===================================================================== */
 try{(function(){
   'use strict';
   function $(id){return document.getElementById(id);}
-  var page=$('dashboard'),steps=$('sheetSteps'),det=$('detailsCard'),stm=$('sheetStatement'),tot=$('sheetTotals'),body=$('stmtBody');
-  if(!page||!steps||!det||!stm||!tot||!body)return;
-  var cur=1;
-  try{var k=+sessionStorage.getItem('hxWzStep');if(k>=1&&k<=3)cur=k;}catch(e){}
-  var on=true;try{on=localStorage.getItem('hxWzOff')!=='1';}catch(e){}
-  page.classList.toggle('wz-on',on);
-  /* "Show all on one page" / "Show in 3 steps" */
-  var mode=document.createElement('div');mode.className='wz-mode no-print';
-  mode.innerHTML='<button type="button" id="wzMode"></button>';
-  steps.parentNode.insertBefore(mode,steps.nextSibling);
-  function modeText(){$('wzMode').textContent=on?'📄 Show all on one page':'🪜 Show in 3 steps';}
-  modeText();
-  $('wzMode').addEventListener('click',function(){
-    on=!on;try{localStorage.setItem('hxWzOff',on?'0':'1');}catch(e){}
-    page.classList.toggle('wz-on',on);modeText();
-    if(on){window.hxWizardStep=cur;apply();}else{window.hxWizardStep=0;[].forEach.call(steps.children,function(x){x.classList.remove('is-here');});addEventListener('scroll',function(){},{once:true});window.dispatchEvent(new Event('scroll'));}
-  });
+  var page=$('dashboard'),stm=$('sheetStatement'),form=$('entryForm'),body=$('stmtBody');
+  if(!page||!stm||!form||!body)return;
+  try{if(localStorage.getItem('hxPlanOff')==='1')return;}catch(e){}
+  page.classList.add('dp-on');
   function list(){return typeof services!=='undefined'&&Array.isArray(services)?services:[];}
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
-  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  function dm(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[3])+' '+MON[+m[2]-1]:'';}
-  function dmy(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'';}
-  function cur$(){return (($('currency')||{}).value)||'THB';}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  function day(s){var d=new Date(String(s||'')+'T00:00:00');return isNaN(d)?null:d;}
+  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function addD(s,k){var d=day(s);if(!d)return '';d.setDate(d.getDate()+k);return iso(d);}
+  function dm(s){var d=day(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';}
   function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function icon(s){var t=String(s.type||''),c=String(s.category||'');
+    if(t==='Hotel')return '🏨';if(t==='Ticket')return '🎫';if(t==='Meal')return '🍽️';
+    if(/transfer/i.test(t)&&!/sic|private/i.test(c)&&s.customKind!=='service')return '🚐';
+    if(c==='sic'||c==='private'||/tour|island|safari|show|park/i.test(s.name||''))return '🏝️';return '🧾';}
+  function linked(s){return !!(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}
 
-  /* step labels: 1 Client · 2 Items · 3 Review & Save */
-  var lab=steps.querySelectorAll('.ss-t b');
-  if(lab[2]&&/^Save$/.test(lab[2].textContent.trim()))lab[2].innerHTML='<span class="ss-y3">Review &amp; Save</span><span class="ss-z3">Review</span>';
+  /* the day list goes where the form was; the form moves into its own window */
+  var host=document.createElement('div');host.className='dp-wrap';host.id='dpPlan';
+  host.innerHTML='<div class="dp-top"><p>Your trip, day by day. Press <b>+ Add</b> on a day to add a transfer, hotel, tour or meal for that day.</p>'
+    +'<button type="button" class="dp-addall" id="dpAddAny">＋ Add item</button></div><div class="dp-days" id="dpDays"></div>';
+  form.parentNode.insertBefore(host,form);
+  var sheet=document.createElement('div');sheet.className='dp-sheet no-print';sheet.id='dpSheet';sheet.hidden=true;
+  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','dpTitle');
+  sheet.innerHTML='<div class="dp-panel"><div class="dp-ph"><h2 id="dpTitle">Add an item</h2><button type="button" class="dp-close" id="dpClose">✕ Close</button></div><div id="dpFormHost"></div></div>';
+  /* inside the Costing page (the add form works only there); while it is open the page drops its animation layer,
+     so the window is above the bottom Total bar */
+  page.appendChild(sheet);
+  $('dpFormHost').appendChild(form);
 
-  /* who / when line on steps 2 and 3 */
-  function whoBox(id){var d=document.createElement('div');d.className='wz-who';d.id=id;return d;}
-  var who2=whoBox('wzWho2');stm.insertBefore(who2,stm.querySelector('.card-title').nextSibling);
-  /* step 3: the review */
-  var rv=document.createElement('section');rv.className='card sheet-card';rv.id='wzReview';rv.setAttribute('aria-labelledby','wzReviewTitle');
-  rv.innerHTML='<h2 class="card-title" id="wzReviewTitle"><span class="step-no" aria-hidden="true">3</span> Review your costing</h2>'
-    +'<div class="wz-who" id="wzWho3"></div><div id="wzReviewBody"></div>'
-    +'<div class="rv-acts"><button type="button" id="wzPdf">🖨️ Print / PDF</button><button type="button" id="wzEditItems">✏️ Change items</button></div>';
-  tot.parentNode.insertBefore(rv,tot);
-  /* Back / Next buttons */
-  function nav(prev,next,where,id){
-    var n=document.createElement('div');n.className='wz-nav';n.id=id;
-    n.innerHTML=(prev?'<button type="button" class="wz-back" data-wz-go="'+prev[0]+'" aria-label="'+prev[1]+'">← <span class="wz-l">'+prev[1]+'</span><span class="wz-s">Back</span></button>':'')
-      +(next?'<button type="button" class="wz-next" data-wz-go="'+next[0]+'" aria-label="'+next[1]+'"><span class="wz-l">'+next[1]+'</span><span class="wz-s">Next</span> →</button>':'')+'<p class="wz-msg" role="alert"></p>';
-    where.appendChild(n);return n;
-  }
-  nav(null,[2,'Next: Add Items'],det,'wzNav1');
-  nav([1,'Back: Client'],[3,'Next: Review & Save'],stm,'wzNav2');
-  nav([2,'Back: Items'],null,tot,'wzNav3');
-
-  function whoText(){
-    var nm=(($('personName')||{}).value||'').trim(),dt=($('travelDate')||{}).value,nt=parseInt((($('sheetNights')||{}).value)||'0',10)||0;
-    var a=parseInt((($('dashAdults')||{}).value)||'0',10)||0,c=parseInt((($('dashChildren')||{}).value)||'0',10)||0;
-    return '<span>👤 <b>'+esc(nm||'No client name')+'</b></span>'+(dt?'<span>📅 '+esc(dmy(dt))+(nt?' · '+nt+(nt===1?' night':' nights'):'')+'</span>':'')
-      +'<span>👥 '+a+(a===1?' adult':' adults')+(c?', '+c+(c===1?' child':' children'):'')+'</span>'
-      +'<button type="button" data-wz-go="1">✏️ Change</button>';
-  }
-  /* step 3 table: read from the list on step 2 (the same numbers) */
-  function review(){
-    var rows=[],T=0;
-    list().forEach(function(s,i){
-      var linked=!!(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));
-      var tr=body.querySelector('tr[data-i="'+i+'"]');
+  /* ---- the days ---- */
+  function render(){
+    var all=list(),st=(($('travelDate')||{}).value)||'',n=parseInt((($('sheetNights')||{}).value)||'0',10)||0;
+    var dates=[];all.forEach(function(s){var d=s.type==='Hotel'?(s.checkIn||s.date):s.date;if(d&&day(d))dates.push(d);if(s.type==='Hotel'&&s.checkOut&&day(s.checkOut))dates.push(s.checkOut);});
+    var first=st&&day(st)?st:(dates.slice().sort()[0]||''),last=first?(n?addD(first,n):first):'';
+    dates.forEach(function(d){if(first&&d>last)last=d;if(first&&d<first)first=d;});
+    var days=[];if(first){for(var d=first,k=0;d<=last&&k<60;d=addD(d,1),k++)days.push(d);}
+    var byDay={},none=[];
+    all.forEach(function(s,i){if(linked(s))return;var d=s.type==='Hotel'?(s.checkIn||s.date):s.date;if(d&&days.indexOf(d)>=0)(byDay[d]=byDay[d]||[]).push(i);else none.push(i);});
+    var hs=all.filter(function(s){return s.type==='Hotel'&&s.checkIn;});
+    function stay(d){var h=hs.filter(function(s){return s.checkIn<d&&(s.checkOut||addD(s.checkIn,+s.nights||1))>d;});return h.map(function(s){return String(s.name||'').split(' • ')[0];});}
+    function row(i){
+      var s=all[i],tr=body.querySelector('tr[data-i="'+i+'"]');
       var name=tr?(tr.querySelector('.c-det b')||{}).textContent:String(s.name||'').split(' • ')[0];
       var note=tr&&tr.querySelector('.c-det small')?tr.querySelector('.c-det small').textContent:'';
-      var qty=tr?((tr.querySelector('.c-qty')||{}).textContent||''):'';
-      var t=typeof window.lineTotal==='function'?lineTotal(s):(+s.price||0);T+=+t||0;
-      var d=s.type==='Hotel'?(s.checkIn?dm(s.checkIn)+(s.checkOut?' → '+dm(s.checkOut):''):''):dm(s.date);
-      rows.push('<tr'+(linked?' class="rv-sub"':'')+'><td class="rv-d">'+esc(linked?'':d||'—')+'</td><td class="rv-i">'+(linked?'↳ ':'')+'<b>'+esc(name)+'</b>'+(note&&!linked?'<small>'+esc(note)+'</small>':'')+'</td>'
-        +'<td class="rv-q">'+esc(qty)+'</td><td class="num rv-t"><b>'+money(t)+'</b></td></tr>');
-    });
-    var total=(($('total')||{}).textContent)||money(T);
-    $('wzReviewBody').innerHTML=rows.length
-      ?'<table class="rv-table"><caption class="visually-hidden">All items in this costing</caption><thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="num">Total</th></tr></thead><tbody>'+rows.join('')+'</tbody>'
-        +'<tfoot><tr><td colspan="3">Total</td><td class="num">'+esc(total)+' '+esc(cur$())+'</td></tr></tfoot></table>'
-      :'<p class="rv-empty">No items yet. Press “Back: Items” to add them.</p>';
+      var subs=all.filter(function(x){return x!==s&&linked(x)&&x.groupId&&x.groupId===s.groupId;}).map(function(x){return '<span class="dp-sub">↳ '+esc((x.type==='Ticket'?'Ticket: ':'Transfer: ')+String(x.name||'').split(' • ')[0])+'</span>';}).join('');
+      var t=typeof window.lineTotal==='function'?lineTotal(s):(+s.price||0);
+      all.forEach(function(x){if(x!==s&&linked(x)&&x.groupId===s.groupId)t+=typeof window.lineTotal==='function'?lineTotal(x):(+x.price||0);});
+      return '<li class="dp-it" data-dp-i="'+i+'"><span class="dp-ic" aria-hidden="true">'+icon(s)+'</span><span class="dp-nm"><b>'+esc(name)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+subs+'</span>'
+        +'<span class="dp-pr">'+money(t)+'</span><span class="dp-btns"><button type="button" data-st-edit="'+i+'" aria-label="Edit '+esc(name)+'">✏️ Edit</button><button type="button" class="dp-del" data-st-del="'+i+'" aria-label="Delete '+esc(name)+'">🗑️</button></span></li>';
+    }
+    var html=days.map(function(d,k){
+      var its=byDay[d]||[],sl=stay(d),dd=day(d),tag=k===0?'Arrival':(k===days.length-1&&days.length>1?'Departure':'');
+      return '<section class="dp-day" aria-label="Day '+(k+1)+', '+dm(d)+'"><div class="dp-h"><h3>Day '+(k+1)+'</h3><span class="dp-dt">'+DOW[dd.getDay()]+', '+dm(d)+'</span>'+(tag?'<span class="dp-tag">'+tag+'</span>':'')
+        +'<button type="button" class="dp-add" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button></div>'
+        +(sl.length?'<p class="dp-stay">🏨 Staying at <b>'+esc(sl.join(' + '))+'</b></p>':'')
+        +(its.length?'<ul class="dp-list">'+its.map(row).join('')+'</ul>':'<p class="dp-free">'+(k===0?'Nothing yet. Press “+ Add” for the airport pick-up and the hotel.':'Free day — nothing booked.')+'</p>')
+        +'<button type="button" class="dp-add dp-add-b" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button>'
+        +'</section>';
+    }).join('');
+    if(none.length)html+='<section class="dp-day is-out" aria-label="Items without a date in the trip"><div class="dp-h"><h3>Other items</h3><span class="dp-dt">no date in the trip</span></div><ul class="dp-list">'+none.map(row).join('')+'</ul></section>';
+    if(!html)html='<div class="dp-empty">Fill the <b>travel date</b> in Client Details to see the days of the trip.<br>Or press <b>＋ Add item</b>.</div>';
+    /* only when something changed (a button pressed right after typing must stay the same button) */
+    if(html!==lastHtml){lastHtml=html;$('dpDays').innerHTML=html;}
   }
-  function marks(){
-    var li=steps.children;
-    [].forEach.call(li,function(x,k){x.classList.toggle('is-here',k===cur-1);if(k===cur-1)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});
+  var lastHtml=null;
+  new MutationObserver(render).observe(body,{childList:true});
+  ['travelDate','sheetNights'].forEach(function(id){var x=$(id);if(x){x.addEventListener('input',render);x.addEventListener('change',render);}});
+  render();
+
+  /* ---- the add window ---- */
+  var pickDay=null,back=null,wasEditing=false;
+  function setDay(){
+    if(!pickDay)return;
+    var cat=(($('efCat')||{}).value)||'';
+    if(cat==='hotel'){var ci=$('efCheckIn');if(ci&&ci.value!==pickDay){var n=parseInt((($('efNts')||{}).value)||'0',10)||1;ci.value=pickDay;var co=$('efCheckOut');if(co)co.value=addD(pickDay,n);ci.dispatchEvent(new Event('change',{bubbles:true}));}}
+    else{var de=$('efDate');if(de&&de.value!==pickDay){de.value=pickDay;de.dispatchEvent(new Event('input',{bubbles:true}));}}
   }
-  function need(to){
-    /* steps 2 and 3 need the client name and the travel date */
-    if(to<2)return '';
-    var nm=(($('personName')||{}).value||'').trim(),dt=($('travelDate')||{}).value;
-    if(!nm)return ['personName','Please type the client name first.'];
-    if(!dt)return ['travelDate','Please choose the travel date first.'];
-    return '';
+  function title(){
+    var ed=form.classList.contains('is-editing');
+    var ds=[].map.call(document.querySelectorAll('#dpDays [data-dp-add]'),function(b){return b.dataset.dpAdd;}),k=pickDay?ds.indexOf(pickDay):-1;
+    $('dpTitle').textContent=ed?'✏️ Change this item':(pickDay?'＋ Add to Day '+(k+1)+' · '+dm(pickDay):'＋ Add an item');
   }
+  function open(d){
+    if(!sheet.hidden){if(d!==undefined){pickDay=d;setDay();title();}return;}
+    if(d!==undefined)pickDay=d;back=document.activeElement;
+    sheet.hidden=false;document.body.classList.add('dp-open');title();setDay();setTimeout(setDay,60);
+    setTimeout(function(){var c=form.querySelector('.efc[aria-checked="true"]')||$('dpClose');try{c.focus({preventScroll:true});}catch(e){}},40);
+  }
+  function close(){
+    if(sheet.hidden)return;
+    if(form.classList.contains('is-editing')){var c=$('efCancel');if(c&&!c.hidden){c.click();return;}}
+    sheet.hidden=true;document.body.classList.remove('dp-open');pickDay=null;
+    if(back&&back.isConnected)try{back.focus({preventScroll:true});}catch(e){}
+  }
+  window.hxDayPlan={open:open,close:close};
+  host.addEventListener('click',function(e){
+    var a=e.target.closest('[data-dp-add]');if(a){open(a.dataset.dpAdd);return;}
+    if(e.target.closest('#dpAddAny')){open(null);return;}
+  });
+  $('dpClose').addEventListener('click',close);
+  sheet.addEventListener('click',function(e){if(e.target===sheet)close();});
+  document.addEventListener('keydown',function(e){
+    if(sheet.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();close();return;}
+    if(e.key==='Tab'){var f=[].filter.call(sheet.querySelectorAll('button,input,select,textarea,[tabindex]:not([tabindex="-1"])'),function(x){return x.offsetParent&&!x.disabled;});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+  });
+  /* the day stays chosen when you pick another kind of item (Transfer → Hotel …) */
+  form.addEventListener('click',function(e){if(e.target.closest('.efc,[data-svc],[data-tkopt],[data-mealopt]'))setTimeout(setDay,90);});
+  var pk=$('efPick');if(pk)pk.addEventListener('change',function(){setTimeout(setDay,30);});
+  /* Edit an item → the window opens with it; Cancel / Update → it closes */
+  new MutationObserver(function(){
+    var ed=form.classList.contains('is-editing');
+    if(ed&&!wasEditing){pickDay=null;open();}
+    if(!ed&&wasEditing&&!sheet.hidden){sheet.hidden=true;document.body.classList.remove('dp-open');}
+    wasEditing=ed;title();
+  }).observe(form,{attributes:true,attributeFilter:['class']});
+  /* added / changed: close the window and show the item in its day */
+  var prevNote=window.hxAddedNote;
+  window.hxAddedNote=function(line,updated){
+    try{if(prevNote)prevNote(line,updated);}catch(e){}
+    sheet.hidden=true;document.body.classList.remove('dp-open');pickDay=null;
+    setTimeout(function(){
+      render();
+      var j=list().indexOf(line),li=j>=0&&document.querySelector('#dpDays [data-dp-i="'+j+'"]');
+      if(li){li.scrollIntoView({block:'center',behavior:'smooth'});li.classList.remove('is-new');void li.offsetWidth;li.classList.add('is-new');
+        var b=li.querySelector('[data-st-edit]');if(b)setTimeout(function(){try{b.focus({preventScroll:true});}catch(e){}},500);}
+    },60);
+  };
+  /* anything that needs a box of the add form (a message, the Help chat, "Add Custom Transfer" …) opens the window */
   var busy=false;
-  function show(k,opt){
-    opt=opt||{};
-    if(!on)return true;
-    if(k===cur&&!opt.force){marks();return true;}
-    if(!opt.free){var n=need(k);if(n){
-      cur=1;apply();var m=$('wzNav1')&&$('wzNav1').querySelector('.wz-msg');if(m)m.textContent=n[1];
-      var f=$(n[0]);if(f){busy=true;try{f.focus();}finally{busy=false;}}return false;}}
-    cur=k;apply();
-    if(!opt.stay){var top=steps.getBoundingClientRect().top+scrollY-((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ssTop'),10))||70);
-      scrollTo({top:Math.max(0,page.getBoundingClientRect().top+scrollY-80),behavior:'auto'});}
-    return true;
-  }
-  function apply(){
-    page.classList.remove('wz-1','wz-2','wz-3');page.classList.add('wz-'+cur);
-    try{sessionStorage.setItem('hxWzStep',String(cur));}catch(e){}
-    [].forEach.call(page.querySelectorAll('.wz-msg'),function(m){m.textContent='';});
-    if(cur>1){who2.innerHTML=whoText();$('wzWho3').innerHTML=whoText();}
-    if(cur===3)review();
-    marks();
-    window.hxWizardStep=on?cur:0;
-  }
-  window.hxWizard={go:function(k){return show(k);},step:function(){return cur;}};
-
-  /* buttons */
-  page.addEventListener('click',function(e){
-    var g=e.target.closest('[data-wz-go]');if(g){e.preventDefault();show(+g.dataset.wzGo);return;}
-  });
-  $('wzPdf').addEventListener('click',function(){if(typeof goToPage==='function')goToPage('pdf');});
-  $('wzEditItems').addEventListener('click',function(){show(2);});
-  /* the 1 · 2 · 3 at the top: go to that step (instead of scrolling) */
-  steps.addEventListener('click',function(e){
-    var li=e.target.closest('li');if(!li||!on)return;e.stopImmediatePropagation();
-    show([].indexOf.call(steps.children,li)+1);
-  },true);
-
-  /* a box of another step gets focus / is scrolled to (a message, the Help chat, Edit, Save checks …): open that step */
-  function stepOf(el){
-    if(!el||!el.closest||!page.contains(el))return 0;
-    if(el.closest('#detailsCard'))return 1;
-    if(el.closest('#sheetStatement'))return 2;
-    if(el.closest('#sheetTotals,#wzReview'))return 3;
-    return 0;
-  }
-  function follow(el){if(busy||!on)return;var k=stepOf(el);if(k&&k!==cur){busy=true;try{show(k,{free:true,stay:true});}finally{busy=false;}}}
-  var oFocus=HTMLElement.prototype.focus;
-  HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oFocus.apply(this,arguments);};
-  var oSiv=Element.prototype.scrollIntoView;
-  Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oSiv.apply(this,arguments);};
-  /* "Edit" on an item → step 2 (the form) */
-  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-st-edit]'))follow(stm);},true);
-
-  /* keep the review and the who-line up to date */
-  new MutationObserver(function(){if(cur===3)review();}).observe(body,{childList:true});
-  var tEl=$('total');if(tEl)new MutationObserver(function(){if(cur===3)review();}).observe(tEl,{childList:true,characterData:true,subtree:true});
-  ['personName','travelDate','sheetNights','dashAdults','dashChildren'].forEach(function(id){var x=$(id);if(x){x.addEventListener('input',function(){var m=$('wzNav1')&&$('wzNav1').querySelector('.wz-msg');if(m)m.textContent='';});x.addEventListener('change',function(){if(cur>1)apply();});}});
-
-  /* a new costing starts at step 1; an opened saved costing / draft at step 2 */
-  function wrap(name,step){
-    var f=window[name];if(typeof f!=='function')return;
-    window[name]=function(){var r=f.apply(this,arguments);setTimeout(function(){show(typeof step==='function'?step():step,{free:true,force:true});},30);return r;};
-  }
-  wrap('newCostingFromHome',1);
-  wrap('loadCosting',function(){return list().length?2:1;});
-  /* the drafts list: "Continue" / "Open draft" */
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('#sheetSaved button');if(!b||!/continue|open draft|open/i.test(b.textContent||''))return;
-    setTimeout(function(){if(list().length)show(2,{free:true,force:true});},120);
-  });
-  apply();
-  /* after a refresh the costing on screen comes back a moment later: stay on the step you were on,
-     or step 1 when there is nothing (no client name, no items) */
-  setTimeout(function(){
-    var has=(($('personName')||{}).value||'').trim()||list().length;
-    if(!has&&cur>1){cur=1;}
-    apply();
-  },1200);
-})();}catch(err){console.error('Costing steps failed to start:',err);}
+  function follow(el){if(busy||!sheet.hidden||!el||!el.closest||!sheet.contains(el))return;busy=true;try{open();}finally{busy=false;}}
+  var oF=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oF.apply(this,arguments);};
+  var oS=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oS.apply(this,arguments);};
+  /* another page from the menu: close the window */
+  if(typeof window.showPage==='function'){var sp=window.showPage;window.showPage=function(){if(!sheet.hidden){sheet.hidden=true;document.body.classList.remove('dp-open');}return sp.apply(this,arguments);};}
+  /* the "2 Add items" title */
+  var tt=$('stmtTitle');if(tt){var cnt=$('stmtCount');tt.innerHTML='<span class="step-no" aria-hidden="true">2</span> Trip plan — day by day ';if(cnt)tt.appendChild(cnt);}
+})();}catch(err){console.error('Trip plan failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
