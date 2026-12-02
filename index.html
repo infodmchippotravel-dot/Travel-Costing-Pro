@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-02-4';   /* change with every new version */
+window.SITE_BUILD='2026-12-02-5';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -6659,7 +6659,7 @@ try{(function(){
           escapeHtml([s.roomCategory,s.mealPlan].filter(Boolean).join(' · ')),escapeHtml(who.join(' · '))]);
         return;
       }
-      var note=s.groupId&&s.withTicket===false?kind+' · Ticket not included':kind;
+      var note=s.route==='direct'?kind+' · Direct':s.route==='enroute'?kind+' · Enroute':(s.groupId&&s.withTicket===false?kind+' · Ticket not included':kind);
       html+=pdfRow(n,name,[withDate(note+(descTxt?' · '+descTxt:''),s),s.perPerson?partyText(s):escapeHtml(s.detail||'')]);
     });
     return html;
@@ -10330,7 +10330,7 @@ try{(function(){
     }
     var e=eff(cat);
     el('efHelp').textContent=({
-      transfer:'Pick the transfer and write how many Car, SUV or Van you need (you can take more than one). If it comes with tickets, press “With Ticket” and choose the ticket. More tickets? Press “＋ Add another ticket”. Then press “Add to Costing”.',
+      transfer:'Pick the transfer and write how many Car, SUV or Van you need. Route: “Direct” goes straight to the hotel or airport (no ticket). “Enroute” stops on the way to see a place (e.g. Tiger Park): press it and choose the ticket (more tickets: “＋ Add another ticket”). Then press “Add to Costing”.',
       sic:'Pick the SIC transfer from the list. Check adults and children. Then press “Add to Costing”.',
       'private':'Pick the private transfer from the list. Check adults and children. Then press “Add to Costing”.',
       ticket:'Pick the entry ticket from the list. Check adults and children. Then press “Add to Costing”.',
@@ -10349,6 +10349,12 @@ try{(function(){
     el('efMealBar').querySelectorAll('[data-mealopt]').forEach(function(b){var on=b.dataset.mealopt===el('efMealOpt').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     var tcap=!!e.svc||cat==='transfer'||cat==='ctransfer';
     el('efTkBar').hidden=!tcap;
+    /* a transfer is Direct (no ticket) or Enroute (a stop on the way, with its ticket); a tour has Without / With Ticket */
+    var isTr=cat==='transfer'||cat==='ctransfer';
+    el('svbTkLbl').textContent=isTr?'Route':'Ticket';
+    var bW=el('efTkBar').querySelector('[data-tkopt="without"]'),bE=el('efTkBar').querySelector('[data-tkopt="with"]');
+    if(bW)bW.textContent=isTr?'🚐 Direct':'Without Ticket';
+    if(bE)bE.textContent=isTr?'🛣️ Enroute + Ticket':'🎫 With Ticket';
     if(cat==='transfer'||cat==='ctransfer')fillTicketPick();
     el('efSvcBar').querySelectorAll('[data-svc]').forEach(function(b){var on=b.dataset.svc===el('efSvcType').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     page.querySelectorAll('[data-tkopt]').forEach(function(b){var on=b.dataset.tkopt===el('efTicket').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
@@ -10507,11 +10513,12 @@ try{(function(){
     if(line.perPerson||line.type==='Ticket')line.price=lineTotal(line);
     if(info.svc||cat==='transfer'||cat==='ctransfer'){
       line.withTicket=el('efTicket').value==='with';
+      if(cat==='transfer'||cat==='ctransfer')line.route=line.withTicket?'enroute':'direct';
       if(line.withTicket){
         var qa=int(el('efA').value),qc=int(el('efC').value);
         var pickMode=cat==='transfer'||cat==='ctransfer',tkey=el('efTkPick').value,savedTk=pickMode&&tkey&&tkey!==CUSTOM;
         var ta=el('efTkA').value,tc=el('efTkC').value,tname=el('efTkName').value.trim();
-        if(pickMode&&!tkey){if(strict)return fail('efTkPick','Please choose the ticket (or press “Without Ticket”).');line.withTicket=false;}
+        if(pickMode&&!tkey){if(strict)return fail('efTkPick',(cat==='transfer'||cat==='ctransfer')?'Enroute: please choose the ticket of the place on the way (or press “Direct”).':'Please choose the ticket (or press “Without Ticket”).');line.withTicket=false;}
         else{
           if(savedTk){var tr=normalizeTicketRate(getTickets()[tkey]||{});ta=String(num(tr.adult));tc=String(num(tr.child));tname=tkey;}
           else{
@@ -10895,6 +10902,8 @@ try{(function(){
       var g=groupOf(s),hidden=amountHidden(s);
       var note=s.vehicle&&s.detail?s.detail:(s.customKind?(s.description||''):(s.type==='Meal'?(s.withTransfer||s.mealOption==='with'?'With transfer'+(s.vehicle?' · '+s.vehicle:''):'Without transfer'):s.type==='Hotel'?[s.roomCategory,s.mealPlan,s.checkIn?shortDate(s.checkIn)+' → '+shortDate(s.checkOut)+' ('+plural(int(s.nights),'night','nights')+')':''].filter(Boolean).join(' · '):''));
       if(linked){var p=services.find(function(x){return x.groupId===s.groupId&&x!==s;});note=(s.type==='Ticket'?'Ticket for ':'Transfer for ')+(p?baseName(p.name):'the item above');}
+      else if(s.route==='direct'||(s.type==='Transfer'&&s.groupId&&s.withTicket===false))note=(note?note+' · ':'')+'Direct';
+      else if(s.route==='enroute')note=(note?note+' · ':'')+'Enroute';
       else if(s.groupId&&s.withTicket===false)note='Ticket not included';
       var cat=catOfLine(s);
       rows.push('<tr class="'+(linked?'is-linked':'')+'" data-i="'+i+'">'
@@ -11047,7 +11056,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (4)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (5)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16255,7 +16264,7 @@ try{(function(){
   }
   function title(){
     var ed=form.classList.contains('is-editing');
-    var ds=[].map.call(document.querySelectorAll('#dpDays [data-dp-add]'),function(b){return b.dataset.dpAdd;}),k=pickDay?ds.indexOf(pickDay):-1;
+    var ds=[].map.call(document.querySelectorAll('#dpDays .dp-h [data-dp-add]'),function(b){return b.dataset.dpAdd;}),k=pickDay?ds.indexOf(pickDay):-1;
     $('dpTitle').textContent=ed?'✏️ Change this item':(pickDay?'＋ Add to Day '+(k+1)+' · '+dm(pickDay):'＋ Add an item');
   }
   function open(d){
@@ -16284,6 +16293,10 @@ try{(function(){
       if(!f.length)return;var a=f[0],z=f[f.length-1];
       if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
   });
+  /* the day you pressed "+ Add" on is the date when the item is added (other parts of the form can fill a date by
+     themselves); a date you type or pick yourself in the window wins */
+  ['efDate','efCheckIn'].forEach(function(id){var x=$(id);if(x)['input','change'].forEach(function(t){x.addEventListener(t,function(e){if(e.isTrusted)pickDay=null;});});});
+  form.addEventListener('submit',function(){try{setDay();}catch(e){}},true);
   /* the day stays chosen when you pick another kind of item (Transfer → Hotel …) */
   form.addEventListener('click',function(e){if(e.target.closest('.efc,[data-svc],[data-tkopt],[data-mealopt]'))setTimeout(setDay,90);});
   var pk=$('efPick');if(pk)pk.addEventListener('change',function(){setTimeout(setDay,30);});

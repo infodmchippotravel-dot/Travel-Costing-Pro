@@ -2339,7 +2339,9 @@ window.tvFromCosting = function (rec) {
     if (s.type === 'Hotel') { if (s.name) hotels.push(s); return; }
     if (/^(Other Expense|Custom Service)$/.test(s.type) && !/tour|show|park|island|cruise|temple|market|world|museum|safari|ticket|dinner|lunch/i.test(s.name || '')) return;
     const name = String(s.name || '').split(' • ')[0].trim(); if (!name) return;
-    lines.push({ name, type: s.type || '', sic: s.category === 'sic' || /\bsic\b|shared|join/i.test(s.name + ' ' + (s.detail || '')), date: s.date || '', meal: s.type === 'Meal', tk: s._ticket && s._ticket.name ? s._ticket.name : '' });
+    // the tickets that belong to this item (an Enroute transfer: the place visited on the way)
+    const tks = s.groupId ? services.filter(x => x && x !== s && x.type === 'Ticket' && x.linked && x.groupId === s.groupId).map(x => String(x.name || '').split(' • ')[0].trim()).filter(Boolean) : [];
+    lines.push({ name, type: s.type || '', sic: s.category === 'sic' || /\bsic\b|shared|join/i.test(s.name + ' ' + (s.detail || '')), date: s.date || '', meal: s.type === 'Meal', tk: tks.join(' + ') || (s._ticket && s._ticket.name ? s._ticket.name : ''), enr: s.route === 'enroute' || (/transfer/i.test(s.type || '') && tks.length > 0) });
   });
   // ---- what each item is ----
   const kindOf = l => {
@@ -2510,8 +2512,30 @@ window.tvFromCosting = function (rec) {
         const hn = hotelOnDay(i);
         p = { t: 'Transfer to ' + hn, it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + hn + '.', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' };
       }
+      else if (k.k === 'move' && l.enr && l.tk) {
+        // Enroute: the transfer stops on the way at the ticket's place (a tour-list day if there is one, else written out)
+        const c = k.city || '';
+        // a tour-list day only when every place it names is one of the tickets (never a day that adds another place)
+        const tw = new Set(words(l.tk)), GENERIC = new Set(['walk', 'around', 'visit', 'admission', 'enroute', 'en', 'route', 'pattaya', 'bangkok', 'phuket', 'krabi', 'gems', 'gallery']);
+        ['ticket', 'tickets', 'hotel', 'lobby', 'pick', 'drop', 'off', 'transfer', 'private', 'included', 'entrance', 'entry', 'way', 'stop', 'lunch', 'dinner'].forEach(w => GENERIC.add(w));
+        const okWords = t => words(t).filter(w => !GENERIC.has(w) && w.length > 2 && !/^\d/.test(w)).every(w => tw.has(w));
+        const onlyThese = x => {
+          const part = String(x.t).replace(/^Transfer to [^·+]*?(·|\benroute\b|\+)/i, ''); const pw = words(part).filter(w => !GENERIC.has(w) && w.length > 2);
+          if (!pw.length || !pw.every(w => tw.has(w))) return false;
+          // and its text visits nothing else ("Enroute Tiger Park & Nong Nooch Village" is not only Tiger Park)
+          return (x.it || []).every(line => { const m = /(?:\benroute\b|on the way|\bvisit\b)(.*)$/i.exec(String(line).replace(/\[\[|\]\]/g, '')); return !m || okWords(m[1]); });
+        };
+        p = (c && bestPreset(l.tk, c, x => new RegExp('^Transfer to ' + c + '\\b', 'i').test(x.t) && /[·+]|enroute/i.test(x.t) && onlyThese(x)))
+          || { t: 'Transfer to ' + (c || 'next hotel') + ' · ' + l.tk, it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + (c ? c + ' ' : 'the next ') + 'hotel.', '• On the way, visit ' + l.tk + ' (ticket included).', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' };
+      }
       else if (k.k === 'move') p = (l === mv && ep) || presetBy(x => /^Transfer to /i.test(x.t) && !/·|\+/.test(x.t) && x.c === k.city, k.city) || GEN.move(k.city);
       else { const own = x => !/^(Transfer to|Arrival|Departure)\b/i.test(x.t) || new RegExp('^\\s*(transfer|arrival|departure)', 'i').test(l.name); p = bestPreset(l.name, city, own) || (l.tk ? bestPreset(l.tk, city, own) : null); }
+      if (p && l.enr && l.tk && (k.k === 'arr' || k.k === 'dep')) {
+        const it = (p.it || []).slice();
+        if (k.k === 'arr') { const at = it.findIndex(x => /drop off|overnight/i.test(String(x))); const stop = '• On the way to the hotel, visit ' + l.tk + ' (ticket included).'; if (at >= 0) it.splice(at, 0, stop); else it.push(stop); }
+        else it.push('• On the way to the airport, visit ' + l.tk + ' (ticket included).');
+        p = Object.assign({}, p, { t: presetTitle(p) + ' + ' + l.tk, it });
+      }
       parts.push({ l, p });
     });
     if (!anyTransfer && i > 0 && i < n - 1 && nightCity[i] && nightCity[i - 1] && nightCity[i] !== nightCity[i - 1]) { city = nightCity[i]; parts.unshift({ l: null, p: OWN.move(city) }); }
