@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-02-2';   /* change with every new version */
+window.SITE_BUILD='2026-12-02-3';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10909,7 +10909,7 @@ try{(function(){
           +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
         +'</tr>');
     });
-    body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one with the “Add Items” form.</td></tr>';
+    body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
     el('stmtCount').textContent=plural(n,'item','items');
   }
   function flashRow(i){
@@ -11047,7 +11047,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (2)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (3)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16000,6 +16000,8 @@ try{(function(){
     if(bg&&!/rgba\(0, 0, 0, 0\)|transparent/.test(bg))document.documentElement.style.setProperty('--ssBg',bg);
   }
   function here(){
+    /* the 3 steps are shown one at a time: the step on the screen is marked by the steps code */
+    if(window.hxWizardStep)return;
     var lim=steps.getBoundingClientRect().bottom+Math.min(160,innerHeight*0.3),cur=0;
     SECS.forEach(function(id,k){var e=$(id);if(e&&e.offsetParent&&e.getBoundingClientRect().top<=lim)cur=k;});
     /* at the very bottom of the costing (Save is on screen) → step 3 */
@@ -16061,7 +16063,7 @@ try{(function(){
   body.addEventListener('click',function(e){
     var tr=e.target.closest('tr[data-i]');if(!tr)return;
     if(e.target.closest('.st-more')){toggle(tr);return;}
-    if((!small()&&!tr.closest('.sp-list'))||e.target.closest('button,input,select,textarea,a,label'))return;
+    if(!small()||e.target.closest('button,input,select,textarea,a,label'))return;
     toggle(tr);
   });
 
@@ -16075,8 +16077,7 @@ try{(function(){
       var d=line.type==='Hotel'?dm(line.checkIn):dm(line.date),nm=String(line.name||'').split(' • ')[0];
       note.innerHTML='';
       var t=document.createElement('span');t.textContent='✅ '+(updated?'Updated: ':'Added: ')+nm+(d?' · '+d:'');
-      try{window.hxLastAdded=list().indexOf(line);}catch(er){}
-      var b=document.createElement('button');b.type='button';b.textContent=matchMedia('(min-width:1200px)').matches?'See it in the preview →':'See it in the list';
+      var b=document.createElement('button');b.type='button';b.textContent='See it in the list ↓';
       b.addEventListener('click',function(){
         var j=list().indexOf(last),r=j>=0&&body.querySelector('tr[data-i="'+j+'"]');
         if(!r)return;
@@ -16092,207 +16093,249 @@ try{(function(){
   }
 })();}catch(err){console.error('Costing page helpers failed to start:',err);}
 </script>
-<style id="sheetPreviewCss">
-/* ===== Costing Preview: the list of items + total, always in sight ===== */
-.sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--navy,#0B1F3A);color:#fff;border-radius:14px 14px 0 0}
-.sp-head h2{margin:0;font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
-.sp-sum{display:flex;align-items:baseline;gap:8px;font-weight:700}
-.sp-sum .sp-n{font-size:13px;opacity:.85}
-.sp-sum .sp-t{font-size:18px;color:var(--gold,#C6A76B)}
-.sp-list{overflow:auto;padding:10px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
-.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-weight:700;color:var(--muted)}
-.sp-foot b{font-size:18px;color:var(--navy)}
-body.dark .sp-foot b{color:var(--gold)}
-.sp-empty{padding:26px 14px;text-align:center;color:var(--muted)}
-.sp-note{font-size:13px;color:var(--muted);padding:0 16px 10px;margin:0}
-/* the list inside the preview: short lines (name, date, price; press for details / Edit / Delete) */
-.sp-list .stmt-wrap{border:0;background:transparent;border-radius:0;overflow:visible}
-.sp-list .stmt-table thead{display:none}
-.sp-list .stmt-table,.sp-list .stmt-table tbody{display:block}
-.sp-list .stmt-table tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);cursor:pointer}
-.sp-list .stmt-table tbody tr:nth-child(even) td{background:transparent}
-.sp-list .stmt-table td{border:0;padding:0;display:block}
-.sp-list .stmt-table .c-no{grid-row:1/3;width:auto;align-self:start;font-size:15px;padding-top:2px}
-.sp-list .stmt-table .c-det{grid-column:2}
-.sp-list .stmt-table .c-amt{grid-column:3;grid-row:1;align-self:start;display:flex;align-items:center;gap:6px}
-.sp-list .stmt-table .c-cat,.sp-list .stmt-table .c-date,.sp-list .stmt-table .c-qty,.sp-list .stmt-table .c-rate{grid-column:2/4;text-align:left!important;font-size:13.5px;color:var(--muted)}
-.sp-list .stmt-table td.is-na{display:none}
-.sp-list .stmt-table .c-cat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
-.sp-list .stmt-table .c-date::before,.sp-list .stmt-table .c-qty::before,.sp-list .stmt-table .c-rate::before{content:attr(data-label) ": ";font-weight:600;color:var(--text)}
-.sp-list .stmt-table .c-act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;width:auto}
-.sp-list .stmt-table .c-act button{flex:1 1 0;margin:0;height:44px;min-height:44px!important}
-.sp-list .stmt-table tr.is-empty{display:block;cursor:default}
-.sp-list .stmt-table tr.is-linked{background:var(--cream)}
-.sp-list #stmtBody tr[data-i]:not(.is-open) .c-cat,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-date,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-qty,
-.sp-list #stmtBody tr[data-i]:not(.is-open) .c-rate,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-act,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-det small{display:none!important}
-.sp-list #stmtBody .c-mdate{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
-.sp-list #stmtBody tr.is-open .c-mdate{display:none}
-.sp-list #stmtBody .st-more{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:15px;cursor:pointer}
-body.dark .sp-list #stmtBody .st-more{color:var(--gold)}
-.sp-list #stmtBody tr.is-open{border-color:var(--gold-line,#D8C9A6)}
-.sp-list #stmtBody tr.is-open .st-more{transform:rotate(180deg)}
-.sp-list .stmt-table .c-det b{white-space:normal}
-
-/* laptops / big screens: two columns — left: client + add items + save; right: the preview, always in sight */
-.sheet-grid{display:block}
-.sp-side{display:none}
-@media (min-width:1200px){
-  .sheet-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,33%,430px);gap:18px;align-items:start}
-  .sheet-grid>.sg-main{min-width:0}
-  .sheet-grid>.sg-main>.card{margin-left:0;margin-right:0}
-  .sp-side{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + var(--ssH,70px) + 12px);
-    max-height:calc(100vh - var(--ssTop,74px) - var(--ssH,70px) - 110px);background:var(--card);border:1px solid var(--gold-line,#D8C9A6);border-radius:16px;box-shadow:0 10px 28px rgba(11,31,58,.10);margin-top:0}
-  #ebPreview{display:none!important}
+<style id="sheetWizardCss">
+/* ===== Costing in 3 steps: one step on the screen at a time ===== */
+#dashboard.wz-on.wz-1 #sheetStatement,#dashboard.wz-on.wz-1 #sheetTotals,#dashboard.wz-on.wz-1 #wzReview,
+#dashboard.wz-on.wz-2 #detailsCard,#dashboard.wz-on.wz-2 #sheetTotals,#dashboard.wz-on.wz-2 #wzReview,#dashboard.wz-on.wz-2 #sheetSaved,
+#dashboard.wz-on.wz-3 #detailsCard,#dashboard.wz-on.wz-3 #sheetStatement,#dashboard.wz-on.wz-3 #sheetSaved{display:none!important}
+#dashboard.wz-on #sheetSteps li.is-here{border-color:var(--gold,#C6A76B);box-shadow:0 0 0 2px var(--gold,#C6A76B) inset;background:var(--cream,#FBF6EC)}
+.wz-nav{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px}
+.wz-nav .wz-next{margin-left:auto}
+.wz-nav button{min-height:52px;padding:0 22px;border-radius:12px;font-size:16.5px;font-weight:800;cursor:pointer}
+.wz-nav .wz-next{background:var(--navy,#0B1F3A);color:#fff;border:0;box-shadow:0 6px 16px rgba(11,31,58,.25)}
+.wz-nav .wz-back{background:var(--card,#fff);color:var(--navy,#0B1F3A);border:1px solid var(--gold-line,#D8C9A6)}
+body.dark .wz-nav .wz-next{background:linear-gradient(135deg,#C6A76B,#a8874a);color:#0B1F3A}
+body.dark .wz-nav .wz-back{background:transparent;color:var(--gold,#C6A76B);border-color:var(--gold,#C6A76B)}
+.wz-nav button:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+.wz-msg{flex-basis:100%;margin:0;color:#B42318;font-weight:700}
+.wz-msg:empty{display:none}
+/* who / when — on steps 2 and 3 */
+.wz-who{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border-radius:12px;background:var(--cream,#FBF6EC);border:1px solid var(--gold-line,#D8C9A6);font-weight:650;color:var(--text)}
+.wz-who b{color:var(--navy,#0B1F3A)}
+body.dark .wz-who{background:transparent}
+body.dark .wz-who b{color:var(--gold,#C6A76B)}
+.wz-who button{margin-left:auto;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--gold-line,#D8C9A6);background:var(--card,#fff);color:var(--navy,#0B1F3A);font-weight:750;cursor:pointer}
+body.dark .wz-who button{background:transparent;color:var(--gold,#C6A76B)}
+/* step 3: the whole costing, like the quotation */
+#wzReview .rv-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#wzReview .rv-table th{background:var(--navy,#0B1F3A);color:#fff;text-align:left;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:10px 12px}
+#wzReview .rv-table td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+#wzReview .rv-table .num{text-align:right;white-space:nowrap}
+#wzReview .rv-table td small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+#wzReview .rv-table tr.rv-sub td{background:var(--cream,#FBF6EC);font-size:13.5px;padding-top:6px;padding-bottom:6px}
+body.dark #wzReview .rv-table tr.rv-sub td{background:rgba(198,167,107,.08)}
+#wzReview .rv-table tfoot td{font-weight:800;font-size:17px;border-bottom:0;background:var(--cream,#FBF6EC)}
+body.dark #wzReview .rv-table tfoot td{background:rgba(198,167,107,.12)}
+#wzReview .rv-empty{padding:18px;text-align:center;color:var(--muted)}
+#wzReview .rv-acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+#wzReview .rv-acts button{min-height:46px;padding:0 16px;border-radius:12px;font-weight:750;cursor:pointer;border:1px solid var(--gold-line,#D8C9A6);background:var(--card,#fff);color:var(--navy,#0B1F3A)}
+body.dark #wzReview .rv-acts button{background:transparent;color:var(--gold,#C6A76B)}
+#dashboard.wz-on #totTitle .step-no{display:none}
+.ss-z3{display:none}
+.wz-nav .wz-s{display:none}
+.wz-mode{display:flex;justify-content:flex-end;margin:-8px 0 10px}
+.wz-mode button{min-height:36px;padding:0 12px;border-radius:10px;border:1px dashed var(--gold-line,#D8C9A6);background:transparent;color:var(--muted);font-weight:700;font-size:13.5px;cursor:pointer}
+.wz-mode button:hover{color:var(--navy,#0B1F3A);border-style:solid}
+body.dark .wz-mode button:hover{color:var(--gold,#C6A76B)}
+#dashboard:not(.wz-on) .wz-nav,#dashboard:not(.wz-on) .wz-who,#dashboard:not(.wz-on) #wzReview{display:none!important}
+@media (max-width:720px){
+  .ss-y3{display:none}.ss-z3{display:inline}
+  .wz-nav .wz-l{display:none}.wz-nav .wz-s{display:inline}
+  .wz-who{gap:4px 10px;padding:8px 10px;font-size:14px}
+  .wz-who button{min-height:38px;padding:0 10px;font-size:13.5px}
+  .wz-nav button{flex:1 1 0;padding:0 12px;font-size:15.5px}
+  .wz-nav .wz-next{margin-left:0}
+  #wzReview .rv-table thead{display:none}
+  #wzReview .rv-table,#wzReview .rv-table tbody,#wzReview .rv-table tfoot{display:block}
+  #wzReview .rv-table tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 4px;border-bottom:1px solid var(--line)}
+  #wzReview .rv-table td{border:0;padding:0}
+  #wzReview .rv-table td.rv-d{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--muted)}
+  #wzReview .rv-table td.rv-q{grid-column:1;font-size:13px;color:var(--muted)}
+  #wzReview .rv-table td.rv-t{grid-column:2;grid-row:2/4;align-self:center}
+  #wzReview .rv-table tr.rv-sub{padding:6px 4px 6px 14px}
+  #wzReview .rv-table tfoot tr{padding:12px 8px;border-radius:10px}
+  #wzReview .rv-table tfoot td:first-child{grid-column:1}
 }
-/* phones / tablets: "Preview" button in the bottom bar → the list opens over the page */
-#ebPreview{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--gold-line,#D8C9A6);background:var(--cream,#FBF6EC);color:var(--navy,#0B1F3A);font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
-#ebPreview .pv-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--navy,#0B1F3A);color:#fff;font-size:12.5px}
-body.dark #ebPreview{background:transparent;color:var(--gold,#C6A76B);border-color:var(--gold,#C6A76B)}
-.sp-sheet{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(11,31,58,.45)}
-.sp-sheet[hidden]{display:none}
-.sp-sheet .sp-panel{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;background:var(--card,#fff);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:spUp .22s ease-out}
-.sp-sheet .sp-head{border-radius:18px 18px 0 0}
-.sp-close{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
-.sp-close:focus-visible,#ebPreview:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
-@keyframes spUp{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
-@media (prefers-reduced-motion:reduce){.sp-sheet .sp-panel{animation:none}}
-body.sp-open{overflow:hidden}
-body.sp-open #chatbotFab,body.sp-open .scroll-top,body.sp-open #scrollTopBtn{visibility:hidden}
-/* phones / tablets: the Total in the bottom bar opens the list */
-.eb-info.sp-tap{cursor:pointer;border-radius:12px;padding:4px 8px;margin:-4px -8px;border:1px solid var(--gold-line,#D8C9A6);background:var(--cream,#FBF6EC)}
-.eb-info.sp-tap:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
-body.dark .eb-info.sp-tap{background:transparent}
-.eb-info .sp-chip{display:block;font-size:13px;font-weight:800;color:var(--navy,#0B1F3A);margin-top:2px;white-space:nowrap}
-body.dark .eb-info .sp-chip{color:var(--gold,#C6A76B)}
-#ebPreview{display:none!important}
-@media (min-width:1200px){.eb-info.sp-tap{cursor:default;border-color:transparent;background:transparent}.eb-info .sp-chip{display:none}}
 </style>
 <script>
 /* =====================================================================
-   COSTING PREVIEW — the items and the total are always in sight
-     • big screens: a second column on the right that stays in view
-     • phones / tablets: "📋 Preview" in the bottom bar opens the list
-       over the page; closing it brings you back to where you were
+   COSTING IN 3 STEPS — one step on the screen at a time
+     Step 1  Client details                → Next
+     Step 2  Add items (the list is right under the form)  ← Back · Next →
+     Step 3  Review: the whole costing in one table, Total, margin,
+             advance, Save, Print / PDF                     ← Back
+   Anything that needs a box of another step (a message "please type the
+   client name", the Help chat, Edit…) opens that step by itself.
    ===================================================================== */
 try{(function(){
   'use strict';
   function $(id){return document.getElementById(id);}
-  var page=$('dashboard'),det=$('detailsCard'),stm=$('sheetStatement'),tot=$('sheetTotals'),body=$('stmtBody');
-  var wrap=body&&body.closest('.stmt-wrap');
-  if(!page||!det||!stm||!tot||!wrap)return;
-  var home=document.createComment('stmt-wrap home');wrap.parentNode.insertBefore(home,wrap);
-  /* the two columns */
-  var grid=document.createElement('div');grid.className='sheet-grid';
-  var main=document.createElement('div');main.className='sg-main';
-  var side=document.createElement('aside');side.className='sp-side';side.setAttribute('aria-labelledby','spTitle');
-  det.parentNode.insertBefore(grid,det);grid.appendChild(main);grid.appendChild(side);
-  [det,stm,tot].forEach(function(n){main.appendChild(n);});
-  function headHtml(id,close){
-    return '<div class="sp-head"><h2 id="'+id+'">📋 Costing Preview</h2><div class="sp-sum"><span class="sp-n" data-sp-n></span><span class="sp-t" data-sp-t></span>'
-      +(close?'<button type="button" class="sp-close" id="spClose">✕ Close</button>':'')+'</div></div>';
-  }
-  side.innerHTML=headHtml('spTitle',false)+'<p class="sp-note">Press an item to see its details, Edit or Delete.</p><div class="sp-list" id="spSideList"></div>'
-    +'<div class="sp-foot"><span>Total</span><b data-sp-t></b></div>';
-  /* the pop-up list for phones */
-  var sheet=document.createElement('div');sheet.className='sp-sheet no-print';sheet.id='spSheet';sheet.hidden=true;
-  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','spSheetTitle');
-  sheet.innerHTML='<div class="sp-panel">'+headHtml('spSheetTitle',true)+'<p class="sp-note" style="padding-top:10px">Press an item to see its details, Edit or Delete.</p><div class="sp-list" id="spSheetList"></div>'
-    +'<div class="sp-foot"><span>Total</span><b data-sp-t></b></div></div>';
-  document.body.appendChild(sheet);
-  /* the button in the bottom bar */
-  var acts=document.querySelector('#easyBar .eb-actions'),pv=null;
-  if(acts){pv=document.createElement('button');pv.type='button';pv.id='ebPreview';pv.setAttribute('aria-haspopup','dialog');
-    pv.innerHTML='📋 <span class="pv-t">Preview</span> <span class="pv-n" id="ebPreviewN">0</span>';acts.insertBefore(pv,acts.firstChild);}
-  var wide=matchMedia('(min-width:1200px)');
+  var page=$('dashboard'),steps=$('sheetSteps'),det=$('detailsCard'),stm=$('sheetStatement'),tot=$('sheetTotals'),body=$('stmtBody');
+  if(!page||!steps||!det||!stm||!tot||!body)return;
+  var cur=1;
+  try{var k=+sessionStorage.getItem('hxWzStep');if(k>=1&&k<=3)cur=k;}catch(e){}
+  var on=true;try{on=localStorage.getItem('hxWzOff')!=='1';}catch(e){}
+  page.classList.toggle('wz-on',on);
+  /* "Show all on one page" / "Show in 3 steps" */
+  var mode=document.createElement('div');mode.className='wz-mode no-print';
+  mode.innerHTML='<button type="button" id="wzMode"></button>';
+  steps.parentNode.insertBefore(mode,steps.nextSibling);
+  function modeText(){$('wzMode').textContent=on?'📄 Show all on one page':'🪜 Show in 3 steps';}
+  modeText();
+  $('wzMode').addEventListener('click',function(){
+    on=!on;try{localStorage.setItem('hxWzOff',on?'0':'1');}catch(e){}
+    page.classList.toggle('wz-on',on);modeText();
+    if(on){window.hxWizardStep=cur;apply();}else{window.hxWizardStep=0;[].forEach.call(steps.children,function(x){x.classList.remove('is-here');});addEventListener('scroll',function(){},{once:true});window.dispatchEvent(new Event('scroll'));}
+  });
   function list(){return typeof services!=='undefined'&&Array.isArray(services)?services:[];}
-  function count(){return list().filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}
-  function sums(){
-    var n=count(),t=(($('total')||{}).textContent||'0')+' '+((($('currency')||{}).value)||'');
-    [].forEach.call(document.querySelectorAll('[data-sp-n]'),function(e){e.textContent=n+(n===1?' item':' items');});
-    [].forEach.call(document.querySelectorAll('[data-sp-t]'),function(e){e.textContent=t;});
-    var b=$('ebPreviewN');if(b)b.textContent=n;
-    var b2=$('ebListN');if(b2)b2.textContent=n;
-    if(info&&!wide.matches)info.setAttribute('aria-label','Total '+t+'. See the list of '+n+(n===1?' item':' items'));
-    if(pv)pv.setAttribute('aria-label','Preview: '+n+(n===1?' item':' items')+', total '+t);
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dm(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[3])+' '+MON[+m[2]-1]:'';}
+  function dmy(v){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v||''));return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'';}
+  function cur$(){return (($('currency')||{}).value)||'THB';}
+  function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+
+  /* step labels: 1 Client · 2 Items · 3 Review & Save */
+  var lab=steps.querySelectorAll('.ss-t b');
+  if(lab[2]&&/^Save$/.test(lab[2].textContent.trim()))lab[2].innerHTML='<span class="ss-y3">Review &amp; Save</span><span class="ss-z3">Review</span>';
+
+  /* who / when line on steps 2 and 3 */
+  function whoBox(id){var d=document.createElement('div');d.className='wz-who';d.id=id;return d;}
+  var who2=whoBox('wzWho2');stm.insertBefore(who2,stm.querySelector('.card-title').nextSibling);
+  /* step 3: the review */
+  var rv=document.createElement('section');rv.className='card sheet-card';rv.id='wzReview';rv.setAttribute('aria-labelledby','wzReviewTitle');
+  rv.innerHTML='<h2 class="card-title" id="wzReviewTitle"><span class="step-no" aria-hidden="true">3</span> Review your costing</h2>'
+    +'<div class="wz-who" id="wzWho3"></div><div id="wzReviewBody"></div>'
+    +'<div class="rv-acts"><button type="button" id="wzPdf">🖨️ Print / PDF</button><button type="button" id="wzEditItems">✏️ Change items</button></div>';
+  tot.parentNode.insertBefore(rv,tot);
+  /* Back / Next buttons */
+  function nav(prev,next,where,id){
+    var n=document.createElement('div');n.className='wz-nav';n.id=id;
+    n.innerHTML=(prev?'<button type="button" class="wz-back" data-wz-go="'+prev[0]+'" aria-label="'+prev[1]+'">← <span class="wz-l">'+prev[1]+'</span><span class="wz-s">Back</span></button>':'')
+      +(next?'<button type="button" class="wz-next" data-wz-go="'+next[0]+'" aria-label="'+next[1]+'"><span class="wz-l">'+next[1]+'</span><span class="wz-s">Next</span> →</button>':'')+'<p class="wz-msg" role="alert"></p>';
+    where.appendChild(n);return n;
   }
-  /* where the list is: right column (big screens), the pop-up (open on a phone), or its old place in "Add Items" */
-  var spacer=null;
-  function put(where){
-    if(where==='side'){if(wrap.parentNode!==$('spSideList'))$('spSideList').appendChild(wrap);return;}
-    if(where==='sheet'){
-      if(wrap.parentNode===$('spSheetList'))return;
-      /* keep the page from jumping: the same space stays where the list was */
-      if(wrap.parentNode&&wrap.parentNode!==$('spSideList')){spacer=document.createElement('div');spacer.className='sp-spacer';spacer.style.height=wrap.offsetHeight+'px';wrap.parentNode.insertBefore(spacer,wrap);}
-      $('spSheetList').appendChild(wrap);return;}
-    if(wrap.previousSibling!==home){
-      home.parentNode.insertBefore(wrap,home.nextSibling);
-      if(spacer){spacer.remove();spacer=null;}
-    }
-    if(spacer){spacer.remove();spacer=null;}
+  nav(null,[2,'Next: Add Items'],det,'wzNav1');
+  nav([1,'Back: Client'],[3,'Next: Review & Save'],stm,'wzNav2');
+  nav([2,'Back: Items'],null,tot,'wzNav3');
+
+  function whoText(){
+    var nm=(($('personName')||{}).value||'').trim(),dt=($('travelDate')||{}).value,nt=parseInt((($('sheetNights')||{}).value)||'0',10)||0;
+    var a=parseInt((($('dashAdults')||{}).value)||'0',10)||0,c=parseInt((($('dashChildren')||{}).value)||'0',10)||0;
+    return '<span>👤 <b>'+esc(nm||'No client name')+'</b></span>'+(dt?'<span>📅 '+esc(dmy(dt))+(nt?' · '+nt+(nt===1?' night':' nights'):'')+'</span>':'')
+      +'<span>👥 '+a+(a===1?' adult':' adults')+(c?', '+c+(c===1?' child':' children'):'')+'</span>'
+      +'<button type="button" data-wz-go="1">✏️ Change</button>';
   }
-  var lastFocus=null,anchor=null;
-  function openSheet(){
-    if(wide.matches)return;
-    lastFocus=document.activeElement;
-    /* remember what is on screen, so closing the list brings you back to exactly the same place */
-    anchor=null;var y0=(parseInt(document.documentElement.style.scrollPaddingTop,10)||100)+4;
-    for(var yy=y0;yy<innerHeight-100&&!anchor;yy+=40){
-      var a=document.elementFromPoint(Math.round(innerWidth/2),yy);
-      if(a&&a!==document.body&&a!==document.documentElement&&!a.closest('.stmt-wrap,#easyBar,.topbar,#sheetSteps,.sp-spacer')&&!a.contains(wrap))anchor={el:a,top:a.getBoundingClientRect().top};
-    }
-    put('sheet');sums();sheet.hidden=false;document.body.classList.add('sp-open');
-    setTimeout(function(){var c=$('spClose');if(c)c.focus();},30);
+  /* step 3 table: read from the list on step 2 (the same numbers) */
+  function review(){
+    var rows=[],T=0;
+    list().forEach(function(s,i){
+      var linked=!!(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));
+      var tr=body.querySelector('tr[data-i="'+i+'"]');
+      var name=tr?(tr.querySelector('.c-det b')||{}).textContent:String(s.name||'').split(' • ')[0];
+      var note=tr&&tr.querySelector('.c-det small')?tr.querySelector('.c-det small').textContent:'';
+      var qty=tr?((tr.querySelector('.c-qty')||{}).textContent||''):'';
+      var t=typeof window.lineTotal==='function'?lineTotal(s):(+s.price||0);T+=+t||0;
+      var d=s.type==='Hotel'?(s.checkIn?dm(s.checkIn)+(s.checkOut?' → '+dm(s.checkOut):''):''):dm(s.date);
+      rows.push('<tr'+(linked?' class="rv-sub"':'')+'><td class="rv-d">'+esc(linked?'':d||'—')+'</td><td class="rv-i">'+(linked?'↳ ':'')+'<b>'+esc(name)+'</b>'+(note&&!linked?'<small>'+esc(note)+'</small>':'')+'</td>'
+        +'<td class="rv-q">'+esc(qty)+'</td><td class="num rv-t"><b>'+money(t)+'</b></td></tr>');
+    });
+    var total=(($('total')||{}).textContent)||money(T);
+    $('wzReviewBody').innerHTML=rows.length
+      ?'<table class="rv-table"><caption class="visually-hidden">All items in this costing</caption><thead><tr><th scope="col">Date</th><th scope="col">Item</th><th scope="col">Qty</th><th scope="col" class="num">Total</th></tr></thead><tbody>'+rows.join('')+'</tbody>'
+        +'<tfoot><tr><td colspan="3">Total</td><td class="num">'+esc(total)+' '+esc(cur$())+'</td></tr></tfoot></table>'
+      :'<p class="rv-empty">No items yet. Press “Back: Items” to add them.</p>';
   }
-  function closeSheet(back){
-    if(sheet.hidden)return;
-    sheet.hidden=true;document.body.classList.remove('sp-open');layout();
-    if(anchor&&anchor.el.isConnected){var d=anchor.el.getBoundingClientRect().top-anchor.top;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'});}
-    anchor=null;
-    if(back!==false&&lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true});}catch(e){}
+  function marks(){
+    var li=steps.children;
+    [].forEach.call(li,function(x,k){x.classList.toggle('is-here',k===cur-1);if(k===cur-1)x.setAttribute('aria-current','step');else x.removeAttribute('aria-current');});
   }
-  window.hxPreview={open:openSheet,close:closeSheet};
-  function layout(){if(wide.matches){closeSheet(false);put('side');}else if(sheet.hidden)put('home');}
-  if(pv)pv.addEventListener('click',openSheet);
-  var info=document.querySelector('#easyBar .eb-info');
-  if(info){
-    var chip=document.createElement('span');chip.className='sp-chip';chip.innerHTML='📋 See list (<span id="ebListN">0</span>) ▲';info.appendChild(chip);
-    info.classList.add('sp-tap');
-    function tapMode(){var on=!wide.matches;if(on){info.setAttribute('role','button');info.tabIndex=0;}else{info.removeAttribute('role');info.removeAttribute('tabindex');}}
-    tapMode();if(wide.addEventListener)wide.addEventListener('change',tapMode);
-    info.addEventListener('click',function(){if(!wide.matches)openSheet();});
-    info.addEventListener('keydown',function(e){if(!wide.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet();}});
+  function need(to){
+    /* steps 2 and 3 need the client name and the travel date */
+    if(to<2)return '';
+    var nm=(($('personName')||{}).value||'').trim(),dt=($('travelDate')||{}).value;
+    if(!nm)return ['personName','Please type the client name first.'];
+    if(!dt)return ['travelDate','Please choose the travel date first.'];
+    return '';
   }
-  sheet.addEventListener('click',function(e){
-    if(e.target===sheet||e.target.closest('#spClose')){closeSheet();return;}
-    /* Edit / Delete are handled by the page: run them with the list back in its place on the page */
-    var ed=e.target.closest('[data-st-edit]'),dl=e.target.closest('[data-st-del]');
-    /* (a button cannot be "clicked" again inside its own click: the page gets the click a moment later) */
-    if(ed){e.preventDefault();e.stopPropagation();closeSheet(false);setTimeout(function(){ed.click();var f=$('entryForm');if(f)f.scrollIntoView({block:'start',behavior:'smooth'});},0);return;}
-    if(dl){e.preventDefault();e.stopPropagation();setTimeout(function(){put('home');dl.click();if(!sheet.hidden)put('sheet');sums();},0);return;}
+  var busy=false;
+  function show(k,opt){
+    opt=opt||{};
+    if(!on)return true;
+    if(k===cur&&!opt.force){marks();return true;}
+    if(!opt.free){var n=need(k);if(n){
+      cur=1;apply();var m=$('wzNav1')&&$('wzNav1').querySelector('.wz-msg');if(m)m.textContent=n[1];
+      var f=$(n[0]);if(f){busy=true;try{f.focus();}finally{busy=false;}}return false;}}
+    cur=k;apply();
+    if(!opt.stay){var top=steps.getBoundingClientRect().top+scrollY-((parseInt(getComputedStyle(document.documentElement).getPropertyValue('--ssTop'),10))||70);
+      scrollTo({top:Math.max(0,page.getBoundingClientRect().top+scrollY-80),behavior:'auto'});}
+    return true;
+  }
+  function apply(){
+    page.classList.remove('wz-1','wz-2','wz-3');page.classList.add('wz-'+cur);
+    try{sessionStorage.setItem('hxWzStep',String(cur));}catch(e){}
+    [].forEach.call(page.querySelectorAll('.wz-msg'),function(m){m.textContent='';});
+    if(cur>1){who2.innerHTML=whoText();$('wzWho3').innerHTML=whoText();}
+    if(cur===3)review();
+    marks();
+    window.hxWizardStep=on?cur:0;
+  }
+  window.hxWizard={go:function(k){return show(k);},step:function(){return cur;}};
+
+  /* buttons */
+  page.addEventListener('click',function(e){
+    var g=e.target.closest('[data-wz-go]');if(g){e.preventDefault();show(+g.dataset.wzGo);return;}
   });
-  document.addEventListener('keydown',function(e){
-    if(sheet.hidden)return;
-    if(e.key==='Escape'){e.preventDefault();closeSheet();return;}
-    if(e.key==='Tab'){var f=[].filter.call(sheet.querySelectorAll('button,input,select,[tabindex]'),function(x){return x.offsetParent&&!x.disabled;});
-      if(!f.length)return;var a=f[0],z=f[f.length-1];
-      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
-  });
-  if(wide.addEventListener)wide.addEventListener('change',layout);else if(wide.addListener)wide.addListener(layout);
-  new MutationObserver(sums).observe(body,{childList:true});
-  var tEl=$('total');if(tEl)new MutationObserver(sums).observe(tEl,{childList:true,characterData:true,subtree:true});
-  var cEl=$('currency');if(cEl)cEl.addEventListener('change',sums);
-  /* another page from the menu: close the pop-up */
-  if(typeof window.showPage==='function'){var sp=window.showPage;window.showPage=function(){closeSheet(false);return sp.apply(this,arguments);};}
-  /* "See it in the list": on a phone open the preview, on a big screen show it in the right column */
-  document.addEventListener('click',function(e){
-    var b=e.target.closest&&e.target.closest('#efDone button');if(!b)return;
-    if(!wide.matches){e.stopImmediatePropagation();openSheet();
-      setTimeout(function(){var r=document.querySelector('#spSheetList tr.is-new')||[].slice.call(document.querySelectorAll('#spSheetList tr[data-i]')).pop();
-        var j=window.hxLastAdded!=null?window.hxLastAdded:-1;var r2=j>=0&&document.querySelector('#spSheetList tr[data-i="'+j+'"]');r=r2||r;
-        if(r){r.scrollIntoView({block:'center'});r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');}},80);}
+  $('wzPdf').addEventListener('click',function(){if(typeof goToPage==='function')goToPage('pdf');});
+  $('wzEditItems').addEventListener('click',function(){show(2);});
+  /* the 1 · 2 · 3 at the top: go to that step (instead of scrolling) */
+  steps.addEventListener('click',function(e){
+    var li=e.target.closest('li');if(!li||!on)return;e.stopImmediatePropagation();
+    show([].indexOf.call(steps.children,li)+1);
   },true);
-  layout();sums();
-})();}catch(err){console.error('Costing preview failed to start:',err);}
+
+  /* a box of another step gets focus / is scrolled to (a message, the Help chat, Edit, Save checks …): open that step */
+  function stepOf(el){
+    if(!el||!el.closest||!page.contains(el))return 0;
+    if(el.closest('#detailsCard'))return 1;
+    if(el.closest('#sheetStatement'))return 2;
+    if(el.closest('#sheetTotals,#wzReview'))return 3;
+    return 0;
+  }
+  function follow(el){if(busy||!on)return;var k=stepOf(el);if(k&&k!==cur){busy=true;try{show(k,{free:true,stay:true});}finally{busy=false;}}}
+  var oFocus=HTMLElement.prototype.focus;
+  HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oFocus.apply(this,arguments);};
+  var oSiv=Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oSiv.apply(this,arguments);};
+  /* "Edit" on an item → step 2 (the form) */
+  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-st-edit]'))follow(stm);},true);
+
+  /* keep the review and the who-line up to date */
+  new MutationObserver(function(){if(cur===3)review();}).observe(body,{childList:true});
+  var tEl=$('total');if(tEl)new MutationObserver(function(){if(cur===3)review();}).observe(tEl,{childList:true,characterData:true,subtree:true});
+  ['personName','travelDate','sheetNights','dashAdults','dashChildren'].forEach(function(id){var x=$(id);if(x){x.addEventListener('input',function(){var m=$('wzNav1')&&$('wzNav1').querySelector('.wz-msg');if(m)m.textContent='';});x.addEventListener('change',function(){if(cur>1)apply();});}});
+
+  /* a new costing starts at step 1; an opened saved costing / draft at step 2 */
+  function wrap(name,step){
+    var f=window[name];if(typeof f!=='function')return;
+    window[name]=function(){var r=f.apply(this,arguments);setTimeout(function(){show(typeof step==='function'?step():step,{free:true,force:true});},30);return r;};
+  }
+  wrap('newCostingFromHome',1);
+  wrap('loadCosting',function(){return list().length?2:1;});
+  /* the drafts list: "Continue" / "Open draft" */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#sheetSaved button');if(!b||!/continue|open draft|open/i.test(b.textContent||''))return;
+    setTimeout(function(){if(list().length)show(2,{free:true,force:true});},120);
+  });
+  apply();
+  /* after a refresh the costing on screen comes back a moment later: stay on the step you were on,
+     or step 1 when there is nothing (no client name, no items) */
+  setTimeout(function(){
+    var has=(($('personName')||{}).value||'').trim()||list().length;
+    if(!has&&cur>1){cur=1;}
+    apply();
+  },1200);
+})();}catch(err){console.error('Costing steps failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
