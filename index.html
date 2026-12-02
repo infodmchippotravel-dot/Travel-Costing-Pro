@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-02-1';   /* change with every new version */
+window.SITE_BUILD='2026-12-02-2';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10909,7 +10909,7 @@ try{(function(){
           +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
         +'</tr>');
     });
-    body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
+    body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one with the “Add Items” form.</td></tr>';
     el('stmtCount').textContent=plural(n,'item','items');
   }
   function flashRow(i){
@@ -11047,7 +11047,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (1)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (2)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16061,7 +16061,7 @@ try{(function(){
   body.addEventListener('click',function(e){
     var tr=e.target.closest('tr[data-i]');if(!tr)return;
     if(e.target.closest('.st-more')){toggle(tr);return;}
-    if(!small()||e.target.closest('button,input,select,textarea,a,label'))return;
+    if((!small()&&!tr.closest('.sp-list'))||e.target.closest('button,input,select,textarea,a,label'))return;
     toggle(tr);
   });
 
@@ -16075,7 +16075,8 @@ try{(function(){
       var d=line.type==='Hotel'?dm(line.checkIn):dm(line.date),nm=String(line.name||'').split(' • ')[0];
       note.innerHTML='';
       var t=document.createElement('span');t.textContent='✅ '+(updated?'Updated: ':'Added: ')+nm+(d?' · '+d:'');
-      var b=document.createElement('button');b.type='button';b.textContent='See it in the list ↓';
+      try{window.hxLastAdded=list().indexOf(line);}catch(er){}
+      var b=document.createElement('button');b.type='button';b.textContent=matchMedia('(min-width:1200px)').matches?'See it in the preview →':'See it in the list';
       b.addEventListener('click',function(){
         var j=list().indexOf(last),r=j>=0&&body.querySelector('tr[data-i="'+j+'"]');
         if(!r)return;
@@ -16090,6 +16091,208 @@ try{(function(){
     new MutationObserver(function(){if(!list().length)note.hidden=true;}).observe(body,{childList:true});
   }
 })();}catch(err){console.error('Costing page helpers failed to start:',err);}
+</script>
+<style id="sheetPreviewCss">
+/* ===== Costing Preview: the list of items + total, always in sight ===== */
+.sp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--navy,#0B1F3A);color:#fff;border-radius:14px 14px 0 0}
+.sp-head h2{margin:0;font-size:17px;font-weight:800;color:#fff;display:flex;align-items:center;gap:8px}
+.sp-sum{display:flex;align-items:baseline;gap:8px;font-weight:700}
+.sp-sum .sp-n{font-size:13px;opacity:.85}
+.sp-sum .sp-t{font-size:18px;color:var(--gold,#C6A76B)}
+.sp-list{overflow:auto;padding:10px;flex:1 1 auto;min-height:0;overscroll-behavior:contain}
+.sp-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-top:1px solid var(--line);font-weight:700;color:var(--muted)}
+.sp-foot b{font-size:18px;color:var(--navy)}
+body.dark .sp-foot b{color:var(--gold)}
+.sp-empty{padding:26px 14px;text-align:center;color:var(--muted)}
+.sp-note{font-size:13px;color:var(--muted);padding:0 16px 10px;margin:0}
+/* the list inside the preview: short lines (name, date, price; press for details / Edit / Delete) */
+.sp-list .stmt-wrap{border:0;background:transparent;border-radius:0;overflow:visible}
+.sp-list .stmt-table thead{display:none}
+.sp-list .stmt-table,.sp-list .stmt-table tbody{display:block}
+.sp-list .stmt-table tr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:2px 8px;padding:10px;border:1px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--card);cursor:pointer}
+.sp-list .stmt-table tbody tr:nth-child(even) td{background:transparent}
+.sp-list .stmt-table td{border:0;padding:0;display:block}
+.sp-list .stmt-table .c-no{grid-row:1/3;width:auto;align-self:start;font-size:15px;padding-top:2px}
+.sp-list .stmt-table .c-det{grid-column:2}
+.sp-list .stmt-table .c-amt{grid-column:3;grid-row:1;align-self:start;display:flex;align-items:center;gap:6px}
+.sp-list .stmt-table .c-cat,.sp-list .stmt-table .c-date,.sp-list .stmt-table .c-qty,.sp-list .stmt-table .c-rate{grid-column:2/4;text-align:left!important;font-size:13.5px;color:var(--muted)}
+.sp-list .stmt-table td.is-na{display:none}
+.sp-list .stmt-table .c-cat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px}
+.sp-list .stmt-table .c-date::before,.sp-list .stmt-table .c-qty::before,.sp-list .stmt-table .c-rate::before{content:attr(data-label) ": ";font-weight:600;color:var(--text)}
+.sp-list .stmt-table .c-act{grid-column:1/-1;display:flex;gap:8px;margin-top:8px;width:auto}
+.sp-list .stmt-table .c-act button{flex:1 1 0;margin:0;height:44px;min-height:44px!important}
+.sp-list .stmt-table tr.is-empty{display:block;cursor:default}
+.sp-list .stmt-table tr.is-linked{background:var(--cream)}
+.sp-list #stmtBody tr[data-i]:not(.is-open) .c-cat,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-date,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-qty,
+.sp-list #stmtBody tr[data-i]:not(.is-open) .c-rate,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-act,.sp-list #stmtBody tr[data-i]:not(.is-open) .c-det small{display:none!important}
+.sp-list #stmtBody .c-mdate{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:2px}
+.sp-list #stmtBody tr.is-open .c-mdate{display:none}
+.sp-list #stmtBody .st-more{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:36px!important;padding:0!important;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:15px;cursor:pointer}
+body.dark .sp-list #stmtBody .st-more{color:var(--gold)}
+.sp-list #stmtBody tr.is-open{border-color:var(--gold-line,#D8C9A6)}
+.sp-list #stmtBody tr.is-open .st-more{transform:rotate(180deg)}
+.sp-list .stmt-table .c-det b{white-space:normal}
+
+/* laptops / big screens: two columns — left: client + add items + save; right: the preview, always in sight */
+.sheet-grid{display:block}
+.sp-side{display:none}
+@media (min-width:1200px){
+  .sheet-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,33%,430px);gap:18px;align-items:start}
+  .sheet-grid>.sg-main{min-width:0}
+  .sheet-grid>.sg-main>.card{margin-left:0;margin-right:0}
+  .sp-side{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + var(--ssH,70px) + 12px);
+    max-height:calc(100vh - var(--ssTop,74px) - var(--ssH,70px) - 110px);background:var(--card);border:1px solid var(--gold-line,#D8C9A6);border-radius:16px;box-shadow:0 10px 28px rgba(11,31,58,.10);margin-top:0}
+  #ebPreview{display:none!important}
+}
+/* phones / tablets: "Preview" button in the bottom bar → the list opens over the page */
+#ebPreview{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--gold-line,#D8C9A6);background:var(--cream,#FBF6EC);color:var(--navy,#0B1F3A);font-weight:800;font-size:15px;cursor:pointer;white-space:nowrap}
+#ebPreview .pv-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--navy,#0B1F3A);color:#fff;font-size:12.5px}
+body.dark #ebPreview{background:transparent;color:var(--gold,#C6A76B);border-color:var(--gold,#C6A76B)}
+.sp-sheet{position:fixed;inset:0;z-index:2000;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(11,31,58,.45)}
+.sp-sheet[hidden]{display:none}
+.sp-sheet .sp-panel{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;background:var(--card,#fff);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.25);animation:spUp .22s ease-out}
+.sp-sheet .sp-head{border-radius:18px 18px 0 0}
+.sp-close{min-height:44px;min-width:44px;padding:0 14px;border-radius:12px;border:1px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+.sp-close:focus-visible,#ebPreview:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+@keyframes spUp{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sp-sheet .sp-panel{animation:none}}
+body.sp-open{overflow:hidden}
+body.sp-open #chatbotFab,body.sp-open .scroll-top,body.sp-open #scrollTopBtn{visibility:hidden}
+/* phones / tablets: the Total in the bottom bar opens the list */
+.eb-info.sp-tap{cursor:pointer;border-radius:12px;padding:4px 8px;margin:-4px -8px;border:1px solid var(--gold-line,#D8C9A6);background:var(--cream,#FBF6EC)}
+.eb-info.sp-tap:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+body.dark .eb-info.sp-tap{background:transparent}
+.eb-info .sp-chip{display:block;font-size:13px;font-weight:800;color:var(--navy,#0B1F3A);margin-top:2px;white-space:nowrap}
+body.dark .eb-info .sp-chip{color:var(--gold,#C6A76B)}
+#ebPreview{display:none!important}
+@media (min-width:1200px){.eb-info.sp-tap{cursor:default;border-color:transparent;background:transparent}.eb-info .sp-chip{display:none}}
+</style>
+<script>
+/* =====================================================================
+   COSTING PREVIEW — the items and the total are always in sight
+     • big screens: a second column on the right that stays in view
+     • phones / tablets: "📋 Preview" in the bottom bar opens the list
+       over the page; closing it brings you back to where you were
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var page=$('dashboard'),det=$('detailsCard'),stm=$('sheetStatement'),tot=$('sheetTotals'),body=$('stmtBody');
+  var wrap=body&&body.closest('.stmt-wrap');
+  if(!page||!det||!stm||!tot||!wrap)return;
+  var home=document.createComment('stmt-wrap home');wrap.parentNode.insertBefore(home,wrap);
+  /* the two columns */
+  var grid=document.createElement('div');grid.className='sheet-grid';
+  var main=document.createElement('div');main.className='sg-main';
+  var side=document.createElement('aside');side.className='sp-side';side.setAttribute('aria-labelledby','spTitle');
+  det.parentNode.insertBefore(grid,det);grid.appendChild(main);grid.appendChild(side);
+  [det,stm,tot].forEach(function(n){main.appendChild(n);});
+  function headHtml(id,close){
+    return '<div class="sp-head"><h2 id="'+id+'">📋 Costing Preview</h2><div class="sp-sum"><span class="sp-n" data-sp-n></span><span class="sp-t" data-sp-t></span>'
+      +(close?'<button type="button" class="sp-close" id="spClose">✕ Close</button>':'')+'</div></div>';
+  }
+  side.innerHTML=headHtml('spTitle',false)+'<p class="sp-note">Press an item to see its details, Edit or Delete.</p><div class="sp-list" id="spSideList"></div>'
+    +'<div class="sp-foot"><span>Total</span><b data-sp-t></b></div>';
+  /* the pop-up list for phones */
+  var sheet=document.createElement('div');sheet.className='sp-sheet no-print';sheet.id='spSheet';sheet.hidden=true;
+  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true');sheet.setAttribute('aria-labelledby','spSheetTitle');
+  sheet.innerHTML='<div class="sp-panel">'+headHtml('spSheetTitle',true)+'<p class="sp-note" style="padding-top:10px">Press an item to see its details, Edit or Delete.</p><div class="sp-list" id="spSheetList"></div>'
+    +'<div class="sp-foot"><span>Total</span><b data-sp-t></b></div></div>';
+  document.body.appendChild(sheet);
+  /* the button in the bottom bar */
+  var acts=document.querySelector('#easyBar .eb-actions'),pv=null;
+  if(acts){pv=document.createElement('button');pv.type='button';pv.id='ebPreview';pv.setAttribute('aria-haspopup','dialog');
+    pv.innerHTML='📋 <span class="pv-t">Preview</span> <span class="pv-n" id="ebPreviewN">0</span>';acts.insertBefore(pv,acts.firstChild);}
+  var wide=matchMedia('(min-width:1200px)');
+  function list(){return typeof services!=='undefined'&&Array.isArray(services)?services:[];}
+  function count(){return list().filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}
+  function sums(){
+    var n=count(),t=(($('total')||{}).textContent||'0')+' '+((($('currency')||{}).value)||'');
+    [].forEach.call(document.querySelectorAll('[data-sp-n]'),function(e){e.textContent=n+(n===1?' item':' items');});
+    [].forEach.call(document.querySelectorAll('[data-sp-t]'),function(e){e.textContent=t;});
+    var b=$('ebPreviewN');if(b)b.textContent=n;
+    var b2=$('ebListN');if(b2)b2.textContent=n;
+    if(info&&!wide.matches)info.setAttribute('aria-label','Total '+t+'. See the list of '+n+(n===1?' item':' items'));
+    if(pv)pv.setAttribute('aria-label','Preview: '+n+(n===1?' item':' items')+', total '+t);
+  }
+  /* where the list is: right column (big screens), the pop-up (open on a phone), or its old place in "Add Items" */
+  var spacer=null;
+  function put(where){
+    if(where==='side'){if(wrap.parentNode!==$('spSideList'))$('spSideList').appendChild(wrap);return;}
+    if(where==='sheet'){
+      if(wrap.parentNode===$('spSheetList'))return;
+      /* keep the page from jumping: the same space stays where the list was */
+      if(wrap.parentNode&&wrap.parentNode!==$('spSideList')){spacer=document.createElement('div');spacer.className='sp-spacer';spacer.style.height=wrap.offsetHeight+'px';wrap.parentNode.insertBefore(spacer,wrap);}
+      $('spSheetList').appendChild(wrap);return;}
+    if(wrap.previousSibling!==home){
+      home.parentNode.insertBefore(wrap,home.nextSibling);
+      if(spacer){spacer.remove();spacer=null;}
+    }
+    if(spacer){spacer.remove();spacer=null;}
+  }
+  var lastFocus=null,anchor=null;
+  function openSheet(){
+    if(wide.matches)return;
+    lastFocus=document.activeElement;
+    /* remember what is on screen, so closing the list brings you back to exactly the same place */
+    anchor=null;var y0=(parseInt(document.documentElement.style.scrollPaddingTop,10)||100)+4;
+    for(var yy=y0;yy<innerHeight-100&&!anchor;yy+=40){
+      var a=document.elementFromPoint(Math.round(innerWidth/2),yy);
+      if(a&&a!==document.body&&a!==document.documentElement&&!a.closest('.stmt-wrap,#easyBar,.topbar,#sheetSteps,.sp-spacer')&&!a.contains(wrap))anchor={el:a,top:a.getBoundingClientRect().top};
+    }
+    put('sheet');sums();sheet.hidden=false;document.body.classList.add('sp-open');
+    setTimeout(function(){var c=$('spClose');if(c)c.focus();},30);
+  }
+  function closeSheet(back){
+    if(sheet.hidden)return;
+    sheet.hidden=true;document.body.classList.remove('sp-open');layout();
+    if(anchor&&anchor.el.isConnected){var d=anchor.el.getBoundingClientRect().top-anchor.top;if(Math.abs(d)>1)scrollBy({top:d,behavior:'instant'});}
+    anchor=null;
+    if(back!==false&&lastFocus&&lastFocus.focus)try{lastFocus.focus({preventScroll:true});}catch(e){}
+  }
+  window.hxPreview={open:openSheet,close:closeSheet};
+  function layout(){if(wide.matches){closeSheet(false);put('side');}else if(sheet.hidden)put('home');}
+  if(pv)pv.addEventListener('click',openSheet);
+  var info=document.querySelector('#easyBar .eb-info');
+  if(info){
+    var chip=document.createElement('span');chip.className='sp-chip';chip.innerHTML='📋 See list (<span id="ebListN">0</span>) ▲';info.appendChild(chip);
+    info.classList.add('sp-tap');
+    function tapMode(){var on=!wide.matches;if(on){info.setAttribute('role','button');info.tabIndex=0;}else{info.removeAttribute('role');info.removeAttribute('tabindex');}}
+    tapMode();if(wide.addEventListener)wide.addEventListener('change',tapMode);
+    info.addEventListener('click',function(){if(!wide.matches)openSheet();});
+    info.addEventListener('keydown',function(e){if(!wide.matches&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openSheet();}});
+  }
+  sheet.addEventListener('click',function(e){
+    if(e.target===sheet||e.target.closest('#spClose')){closeSheet();return;}
+    /* Edit / Delete are handled by the page: run them with the list back in its place on the page */
+    var ed=e.target.closest('[data-st-edit]'),dl=e.target.closest('[data-st-del]');
+    /* (a button cannot be "clicked" again inside its own click: the page gets the click a moment later) */
+    if(ed){e.preventDefault();e.stopPropagation();closeSheet(false);setTimeout(function(){ed.click();var f=$('entryForm');if(f)f.scrollIntoView({block:'start',behavior:'smooth'});},0);return;}
+    if(dl){e.preventDefault();e.stopPropagation();setTimeout(function(){put('home');dl.click();if(!sheet.hidden)put('sheet');sums();},0);return;}
+  });
+  document.addEventListener('keydown',function(e){
+    if(sheet.hidden)return;
+    if(e.key==='Escape'){e.preventDefault();closeSheet();return;}
+    if(e.key==='Tab'){var f=[].filter.call(sheet.querySelectorAll('button,input,select,[tabindex]'),function(x){return x.offsetParent&&!x.disabled;});
+      if(!f.length)return;var a=f[0],z=f[f.length-1];
+      if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus();}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus();}}
+  });
+  if(wide.addEventListener)wide.addEventListener('change',layout);else if(wide.addListener)wide.addListener(layout);
+  new MutationObserver(sums).observe(body,{childList:true});
+  var tEl=$('total');if(tEl)new MutationObserver(sums).observe(tEl,{childList:true,characterData:true,subtree:true});
+  var cEl=$('currency');if(cEl)cEl.addEventListener('change',sums);
+  /* another page from the menu: close the pop-up */
+  if(typeof window.showPage==='function'){var sp=window.showPage;window.showPage=function(){closeSheet(false);return sp.apply(this,arguments);};}
+  /* "See it in the list": on a phone open the preview, on a big screen show it in the right column */
+  document.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#efDone button');if(!b)return;
+    if(!wide.matches){e.stopImmediatePropagation();openSheet();
+      setTimeout(function(){var r=document.querySelector('#spSheetList tr.is-new')||[].slice.call(document.querySelectorAll('#spSheetList tr[data-i]')).pop();
+        var j=window.hxLastAdded!=null?window.hxLastAdded:-1;var r2=j>=0&&document.querySelector('#spSheetList tr[data-i="'+j+'"]');r=r2||r;
+        if(r){r.scrollIntoView({block:'center'});r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');}},80);}
+  },true);
+  layout();sums();
+})();}catch(err){console.error('Costing preview failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
