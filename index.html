@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-02-5';   /* change with every new version */
+window.SITE_BUILD='2026-12-03-1';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -2494,6 +2494,12 @@ body.dark .ef-amt output{color:var(--gold)!important}
 
 /* ---------- Ticket with a transfer ---------- */
 .ef-tkbar{margin-top:-2px}
+#efRouteGroup[hidden],#efTicketGroup[hidden],#efEnPlaceF[hidden]{display:none!important}
+.ef-tkbar{flex-wrap:wrap;gap:8px 14px}
+.ef-enplace{flex:1 1 auto;width:260px;max-width:100%;min-width:0;align-self:flex-start;height:auto!important;min-height:0!important}
+.ef-tkbar.ef-svcbar .ef-enplace{flex-grow:1}
+#efTkBar{align-items:flex-start;align-content:flex-start}
+@media (max-width:900px){#efEnPlaceF{width:100%;flex:0 0 auto}}
 .ef-tkpick{flex:1 1 200px}
 @media (max-width:720px){.ef-tkpick{grid-column:1/-1}}
 
@@ -6659,7 +6665,7 @@ try{(function(){
           escapeHtml([s.roomCategory,s.mealPlan].filter(Boolean).join(' · ')),escapeHtml(who.join(' · '))]);
         return;
       }
-      var note=s.route==='direct'?kind+' · Direct':s.route==='enroute'?kind+' · Enroute':(s.groupId&&s.withTicket===false?kind+' · Ticket not included':kind);
+      var note=s.route==='direct'?kind+' · Direct':s.route==='enroute'?kind+' · Enroute'+(s.withTicket?'':s.enPlace?' (no ticket): '+escapeHtml(s.enPlace):' (no ticket)'):(s.groupId&&s.withTicket===false?kind+' · Ticket not included':kind);
       html+=pdfRow(n,name,[withDate(note+(descTxt?' · '+descTxt:''),s),s.perPerson?partyText(s):escapeHtml(s.detail||'')]);
     });
     return html;
@@ -9989,10 +9995,15 @@ try{(function(){
    +'<input type="hidden" id="efSvcType" value="sic">'
    +'</div>'
    +'<div class="ef-svcbar ef-tkbar" id="efTkBar" hidden>'
+   +'<div class="svb-group" id="efRouteGroup" role="radiogroup" aria-labelledby="svbRtLbl" hidden><span class="svb-lbl" id="svbRtLbl">Route</span>'
+   +'<button type="button" class="svb-btn" role="radio" data-route="direct">🚐 Direct</button>'
+   +'<button type="button" class="svb-btn" role="radio" data-route="enroute">🛣️ Enroute</button></div>'
+   +'<input type="hidden" id="efRoute" value="direct">'
    +'<div class="svb-group" id="efTicketGroup" role="radiogroup" aria-labelledby="svbTkLbl"><span class="svb-lbl" id="svbTkLbl">Ticket</span>'
    +'<button type="button" class="svb-btn" role="radio" data-tkopt="without">Without Ticket</button>'
    +'<button type="button" class="svb-btn" role="radio" data-tkopt="with">🎫 With Ticket</button></div>'
    +'<input type="hidden" id="efTicket" value="without">'
+   +'<div class="ef-f ef-enplace" id="efEnPlaceF" hidden><label for="efEnPlace">Place on the way <span class="opt-tag">optional</span></label><input type="text" id="efEnPlace" autocomplete="off" placeholder="e.g. Big Buddha viewpoint"></div>'
    +'</div>'
    +'<div class="ef-svcbar ef-mlbar" id="efMealBar" hidden>'
    +'<div class="svb-group" role="radiogroup" aria-labelledby="svbMlLbl"><span class="svb-lbl" id="svbMlLbl">Transfer</span>'
@@ -10324,13 +10335,13 @@ try{(function(){
       ['efHA1R','efHAR','efHA3R','efHCBR','efHCNR'].forEach(function(id){el(id).value='';});
       el('efQty').value=1;el('efRA').value='';el('efRC').value='';
       el('efDate').value=(el('travelDate')&&el('travelDate').value)||'';
-      el('efSvcType').value='sic';el('efTicket').value='without';el('efMealOpt').value='without';
+      el('efSvcType').value='sic';el('efTicket').value='without';el('efMealOpt').value='without';el('efRoute').value='direct';el('efEnPlace').value='';
       el('efMtPick').value='';el('efMtName').value='';el('efMtPrice').value='';vehSet('efV_',null);vehSet('efMV_',null);
       el('efTkName').value='';el('efTkA').value='';el('efTkC').value='';el('efTkPick').value='';clearTicketRows();
     }
     var e=eff(cat);
     el('efHelp').textContent=({
-      transfer:'Pick the transfer and write how many Car, SUV or Van you need. Route: “Direct” goes straight to the hotel or airport (no ticket). “Enroute” stops on the way to see a place (e.g. Tiger Park): press it and choose the ticket (more tickets: “＋ Add another ticket”). Then press “Add to Costing”.',
+      transfer:'Pick the transfer and write how many Car, SUV or Van you need. Route: “Direct” goes straight to the hotel or airport. “Enroute” stops on the way to see a place: with a ticket (e.g. Tiger Park — choose the ticket) or without a ticket (type the place if you like). Then press “Add to Costing”.',
       sic:'Pick the SIC transfer from the list. Check adults and children. Then press “Add to Costing”.',
       'private':'Pick the private transfer from the list. Check adults and children. Then press “Add to Costing”.',
       ticket:'Pick the entry ticket from the list. Check adults and children. Then press “Add to Costing”.',
@@ -10349,12 +10360,13 @@ try{(function(){
     el('efMealBar').querySelectorAll('[data-mealopt]').forEach(function(b){var on=b.dataset.mealopt===el('efMealOpt').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     var tcap=!!e.svc||cat==='transfer'||cat==='ctransfer';
     el('efTkBar').hidden=!tcap;
-    /* a transfer is Direct (no ticket) or Enroute (a stop on the way, with its ticket); a tour has Without / With Ticket */
-    var isTr=cat==='transfer'||cat==='ctransfer';
-    el('svbTkLbl').textContent=isTr?'Route':'Ticket';
-    var bW=el('efTkBar').querySelector('[data-tkopt="without"]'),bE=el('efTkBar').querySelector('[data-tkopt="with"]');
-    if(bW)bW.textContent=isTr?'🚐 Direct':'Without Ticket';
-    if(bE)bE.textContent=isTr?'🛣️ Enroute + Ticket':'🎫 With Ticket';
+    /* a transfer is Direct (never a ticket) or Enroute (a stop on the way: with or without a ticket); a tour has only Without / With Ticket */
+    var isTr=cat==='transfer'||cat==='ctransfer',enr=isTr&&el('efRoute').value==='enroute';
+    if(isTr&&!enr)el('efTicket').value='without';
+    el('efRouteGroup').hidden=!isTr;
+    el('efTicketGroup').hidden=isTr&&!enr;
+    el('efEnPlaceF').hidden=!(enr&&el('efTicket').value!=='with');
+    el('efRouteGroup').querySelectorAll('[data-route]').forEach(function(b){var on=b.dataset.route===el('efRoute').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     if(cat==='transfer'||cat==='ctransfer')fillTicketPick();
     el('efSvcBar').querySelectorAll('[data-svc]').forEach(function(b){var on=b.dataset.svc===el('efSvcType').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     page.querySelectorAll('[data-tkopt]').forEach(function(b){var on=b.dataset.tkopt===el('efTicket').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
@@ -10513,12 +10525,16 @@ try{(function(){
     if(line.perPerson||line.type==='Ticket')line.price=lineTotal(line);
     if(info.svc||cat==='transfer'||cat==='ctransfer'){
       line.withTicket=el('efTicket').value==='with';
-      if(cat==='transfer'||cat==='ctransfer')line.route=line.withTicket?'enroute':'direct';
+      if(cat==='transfer'||cat==='ctransfer'){
+        line.route=el('efRoute').value==='enroute'?'enroute':'direct';
+        if(line.route==='direct')line.withTicket=false;
+        var ep=el('efEnPlace').value.trim();if(line.route==='enroute'&&!line.withTicket&&ep)line.enPlace=ep;
+      }
       if(line.withTicket){
         var qa=int(el('efA').value),qc=int(el('efC').value);
         var pickMode=cat==='transfer'||cat==='ctransfer',tkey=el('efTkPick').value,savedTk=pickMode&&tkey&&tkey!==CUSTOM;
         var ta=el('efTkA').value,tc=el('efTkC').value,tname=el('efTkName').value.trim();
-        if(pickMode&&!tkey){if(strict)return fail('efTkPick',(cat==='transfer'||cat==='ctransfer')?'Enroute: please choose the ticket of the place on the way (or press “Direct”).':'Please choose the ticket (or press “Without Ticket”).');line.withTicket=false;}
+        if(pickMode&&!tkey){if(strict)return fail('efTkPick',(cat==='transfer'||cat==='ctransfer')?'Enroute with ticket: please choose the ticket (or press “Without Ticket”).':'Please choose the ticket (or press “Without Ticket”).');line.withTicket=false;}
         else{
           if(savedTk){var tr=normalizeTicketRate(getTickets()[tkey]||{});ta=String(num(tr.adult));tc=String(num(tr.child));tname=tkey;}
           else{
@@ -10593,6 +10609,8 @@ try{(function(){
     d.closest('.tkx-row').remove();clearErr();updateAmount();
   });
   el('efTkBar').addEventListener('click',function(e){
+    var r=e.target.closest('[data-route]');
+    if(r){el('efRoute').value=r.dataset.route;if(r.dataset.route==='direct'){el('efTicket').value='without';el('efEnPlace').value='';}clearErr();onCat(false);return;}
     var b=e.target.closest('[data-tkopt]');if(!b)return;
     el('efTicket').value=b.dataset.tkopt;
     clearErr();onCat(false);
@@ -10756,6 +10774,7 @@ try{(function(){
       var tkAll=s.groupId?services.filter(function(x){return x.groupId===s.groupId&&x.linked&&x.type==='Ticket';}):[];
       var tkt=tkAll[0];
       el('efTicket').value=tkt?'with':'without';
+      el('efRoute').value=s.route==='enroute'||tkt?'enroute':'direct';el('efEnPlace').value=s.enPlace||'';
       onCat(false);
       if(tkt){
         var k=tkt.savedKey!=null?tkt.savedKey:(getTickets()[tkt.name]!=null?tkt.name:CUSTOM);
@@ -10903,7 +10922,7 @@ try{(function(){
       var note=s.vehicle&&s.detail?s.detail:(s.customKind?(s.description||''):(s.type==='Meal'?(s.withTransfer||s.mealOption==='with'?'With transfer'+(s.vehicle?' · '+s.vehicle:''):'Without transfer'):s.type==='Hotel'?[s.roomCategory,s.mealPlan,s.checkIn?shortDate(s.checkIn)+' → '+shortDate(s.checkOut)+' ('+plural(int(s.nights),'night','nights')+')':''].filter(Boolean).join(' · '):''));
       if(linked){var p=services.find(function(x){return x.groupId===s.groupId&&x!==s;});note=(s.type==='Ticket'?'Ticket for ':'Transfer for ')+(p?baseName(p.name):'the item above');}
       else if(s.route==='direct'||(s.type==='Transfer'&&s.groupId&&s.withTicket===false))note=(note?note+' · ':'')+'Direct';
-      else if(s.route==='enroute')note=(note?note+' · ':'')+'Enroute';
+      else if(s.route==='enroute')note=(note?note+' · ':'')+'Enroute'+(s.withTicket?'':s.enPlace?' (no ticket): '+s.enPlace:' (no ticket)');
       else if(s.groupId&&s.withTicket===false)note='Ticket not included';
       var cat=catOfLine(s);
       rows.push('<tr class="'+(linked?'is-linked':'')+'" data-i="'+i+'">'
@@ -11056,7 +11075,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 2 Dec 2026 (5)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (1)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');

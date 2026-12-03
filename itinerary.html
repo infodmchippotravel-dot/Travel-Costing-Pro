@@ -2341,7 +2341,7 @@ window.tvFromCosting = function (rec) {
     const name = String(s.name || '').split(' • ')[0].trim(); if (!name) return;
     // the tickets that belong to this item (an Enroute transfer: the place visited on the way)
     const tks = s.groupId ? services.filter(x => x && x !== s && x.type === 'Ticket' && x.linked && x.groupId === s.groupId).map(x => String(x.name || '').split(' • ')[0].trim()).filter(Boolean) : [];
-    lines.push({ name, type: s.type || '', sic: s.category === 'sic' || /\bsic\b|shared|join/i.test(s.name + ' ' + (s.detail || '')), date: s.date || '', meal: s.type === 'Meal', tk: tks.join(' + ') || (s._ticket && s._ticket.name ? s._ticket.name : ''), enr: s.route === 'enroute' || (/transfer/i.test(s.type || '') && tks.length > 0) });
+    lines.push({ name, type: s.type || '', sic: s.category === 'sic' || /\bsic\b|shared|join/i.test(s.name + ' ' + (s.detail || '')), date: s.date || '', meal: s.type === 'Meal', tk: tks.join(' + ') || (s._ticket && s._ticket.name ? s._ticket.name : ''), enr: s.route === 'enroute' || (/transfer/i.test(s.type || '') && tks.length > 0), enPlace: String(s.enPlace || '').trim() });
   });
   // ---- what each item is ----
   const kindOf = l => {
@@ -2512,6 +2512,11 @@ window.tvFromCosting = function (rec) {
         const hn = hotelOnDay(i);
         p = { t: 'Transfer to ' + hn, it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + hn + '.', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' };
       }
+      else if (k.k === 'move' && l.enr && !l.tk) {
+        // Enroute without a ticket: a stop on the way (the place, if the costing names it)
+        const c = k.city || '', pl = l.enPlace;
+        p = { t: 'Transfer to ' + (c || 'next hotel') + (pl ? ' · ' + pl : ' (enroute)'), it: ['• Breakfast at hotel. Check out Hotel.', '• Pick up from hotel lobby, transfer to ' + (c ? c + ' ' : 'the next ') + 'hotel.', pl ? '• On the way, stop at ' + pl + ' (no ticket).' : '• On the way, a short sightseeing stop.', '• Drop off at hotel. Overnight at hotel.'], m: 'B', tr: 'Private Transfer' };
+      }
       else if (k.k === 'move' && l.enr && l.tk) {
         // Enroute: the transfer stops on the way at the ticket's place (a tour-list day if there is one, else written out)
         const c = k.city || '';
@@ -2530,11 +2535,11 @@ window.tvFromCosting = function (rec) {
       }
       else if (k.k === 'move') p = (l === mv && ep) || presetBy(x => /^Transfer to /i.test(x.t) && !/·|\+/.test(x.t) && x.c === k.city, k.city) || GEN.move(k.city);
       else { const own = x => !/^(Transfer to|Arrival|Departure)\b/i.test(x.t) || new RegExp('^\\s*(transfer|arrival|departure)', 'i').test(l.name); p = bestPreset(l.name, city, own) || (l.tk ? bestPreset(l.tk, city, own) : null); }
-      if (p && l.enr && l.tk && (k.k === 'arr' || k.k === 'dep')) {
-        const it = (p.it || []).slice();
-        if (k.k === 'arr') { const at = it.findIndex(x => /drop off|overnight/i.test(String(x))); const stop = '• On the way to the hotel, visit ' + l.tk + ' (ticket included).'; if (at >= 0) it.splice(at, 0, stop); else it.push(stop); }
-        else it.push('• On the way to the airport, visit ' + l.tk + ' (ticket included).');
-        p = Object.assign({}, p, { t: presetTitle(p) + ' + ' + l.tk, it });
+      if (p && l.enr && (l.tk || l.enPlace) && (k.k === 'arr' || k.k === 'dep')) {
+        const it = (p.it || []).slice(), what = l.tk ? 'visit ' + l.tk + ' (ticket included).' : 'stop at ' + l.enPlace + ' (no ticket).';
+        if (k.k === 'arr') { const at = it.findIndex(x => /drop off|overnight/i.test(String(x))); const stop = '• On the way to the hotel, ' + what; if (at >= 0) it.splice(at, 0, stop); else it.push(stop); }
+        else it.push('• On the way to the airport, ' + what);
+        p = Object.assign({}, p, { t: presetTitle(p) + ' + ' + (l.tk || l.enPlace), it });
       }
       parts.push({ l, p });
     });
