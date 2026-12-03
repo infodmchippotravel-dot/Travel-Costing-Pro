@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-03-2';   /* change with every new version */
+window.SITE_BUILD='2026-12-03-3';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11075,7 +11075,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (2)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (3)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16212,6 +16212,76 @@ body.dp-open #chatbotFab,body.dp-open #easyBar,body.dp-open .sfx-top{visibility:
   .dp-addall{width:100%}
 }
 </style>
+<style id="compactSheetCss">
+/* ===== compact: less scrolling ===== */
+/* each day: a calendar tab on the left (THU · 10 · DEC), the day's items on the right */
+.dp-day{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 12px;align-items:start}
+.dp-day.is-out{display:block}
+.dp-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;background:var(--navy,#0B1F3A);color:#fff;padding:6px 0;line-height:1.1;text-transform:uppercase}
+.dp-badge span{font-size:10.5px;font-weight:800;letter-spacing:.08em;color:var(--gold,#C6A76B)}
+.dp-badge b{font-size:22px;font-weight:800;color:#fff;font-family:"Playfair Display",Georgia,serif}
+.dp-body{min-width:0}
+body.dark .dp-badge{border:1px solid var(--gold-line,#D8C9A6)}
+.dp-h .dp-dt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.dp-day:has(.dp-tag) .dp-badge{background:linear-gradient(160deg,#0B1F3A,#163a66)}
+@media (min-width:1100px){
+  .dp-days{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+  .dp-days>.dp-empty,.dp-days>.dp-day.is-out{grid-column:1/-1}
+}
+.dp-days{gap:8px}
+.dp-day{padding:8px 12px}
+.dp-h{gap:4px 10px}
+.dp-h h3{font-size:15.5px}
+.dp-add{min-height:38px;padding:0 12px;font-size:14px;border-width:1.5px}
+.dp-stay{margin:4px 0 0;padding:3px 8px;font-size:12.5px;display:inline-block}
+.dp-list{margin:2px 0 0}
+.dp-it{grid-template-columns:24px minmax(0,1fr) auto auto;gap:4px 8px;padding:6px 0}
+.dp-it .dp-ic{font-size:16px}
+.dp-it .dp-nm b{font-size:14.5px;line-height:1.3}
+.dp-it .dp-nm small{font-size:12.5px}
+.dp-btns button{min-height:36px;min-width:36px;padding:0 9px;font-size:13.5px}
+.dp-free{margin:2px 0 0;font-size:13px}
+#sheetTotals .tot-grid{gap:12px}
+#sheetTotals .tot-table th,#sheetTotals .tot-table td{padding:6px 12px;font-size:14.5px}
+#sheetTotals .pay-row{padding:5px 0;font-size:14.5px}
+#sheetTotals .pay-row input{height:40px!important;min-height:40px!important;width:130px!important}
+#sheetSaveHint{display:none}
+#sheetTotals .sheet-save{margin-top:10px}
+@media (max-width:720px){
+  .dp-h .dp-add{display:inline-flex!important;align-items:center;margin-left:auto;width:auto}
+  .dp-add .dp-bt{display:none}
+  .dp-day{grid-template-columns:46px minmax(0,1fr);gap:0 10px;padding:8px 10px}
+  .dp-badge b{font-size:19px}
+  .dp-it{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n n" "p b";gap:2px 8px}
+  .dp-it .dp-ic{display:none}
+  .dp-it .dp-nm{grid-area:n;align-self:center;padding:0}
+  .dp-it .dp-pr{grid-area:p;align-self:center;padding:0}
+  .dp-btns{grid-area:b;align-self:center;padding:0}
+  .dp-it .dp-nm small{display:none}
+  .dp-it .dp-nm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .dp-btns{gap:4px}
+  .dp-btns button{min-width:36px;padding:0 6px}
+  .dp-it .dp-pr{font-size:14px}
+  #sheetTotals .tot-grid{grid-template-columns:minmax(0,1fr)!important}
+}
+/* client details folded to one line once the name and date are in */
+.cd-sum{display:none;align-items:center;gap:4px 14px;flex-wrap:wrap;padding:2px 0}
+.cd-sum b{font-size:16px}
+.cd-sum span{color:var(--muted);font-weight:600}
+.cd-sum button,.cd-fold{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--gold-line,#D8C9A6);background:var(--card);color:var(--navy,#0B1F3A);font-weight:750;cursor:pointer}
+body.dark .cd-sum button,body.dark .cd-fold{background:transparent;color:var(--gold,#C6A76B)}
+.cd-sum button{margin-left:auto}
+#detailsCard.is-shut{padding-top:12px!important;padding-bottom:12px!important}
+#detailsCard.is-shut>*:not(.cd-sum){display:none!important}
+#detailsCard.is-shut>.cd-sum{display:flex}
+.cd-fold{margin-top:10px}
+/* saved costings: one closed bar until opened */
+#sheetSaved .sv-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1px solid var(--gold-line,#D8C9A6);background:var(--card);color:var(--text);font-size:16.5px;font-weight:800;cursor:pointer;text-align:left}
+#sheetSaved .sv-toggle .sv-arr{margin-left:auto;transition:transform .15s}
+#sheetSaved:not(.is-shut) .sv-toggle .sv-arr{transform:rotate(180deg)}
+#sheetSaved.is-shut>*:not(.sv-toggle){display:none!important}
+#sheetSaved .sv-toggle:focus-visible,.cd-sum button:focus-visible,.cd-fold:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+</style>
 <script>
 /* =====================================================================
    TRIP PLAN, DAY BY DAY
@@ -16278,16 +16348,15 @@ try{(function(){
       var t=typeof window.lineTotal==='function'?lineTotal(s):(+s.price||0);
       all.forEach(function(x){if(x!==s&&linked(x)&&x.groupId===s.groupId)t+=typeof window.lineTotal==='function'?lineTotal(x):(+x.price||0);});
       return '<li class="dp-it" data-dp-i="'+i+'"><span class="dp-ic" aria-hidden="true">'+icon(s)+'</span><span class="dp-nm"><b>'+esc(name)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+subs+'</span>'
-        +'<span class="dp-pr">'+money(t)+'</span><span class="dp-btns"><button type="button" data-st-edit="'+i+'" aria-label="Edit '+esc(name)+'">✏️ Edit</button><button type="button" class="dp-del" data-st-del="'+i+'" aria-label="Delete '+esc(name)+'">🗑️</button></span></li>';
+        +'<span class="dp-pr">'+money(t)+'</span><span class="dp-btns"><button type="button" data-st-edit="'+i+'" aria-label="Edit '+esc(name)+'">✏️<span class="dp-bt"> Edit</span></button><button type="button" class="dp-del" data-st-del="'+i+'" aria-label="Delete '+esc(name)+'">🗑️</button></span></li>';
     }
     var html=days.map(function(d,k){
       var its=byDay[d]||[],sl=stay(d),dd=day(d),tag=k===0?'Arrival':(k===days.length-1&&days.length>1?'Departure':'');
-      return '<section class="dp-day" aria-label="Day '+(k+1)+', '+dm(d)+'"><div class="dp-h"><h3>Day '+(k+1)+'</h3><span class="dp-dt">'+DOW[dd.getDay()]+', '+dm(d)+'</span>'+(tag?'<span class="dp-tag">'+tag+'</span>':'')
-        +'<button type="button" class="dp-add" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button></div>'
+      return '<section class="dp-day" aria-label="Day '+(k+1)+', '+dm(d)+'"><div class="dp-badge" aria-hidden="true"><span>'+DOW[dd.getDay()]+'</span><b>'+dd.getDate()+'</b><span>'+MON[dd.getMonth()]+'</span></div><div class="dp-body"><div class="dp-h"><h3>Day '+(k+1)+'</h3><span class="dp-dt">'+DOW[dd.getDay()]+', '+dm(d)+'</span>'+(tag?'<span class="dp-tag">'+tag+'</span>':'')
+        +'<button type="button" class="dp-add" data-dp-add="'+d+'" aria-label="Add to Day '+(k+1)+', '+dm(d)+'">＋ Add<span class="dp-bt"> to Day '+(k+1)+'</span></button></div>'
         +(sl.length?'<p class="dp-stay">🏨 Staying at <b>'+esc(sl.join(' + '))+'</b></p>':'')
-        +(its.length?'<ul class="dp-list">'+its.map(row).join('')+'</ul>':'<p class="dp-free">'+(k===0?'Nothing added yet.':'Free day — nothing booked.')+'</p>')
-        +'<button type="button" class="dp-add dp-add-b" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button>'
-        +'</section>';
+        +(its.length?'<ul class="dp-list">'+its.map(row).join('')+'</ul>':'<p class="dp-free">'+(k===0?'Nothing added yet.':'Free day')+'</p>')
+        +'</div></section>';
     }).join('');
     if(none.length)html+='<section class="dp-day is-out" aria-label="Items without a date in the trip"><div class="dp-h"><h3>Other items</h3><span class="dp-dt">no date in the trip</span></div><ul class="dp-list">'+none.map(row).join('')+'</ul></section>';
     if(!html)html='<div class="dp-empty">Add the <b>travel date</b> to see the days.</div>';
@@ -16374,6 +16443,73 @@ try{(function(){
   /* the "2 Add items" title */
   var tt=$('stmtTitle');if(tt){var cnt=$('stmtCount');tt.innerHTML='<span class="step-no" aria-hidden="true">2</span> Trip plan — day by day ';if(cnt)tt.appendChild(cnt);}
 })();}catch(err){console.error('Trip plan failed to start:',err);}
+</script>
+<script>
+/* =====================================================================
+   LESS SCROLLING ON THE COSTING PAGE
+     • Client Details fold into one line once the name and the travel
+       date are in (✏️ Edit opens them again; anything that needs a box
+       there opens them by itself)
+     • My Saved Costings: one closed bar until you open it (the menu
+       "My Costings" and messages that point there open it)
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var card=$('detailsCard'),saved=$('sheetSaved');if(!card)return;
+  try{if(localStorage.getItem('hxPlanOff')==='1')return;}catch(e){}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
+  function v(id){return ((($(id)||{}).value)||'').trim();}
+  function filled(){return !!(v('personName')&&v('travelDate'));}
+  /* ---- Client Details ---- */
+  var sum=document.createElement('div');sum.className='cd-sum';sum.setAttribute('role','group');sum.setAttribute('aria-label','Client details');
+  card.insertBefore(sum,card.firstChild);
+  var fold=document.createElement('button');fold.type='button';fold.className='cd-fold';fold.textContent='✓ Done';card.appendChild(fold);
+  function sumHtml(){
+    var d=v('travelDate'),m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d),n=parseInt(v('sheetNights'),10)||0,a=parseInt(v('dashAdults'),10)||0,c=parseInt(v('dashChildren'),10)||0;
+    return '<b>👤 '+esc(v('personName'))+'</b>'+(m?'<span>📅 '+(+m[3])+' '+MON[+m[2]-1]+' '+m[1]+(n?' · '+n+'N':'')+'</span>':'')
+      +'<span>👥 '+a+(a===1?' adult':' adults')+(c?', '+c+(c===1?' child':' children'):'')+'</span>'+(v('sheetDestination')?'<span>📍 '+esc(v('sheetDestination'))+'</span>':'')
+      +'<button type="button" class="cd-edit">✏️ Edit</button>';
+  }
+  function shut(){if(!filled())return;sum.innerHTML=sumHtml();card.classList.add('is-shut');}
+  function openCard(){card.classList.remove('is-shut');}
+  window.hxClientFold={shut:shut,open:openCard};
+  sum.addEventListener('click',function(e){if(e.target.closest('.cd-edit')){openCard();var f=$('personName');if(f)try{f.focus();}catch(er){}}});
+  fold.addEventListener('click',function(){if(filled()){shut();var b=sum.querySelector('.cd-edit');if(b)b.focus();}else{var f=$(v('personName')?'travelDate':'personName');if(f)f.focus();}});
+  ['personName','travelDate','sheetNights','dashAdults','dashChildren','sheetDestination'].forEach(function(id){var x=$(id);if(x)['input','change'].forEach(function(t){x.addEventListener(t,function(){if(card.classList.contains('is-shut'))sum.innerHTML=sumHtml();});});});
+  /* fold when an item is being added (the window is over the page), and for an opened costing */
+  var sheet=$('dpSheet');
+  if(sheet)new MutationObserver(function(){if(!sheet.hidden)shut();}).observe(sheet,{attributes:true,attributeFilter:['hidden']});
+  function after(name,fn){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);setTimeout(fn,40);return r;};}
+  after('loadCosting',shut);
+  after('newCostingFromHome',openCard);
+  setTimeout(function(){if(filled()&&typeof services!=='undefined'&&services.length)shut();},1300);
+
+  /* ---- My Saved Costings ---- */
+  var tg=null;
+  if(saved){
+    tg=document.createElement('button');tg.type='button';tg.className='sv-toggle';tg.setAttribute('aria-expanded','false');tg.setAttribute('aria-controls','sheetSaved');
+    saved.insertBefore(tg,saved.firstChild);
+    var h=saved.querySelector('.section-title');if(h)h.style.display='none';
+    function tgText(){var n=0;try{n=savedCostings.length;}catch(e){}tg.innerHTML='📁 My Saved Costings &amp; Drafts <span class="chip" style="font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--cream,#FBF6EC);border:1px solid var(--gold-line,#D8C9A6)">'+n+'</span><span class="sv-arr" aria-hidden="true">▾</span>';}
+    function setOpen(on){saved.classList.toggle('is-shut',!on);tg.setAttribute('aria-expanded',on?'true':'false');tgText();}
+    setOpen(false);
+    tg.addEventListener('click',function(){setOpen(saved.classList.contains('is-shut'));});
+    window.hxSavedFold={open:function(){setOpen(true);},close:function(){setOpen(false);}};
+    var list=$('savedCostings');if(list)new MutationObserver(tgText).observe(list,{childList:true});
+  }
+  /* anything that needs a box of the folded parts opens them */
+  function follow(el){
+    if(!el||!el.closest)return;
+    if(card.classList.contains('is-shut')&&(el===card||card.contains(el))&&!sum.contains(el))openCard();
+    if(saved&&saved.classList.contains('is-shut')&&(el===saved||saved.contains(el))&&el!==tg)window.hxSavedFold.open();
+  }
+  var oF=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oF.apply(this,arguments);};
+  var oS=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oS.apply(this,arguments);};
+  /* the menu "My Costings" (or a message that leads there) */
+  if(typeof window.goToPage==='function'){var g=window.goToPage;window.goToPage=function(pg){if(pg==='saved'&&window.hxSavedFold)hxSavedFold.open();return g.apply(this,arguments);};}
+})();}catch(err){console.error('Costing page folding failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
