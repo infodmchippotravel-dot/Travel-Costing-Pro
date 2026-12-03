@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-03-3';   /* change with every new version */
+window.SITE_BUILD='2026-12-03-4';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11075,7 +11075,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (3)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (4)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16282,6 +16282,88 @@ body.dark .cd-sum button,body.dark .cd-fold{background:transparent;color:var(--g
 #sheetSaved.is-shut>*:not(.sv-toggle){display:none!important}
 #sheetSaved .sv-toggle:focus-visible,.cd-sum button:focus-visible,.cd-fold:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
 </style>
+<style id="oneScreenCss">
+/* ===== ONE SCREEN: every day is one slim line; its items are small chips (press = Edit, ✕ = Delete) ===== */
+#dashboard.dp-on #sheetSteps,#dashboard.dp-on .wz-mode{display:none!important}
+#dashboard.dp-on .page-header{padding:10px 16px!important;min-height:0!important;margin-bottom:10px!important}
+#dashboard.dp-on .page-header .ph-icon,#dashboard.dp-on .page-header .ph-eyebrow,#dashboard.dp-on .page-header .ph-welcome{display:none!important}
+#dashboard.dp-on .page-header .ph-title{font-size:22px!important;margin:0!important}
+#dashboard.dp-on #detailsCard,#dashboard.dp-on #sheetStatement,#dashboard.dp-on #sheetTotals{margin-bottom:10px!important}
+#dashboard.dp-on #sheetStatement{padding:12px 14px!important}
+#dashboard.dp-on #stmtTitle{margin-bottom:8px!important;font-size:18px!important}
+.dp-days{gap:6px}
+.dp-day{grid-template-columns:44px minmax(0,1fr);gap:0 10px;padding:6px 10px;align-items:center}
+.dp-badge{padding:3px 0;border-radius:10px}
+.dp-badge span{font-size:9.5px}
+.dp-badge b{font-size:17px}
+.dp-body{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.dp-body>.dp-h{display:contents}
+.dp-h h3{font-size:12.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;order:0}
+.dp-h .dp-tag{order:1;font-size:11px;padding:1px 7px}
+.dp-stay{order:2;margin:0;padding:3px 9px;border-radius:999px;font-size:12.5px}
+.dp-list{order:3;display:contents}
+.dp-free{order:3;margin:0;font-size:13px}
+.dp-h .dp-add{order:9;margin-left:auto;min-height:36px;padding:0 12px;font-size:13.5px}
+.dp-it{display:inline-flex!important;align-items:center;gap:6px;padding:3px 4px 3px 10px!important;border:1px solid var(--gold-line,#D8C9A6)!important;border-radius:999px;background:var(--cream,#FBF6EC);cursor:pointer;max-width:100%;grid-template-columns:none!important;grid-template-areas:none!important}
+body.dark .dp-it{background:rgba(198,167,107,.10)}
+.dp-it:hover{border-color:var(--gold,#C6A76B)}
+.dp-it .dp-ic{display:inline!important;font-size:14px}
+.dp-it .dp-nm{min-width:0}
+.dp-it .dp-nm b{display:inline!important;font-size:13.5px;font-weight:700;-webkit-line-clamp:unset}
+.dp-it .dp-nm small,.dp-it .dp-sub{display:none!important}
+.dp-it .dp-pr{font-size:13px;font-weight:800}
+.dp-btns{gap:2px}
+.dp-btns button{min-height:30px!important;min-width:30px!important;height:30px;padding:0 6px!important;border-radius:999px;border:0!important;background:transparent!important;font-size:13px}
+.dp-btns .dp-bt{display:none!important}
+.dp-btns [data-st-edit]{display:none}
+.dp-it.is-new{animation:dpFlash 1.8s ease-out}
+.dp-it:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+@media (min-width:1100px){.dp-days{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:720px){
+  .dp-day{grid-template-columns:40px minmax(0,1fr);padding:6px 8px}
+  .dp-it{padding:3px 2px 3px 9px!important}
+  .dp-it .dp-nm b{font-size:13px}
+  .dp-h .dp-add{min-height:34px;padding:0 10px}
+}
+/* the Total & Save card: one bar ("Price details") until opened; Save is always in the bottom bar */
+/* tighter + order fixes */
+.dp-it,.dp-free{order:3}
+.dp-day{padding:4px 10px}
+.dp-badge{padding:2px 0}
+.dp-badge b{font-size:16px}
+#dashboard.dp-on .page-header{padding:8px 14px!important;margin-bottom:8px!important}
+#dashboard.dp-on #detailsCard.is-shut{padding-top:8px!important;padding-bottom:8px!important;margin-bottom:8px!important}
+#dashboard.dp-on #sheetStatement{padding:10px 12px!important;margin-bottom:8px!important}
+#dashboard.dp-on #stmtTitle{margin-bottom:6px!important}
+@media (max-width:720px){
+  /* phones: the date as a small line on top of the day, the items full width under it */
+  .dp-day{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px}
+  .dp-day>.dp-body{display:contents}
+  .dp-day>.dp-body::before{content:"";flex-basis:100%;height:0;order:2}
+  .dp-h .dp-add{order:1!important}
+  .dp-stay{order:3!important}
+  #dashboard.dp-on .page-header .dash-head-text{display:none!important}
+  #dashboard.dp-on .page-header .sheet-head-actions{margin:0!important;width:100%!important}
+  #dashboard.dp-on .page-header .sheet-head-actions button{flex:1 1 0}
+  .dp-badge{display:inline-flex!important;flex-direction:row!important;gap:5px;padding:2px 8px!important;border-radius:999px;margin:0;align-items:center}
+  .dp-badge b{font-size:13px!important;font-family:inherit!important}
+  .dp-badge span{font-size:11px!important}
+  .dp-body{display:flex}
+  #dashboard.dp-on .page-header{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 12px!important}
+  #dashboard.dp-on .page-header .ph-title{font-size:19px!important}
+  #dashboard.dp-on .page-header .sheet-head-actions{display:flex!important;gap:6px;margin:0 0 0 auto!important;width:auto!important}
+  #dashboard.dp-on .page-header .sheet-head-actions button{min-height:38px!important;height:38px!important;padding:0 10px!important;font-size:13.5px!important;width:auto!important}
+  #dpAddAny{min-height:42px!important;font-size:15px!important}
+}
+#sheetTotals .tt-toggle{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:0 4px;border:0;background:transparent;color:var(--text);font-size:16px;font-weight:800;cursor:pointer;text-align:left}
+#sheetTotals .tt-toggle .tt-t{margin-left:auto;color:var(--navy,#0B1F3A);font-variant-numeric:tabular-nums}
+body.dark #sheetTotals .tt-toggle .tt-t{color:var(--gold,#C6A76B)}
+#sheetTotals .tt-toggle .tt-arr{transition:transform .15s}
+#sheetTotals:not(.is-shut) .tt-toggle .tt-arr{transform:rotate(180deg)}
+#sheetTotals.is-shut{padding-top:4px!important;padding-bottom:4px!important}
+#sheetTotals.is-shut>*:not(.tt-toggle){display:none!important}
+#sheetTotals .tt-toggle:focus-visible{outline:3px solid var(--gold,#C6A76B);outline-offset:2px}
+</style>
 <script>
 /* =====================================================================
    TRIP PLAN, DAY BY DAY
@@ -16382,6 +16464,7 @@ try{(function(){
     $('dpTitle').textContent=ed?'✏️ Change this item':(pickDay?'＋ Add to Day '+(k+1)+' · '+dm(pickDay):'＋ Add an item');
   }
   function open(d){
+    if(window.hxInline){if(d)pickDay=d;var f=$('entryForm');if(f)f.scrollIntoView({block:'start',behavior:'smooth'});return;}
     if(!sheet.hidden){if(d!==undefined){pickDay=d;setDay();title();}return;}
     if(d!==undefined)pickDay=d;back=document.activeElement;
     sheet.hidden=false;document.body.classList.add('dp-open');title();setDay();setTimeout(setDay,60);
@@ -16435,7 +16518,7 @@ try{(function(){
   };
   /* anything that needs a box of the add form (a message, the Help chat, "Add Custom Transfer" …) opens the window */
   var busy=false;
-  function follow(el){if(busy||!sheet.hidden||!el||!el.closest||!sheet.contains(el))return;busy=true;try{open();}finally{busy=false;}}
+  function follow(el){if(window.hxInline||busy||!sheet.hidden||!el||!el.closest||!sheet.contains(el))return;busy=true;try{open();}finally{busy=false;}}
   var oF=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oF.apply(this,arguments);};
   var oS=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oS.apply(this,arguments);};
   /* another page from the menu: close the window */
@@ -16507,9 +16590,119 @@ try{(function(){
   }
   var oF=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{follow(this);}catch(e){}return oF.apply(this,arguments);};
   var oS=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{follow(this);}catch(e){}return oS.apply(this,arguments);};
+  /* the item chips: pressing the chip edits it (✕ deletes) */
+  var days=$('dpDays');
+  if(days){
+    days.addEventListener('click',function(e){var it=e.target.closest('.dp-it');if(!it||e.target.closest('button'))return;var b=it.querySelector('[data-st-edit]');if(b)b.click();});
+    days.addEventListener('keydown',function(e){var it=e.target.closest&&e.target.closest('.dp-it');if(!it||e.target!==it||(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();var b=it.querySelector('[data-st-edit]');if(b)b.click();});
+    var mark=function(){[].forEach.call(days.querySelectorAll('.dp-it'),function(it){if(it.tabIndex!==0){it.tabIndex=0;it.setAttribute('role','button');var n=(it.querySelector('.dp-nm b')||{}).textContent||'item';it.setAttribute('aria-label','Edit '+n+', '+((it.querySelector('.dp-pr')||{}).textContent||''));}});};
+    new MutationObserver(mark).observe(days,{childList:true,subtree:true});mark();
+  }
+  /* Total & Save: "Price details" bar (margin, advance, per person) */
+  var tot=$('sheetTotals'),tt=null;
+  if(tot){
+    tt=document.createElement('button');tt.type='button';tt.className='tt-toggle';tt.setAttribute('aria-expanded','false');
+    tot.insertBefore(tt,tot.firstChild);
+    var ttText=function(){var t=(($('total')||{}).textContent||'0')+' '+(v('currency')||'');tt.innerHTML='💰 Price details <span class="tt-t">Total '+esc(t)+'</span><span class="tt-arr" aria-hidden="true">▾</span>';};
+    var ttSet=function(on){tot.classList.toggle('is-shut',!on);tt.setAttribute('aria-expanded',on?'true':'false');ttText();};
+    ttSet(false);
+    tt.addEventListener('click',function(){ttSet(tot.classList.contains('is-shut'));});
+    var te=$('total');if(te)new MutationObserver(ttText).observe(te,{childList:true,characterData:true,subtree:true});
+    window.hxPriceFold={open:function(){ttSet(true);}};
+  }
+  var oF2=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{if(tot&&tot.classList.contains('is-shut')&&tot.contains(this)&&this!==tt)hxPriceFold.open();}catch(e){}return oF2.apply(this,arguments);};
+  var oS2=Element.prototype.scrollIntoView;Element.prototype.scrollIntoView=function(){try{if(tot&&tot.classList.contains('is-shut')&&(this===tot||tot.contains(this))&&this!==tt)hxPriceFold.open();}catch(e){}return oS2.apply(this,arguments);};
   /* the menu "My Costings" (or a message that leads there) */
   if(typeof window.goToPage==='function'){var g=window.goToPage;window.goToPage=function(pg){if(pg==='saved'&&window.hxSavedFold)hxSavedFold.open();return g.apply(this,arguments);};}
 })();}catch(err){console.error('Costing page folding failed to start:',err);}
+</script>
+<style id="listRightCss">
+/* ===== big screens: left = add the items (the form is on the page), right = the list of items (as it was under the form) ===== */
+.lr-side{display:none}
+@media (min-width:1200px){
+  #dashboard.dp-on.lr-on .lr-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,44%,600px);gap:16px;align-items:start}
+  #dashboard.dp-on.lr-on .lr-main{min-width:0}
+  #dashboard.dp-on.lr-on .lr-side{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + 10px);max-height:calc(100vh - var(--ssTop,74px) - 100px);
+    background:var(--card);border:1px solid var(--gold-line,#D8C9A6);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(11,31,58,.10)}
+  #dashboard.dp-on.lr-on #dpPlan{display:none!important}
+  #dashboard.dp-on.lr-on #entryForm{margin:0}
+  /* the list: No · Item · Date · Total · Edit / Delete (Type, Qty and Price are in the item's line) */
+  .lr-side .stmt-wrap{border:0;border-radius:0;overflow:visible}
+  .lr-side .stmt-table th:nth-child(3),.lr-side .stmt-table th:nth-child(5),.lr-side .stmt-table th:nth-child(6),
+  .lr-side .stmt-table td.c-cat,.lr-side .stmt-table td.c-qty,.lr-side .stmt-table td.c-rate{display:none}
+  .lr-side .stmt-table td,.lr-side .stmt-table th{padding:7px 8px}
+  .lr-side .stmt-table .c-no{width:30px}
+  .lr-side .stmt-table .st-date{width:132px;min-height:38px;height:38px;font-size:13.5px}
+  .lr-side .stmt-table .c-act button{min-height:36px!important;height:36px;padding:0 10px!important;margin-left:4px}
+  .lr-side .stmt-table .c-mdate,.lr-side .stmt-table .st-more{display:none!important}
+}
+@media (min-width:1200px){
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="name"]{grid-column:span 6!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="phone"]{grid-column:span 6!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="pax"]{grid-column:span 5!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="date"]{grid-column:span 4!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="nights"]{grid-column:span 3!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="dest"]{grid-column:span 7!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="cur"]{grid-column:span 5!important}
+}
+.lr-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy,#0B1F3A);color:#fff}
+.lr-head h2{margin:0;font-size:16px;color:#fff;flex:1 1 auto}
+.lr-head .lr-n{font-size:13px;font-weight:800;color:var(--gold,#C6A76B)}
+.lr-body{overflow:auto;flex:1 1 auto;overscroll-behavior:contain}
+.lr-foot{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--line);font-weight:800}
+.lr-foot b{color:var(--navy,#0B1F3A);font-variant-numeric:tabular-nums}
+body.dark .lr-foot b{color:var(--gold,#C6A76B)}
+</style>
+<script>
+/* =====================================================================
+   BIG SCREENS: FORM ON THE LEFT, THE LIST OF ITEMS ON THE RIGHT
+     The add form sits on the page (no window); the list of items that
+     used to be under the form stays in sight on the right. Phones keep
+     the day plan with its "+ Add" window.
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var page=$('dashboard'),det=$('detailsCard'),stm=$('sheetStatement'),tot=$('sheetTotals'),saved=$('sheetSaved'),form=$('entryForm'),body=$('stmtBody');
+  var wrap=body&&body.closest('.stmt-wrap'),plan=$('dpPlan'),fHost=$('dpFormHost');
+  if(!page||!det||!stm||!tot||!form||!wrap||!plan||!fHost)return;
+  try{if(localStorage.getItem('hxPlanOff')==='1')return;}catch(e){}
+  var wHome=document.createComment('list home');wrap.parentNode.insertBefore(wHome,wrap);
+  var grid=document.createElement('div');grid.className='lr-grid';
+  var main=document.createElement('div');main.className='lr-main';
+  var side=document.createElement('aside');side.className='lr-side no-print';side.setAttribute('aria-labelledby','lrTitle');
+  side.innerHTML='<div class="lr-head"><h2 id="lrTitle">📋 Items</h2><span class="lr-n" id="lrN"></span></div><div class="lr-body" id="lrBody"></div><div class="lr-foot"><span>Total</span><b id="lrTot"></b></div>';
+  det.parentNode.insertBefore(grid,det);grid.appendChild(main);grid.appendChild(side);
+  [det,stm,tot].forEach(function(n){main.appendChild(n);});
+  if(saved&&saved.parentNode===page)main.appendChild(saved);
+  var big=matchMedia('(min-width:1200px)');
+  function sums(){
+    var n=0;try{n=services.filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}catch(e){}
+    $('lrN').textContent=n+(n===1?' item':' items');
+    $('lrTot').textContent=((($('total')||{}).textContent)||'0')+' '+(((($('currency')||{}).value))||'');
+  }
+  function layout(){
+    var on=big.matches;
+    page.classList.toggle('lr-on',on);window.hxInline=on;
+    var tt=$('stmtTitle'),cnt=$('stmtCount');if(tt){tt.innerHTML='<span class="step-no" aria-hidden="true">2</span> '+(on?'Add Items ':'Trip plan — day by day ');if(cnt)tt.appendChild(cnt);}
+    if(on){
+      try{if(window.hxDayPlan)hxDayPlan.close();}catch(e){}
+      if(form.parentNode!==stm)stm.insertBefore(form,plan);
+      if(wrap.parentNode!==$('lrBody'))$('lrBody').appendChild(wrap);
+    }else{
+      if(form.parentNode!==fHost)fHost.appendChild(form);
+      if(wrap.previousSibling!==wHome)wHome.parentNode.insertBefore(wrap,wHome.nextSibling);
+    }
+    sums();
+  }
+  /* an item added on a big screen: the client details fold into one line (the form moves up) */
+  var prevNote=window.hxAddedNote;
+  window.hxAddedNote=function(line,updated){try{if(prevNote)prevNote(line,updated);}catch(e){}if(window.hxInline&&window.hxClientFold)try{hxClientFold.shut();}catch(e){}};
+  if(big.addEventListener)big.addEventListener('change',layout);else if(big.addListener)big.addListener(layout);
+  new MutationObserver(sums).observe(body,{childList:true});
+  var te=$('total');if(te)new MutationObserver(sums).observe(te,{childList:true,characterData:true,subtree:true});
+  layout();
+})();}catch(err){console.error('List on the right failed to start:',err);}
 </script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
