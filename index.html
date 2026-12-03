@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-03-1';   /* change with every new version */
+window.SITE_BUILD='2026-12-03-2';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11075,7 +11075,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (1)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (2)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16119,6 +16119,32 @@ try{(function(){
   }
 })();}catch(err){console.error('Costing page helpers failed to start:',err);}
 </script>
+<style id="cleanSheetCss">
+/* Costing page kept clean: the headings, box names and buttons say enough — no long "how to" lines
+   (error messages, totals and the day plan stay) */
+#efHelp,#efCustomNote,.ef-hpx>.hx-note,#detailsCard .cd-help,#clientNameHint,.dp-top>p,#dashboard .page-header .ph-sub{display:none!important}
+.dp-top{justify-content:flex-end}
+/* less text → boxes closer together */
+#dpSheet .ef-head{display:none}
+#dpSheet .entry-form{padding-top:12px}
+#dpSheet .ef-step{margin-top:6px;margin-bottom:6px}
+#sheetStatement .dp-top{margin:-6px 0 10px}
+@media (min-width:721px){
+  #sheetStatement{position:relative}
+  #sheetStatement .dp-top{position:absolute;top:14px;right:18px;margin:0}
+  #sheetStatement .dp-top .dp-addall{min-height:44px;padding:0 18px;font-size:15px}
+}
+@media (max-width:720px){
+  #dpSheet .efc-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+  #dpSheet .efc-main .efc{min-height:44px!important;height:44px!important;padding:0 4px!important;font-size:14.5px!important}
+  #dpSheet .efc-own{grid-template-columns:auto 1fr 1fr!important;align-items:center;gap:6px!important}
+  #dpSheet .efc-own .efc-lbl{grid-column:auto!important;font-size:12.5px!important}
+  #dpSheet .efc-own .efc{min-height:40px!important;height:auto!important;padding:4px 6px!important;font-size:13px!important;line-height:1.2}
+  #dpSheet .ef-hcat,#dpSheet .ef-meal{grid-column:span 2!important}
+  #dpSheet .ef-grid{gap:8px!important}
+  #dpSheet .ef-hgrp{padding:4px 8px 8px!important}
+}
+</style>
 <style id="dayPlanCss">
 /* ===== Trip plan, day by day: every item sits in its day; "+ Add" on each day opens the add form ===== */
 #dashboard.dp-on #sheetStatement .stmt-wrap{display:none}
@@ -16259,12 +16285,12 @@ try{(function(){
       return '<section class="dp-day" aria-label="Day '+(k+1)+', '+dm(d)+'"><div class="dp-h"><h3>Day '+(k+1)+'</h3><span class="dp-dt">'+DOW[dd.getDay()]+', '+dm(d)+'</span>'+(tag?'<span class="dp-tag">'+tag+'</span>':'')
         +'<button type="button" class="dp-add" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button></div>'
         +(sl.length?'<p class="dp-stay">🏨 Staying at <b>'+esc(sl.join(' + '))+'</b></p>':'')
-        +(its.length?'<ul class="dp-list">'+its.map(row).join('')+'</ul>':'<p class="dp-free">'+(k===0?'Nothing yet. Press “+ Add” for the airport pick-up and the hotel.':'Free day — nothing booked.')+'</p>')
+        +(its.length?'<ul class="dp-list">'+its.map(row).join('')+'</ul>':'<p class="dp-free">'+(k===0?'Nothing added yet.':'Free day — nothing booked.')+'</p>')
         +'<button type="button" class="dp-add dp-add-b" data-dp-add="'+d+'">＋ Add to Day '+(k+1)+'</button>'
         +'</section>';
     }).join('');
     if(none.length)html+='<section class="dp-day is-out" aria-label="Items without a date in the trip"><div class="dp-h"><h3>Other items</h3><span class="dp-dt">no date in the trip</span></div><ul class="dp-list">'+none.map(row).join('')+'</ul></section>';
-    if(!html)html='<div class="dp-empty">Fill the <b>travel date</b> in Client Details to see the days of the trip.<br>Or press <b>＋ Add item</b>.</div>';
+    if(!html)html='<div class="dp-empty">Add the <b>travel date</b> to see the days.</div>';
     /* only when something changed (a button pressed right after typing must stay the same button) */
     if(html!==lastHtml){lastHtml=html;$('dpDays').innerHTML=html;}
   }
