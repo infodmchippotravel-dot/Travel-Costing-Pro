@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-03-4';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-1';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11075,7 +11075,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 3 Dec 2026 (4)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (1)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16674,7 +16674,8 @@ try{(function(){
   side.innerHTML='<div class="lr-head"><h2 id="lrTitle">📋 Items</h2><span class="lr-n" id="lrN"></span></div><div class="lr-body" id="lrBody"></div><div class="lr-foot"><span>Total</span><b id="lrTot"></b></div>';
   det.parentNode.insertBefore(grid,det);grid.appendChild(main);grid.appendChild(side);
   [det,stm,tot].forEach(function(n){main.appendChild(n);});
-  if(saved&&saved.parentNode===page)main.appendChild(saved);
+  /* My Saved Costings keeps the full width under the two columns (its table needs the room for Open / Edit …) */
+  if(saved)page.insertBefore(saved,grid.nextSibling);
   var big=matchMedia('(min-width:1200px)');
   function sums(){
     var n=0;try{n=services.filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}catch(e){}
