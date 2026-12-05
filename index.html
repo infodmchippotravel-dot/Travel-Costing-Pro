@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-11';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-12';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3470,8 +3470,8 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </div>
 </section>
 <section class="card" aria-labelledby="recentTitle"><h2 class="card-title" id="recentTitle"><span aria-hidden="true">🕘</span> Recent costings <button class="btn-ghost ct-sub-btn" type="button" onclick="goToPage('saved')">View all →</button></h2>
-<table class="data-table records-table"><caption class="visually-hidden">Your five most recently saved costings</caption>
-<thead><tr><th scope="col">Costing No.</th><th scope="col">Client</th><th scope="col">Travel date</th><th scope="col" class="num">Total</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
+<table class="data-table records-table" id="homeRecentTable"><caption class="visually-hidden">Your five most recently saved costings</caption>
+<thead><tr><th scope="col">Costing No.</th><th scope="col">Client</th><th scope="col">Travel date</th><th scope="col">Created</th><th scope="col" class="num">Total</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
 <tbody id="homeRecent"></tbody></table>
 </section>
 <section class="card" id="homeItinCard" aria-labelledby="itinRecentTitle"><h2 class="card-title" id="itinRecentTitle"><span aria-hidden="true">🗺️</span> Recent itineraries <button class="btn-ghost ct-sub-btn" type="button" onclick="showPage('itinerary',document.getElementById('navItinerary'))">Open Create Itinerary →</button></h2>
@@ -8583,14 +8583,20 @@ try{(function(){
     var recent=list.slice().sort(function(a,b){return updatedTime(b)-updatedTime(a);}).slice(0,5);
     $('homeRecent').innerHTML=recent.length?recent.map(function(r){
       var id=jsAttr(r.id);
+      /* Created: the day the costing was first saved (older costings did not keep it: "—") */
+      var ct=Date.parse(r.createdAt||''),cr=isFinite(ct)?new Date(ct).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+      var tot=money(recordTotal(r)),cur=escapeHtml(r.currency||''),td=fmtDate(r.date),up=fmtWhen(updatedTime(r));
+      /* small screens: one short line under the name (the columns are hidden there) */
+      var meta=[td&&td!=='—'?'Travel '+td:'','Created '+cr,'<b>'+tot+'</b> '+cur,up].filter(Boolean).join(' · ');
       return '<tr class="saved-card"><td data-label="Costing No."><span class="cost-no">'+escapeHtml(r.costingNumber||'')+'</span></td>'
-        +'<td class="cell-name" data-label="Client"><b>'+escapeHtml(r.name||'—')+'</b></td>'
-        +'<td data-label="Travel date">'+fmtDate(r.date)+'</td>'
-        +'<td class="num" data-label="Total"><span class="amt"><b>'+money(recordTotal(r))+'</b> <small>'+escapeHtml(r.currency||'')+'</small></span></td>'
-        +'<td data-label="Updated">'+fmtWhen(updatedTime(r))+'</td>'
-        +'<td data-label="Actions"><div class="row-actions rec-actions"><button class="blue" type="button" onclick="openCosting(\''+id+'\')" aria-label="Open '+escapeHtml(r.name||'')+'">✏️ Open / Edit</button>'
-        +'<button class="btn-ghost" type="button" onclick="printCosting(\''+id+'\')" aria-label="Print '+escapeHtml(r.name||'')+'">🖨️ Print / PDF</button></div></td></tr>';
-    }).join(''):'<tr><td colspan="6" class="empty">No costings yet. Press <b>＋ Create New Costing</b> above to make your first quotation.</td></tr>';
+        +'<td class="cell-name" data-label="Client"><span class="cost-no ov-no">'+escapeHtml(r.costingNumber||'')+'</span><b>'+escapeHtml(r.name||'—')+'</b><div class="ov-meta">'+meta+'</div></td>'
+        +'<td class="ov-col" data-label="Travel date">'+td+'</td>'
+        +'<td class="ov-col" data-label="Created">'+cr+'</td>'
+        +'<td class="num ov-col" data-label="Total"><span class="amt"><b>'+tot+'</b> <small>'+cur+'</small></span></td>'
+        +'<td class="ov-col" data-label="Updated">'+up+'</td>'
+        +'<td data-label="Actions"><div class="row-actions rec-actions"><button class="blue" type="button" onclick="openCosting(\''+id+'\')" aria-label="Open '+escapeHtml(r.name||'')+'">✏️ <span class="ov-l">Open / Edit</span><span class="ov-s">Open</span></button>'
+        +'<button class="btn-ghost" type="button" onclick="printCosting(\''+id+'\')" aria-label="Print '+escapeHtml(r.name||'')+'">🖨️ <span class="ov-l">Print / PDF</span><span class="ov-s">PDF</span></button></div></td></tr>';
+    }).join(''):'<tr><td colspan="7" class="empty">No costings yet. Press <b>＋ Create New Costing</b> above to make your first quotation.</td></tr>';
     // account
     var u=s.key?(getLoginUsers()[s.key]||{}):{};
     $('homeAccount').innerHTML=
@@ -11160,7 +11166,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (11)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (12)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21358,5 +21364,42 @@ try{(function(){
   if(document.readyState!=='complete')addEventListener('load',placeNav);
 })();}catch(err){console.error('My Costing & Itinerary page failed to start:',err);}
 </script>
+<style id="ovRecentCss">
+/* Overview → Recent costings: every costing on one line, on every screen */
+#homeRecentTable .ov-meta,#homeRecentTable .ov-s,#homeRecentTable .ov-no{display:none}
+#homeRecentTable td{white-space:nowrap}
+#homeRecentTable td.cell-name b{display:block;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+#homeRecentTable .rec-actions{flex-wrap:nowrap}
+/* medium screens (tablet / zoomed laptop): stay a table (not cards), shorter buttons */
+@media (max-width:1100px){
+  html body #homeRecentTable{display:table!important;width:100%!important}
+  html body #homeRecentTable thead{position:static!important;width:auto!important;height:auto!important;overflow:visible!important;clip:auto!important;display:table-header-group!important}
+  html body #homeRecentTable tbody{display:table-row-group!important;padding:0!important}
+  html body #homeRecentTable tr{display:table-row!important;border:0!important;border-radius:0!important;width:auto!important}
+  html body #homeRecentTable td,html body #homeRecentTable th{display:table-cell!important;width:auto!important;padding:10px 8px!important;text-align:left!important;vertical-align:middle!important;border-bottom:1px solid var(--line)!important}
+  html body #homeRecentTable td.num,html body #homeRecentTable th.num{text-align:right!important}
+  html body #homeRecentTable td::before{content:none!important;display:none!important}
+  html body #homeRecentTable .ov-l{display:none}
+  html body #homeRecentTable .ov-s{display:inline}
+  html body #homeRecentTable .rec-actions{justify-content:flex-end!important;width:auto!important;gap:6px!important}
+  html body #homeRecentTable .rec-actions button{flex:0 0 auto!important;min-height:36px!important;padding:0 12px!important;font-size:13.5px!important}
+  html body #homeRecentTable td.cell-name b{max-width:180px}
+}
+/* phones: a short row — number, name (with one small line: travel date · created · total · updated) and the buttons */
+@media (max-width:900px){
+  html body #homeRecentTable thead{display:none!important}
+  html body #homeRecentTable td:first-child{display:none!important}
+  html body #homeRecentTable .ov-no{display:inline-block;font-size:11px;padding:1px 6px;margin:0 6px 0 0;vertical-align:1px}
+  html body #homeRecentTable td.cell-name{padding-left:10px!important}
+  html body #homeRecentTable .ov-col{display:none!important}
+  html body #homeRecentTable .ov-meta{display:block;font-size:12px;color:var(--muted);margin-top:2px;white-space:normal;line-height:1.35}
+  html body #homeRecentTable .ov-meta b{display:inline;max-width:none;color:var(--text)}
+  html body #homeRecentTable td{padding:9px 4px!important}
+  html body #homeRecentTable td.cell-name{white-space:normal;width:100%!important}
+  html body #homeRecentTable td.cell-name b{display:inline;max-width:none;white-space:normal}
+  html body #homeRecentTable .rec-actions{flex-direction:column!important;gap:4px!important}
+  html body #homeRecentTable .rec-actions button{min-height:32px!important;padding:0 10px!important;font-size:12.5px!important;width:100%!important}
+}
+</style>
 </body>
 </html>
