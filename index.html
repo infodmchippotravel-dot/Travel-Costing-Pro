@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-4';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-5';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11085,7 +11085,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (4)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (5)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -12430,9 +12430,23 @@ body.dark .pdf-plain-switch .pps-text b{color:#fff}
 #pdf .pdf-page .pdf-footer{margin-top:3.5mm!important;padding-top:1.8mm!important}
 #pdf .pdf-page.compact1 .pdf-service{padding:1.1mm 0!important}
 #pdf .pdf-page.compact2 .pdf-service{padding:.8mm 0!important}
+/* a bit tighter again, so a usual quotation (2 hotels + 5 services) keeps its signature on page 1 */
+#pdf .pdf-page .pdf-inner{padding:6mm 12mm 5mm!important}
+#pdf .pdf-page .section-title{margin:3mm 0 1.5mm!important}
+#pdf .pdf-page .pdf-service{padding:1.1mm 0!important}
+#pdf .pdf-page.compact2 .pdf-service{padding:.8mm 0!important}
+#pdf .pdf-page .pdf-final > .stat:first-child{padding:1.8mm 3.6mm!important}
+#pdf .pdf-page .pdf-final > .stat{padding:1.6mm 3.2mm!important}
+#pdf .pdf-page .pdf-terms{line-height:1.4!important}
+#pdf .pdf-page .pdf-sign,#pdf .pdf-page.compact1 .pdf-sign,#pdf .pdf-page.compact2 .pdf-sign,:root.q-multi-doc #pdf .pdf-page.q-multi .pdf-sign{margin-top:3mm!important}
+#pdf .pdf-page .pdf-thanks{margin-top:1.5mm!important}
+#pdf .pdf-page .pdf-final > .stat strong{line-height:1.25!important}
+#pdf .pdf-page .pdf-final > .stat:first-child strong{margin-top:0!important}
+#pdf .pdf-page .pdf-final > .stat + .stat strong{margin-top:1mm!important}
+#pdf .pdf-page .pdf-footer{margin-top:2.5mm!important;padding-top:1.5mm!important}
 /* a quotation a little longer than one page printed an EMPTY first page (the signature was glued to the block before it,
    so the whole chain could not be split). The signature + footer may now start the next page on their own. */
-@media print{#pdf .pdf-page .pdf-sign{break-before:auto!important;page-break-before:auto!important}}
+@media print{#pdf .pdf-page .pdf-sign,#pdf .pdf-page .pdf-thanks{break-before:auto!important;page-break-before:auto!important}}
 </style>
 <script>
 /* =====================================================================
@@ -16650,6 +16664,8 @@ try{(function(){
   function after(name,fn){var f=window[name];if(typeof f!=='function')return;window[name]=function(){var r=f.apply(this,arguments);setTimeout(fn,40);return r;};}
   after('loadCosting',shut);
   after('newCostingFromHome',openCard);
+  /* a new / cancelled costing empties the boxes without typing → the folded line must not keep the old client */
+  after('resetNewEntry',function(){if(!filled())openCard();else if(card.classList.contains('is-shut'))sum.innerHTML=sumHtml();});
   setTimeout(function(){if(filled()&&typeof services!=='undefined'&&services.length)shut();},1300);
 
   /* ---- My Saved Costings ---- */
