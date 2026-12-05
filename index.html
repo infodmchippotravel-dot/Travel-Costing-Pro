@@ -94,14 +94,21 @@ try{if(/(^|;\s*)googtrans=\/(en|auto)\/(?!en(;|$))[a-zA-Z-]+/.test(document.cook
   try{
     if(window.self!==window.top)return; // never run inside a preview/iframe
     if(location.protocol!=='http:'&&location.protocol!=='https:')return;
-    /* also on a refresh (the old number stays in the address): a new number, so the newest version is fetched */
-    var m=/([?&])_v=(\d+)/.exec(location.search);
-    if(!m){
-      var sep=location.search?'&':'?';
-      location.replace(location.pathname+location.search+sep+'_v='+Date.now()+location.hash);
-    }else if(Date.now()-(+m[2])>30000){
-      location.replace(location.pathname+location.search.replace(/([?&])_v=\d+/,'$1_v='+Date.now())+location.hash);
-    }
+    /* The page is NOT loaded a second time on every opening any more (that made the phone download the whole
+       website again each time, and the planes on the first page stood still until it was done).
+       The browser's own copy opens at once; a tiny file says which version is the newest, and only when
+       this copy is older the newest version is fetched (one time, while the opening screen is still on). */
+    var t0=Date.now(),tried='';try{tried=sessionStorage.getItem('hxFreshTry')||'';}catch(e){}
+    fetch('assets/version.json?t='+t0,{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+      var m=/"build"\s*:\s*"([^"]+)"/.exec(t||'');if(!m||m[1]===window.SITE_BUILD)return;
+      if(tried===m[1]||Date.now()-t0>8000)return;   /* tried already (never a loop), or the page is already in use: the normal update check does it at a quiet moment */
+      try{sessionStorage.setItem('hxFreshTry',m[1]);}catch(e){}
+      /* the browser's copy of THIS address is replaced by the newest one, then the page opens again from it
+         (so the next opening is new and fast too); if that cannot be done, a new address fetches it */
+      var q=/[?&]_v=\d+/.test(location.search)?location.search.replace(/([?&])_v=\d+/,'$1_v='+Date.now()):(location.search?location.search+'&':'?')+'_v='+Date.now();
+      var other=function(){location.replace(location.pathname+q+location.hash);};
+      fetch(location.pathname+location.search,{cache:'reload',credentials:'same-origin'}).then(function(r){if(r.ok)location.reload();else other();}).catch(other);
+    }).catch(function(){});
   }catch(e){}
 })();
 </script>
@@ -640,6 +647,9 @@ body.dark .login-admin-link:hover,body.dark .login-back-link:hover{background:#1
 .user-chip button:hover{background:#ffffff2e}
 .idle-lock{position:fixed;inset:0;background:linear-gradient(135deg,#0a1830 0%,#0d2740 55%,#0a1830 100%);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;opacity:0;pointer-events:none;transition:opacity .4s ease;color:#fff}
 .idle-lock.show{opacity:1;pointer-events:auto}
+/* not shown = not drawn at all (it is a full-screen layer with a blur over the moving first page; drawing it while invisible slowed the planes) */
+.idle-lock:not(.show){visibility:hidden;transition:opacity .4s ease,visibility 0s linear .4s}
+.idle-lock:not(.show) *::before,.idle-lock:not(.show) *::after{animation-play-state:paused!important}
 .idle-lock-icon{font-size:54px;animation:idleLockPulse 2s ease-in-out infinite}
 .idle-lock-logo{height:56px;width:auto;animation:idleLockPulse 2s ease-in-out infinite;filter:drop-shadow(0 4px 12px #0008)}
 @keyframes idleLockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
@@ -13668,8 +13678,7 @@ try{(function(){
     if(frame.getAttribute('src')&&loadedFor===k)return;
     loadedFor=k;
     page.querySelector('.itin-wrap').classList.remove('is-ready');
-    var v=/[?&]_v=(\d+)/.exec(location.search);
-    frame.src='itinerary.html?b='+encodeURIComponent(window.SITE_BUILD||'1')+(v?'&_v='+v[1]:'');   /* b = this version: a new version is never taken from the browser's old copy */
+    frame.src='itinerary.html?b='+encodeURIComponent(window.SITE_BUILD||'1');   /* b = this version: a new version is never taken from the browser's old copy (and the same version opens from the browser's copy, fast) */
   }
   window.itinLoadFrame=load;
   frame.addEventListener('load',function(){page.querySelector('.itin-wrap').classList.add('is-ready');});
