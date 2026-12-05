@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-16';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-17';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3446,7 +3446,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </div>
 <div class="big-actions">
 <button type="button" class="big-act big-act-primary" onclick="newCostingFromHome()"><span class="ba-ico" aria-hidden="true">＋</span><span><b>Create New Costing</b><small>New quotation for a client</small></span></button>
-<button type="button" class="big-act" onclick="goToPage('saved')"><span class="ba-ico" aria-hidden="true">💾</span><span><b>My Saved Costings</b><small>Open, print or download</small></span></button>
+<button type="button" class="big-act" onclick="goToPage('mylists')"><span class="ba-ico" aria-hidden="true">💾</span><span><b>My Saved Costings</b><small>Open, print or download</small></span></button>
 <button type="button" class="big-act big-act-primary" id="homeItinBtn" onclick="homeNewItinerary()"><span class="ba-ico" aria-hidden="true">＋</span><span><b>Create New Itinerary</b><small>Day-by-day tour voucher</small></span></button>
 <button type="button" class="big-act" id="homeItinSavedBtn" onclick="homeSavedItineraries()"><span class="ba-ico" aria-hidden="true">🗂️</span><span><b>My Saved Itineraries</b><small>Open or print a voucher</small></span></button>
 </div>
@@ -11168,7 +11168,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (16)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (17)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
