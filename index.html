@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-10';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-11';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -8422,10 +8422,10 @@ try{(function(){
   function fillCreatorFilter(){
     var sel=$('savedCreator');if(!sel||!isAdminSession())return;
     var prev=sel.value,people={};
-    visibleRecords().forEach(function(r){var c=r.createdBy;if(c&&c.key){var p=people[c.key]||(people[c.key]={name:c.name||'—',role:c.role,n:0});p.n++;}});
+    visibleRecords().forEach(function(r){var c=r.createdBy;if(c&&c.key){var p=people[c.key]||(people[c.key]={name:c.role==='admin'?'Admin':(c.name||'—'),role:c.role,n:0});p.n++;}});
     var keys=Object.keys(people).sort(function(a,b){return people[a].name.localeCompare(people[b].name);});
     sel.innerHTML='<option value="">Everyone</option><option value="admin">Admin</option><option value="user">All users</option>'
-      +(keys.length?'<optgroup label="By name">'+keys.map(function(k){var p=people[k];return '<option value="p:'+escapeHtml(k)+'">👤 '+escapeHtml(p.name)+(p.role==='admin'?' (Admin)':'')+' — '+p.n+'</option>';}).join('')+'</optgroup>':'');
+      +(keys.length?'<optgroup label="By name">'+keys.map(function(k){var p=people[k];return '<option value="p:'+escapeHtml(k)+'">👤 '+escapeHtml(p.name)+(p.role==='admin'?'':' (User)')+' — '+p.n+'</option>';}).join('')+'</optgroup>':'');
     if([].some.call(sel.options,function(o){return o.value===prev;}))sel.value=prev;
   }
   window.showCostingsBy=function(key){goToPage('saved');setTimeout(function(){var sel=$('savedCreator');if(!sel)return;renderSavedCostings();sel.value='p:'+key;sel.dispatchEvent(new Event('change',{bubbles:true}));},60);};
@@ -8602,11 +8602,14 @@ try{(function(){
     // admin: costings per person
     var per=$('homePeople');
     if(per&&admin){
-      var counts={};list.forEach(function(r){var k=creatorOf(r);counts[k]=(counts[k]||0)+1;});
-      var keys=Object.keys(counts).sort(function(a,b){return counts[b]-counts[a];}).slice(0,6);
-      var max=keys.length?counts[keys[0]]:1;
-      per.innerHTML=keys.length?keys.map(function(k){
-        return '<div class="bar-row"><span class="bar-name">'+escapeHtml(k)+'</span><span class="bar-track"><span class="bar-fill" style="width:'+Math.max(6,Math.round(counts[k]/max*100))+'%"></span></span><b class="bar-val">'+counts[k]+'</b></div>';
+      /* counted by WHO made it (the login), not by the name written on it: every costing of the admin is one
+         "Admin" line (even when the admin's name was changed in Settings), every costing of the users is one "User" line */
+      var counts={admin:0,user:0,none:0};list.forEach(function(r){var c=r.createdBy;counts[!c?'none':c.role==='admin'?'admin':'user']++;});
+      var label={admin:'Admin',user:'User',none:'Not recorded'};
+      var keys=['admin','user','none'].filter(function(k){return counts[k]>0||k!=='none';});
+      var max=Math.max(1,counts.admin,counts.user,counts.none);
+      per.innerHTML=list.length?keys.map(function(k){
+        return '<div class="bar-row"><span class="bar-name">'+label[k]+'</span><span class="bar-track"><span class="bar-fill" style="width:'+(counts[k]?Math.max(6,Math.round(counts[k]/max*100)):0)+'%"></span></span><b class="bar-val">'+counts[k]+'</b></div>';
       }).join(''):'<p class="empty">No costings yet.</p>';
     }
   }
@@ -11157,7 +11160,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (10)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (11)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
