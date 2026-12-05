@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-2';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-3';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11080,7 +11080,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (2)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (3)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16628,7 +16628,7 @@ try{(function(){
 /* ===== big screens: left = add the items (the form is on the page), right = the list of items (as it was under the form) ===== */
 .lr-side{display:none}
 @media (min-width:1200px){
-  #dashboard.dp-on.lr-on .lr-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(440px,44%,600px);gap:16px;align-items:start}
+  #dashboard.dp-on.lr-on .lr-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(600px,55%,820px);gap:16px;align-items:start}
   #dashboard.dp-on.lr-on .lr-main{min-width:0}
   #dashboard.dp-on.lr-on .lr-side{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + 10px);max-height:calc(100vh - var(--ssTop,74px) - 100px);
     background:var(--card);border:1px solid var(--gold-line,#D8C9A6);border-radius:16px;overflow:hidden;box-shadow:0 10px 26px rgba(11,31,58,.10)}
@@ -16640,18 +16640,36 @@ try{(function(){
   .lr-side .stmt-table td.c-cat,.lr-side .stmt-table td.c-qty,.lr-side .stmt-table td.c-rate{display:none}
   .lr-side .stmt-table td,.lr-side .stmt-table th{padding:7px 8px}
   .lr-side .stmt-table .c-no{width:30px}
-  .lr-side .stmt-table .st-date{width:132px;min-height:38px;height:38px;font-size:13.5px}
-  .lr-side .stmt-table .c-act button{min-height:36px!important;height:36px;padding:0 10px!important;margin-left:4px}
+  .lr-side .stmt-table .st-date{width:118px!important;min-width:0!important;max-width:118px!important;min-height:34px!important;height:34px!important;font-size:12.5px!important;padding:0 4px!important}
+  .lr-side .stmt-table{table-layout:auto;width:100%}
+  .lr-side .stmt-table td,.lr-side .stmt-table th{padding:6px 6px}
+  .lr-side .stmt-table .c-no{width:24px;padding-left:10px}
+  .lr-side .stmt-table .c-act{padding-right:10px}
+  .lr-side .stmt-table .c-date{width:1%}
+  .lr-side .stmt-table .c-det b{font-size:14.5px;line-height:1.3}
+  .lr-side .stmt-table .c-det small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;display:block}
+  .lr-side .stmt-table .c-amt{white-space:nowrap}
+  /* Edit / Delete as small icon buttons (their names stay for screen readers and on hover) */
+  .lr-side .stmt-table .c-act{white-space:nowrap}
+  .lr-side .stmt-table .c-act button{min-height:34px!important;height:34px;width:34px;padding:0!important;margin-left:4px;font-size:0!important;display:inline-flex;align-items:center;justify-content:center}
+  .lr-side .stmt-table .c-act .st-edit::before{content:"✏️";font-size:15px}
+  .lr-side .stmt-table .c-act .st-del::before{content:"🗑️";font-size:15px}
   .lr-side .stmt-table .c-mdate,.lr-side .stmt-table .st-more{display:none!important}
 }
 @media (min-width:1200px){
-  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="name"]{grid-column:span 6!important}
-  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="phone"]{grid-column:span 6!important}
-  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="pax"]{grid-column:span 5!important}
-  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="date"]{grid-column:span 4!important}
-  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="nights"]{grid-column:span 3!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="name"]{grid-column:span 7!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="phone"]{grid-column:span 5!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="pax"]{grid-column:span 12!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="date"]{grid-column:span 7!important}
+  #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="nights"]{grid-column:span 5!important}
   #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="dest"]{grid-column:span 7!important}
   #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="cur"]{grid-column:span 5!important}
+  /* the hotel's adult / child groups: two or three in a row, each wide enough */
+  #dashboard.lr-on .lr-main .ef-hpx:not([hidden]){display:flex!important;flex-wrap:wrap;gap:8px;width:100%;flex:1 1 100%}
+  #dashboard.lr-on .lr-main .ef-hgrp{flex:1 1 210px;min-width:0}
+  #dashboard.lr-on .lr-main .ef-hgrp .ef-mini{flex:0 0 74px}
+  #dashboard.lr-on .lr-main .ef-hgrp .ef-rate{flex:1 1 100px}
+  #dashboard.lr-on .lr-main .ef-hgrp legend{white-space:nowrap}
 }
 .lr-head{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--navy,#0B1F3A);color:#fff}
 .lr-head h2{margin:0;font-size:16px;color:#fff;flex:1 1 auto}
@@ -16685,6 +16703,8 @@ try{(function(){
   /* My Saved Costings keeps the full width under the two columns (its table needs the room for Open / Edit …) */
   if(saved)page.insertBefore(saved,grid.nextSibling);
   var big=matchMedia('(min-width:1200px)');
+  /* the small Edit / Delete icons show their name on hover */
+  new MutationObserver(function(){[].forEach.call(body.querySelectorAll('.st-edit,.st-del'),function(b){if(!b.title)b.title=b.classList.contains('st-edit')?'Edit':'Delete';});}).observe(body,{childList:true});
   function sums(){
     var n=0;try{n=services.filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}catch(e){}
     $('lrN').textContent=n+(n===1?' item':' items');
