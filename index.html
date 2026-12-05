@@ -4016,6 +4016,26 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <div class="page-header"><div aria-hidden="true" class="ph-icon navy"><svg class="lux-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 4 3.5 6v14L9 18l6 2 5.5-2V4L15 6z"/><path d="M9 4v14M15 6v14"/></svg></div><div><div class="ph-eyebrow" id="itinHello">Welcome</div><h1 class="ph-title" id="itinTitle" tabindex="-1">Create Itinerary</h1><div class="ph-sub">3 easy steps: fill client details, add the day by day plan, then press <b>Save</b>.</div></div></div>
 <div class="itin-wrap"><iframe id="itinFrame" title="Create Itinerary — tour voucher maker"></iframe><p class="itin-loading">Loading the itinerary maker…</p></div>
 </section>
+<section id="mylists" class="page" aria-labelledby="myListsTitle">
+<div class="page-header"><div aria-hidden="true" class="ph-icon orange">📁</div><div><div class="ph-eyebrow">Client Records</div><h1 class="ph-title" id="myListsTitle" tabindex="-1">My Costing &amp; Itinerary</h1><div class="ph-sub">Left: your saved costings · Right: your saved itineraries</div></div></div>
+<div class="ml-jump" role="group" aria-label="Go to list"><button type="button" class="btn-ghost" data-ml-jump="mlCostCol">💰 Costings <span class="ml-n" id="mlJumpC">0</span></button><button type="button" class="btn-ghost" data-ml-jump="mlItinCol">🗺️ Itineraries <span class="ml-n" id="mlJumpI">0</span></button></div>
+<div class="ml-grid">
+<section class="card ml-col" id="mlCostCol" aria-labelledby="mlCostTitle">
+<div class="ml-head"><h2 id="mlCostTitle">💰 My Costings <span class="ml-n" id="mlCostN">0</span></h2><button type="button" class="green ml-new" onclick="newCostingFromHome()">＋ New Costing</button></div>
+<label class="visually-hidden" for="mlCostSearch">Search costings</label><input type="search" id="mlCostSearch" class="ml-search" placeholder="Search name, phone or COST-001" autocomplete="off">
+<div id="mlCostDrafts"></div>
+<ul class="ml-list" id="mlCostList"></ul>
+<div class="ml-more" id="mlCostMore"></div>
+</section>
+<section class="card ml-col" id="mlItinCol" aria-labelledby="mlItinTitle">
+<div class="ml-head"><h2 id="mlItinTitle">🗺️ My Itineraries <span class="ml-n" id="mlItinN">0</span></h2><button type="button" class="green ml-new" onclick="showPage('itinerary',document.getElementById('navItinerary'))">＋ New Itinerary</button></div>
+<label class="visually-hidden" for="mlItinSearch">Search itineraries</label><input type="search" id="mlItinSearch" class="ml-search" placeholder="Search client or voucher no." autocomplete="off">
+<div id="mlItinDraft"></div>
+<ul class="ml-list" id="mlItinList"></ul>
+<div class="ml-more" id="mlItinMore"></div>
+</section>
+</div>
+</section>
 <section id="settings" class="page">
 <div class="page-header"><div aria-hidden="true" class="ph-icon navy">⚙️</div><div><div class="ph-eyebrow">Account</div><h1 class="ph-title" tabindex="-1">Settings</h1><div class="ph-sub">Your profile, sounds, company details and backups</div></div></div>
 <div class="card">
@@ -11812,7 +11832,7 @@ try{(function(){
   }
 
   /* ---- refined icons ---- */
-  var NAV={rates:'wallet',home:'home',dashboard:'costing',transfers:'car',services:'ticket',pdf:'print',saved:'folder',help:'help',about:'info',settings:'gear'};
+  var NAV={rates:'wallet',home:'home',dashboard:'costing',transfers:'car',services:'ticket',pdf:'print',saved:'folder',mylists:'folder',help:'help',about:'info',settings:'gear'};
   function icons(){
     document.querySelectorAll('#primaryNav>button').forEach(function(b){
       var m=(b.getAttribute('onclick')||'').match(/showPage\('(\w+)'/);if(m&&NAV[m[1]])put(b,NAV[m[1]],true);
@@ -11821,7 +11841,7 @@ try{(function(){
     var sBtn=document.getElementById('settingsNavBtn');if(sBtn)put(sBtn,'gear',true);
     document.querySelectorAll('.page').forEach(function(pg){
       var ic=pg.querySelector('.page-header .ph-icon');if(!ic)return;
-      var map={rates:'wallet',home:'home',dashboard:'costing',transfers:'car',services:'ticket',pdf:'print',saved:'folder',settings:'gear',help:'help',about:'info'};
+      var map={rates:'wallet',home:'home',dashboard:'costing',transfers:'car',services:'ticket',pdf:'print',saved:'folder',mylists:'folder',settings:'gear',help:'help',about:'info'};
       if(map[pg.id]&&!ic.querySelector('.lux-ico')){ic.textContent='';put(ic,map[pg.id]);}
     });
     var ba=document.querySelectorAll('.big-actions .ba-ico');
@@ -12741,8 +12761,8 @@ try{(function(){
      en:'<b>Nothing is lost.</b> A costing you did not save is kept automatically in <b>My Costings → Drafts</b> (also after a refresh, New Costing or log out). Press <b>Open draft</b>, then <b>Save</b>. The draft is removed once it is saved.',
      hi:'<b>कुछ भी नहीं खोता।</b> जो कॉस्टिंग सेव नहीं की, वो अपने आप <b>My Costings → Drafts</b> में रहती है (refresh, New Costing या logout के बाद भी)। <b>Open draft</b> दबाएं, फिर <b>Save</b>। सेव होते ही ड्राफ्ट हट जाता है।'},
     {id:'saved',kw:['saved costing','my costings','old costing','purani costing','edit costing','open costing','delete costing','search costing','find costing','save','saved','edit','delete','सेव'],
-     en:'Press <b>Save Complete Costing</b> to save. All saved costings are in <b>My Costings</b>: search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> or <b>Delete</b>. After a delete an <b>↩ Undo</b> button shows for a few seconds.',
-     hi:'सेव करने के लिए <b>Save Complete Costing</b> दबाएं। सारी सेव कॉस्टिंग <b>My Costings</b> में हैं: नाम, फोन या COST नंबर से खोजें, फिर <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> या <b>Delete</b>। डिलीट के बाद कुछ सेकंड <b>↩ Undo</b> बटन आता है।'},
+     en:'Press <b>Save Complete Costing</b> to save. All saved costings are in <b>My Costing &amp; Itinerary</b>: search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> or <b>Delete</b>. After a delete an <b>↩ Undo</b> button shows for a few seconds.',
+     hi:'सेव करने के लिए <b>Save Complete Costing</b> दबाएं। सारी सेव कॉस्टिंग <b>My Costing &amp; Itinerary</b> में हैं: नाम, फोन या COST नंबर से खोजें, फिर <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> या <b>Delete</b>। डिलीट के बाद कुछ सेकंड <b>↩ Undo</b> बटन आता है।'},
     {id:'transfer',kw:['vehicle','gaadi','gadi','car','suv','van','transfer','pickup','drop','ट्रांसफर','गाड़ी'],
      en:'<b>Transfer:</b> tap <b>Transfer</b>, choose the route, then type how many <b>Car</b>, <b>SUV</b> or <b>Van</b> — you can take more than one, and mix them. Choose <b>With Ticket</b> to add entry tickets to the same transfer (<b>＋ Add another ticket</b> for more). Not in the list? Use <b>＋ Add Custom Transfer</b>.',
      hi:'<b>Transfer:</b> <b>Transfer</b> दबाएं, रूट चुनें, फिर लिखें कितनी <b>Car</b>, <b>SUV</b> या <b>Van</b> चाहिए — एक से ज़्यादा भी ले सकते हैं। <b>With Ticket</b> चुनकर उसी ट्रांसफर में टिकट जोड़ें (<b>＋ Add another ticket</b> से और)। लिस्ट में नहीं है? <b>＋ Add Custom Transfer</b> दबाएं।'},
@@ -17109,7 +17129,7 @@ try{(function(){
       }
       return costingList(found,main);
     }
-    if(hasNo&&!how){say(L('I could not find that costing number. Check it in <b>My Costings</b>.','वो कॉस्टिंग नंबर नहीं मिला। <b>My Costings</b> में देखें।'),[{html:L('Search all costings','सब कॉस्टिंग में ढूंढें'),btns:[[L('Open My Costings','My Costings खोलें'),act(function(){showPage('saved');}),1]]}]);return true;}
+    if(hasNo&&!how){say(L('I could not find that costing number. Check it in <b>My Costing &amp; Itinerary</b>.','वो कॉस्टिंग नंबर नहीं मिला। <b>My Costing &amp; Itinerary</b> में देखें।'),[{html:L('Search all costings','सब कॉस्टिंग में ढूंढें'),btns:[[L('Open My Costings','My Costings खोलें'),act(function(){showPage('saved');}),1]]}]);return true;}
     // upcoming trips
     if(/(upcoming|aane wal|aanewal|agle|next|coming|future).{0,20}(trip|travel|tour|costing|booking|client|yatra)|(trip|travel).{0,12}(upcoming|aane wal)/.test(m)){
       var t0=today(),up=costings().filter(function(r){return r.date&&r.date>=t0;}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -19345,9 +19365,9 @@ try{(function(){
         +'<li><b>Add items</b> — press Transfer, SIC Transfer, Entry Ticket, Hotel, Other or Meal, fill the boxes and press <b>+ Add to Costing</b>. Each item shows as a new line.</li>'
         +'<li><b>Save</b> — check the total, then press <b>Save Complete Costing</b>. The number (COST-001…) is given by itself.</li>'
         +'<li><b>PDF / Word</b> — press <b>Print / PDF</b>, then <b>Print / Download PDF</b> (choose “Save as PDF”) or <b>Download Word file</b>.</li></ol>'
-        +'<div class="hp-faq"><details><summary>Where are my saved costings?</summary><p>In <b>My Costings</b> (menu), and at the bottom of the Costing Sheet. Search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> or <b>Delete</b>.</p></details>'
+        +'<div class="hp-faq"><details><summary>Where are my saved costings?</summary><p>In <b>My Costing &amp; Itinerary</b> (menu), and at the bottom of the Costing Sheet. Search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> or <b>Delete</b>.</p></details>'
         +'<details><summary>How do I change a saved costing?</summary><p>Open it with <b>Open / Edit</b>, make the change and press <b>Save Changes</b>. The number stays the same.</p></details>'
-        +'<details><summary>How do I make the itinerary from a costing?</summary><p>In <b>My Costings</b> press <b>🗺️ Create Itinerary</b> on that costing. The day-by-day voucher is made by itself.</p></details>'
+        +'<details><summary>How do I make the itinerary from a costing?</summary><p>In <b>My Costing &amp; Itinerary</b> press <b>🗺️ Create Itinerary</b> on that costing. The day-by-day voucher is made by itself.</p></details>'
         +'<details><summary>Can I hide my company on the PDF?</summary><p>Yes. On the <b>Print / PDF</b> page turn on <b>Hide my company details</b>.</p></details></div>';}
     if(more&&!more.dataset.tidy){more.dataset.tidy='1';var mp=more.querySelector('p');
       var foot=document.querySelector('.foot-info')||document;
@@ -21152,5 +21172,174 @@ try{(function(){
   html body .topbar .brand-name,html body .topbar #navBrandName{font-size:20px!important}
 }
 </style>
+<style id="myListsCss">
+#mylists .ml-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+#mylists .ml-col{margin:0;min-width:0}
+#mylists .ml-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#mylists .ml-head h2{margin:0;font-size:18px;font-weight:800;display:flex;align-items:center;gap:8px}
+#mylists .ml-n{font-size:12.5px;font-weight:800;padding:2px 9px;border-radius:999px;background:var(--cream,#FBF6EC);border:1px solid var(--gold-line,#D8C9A6);color:var(--text)}
+#mylists .ml-new{min-height:40px;padding:0 14px}
+#mylists .ml-search{width:100%;box-sizing:border-box;margin:0 0 10px;font-size:16px}
+#mylists .ml-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+#mylists .ml-row{border:1px solid var(--border,#e5e7eb);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--card)}
+#mylists .ml-row.is-draft{border-style:dashed;border-color:var(--gold-line,#D8C9A6)}
+#mylists .ml-top{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+#mylists .ml-top b{font-size:15.5px;overflow-wrap:anywhere}
+#mylists .ml-meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:4px 12px}
+#mylists .ml-acts{display:flex;flex-wrap:wrap;gap:6px}
+#mylists .ml-acts button{min-height:36px;padding:0 12px;font-size:13.5px}
+#mylists .ml-tag{font-size:11.5px;font-weight:800;padding:1px 8px;border-radius:999px;background:#fef3c7;color:#92400e}
+body.dark #mylists .ml-tag{background:#78350f;color:#fef3c7}
+#mylists .ml-empty{padding:18px 8px;text-align:center;color:var(--muted);font-size:14px;list-style:none}
+#mylists .ml-more{margin-top:10px;text-align:center}
+#mylists .ml-more:empty{display:none}
+#mylists .ml-sub{font-size:13px;font-weight:800;color:var(--muted);margin:4px 0 6px}
+#mylists #mlCostDrafts:not(:empty),#mylists #mlItinDraft:not(:empty){margin-bottom:12px}
+#mylists .ml-jump{display:none}
+@media screen and (max-width:899px){#mylists .ml-grid{grid-template-columns:1fr;gap:14px}#mylists .ml-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#mylists .ml-jump button{min-height:44px;justify-content:center;display:flex;align-items:center;gap:6px}#mylists .ml-col{scroll-margin-top:84px}}
+@media print{#mylists{display:none!important}}
+</style>
+<script>
+/* =====================================================================
+   MY COSTING & ITINERARY — one menu item next to "Create Itinerary".
+   The page shows two lists side by side: left = saved costings (and
+   costing drafts), right = saved itineraries (and the unsaved itinerary).
+   Only reads the saved data; the buttons use the same functions as the
+   other lists (Open / Edit, Print / PDF, Create Itinerary, Open voucher).
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var page=$('mylists'),nav=$('primaryNav');if(!page||!nav)return;
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dt(iso,add){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?new Date(+m[1],+m[2]-1,+m[3]+(add||0)):null;}
+  function fd(x,y){return x?String(x.getDate()).padStart(2,'0')+' '+MON[x.getMonth()]+(y?' '+x.getFullYear():''):'';}
+  function when(t){t=Date.parse(t||'');if(!isFinite(t))return '';var s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return fd(new Date(t),1);}
+  function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function userKey(){try{return localStorage.getItem('travelCurrentUserKey')||'';}catch(e){return '';}}
+  var LIM=10,allC=false,allI=false;
+
+  /* ---- menu: rename "My Costings" and put it right after "Create Itinerary" ---- */
+  function placeNav(){
+    var mine=$('navMyCostings'),it=$('navItinerary');if(!mine)return;
+    mine.setAttribute('onclick',"showPage('mylists',this)");
+    mine.textContent='My Costing & Itinerary';
+    if(it&&it.parentNode===mine.parentNode&&it.nextSibling!==mine)it.parentNode.insertBefore(mine,it.nextSibling);
+  }
+  placeNav();
+
+  /* ---- left: costings ---- */
+  function costings(){
+    var l=[];try{l=(typeof savedCostings!=='undefined'&&Array.isArray(savedCostings))?savedCostings:[];}catch(e){}
+    return l.filter(function(r){return r&&r.id&&(window.canSeeCosting?canSeeCosting(r):false);});
+  }
+  function total(r){
+    return (r.services||[]).reduce(function(a,s){try{return a+(typeof lineTotal==='function'?(+lineTotal(s)||0):(+s.price||0));}catch(e){return a+(+s.price||0);}},0);
+  }
+  function seq(r){var m=/(\d+)$/.exec(r.costingNumber||'');return m?+m[1]:0;}
+  function renderCost(){
+    var box=$('mlCostList');if(!box)return;
+    var all=costings().sort(function(a,b){var x=Date.parse(b.updatedAt||'')||0,y=Date.parse(a.updatedAt||'')||0;return x-y||seq(b)-seq(a);});
+    $('mlCostN').textContent=all.length;if($('mlJumpC'))$('mlJumpC').textContent=all.length;
+    var q=(($('mlCostSearch')||{}).value||'').trim().toLowerCase();
+    var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
+    var lim=(allC||q)?list.length:LIM;
+    if(!all.length)box.innerHTML='<li class="ml-empty">No saved costings yet. Press <b>＋ New Costing</b>, fill it in and press <b>💾 Save</b>.</li>';
+    else if(!list.length)box.innerHTML='<li class="ml-empty">No costing matches “'+esc(q)+'”.</li>';
+    else box.innerHTML=list.slice(0,lim).map(function(r){
+      var id=esc(r.id),name=esc(r.name||'—');
+      var items=(r.services||[]).filter(function(s){return !(s.type==='Ticket'&&s.linked);}).length;
+      var meta=[r.date?'📅 '+esc(fd(dt(r.date),1)):'','👥 '+esc(String(r.pax||0)),'💰 '+money(total(r))+' '+esc(r.currency||''),items+(items===1?' item':' items'),r.updatedAt?'Updated '+esc(when(r.updatedAt)):''].filter(Boolean);
+      return '<li class="ml-row"><div class="ml-top"><span class="cost-no">'+esc(r.costingNumber||'')+'</span><b>'+name+'</b></div>'
+        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
+        +'<div class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open / Edit</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
+        +'<button type="button" class="itin-make" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'">🗺️ Create Itinerary</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
+        +'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></div></li>';
+    }).join('');
+    var more=$('mlCostMore');
+    more.innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="c">'+(allC?'Show less':'Show all '+list.length+' costings')+'</button>';
+    /* drafts (not saved yet) */
+    var dbox=$('mlCostDrafts'),dl=[];
+    try{if(typeof window.getCostingDrafts==='function')dl=getCostingDrafts()||[];}catch(e){dl=[];}
+    dbox.innerHTML=!dl.length?'':'<div class="ml-sub">📝 Drafts — not saved yet ('+dl.length+')</div><ul class="ml-list">'+dl.map(function(d){
+      var n=(d.services||[]).length;
+      var tag=d.draftOf?'Changes to '+esc(d.costingNumber||'saved costing'):'New costing';
+      return '<li class="ml-row is-draft"><div class="ml-top"><b>'+esc(d.name||'No client name')+'</b><span class="ml-tag">'+tag+'</span></div>'
+        +'<div class="ml-meta"><span>'+n+(n===1?' item':' items')+'</span>'+(d.updatedAt?'<span>Last change '+esc(when(d.updatedAt))+'</span>':'')+'</div>'
+        +'<div class="ml-acts"><button type="button" class="green" data-ml-draft="'+esc(d.id)+'">✏️ Continue draft</button></div></li>';
+    }).join('')+'</ul>';
+  }
+
+  /* ---- right: itineraries ---- */
+  function vouchers(){
+    var l=[];try{l=JSON.parse(localStorage.getItem('tv.saved.v1')||'[]')||[];}catch(e){}
+    if(!Array.isArray(l))return [];
+    var key=userKey(),admin=key==='admin:main';
+    return l.filter(function(v){return v&&v.id&&(admin||(v.createdBy&&v.createdBy.key===key));});
+  }
+  function renderItin(){
+    var box=$('mlItinList');if(!box)return;
+    var all=vouchers().sort(function(a,b){return String(b.updated||'').localeCompare(String(a.updated||''));});
+    $('mlItinN').textContent=all.length;if($('mlJumpI'))$('mlJumpI').textContent=all.length;
+    var q=(($('mlItinSearch')||{}).value||'').trim().toLowerCase();
+    var list=q?all.filter(function(v){return [v.client,v.no,v.phone,v.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
+    var lim=(allI||q)?list.length:LIM;
+    if(!all.length)box.innerHTML='<li class="ml-empty">No saved itineraries yet. Press <b>＋ New Itinerary</b>, or <b>🗺️ Create Itinerary</b> on a costing.</li>';
+    else if(!list.length)box.innerHTML='<li class="ml-empty">No itinerary matches “'+esc(q)+'”.</li>';
+    else box.innerHTML=list.slice(0,lim).map(function(v){
+      var n=(v.days||[]).length,a=dt(v.start),z=dt(v.start,Math.max(n-1,0));
+      var pax=(+v.adults||0)+(+v.kids?' + '+(+v.kids):'');
+      var meta=[a?'📅 '+esc(fd(a)+' – '+fd(z,1)):'',n?esc(String(Math.max(n-1,0)).padStart(2,'0')+'N / '+String(n).padStart(2,'0')+'D'):'',pax?'👥 '+esc(pax)+' pax':'',v.updated?'Updated '+esc(when(v.updated)):''].filter(Boolean);
+      var nm=esc(String(v.client||'—').toUpperCase());
+      return '<li class="ml-row"><div class="ml-top"><span class="cost-no">'+esc(v.no||'—')+'</span><b>'+nm+'</b></div>'
+        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
+        +'<div class="ml-acts"><button type="button" class="blue" data-ml-vid="'+esc(v.id)+'" aria-label="Open itinerary for '+nm+'">✏️ Open</button></div></li>';
+    }).join('');
+    $('mlItinMore').innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="i">'+(allI?'Show less':'Show all '+list.length+' itineraries')+'</button>';
+    /* the itinerary that is not saved yet */
+    var st=null,u=userKey();
+    if(u)try{st=JSON.parse(localStorage.getItem('tv.draftState.v1:'+u)||'null');}catch(e){st=null;}
+    var dbox=$('mlItinDraft');
+    dbox.innerHTML=!(st&&st.work)?'':'<div class="ml-sub">📝 Not saved yet</div><ul class="ml-list"><li class="ml-row is-draft"><div class="ml-top"><b>'+esc(st.client||'No client name')+'</b><span class="ml-tag">'+(st.editing?'Changes to '+esc(st.no||'saved voucher'):'New itinerary')+'</span></div>'
+      +'<div class="ml-meta">'+(st.days?'<span>'+st.days+(st.days===1?' day':' days')+'</span>':'')+(st.at?'<span>Last change '+esc(when(st.at))+'</span>':'')+'</div>'
+      +'<div class="ml-acts"><button type="button" class="green" data-ml-itin-cont>✏️ Continue</button></div></li></ul>';
+  }
+  function render(){try{renderCost();}catch(e){console.error('My Costing list:',e);}try{renderItin();}catch(e){console.error('My Itinerary list:',e);}}
+  window.renderMyLists=render;
+
+  page.addEventListener('click',function(e){
+    var b=e.target.closest('button');if(!b||!page.contains(b))return;
+    var j=b.getAttribute('data-ml-jump');if(j){var col=$(j);if(col)col.scrollIntoView({block:'start',behavior:'smooth'});return;}
+    var c=b.getAttribute('data-ml-cost');
+    if(c){var id=b.getAttribute('data-id');
+      if(c==='open'&&window.openCosting)openCosting(id);
+      else if(c==='print'&&window.printCosting)printCosting(id);
+      else if(c==='itin'&&window.itinFromCosting)itinFromCosting(id);
+      else if(c==='word'&&window.downloadCostingWord)downloadCostingWord(id);
+      else if(c==='del'&&window.deleteCosting){deleteCosting(id);renderCost();}
+      return;}
+    if(b.hasAttribute('data-ml-vid')){if(window.homeOpenVoucher)homeOpenVoucher(b.getAttribute('data-ml-vid'));return;}
+    if(b.hasAttribute('data-ml-draft')){if(window.openCostingDraft)openCostingDraft(b.getAttribute('data-ml-draft'));return;}
+    if(b.hasAttribute('data-ml-itin-cont')){showPage('itinerary',$('navItinerary'));return;}
+    var m=b.getAttribute('data-ml-more');
+    if(m){if(m==='c'){allC=!allC;renderCost();}else{allI=!allI;renderItin();}var nb=page.querySelector('[data-ml-more="'+m+'"]');if(nb)nb.focus();}
+  });
+  ['mlCostSearch','mlItinSearch'].forEach(function(id){var x=$(id);if(x)x.addEventListener('input',function(){if(id==='mlCostSearch')renderCost();else renderItin();});});
+
+  var prev=window.showPage;
+  if(typeof prev==='function')window.showPage=function(id,btn){
+    var r=prev.apply(this,arguments);
+    if(id==='mylists'){render();var m=$('navMyCostings');[].forEach.call(nav.children,function(x){var on=x===m;x.classList.toggle('active',on);if(on)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});}
+    return r;
+  };
+  addEventListener('storage',function(e){if(page.classList.contains('active')&&(!e.key||e.key==='tv.saved.v1'||e.key.indexOf('tv.draftState.v1')===0||e.key.indexOf('travel')===0))render();});
+  /* lists change while this page is open (saved / deleted elsewhere) */
+  var rs=window.renderSavedCostings;if(typeof rs==='function')window.renderSavedCostings=function(){var r=rs.apply(this,arguments);try{if(page.classList.contains('active'))renderCost();}catch(e){}return r;};
+  if(document.readyState!=='complete')addEventListener('load',placeNav);
+})();}catch(err){console.error('My Costing & Itinerary page failed to start:',err);}
+</script>
 </body>
 </html>
