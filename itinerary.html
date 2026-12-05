@@ -2246,6 +2246,9 @@ window.addEventListener('beforeprint', () => {
 });
 window.addEventListener('afterprint', () => { document.title = baseTitle; try { if (window.__parentTitle != null) { window.parent.document.title = window.__parentTitle; window.__parentTitle = null; } } catch (e) { } });
 window.addEventListener('beforeunload', () => { if (draftTimer) { clearTimeout(draftTimer); LS.set(K.draft, draft); } });
+/* phones may close the tab without 'beforeunload': keep the draft on 'pagehide' and when the tab is hidden too */
+window.addEventListener('pagehide', () => { if (draftTimer) { clearTimeout(draftTimer); draftTimer = 0; LS.set(K.draft, Object.assign(draft, { _dirty: true })); } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && draftTimer) { clearTimeout(draftTimer); draftTimer = 0; LS.set(K.draft, Object.assign(draft, { _dirty: true })); } });
 
 /* =========================================================
    Start

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-05-3';   /* change with every new version */
+window.SITE_BUILD='2026-12-05-4';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11080,7 +11080,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (3)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 5 Dec 2026 (4)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -11945,6 +11945,7 @@ try{(function(){
     delete wrote[key];
   }
   window.flushCostingDraft=flushNow;
+  window.hxDraftKey=function(){return currentKey();};   /* which draft is on screen (used by "Keep my work") */
   window.getCostingDrafts=function(){return getDrafts().filter(canSee);};
 
   /* ---- step 3 on the sheet says the work is safe ---- */
@@ -20610,6 +20611,328 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
     if(on&&!was){setTimeout(function(){var ic=wl.querySelector('.welcome-icon');if(!ic||!wl.classList.contains('show'))return;var r=ic.getBoundingClientRect();burst(wl,r.left+r.width/2,r.top+r.height/2);},380);}
     was=on;}).observe(wl,{attributes:true,attributeFilter:['class']});}
 })();
+</script>
+<script>
+/* =====================================================================
+   SAVED RATES: THE SAME RATE TWICE
+   Typing a name that is already saved (e.g. "Phuket Airport - Phuket Hotel" again, in any
+   small/CAPITAL letters, with "-" or "to") shows "This rate is already saved" under the name.
+   Pressing Save then asks: change the saved price, or keep it (nothing new is added).
+   ===================================================================== */
+try{(function(){
+  function $(id){return document.getElementById(id);}
+  function norm(s){
+    return String(s||'').toLowerCase().replace(/&/g,' and ').replace(/\b(to|and)\b/g,' ')
+      .replace(/[^\p{L}\p{N}]+/gu,'');
+  }
+  function fmt(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function priceText(r){
+    if(r==null)return '';
+    if(typeof r!=='object')return fmt(r);
+    var p=[];
+    if(+r.car||+r.suv||+r.van){[['car','Car'],['suv','SUV'],['van','Van']].forEach(function(x){if(+r[x[0]])p.push(x[1]+' '+fmt(r[x[0]]));});}
+    else{if(r.adult!=null)p.push('Adult '+fmt(r.adult));if(+r.child)p.push('Child '+fmt(r.child));}
+    return p.join(' · ');
+  }
+  function other(){try{return getOther()||{};}catch(e){return {};}}
+  function catOf(raw){try{return window.categoryOfSaved?categoryOfSaved(raw):(raw&&raw.category)||'sic';}catch(e){return 'sic';}}
+  var LABEL={sic:'SIC Transfer',private:'Private Transfer',meal:'Meal',ticket:'Ticket'};
+  var catEdit={sc:null,pv:null},mlEdit=null;
+
+  /* each saved-rate form: the name box, where the saved list is, which one is being changed now */
+  var KINDS={
+    tr:{field:'newTransferName',panel:'trAdminPanel',what:'transfer',
+      find:function(n){var L=(typeof transfers!=='undefined'&&transfers)||[];for(var i=0;i<L.length;i++){if(L[i]&&norm(L[i].name)===n)return {id:i,name:L[i].name,raw:L[i]};}return null;},
+      editing:function(){return typeof editingTransferIndex!=='undefined'?editingTransferIndex:null;},
+      edit:function(id){editTransfer(id);}},
+    sc:{field:'scAdminName',panel:'scAdminPanel',what:'SIC transfer',cat:'sic'},
+    pv:{field:'pvAdminName',panel:'pvAdminPanel',what:'private transfer',cat:'private'},
+    tk:{field:'ticketName2',panel:'tkAdminPanel',what:'ticket',
+      find:function(n){var t={};try{t=getTickets()||{};}catch(e){}for(var k in t){if(norm(k)===n)return {id:k,name:k,raw:t[k]};}return null;},
+      editing:function(){return typeof editingTicketName!=='undefined'?editingTicketName:null;},
+      edit:function(id){editTicket2(id);}},
+    ml:{field:'mlName',panel:'mlAdminPanel',what:'meal',
+      find:function(n){var o=other();for(var k in o){if(catOf(o[k])==='meal'&&norm(k)===n)return {id:k,name:k,raw:o[k]};}return null;},
+      editing:function(){return mlEdit;}}
+  };
+  ['sc','pv'].forEach(function(p){
+    var K=KINDS[p];
+    /* the same name in this list; or else in the other transfer list / meals */
+    K.find=function(n){var o=other(),alt=null;for(var k in o){if(norm(k)!==n)continue;var c=catOf(o[k]);if(c===K.cat)return {id:k,name:k,raw:o[k]};alt=alt||{id:k,name:k,raw:o[k],elsewhere:LABEL[c]||c};}return alt;};
+    K.editing=function(){return catEdit[p];};
+    K.edit=function(id){editCategoryService(p,id);};
+  });
+  /* which saved SIC / private transfer and meal is open for changing */
+  var pe=window.editCategoryService;
+  if(typeof pe==='function')window.editCategoryService=function(p,name){var r=pe.apply(this,arguments);if(p in catEdit)catEdit[p]=name;check(p);return r;};
+  var pc=window.cancelCategoryEdit;
+  if(typeof pc==='function')window.cancelCategoryEdit=function(p){var r=pc.apply(this,arguments);if(p in catEdit)catEdit[p]=null;check(p);return r;};
+  document.addEventListener('click',function(e){
+    var ed=e.target.closest&&e.target.closest('[data-ml-edit]');if(ed){mlEdit=ed.getAttribute('data-ml-edit');setTimeout(function(){check('ml');},0);}
+    if(e.target.closest&&e.target.closest('#mlCancel')){mlEdit=null;setTimeout(function(){check('ml');},0);}
+  },true);
+
+  /* the note under the name box */
+  function dupOf(p){
+    var K=KINDS[p],f=$(K.field);if(!f)return null;
+    var n=norm(f.value);if(!n)return null;
+    var d=K.find(n);if(!d)return null;
+    if(!d.elsewhere&&K.editing()!==null&&K.editing()===d.id)return null;   // this is the one being changed
+    return d;
+  }
+  function note(p,d,strong){
+    var K=KINDS[p],f=$(K.field);if(!f)return;
+    var id=K.field+'-dup',e=$(id);
+    if(!d){if(e)e.hidden=true;return;}
+    if(!e){e=document.createElement('p');e.className='dup-note';e.id=id;e.setAttribute('role','status');f.insertAdjacentElement('afterend',e);}
+    var pr=priceText(d.raw);
+    e.innerHTML='';
+    var b=document.createElement('b');b.textContent='⚠️ This rate is already saved';
+    e.appendChild(b);
+    e.appendChild(document.createTextNode(d.elsewhere?' as a '+d.elsewhere+': “'+d.name+'”'+(pr?' ('+pr+')':'')+'.'
+      :': “'+d.name+'”'+(pr?' — '+pr:'')+'.'+(strong?' Nothing new was added.':' Press Edit on it to change its price.')));
+    e.hidden=false;
+  }
+  function check(p){try{note(p,dupOf(p));}catch(e){}}
+  Object.keys(KINDS).forEach(function(p){
+    var f=$(KINDS[p].field);if(!f)return;
+    f.addEventListener('input',function(){check(p);});
+    f.addEventListener('change',function(){check(p);});
+  });
+
+  /* Save pressed with a name that is already saved */
+  function capture(root){
+    var out=[];[].forEach.call(root.querySelectorAll('input,select,textarea'),function(f){out.push([f,f.type==='checkbox'?f.checked:f.value]);});return out;
+  }
+  function putBack(list){
+    list.forEach(function(x){var f=x[0];
+      if(f.type==='checkbox'){if(f.checked!==x[1]){f.checked=x[1];f.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+      if(f.value!==x[1]){f.value=x[1];f.dispatchEvent(new Event('change',{bubbles:true}));}
+    });
+  }
+  function val(id){var e=$(id);return e?String(e.value).trim():'';}
+  function ready(p){
+    if(p==='tr'){var m=val('newTransferMode');return m==='person'?+val('newTransferRate')>0:(+val('newTransferRateCar')>0||+val('newTransferRateSuv')>0||+val('newTransferRateVan')>0);}
+    if(p==='sc'||p==='pv')return +val(p+'AdminRate')>0&&val(p+'AdminChildRate')!==''&&+val(p+'AdminChildRate')>=0;
+    if(p==='tk')return +val('ticketPrice2')>0&&!(+val('ticketChildRate2')<0);
+    return true;
+  }
+  function admin(){try{return typeof isAdminSession!=='function'||isAdminSession();}catch(e){return true;}}
+  function guard(p,run){
+    var K=KINDS[p],d=null;
+    try{d=dupOf(p);}catch(e){}
+    if(!d||!admin()||!ready(p))return run();   // prices missing: the usual "please enter …" message comes first
+    var f=$(K.field),pr=priceText(d.raw);
+    if(d.elsewhere){
+      note(p,d);
+      if(!confirm('“'+d.name+'” is already saved as a '+d.elsewhere+(pr?' ('+pr+')':'')+'.\n\nSave it as a '+LABEL[K.cat]+' too?'))return;
+      return run();
+    }
+    if(K.editing()!==null){   // changing another saved rate to a name that is already used
+      note(p,d);
+      if(window.showToast)showToast('“'+d.name+'” is already saved. Please use another name, or press Edit on that one.','error');
+      f.focus();return;
+    }
+    var ok=confirm('This rate is already saved:\n“'+d.name+'”'+(pr?'\nSaved price: '+pr:'')
+      +'\n\nPress OK to change the saved price to the new one.\nPress Cancel to keep the saved price (nothing new is added).');
+    if(!ok){note(p,d,true);f.focus();return;}
+    var root=f.closest('.rf-body')||$(K.panel)||f.closest('details')||document,vals=capture(root);
+    K.edit(d.id);putBack(vals);f.value=d.name;   // the saved name stays as it was; only the price changes
+    return run();
+  }
+  [['tr','saveTransfer'],['tk','addTicket2']].forEach(function(x){
+    var prev=window[x[1]];if(typeof prev!=='function')return;
+    window[x[1]]=function(){var a=arguments,t=this;return guard(x[0],function(){var r=prev.apply(t,a);check(x[0]);return r;});};
+  });
+  var ps=window.saveCategoryService;
+  if(typeof ps==='function')window.saveCategoryService=function(p){
+    var a=arguments,t=this;
+    if(!(p in catEdit))return ps.apply(t,a);
+    return guard(p,function(){var r=ps.apply(t,a);check(p);return r;});
+  };
+  /* meals already refuse an exactly same name; this also catches small/CAPITAL letters and "-"/"to" */
+  var mlSave=$('mlSave');
+  if(mlSave)document.addEventListener('click',function(e){
+    if(!(e.target.closest&&e.target.closest('#mlSave')))return;
+    var d=null;try{d=dupOf('ml');}catch(x){}
+    if(!d)return;
+    e.stopImmediatePropagation();e.preventDefault();
+    note('ml',d,true);
+    var er=$('mlError');if(er)er.textContent='This meal is already saved. Press Edit on it to change it.';
+    var f=$('mlName');if(f){f.classList.add('v-invalid');f.focus();}
+  },true);
+  /* after a meal is saved the form is empty again */
+  if(mlSave)mlSave.addEventListener('click',function(){setTimeout(function(){var f=$('mlName');if(f&&!f.value.trim())mlEdit=null;check('ml');},0);});
+})();}catch(err){console.error('Saved rates duplicate check failed to start:',err);}
+</script>
+<style id="keepWorkCss">
+.dup-note{margin:6px 0 0;padding:7px 10px;border-radius:8px;background:#fff7e6;border:1px solid #f0c36d;color:#7a4b00;font-size:13px;line-height:1.35}
+.dup-note b{font-weight:700}
+body.dark .dup-note{background:#3a2c10;border-color:#8a6a2a;color:#ffd98a}
+</style>
+<script>
+/* =====================================================================
+   KEEP MY WORK — a refresh, a website update or a closed tab does not lose the work on screen.
+   • The open page comes back (e.g. Saved Rates, Itinerary, Costing).
+   • The costing on screen comes back (it is already kept in Drafts; now also after the tab was closed).
+   • A half-filled "add item" form and half-filled Saved Rates forms come back.
+   Kept only in this browser (localStorage), per logged-in user. Nothing is sent anywhere.
+   ===================================================================== */
+try{(function(){
+  var KEY='hxKeepWork',REOPEN='travelReopenDraft',MAXAGE=7*86400000;
+  function $(id){return document.getElementById(id);}
+  function user(){try{var s=window.currentSession?currentSession():null;return s&&s.key||'';}catch(e){return '';}}
+  function read(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');return o&&typeof o==='object'?o:null;}catch(e){return null;}}
+  function write(o){try{if(o)localStorage.setItem(KEY,JSON.stringify(o));else localStorage.removeItem(KEY);}catch(e){}}
+  var restoring=true;   // nothing is written until the old work was put back
+  /* a field is part of the form only when it is not inside a hidden part of it */
+  function shownIn(el,root){for(var n=el;n&&n!==root;n=n.parentElement){if(n.hidden)return false;}return true;}
+  function fieldsOf(root,all){
+    return [].slice.call(root.querySelectorAll('input,select,textarea')).filter(function(f){
+      if(f.type==='password'||f.type==='file'||f.type==='search'||f.type==='button'||f.type==='submit')return false;
+      if(!f.id&&f.type!=='checkbox')return false;
+      return all||shownIn(f,root);
+    });
+  }
+  function snap(root,all){
+    var v={},cb=0;
+    fieldsOf(root,all).forEach(function(f){
+      if(f.type==='checkbox'||f.type==='radio'){v[f.id||('#cb'+cb)]=f.checked?1:0;if(!f.id)cb++;return;}
+      v[f.id]=f.value;
+    });
+    return v;
+  }
+  function setField(f,val){
+    if(!f||f.disabled)return;
+    if(f.type==='checkbox'||f.type==='radio'){if(!!f.checked!==!!val){f.checked=!!val;f.dispatchEvent(new Event('change',{bubbles:true}));}return;}
+    if(f.value===val)return;
+    f.value=val;
+    if(f.tagName!=='SELECT')f.dispatchEvent(new Event('input',{bubbles:true}));
+    f.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function put(root,v,skip){
+    var cb=0;
+    fieldsOf(root,true).forEach(function(f){
+      var k=f.id||(f.type==='checkbox'?'#cb'+(cb++):'');
+      if(!k||(skip&&skip[k])||!(k in v))return;
+      setField(f,v[k]);
+    });
+  }
+
+  /* ---------- the "add item" form on the costing ---------- */
+  var TEXTY=/^(text|email|tel|url)$/;
+  function entrySnap(){
+    var form=$('entryForm');if(!form||form.classList.contains('is-editing'))return null;   // a line being changed is already in the costing
+    var cat=$('efCat');if(!cat)return null;
+    var v=snap(form,false),real=false;
+    fieldsOf(form,false).forEach(function(f){
+      if(f.id==='efCat')return;
+      if((TEXTY.test(f.type)||f.tagName==='TEXTAREA')&&f.value.trim())real=true;
+      if(f.tagName==='SELECT'&&/Pick$/.test(f.id)&&f.value)real=true;
+    });
+    if(!real)return null;
+    return {cat:cat.value,v:v,route:($('efRoute')||{}).value||'',tk:($('efTicket')||{}).value||''};
+  }
+  function entryPut(e){
+    var form=$('entryForm'),cat=$('efCat');if(!form||!cat||!e)return false;
+    if(form.classList.contains('is-editing'))return false;
+    var dash=$('dashboard');if(!window.hxInline&&window.hxDayPlan&&dash&&dash.classList.contains('dp-on')&&dash.classList.contains('active')){try{hxDayPlan.open(null);}catch(x){}}
+    if(cat.value!==e.cat){cat.value=e.cat;cat.dispatchEvent(new Event('change',{bubbles:true}));}
+    if(e.route){var r=form.querySelector('[data-route="'+e.route+'"]');if(r)r.click();}
+    if(e.tk){var t=form.querySelector('[data-tkopt="'+e.tk+'"]');if(t)t.click();}
+    put(form,e.v,{efCat:1,efRoute:1,efTicket:1});
+    return true;
+  }
+
+  /* ---------- the Saved Rates forms ---------- */
+  /* each form on the Saved Rates page, found by its name box (the forms sit in the tabs of that page) */
+  function rateRoots(){
+    var out={};
+    ['newTransferName','scAdminName','pvAdminName','ticketName2','mlName','tourName'].forEach(function(id){
+      var f=$(id),r=f&&(f.closest('.rf-body')||f.closest('.tour-form')||f.closest('details'));if(r)out[id]=r;
+    });
+    return out;
+  }
+  function ratesSnap(){
+    var R=rateRoots(),out={},any=false;
+    Object.keys(R).forEach(function(k){
+      var v=snap(R[k],true),real=false;
+      fieldsOf(R[k],true).forEach(function(f){if(f.type!=='checkbox'&&f.type!=='hidden'&&f.tagName!=='SELECT'&&f.value.trim())real=true;});
+      if(real){out[k]={v:v,open:R[k].tagName==='DETAILS'?!!R[k].open:true};any=true;}
+    });
+    var tab=document.querySelector('#rates .rates-tab.is-on');
+    if(any&&tab)out._tab=tab.getAttribute('data-tab');
+    return any?out:null;
+  }
+  function ratesPut(r){
+    if(!r)return false;var R=rateRoots(),done=false;
+    if(r._tab){var tb=$('ratesTab-'+r._tab);if(tb&&!tb.classList.contains('is-on'))tb.click();}
+    Object.keys(r).forEach(function(k){
+      var root=R[k];if(!root||k==='_tab')return;
+      if(root.tagName==='DETAILS'&&r[k].open)root.open=true;
+      if('newTransferMode' in r[k].v)setField($('newTransferMode'),r[k].v.newTransferMode);
+      put(root,r[k].v,{newTransferMode:1});done=true;
+    });
+    return done;
+  }
+
+  /* ---------- write what is on screen now ---------- */
+  function keepNow(){
+    if(restoring)return;
+    var u=user();if(!u)return;
+    var pg=document.querySelector('.page.active'),o={user:u,at:Date.now(),page:pg?pg.id:''};
+    try{
+      var kept=typeof window.flushCostingDraft==='function'?flushCostingDraft():false;
+      if(kept&&window.hxDraftKey)o.reopen=hxDraftKey();
+      else if(typeof currentCostingId!=='undefined'&&currentCostingId&&savedCostings.some(function(x){return x.id===currentCostingId;}))o.saved=currentCostingId;
+    }catch(e){}
+    try{o.ef=entrySnap();}catch(e){}
+    try{o.rates=ratesSnap();}catch(e){}
+    write(o);
+  }
+  var tm=null;
+  function later(){if(restoring)return;clearTimeout(tm);tm=setTimeout(keepNow,700);}
+  ['input','change','click'].forEach(function(ev){document.addEventListener(ev,later,true);});
+  window.addEventListener('pagehide',function(){clearTimeout(tm);keepNow();});
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden'){clearTimeout(tm);keepNow();}});
+  var prevShow=window.showPage;
+  if(typeof prevShow==='function')window.showPage=function(){var r=prevShow.apply(this,arguments);later();return r;};
+  var prevCalc=window.calculate;
+  if(typeof prevCalc==='function')window.calculate=function(){var r=prevCalc.apply(this,arguments);later();return r;};
+
+  /* ---------- after the page loads again: put the work back ---------- */
+  var k0=read();
+  /* the tab was closed (this tab has no note of its own): the Drafts code reopens the costing from this note */
+  try{
+    if(k0&&k0.reopen&&!sessionStorage.getItem(REOPEN)&&Date.now()-(+k0.at||0)<MAXAGE&&k0.user===(localStorage.getItem('travelCurrentUserKey')||''))
+      sessionStorage.setItem(REOPEN,JSON.stringify({key:k0.reopen,user:k0.user,page:k0.page||'dashboard',at:Date.now()}));
+  }catch(e){}
+  function restore(){
+    var k=k0,u=user();
+    if(!u){restoring=false;return;}                 // not logged in: nothing to put back
+    if(!k||k.user!==u||Date.now()-(+k.at||0)>MAXAGE){restoring=false;keepNow();return;}
+    var back=false;
+    try{
+      /* a saved costing that was open (with no unsaved changes) */
+      if(!k.reopen&&k.saved&&typeof currentCostingId!=='undefined'&&!currentCostingId&&!(typeof services!=='undefined'&&services.length)
+        &&savedCostings.some(function(x){return x.id===k.saved;})&&typeof loadCosting==='function'){
+        var st=window.showToast;window.showToast=function(){};
+        try{loadCosting(k.saved);}finally{window.showToast=st;}
+      }
+    }catch(e){console.error('Keep work: could not open the saved costing again',e);}
+    try{
+      var a=document.querySelector('.page.active');
+      if(k.page&&$(k.page)&&(!a||a.id!==k.page)&&window.goToPage&&(!a||a.id==='home'))goToPage(k.page);
+    }catch(e){}
+    setTimeout(function(){
+      try{if(k.ef&&entryPut(k.ef))back=true;}catch(e){console.error('Keep work: form',e);}
+      try{if(k.rates&&ratesPut(k.rates))back=true;}catch(e){console.error('Keep work: rates forms',e);}
+      restoring=false;keepNow();
+      if(back&&window.showToast)setTimeout(function(){showToast('✅ Your unfinished work is back on screen.','success');},300);
+    },250);
+  }
+  setTimeout(restore,2300);
+})();}catch(err){console.error('Keep my work failed to start:',err);}
 </script>
 <style id="normalSizePhoneCss">
 /* phones / small tablets: headings, labels, text and buttons a little smaller (boxes you type in stay 16px:
