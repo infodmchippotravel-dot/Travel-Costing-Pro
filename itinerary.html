@@ -123,7 +123,7 @@ textarea{resize:vertical;min-height:62px;line-height:1.45}
 .btn:hover{filter:brightness(.95)}.btn:active{transform:scale(.97)}
 .btn.green{background:var(--green);color:#fff}.btn.blue{background:var(--blue);color:#fff}.btn.navy{background:var(--navy);color:#fff}
 .btn.orange{background:#f59e0b;color:#1f1300}
-.btn.red{background:#fde8e8;color:#b42318}.btn.ghost{background:#fff;border:1.5px solid var(--line)}
+.btn.red{background:#fde8e8;color:#b42318}.btn[hidden]{display:none!important}.btn.ghost{background:#fff;border:1.5px solid var(--line)}
 .btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
 .btn.xs{padding:4px 7px;font-size:12px;border-radius:7px}
 .btn-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -669,6 +669,7 @@ html.theme-dark .list-more button:hover{background:#C6A76B;color:#0B1F3A}
   <div class="tools">
     <span class="dirty" id="dirty"></span>
     <button class="btn green" type="button" data-act="newVoucher">＋ New Voucher</button>
+    <button class="btn red" type="button" data-act="cancelVoucher" id="cancelBtn" hidden title="Throw this itinerary away (it is not saved and not kept in Drafts)">✖ Cancel</button>
     <button class="btn blue" type="button" data-act="save">💾 Save</button>
     <span class="modebox"><label for="modeSel">Company on PDF</label><select id="modeSel"><option value="hippo">Hippo Travel</option><option value="anup">Anup Group</option><option value="plain">No company</option></select></span>
     <button class="btn orange" type="button" data-act="printPage">🖨️ Print &amp; Download</button>
@@ -1207,6 +1208,23 @@ function showDirty() {
   if (!STORAGE_OK) { el.textContent = '⚠️ Saving is off in this viewer'; el.className = 'dirty'; return; }
   el.textContent = dirty ? '● Not saved yet' : (draft.id ? '✓ Saved' : '');
   el.className = 'dirty' + (dirty ? '' : ' ok');
+  const cb = $('cancelBtn'); if (cb) cb.hidden = !hasWork();
+  publishState();
+}
+/* is an itinerary being made that is not saved? */
+function hasWork() {
+  return !!(dirty && (String(draft.client || '').trim() || (draft.days || []).some(d => String(d.title || '').trim()) || (draft.hotels || []).length || (draft.flights || []).length));
+}
+window.hxItinHasWork = () => hasWork();
+window.hxItinCancel = () => ACT.cancelVoucher();
+/* the costing website shows an unsaved itinerary in My Costings → Drafts */
+var STATE_KEY = 'tv.draftState.v1' + (window.ITIN_SESSION && ITIN_SESSION.key ? ':' + ITIN_SESSION.key : '');
+function publishState() {
+  try {
+    const st = hasWork() ? { work: true, client: String(draft.client || '').trim(), no: draft.no || '', editing: !!draft.id, days: (draft.days || []).filter(d => String(d.title || '').trim()).length, start: draft.start || '', at: new Date().toISOString() } : { work: false };
+    localStorage.setItem(STATE_KEY, JSON.stringify(st));
+    if (window.parent !== window && typeof window.parent.hxItinChanged === 'function') window.parent.hxItinChanged();
+  } catch (e) { }
 }
 const undoStack = [];
 function snap() { undoStack.push(JSON.stringify(draft)); if (undoStack.length > 30) undoStack.shift(); }
@@ -1253,7 +1271,7 @@ function saveVoucher(auto) {
   const i = list.findIndex(x => x.id === draft.id);
   if (i >= 0) list[i] = copy; else list.unshift(copy);
   if (!LS.set(K.saved, list)) { toast('Could not save — browser storage is full'); return; }
-  dirty = false; LS.set(K.draft, draft);
+  dirty = false; delete draft._dirty; LS.set(K.draft, draft);
   if (auto === true) { showDirty(); renderClient(); renderList(); refreshPreview(); toast(`💾 Saved by itself as ${draft.no}`); return; }
   /* like the costing: after Save the form is empty again and the next voucher number is ready */
   const savedNo = draft.no;
@@ -1741,6 +1759,19 @@ const ACT = {
     toast(kept ? 'Last voucher saved — new voucher started, type the client name' : 'New voucher — start with the client name', !kept && undoStack.length > 0);
   },
   save: saveVoucher,
+  /* Cancel: the itinerary on screen is thrown away (not saved, not in Drafts); a saved voucher stays as it was saved */
+  async cancelVoucher() {
+    if (!hasWork()) return;
+    const no = $('dlgNo'), noText = no.textContent; no.textContent = 'No, keep it';
+    const ok = await confirmBox(draft.id ? `Cancel the changes to ${draft.no}? The saved voucher stays as it was saved.` : 'Cancel this itinerary? It is not saved and it is not kept in Drafts.', 'Yes, throw it away');
+    no.textContent = noText;
+    if (!ok) return;
+    clearTimeout(draftTimer); draftTimer = 0;
+    draft = fixVoucher(newVoucher()); dirty = false; LS.set(K.draft, draft);
+    if (document.body.classList.contains('pp')) { document.body.classList.remove('pp'); document.documentElement.classList.remove('pp'); }
+    renderMake(); goPage('make'); window.scrollTo(0, 0);
+    toast('Itinerary cancelled — nothing was saved. A new voucher is ready.');
+  },
   async print() {
     if (document.activeElement) document.activeElement.blur();
     /* like the costing: something needed is not filled → one message, back to the form, the box is marked in red */

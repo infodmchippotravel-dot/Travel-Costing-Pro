@@ -2622,6 +2622,11 @@ body.dark .ef-tkadd{color:var(--gold)!important}
 .cb-native{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0!important;border:0!important;overflow:hidden;clip:rect(0 0 0 0);opacity:0;pointer-events:none;bottom:0;left:0}
 .cb-input{width:100%;padding-right:34px!important;background-image:linear-gradient(45deg,transparent 50%,#5B6577 50%),linear-gradient(135deg,#5B6577 50%,transparent 50%)!important;background-position:calc(100% - 18px) 52%,calc(100% - 12px) 52%!important;background-size:6px 6px,6px 6px!important;background-repeat:no-repeat!important;cursor:pointer}
 .cb-wrap.is-open .cb-input{cursor:text;border-color:var(--gold)!important}
+.cb-clear{position:absolute;right:30px;top:50%;transform:translateY(-50%);width:26px;height:26px;min-height:0!important;border-radius:50%;border:0;background:#eef1f5;color:#5B6577;font-size:13px;font-weight:700;line-height:1;padding:0!important;cursor:pointer;box-shadow:none!important;z-index:2}
+.cb-clear:hover{background:#dfe4ec;color:#0b1f3a}.cb-clear:focus-visible{outline:2px solid var(--gold,#C6A76B);outline-offset:1px}
+.cb-clear[hidden]{display:none!important}
+.cb-wrap:has(.cb-clear:not([hidden])) .cb-input{padding-right:62px!important;text-overflow:ellipsis}
+body.dark .cb-clear{background:#2a3446;color:#cfd6e2}
 .cb-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;margin:0;padding:4px;list-style:none;max-height:280px;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#E3DCCB);border-radius:10px;box-shadow:0 14px 34px rgba(11,31,58,.18);min-width:220px}
 .cb-list[hidden]{display:none!important}
 .cb-opt{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;line-height:1.3;color:var(--text)}
@@ -11102,7 +11107,8 @@ try{(function(){
     input.type='text';input.className='cb-input';input.id=id+'-in';input.autocomplete='off';input.spellcheck=false;
     input.setAttribute('role','combobox');input.setAttribute('aria-autocomplete','list');input.setAttribute('aria-expanded','false');input.setAttribute('aria-controls',id+'-list');
     list.className='cb-list';list.id=id+'-list';list.setAttribute('role','listbox');list.hidden=true;
-    sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(input);wrap.appendChild(list);wrap.appendChild(sel);
+    var clr=document.createElement('button');clr.type='button';clr.className='cb-clear';clr.setAttribute('aria-label','Clear — choose another');clr.title='Clear';clr.textContent='✕';clr.hidden=true;
+    sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(input);wrap.appendChild(clr);wrap.appendChild(list);wrap.appendChild(sel);
     sel.classList.add('cb-native','visually-hidden');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');
     var lbl=document.querySelector('label[for="'+sel.id+'"]');if(lbl){lbl.htmlFor=input.id;}
     input.setAttribute('aria-labelledby',lbl&&lbl.id?lbl.id:'');if(!lbl||!lbl.id)input.removeAttribute('aria-labelledby');
@@ -11113,6 +11119,7 @@ try{(function(){
       wrap.hidden=sel.hidden;
       var o=sel.options[sel.selectedIndex];
       input.value=o&&o.value!==''?o.textContent:'';
+      clr.hidden=!(o&&o.value!=='')||sel.disabled;
       input.placeholder='🔍 '+placeholder().replace(/^Select /,'Search ')+'';
       if(!list.hidden)render(input.value===(o&&o.textContent)?'':input.value);
     }
@@ -11134,9 +11141,15 @@ try{(function(){
         var over=list.getBoundingClientRect().bottom-(window.innerHeight-bh-8);
         if(over>0)window.scrollBy({top:over,behavior:'smooth'});
       });}
-    function close(){list.hidden=true;input.setAttribute('aria-expanded','false');wrap.classList.remove('is-open');raise(false);input.removeAttribute('aria-activedescendant');sync();}
+    function close(){
+      list.hidden=true;input.setAttribute('aria-expanded','false');wrap.classList.remove('is-open');raise(false);input.removeAttribute('aria-activedescendant');
+      /* the name was rubbed out (Backspace / Delete): nothing is chosen any more, so another one can be picked */
+      if(!input.value.trim()&&valDesc.get.call(sel)!==''&&!sel.disabled){valDesc.set.call(sel,'');sel.dispatchEvent(new Event('change',{bubbles:true}));}
+      sync();
+    }
     function choose(v){
       valDesc.set.call(sel,v);
+      sync();   // the chosen name goes in the box first (an empty box below means "nothing chosen")
       close();
       sel.dispatchEvent(new Event('change',{bubbles:true}));
     }
@@ -11148,7 +11161,9 @@ try{(function(){
     }
     input.addEventListener('focus',function(){if(cb.quiet)return;render('');open();try{input.select();}catch(e){}});
     input.addEventListener('click',function(){if(list.hidden){render('');open();}});
-    input.addEventListener('input',function(e){e.stopPropagation();render(input.value);open();if(list.querySelector('.cb-opt'))move(1);});
+    input.addEventListener('input',function(e){e.stopPropagation();
+      if(!input.value.trim()&&valDesc.get.call(sel)!==''){valDesc.set.call(sel,'');sel.dispatchEvent(new Event('change',{bubbles:true}));}   // all rubbed out → nothing chosen
+      render(input.value);open();if(list.querySelector('.cb-opt'))move(1);});
     input.addEventListener('keydown',function(e){
       if(e.key==='ArrowDown'){if(list.hidden){render('');open();}move(1);e.preventDefault();}
       else if(e.key==='ArrowUp'){move(-1);e.preventDefault();}
@@ -11157,6 +11172,8 @@ try{(function(){
       else if(e.key==='Tab'){if(!list.hidden)close();}
     });
     input.addEventListener('blur',function(){setTimeout(function(){if(!wrap.contains(document.activeElement))close();},150);});
+    clr.addEventListener('mousedown',function(e){e.preventDefault();});
+    clr.addEventListener('click',function(){input.value='';valDesc.set.call(sel,'');sel.dispatchEvent(new Event('change',{bubbles:true}));sync();cb.quiet=true;input.focus();cb.quiet=false;render('');open();});
     list.addEventListener('mousedown',function(e){e.preventDefault();});
     list.addEventListener('click',function(e){var li=e.target.closest('.cb-opt');if(li)choose(li.getAttribute('data-v'));});
     // keep the box in step when the code changes the list or the value
@@ -11945,7 +11962,25 @@ try{(function(){
     delete wrote[key];
   }
   window.flushCostingDraft=flushNow;
-  window.hxDraftKey=function(){return currentKey();};   /* which draft is on screen (used by "Keep my work") */
+  window.hxDraftKey=function(){return currentKey();};
+  /* is there work on the sheet that is not saved? (a new costing with something in it, or a saved one with changes) */
+  window.hxCostingHasWork=function(){
+    try{if(!loggedIn())return false;var o=snap();return editingSaved()?(baseline!=null&&sig(o)!==baseline):meaningful(o);}catch(e){return false;}
+  };
+  /* Cancel: the costing on screen is thrown away — not saved, not kept in Drafts. A saved costing stays as it was saved. */
+  window.hxCancelCosting=function(){
+    var ed=editingSaved();
+    if(!confirm((ed?'Cancel the changes to this costing?\n\nThe saved costing stays as it was saved. The changes are not kept in Drafts.'
+      :'Cancel this costing?\n\nIt is not saved and it is not kept in Drafts.')+'\n\nOK = throw it away\nCancel = keep working'))return false;
+    clearTimeout(timer);
+    suspend++;
+    try{removeDraft(currentKey());window.resetNewEntry();}finally{suspend--;}
+    window.__draftKept=false;
+    try{if(window.hxDayPlan)hxDayPlan.close();}catch(e){}
+    renderDrafts();
+    if(window.showToast)showToast('Costing cancelled — nothing was saved. A new, empty costing is ready.','success');
+    return true;
+  };   /* which draft is on screen (used by "Keep my work") */
   window.getCostingDrafts=function(){return getDrafts().filter(canSee);};
 
   /* ---- step 3 on the sheet says the work is safe ---- */
@@ -12364,6 +12399,40 @@ body.dark .pdf-plain-switch .pps-text b{color:#fff}
 /* plain PDF: header without a logo still looks tidy */
 #pdf .pdf-page.is-plain .pdf-company{font-size:19pt!important;letter-spacing:.08em!important}
 #pdf .pdf-page.is-plain .pdf-logo,#pdf .pdf-page.is-plain .pdf-watermark,#pdf .pdf-page.is-plain .pdf-contact,#pdf .pdf-page.is-plain .pdf-sign{display:none!important}
+</style>
+<style id="pdfTightCss">
+/* Quotation PDF: less empty space between the lines and blocks (same design, same sizes of the main text) */
+#pdf .pdf-page .pdf-inner{padding:7mm 12mm 6mm!important}
+#pdf .pdf-page .pdf-head{padding:0 0 3mm!important}
+#pdf .pdf-page .pdf-logo{width:18mm!important;height:18mm!important}
+#pdf .pdf-page .pdf-company{font-size:19pt!important}
+#pdf .pdf-page .pdf-tagline{margin-top:.8mm!important;letter-spacing:.16em!important}
+#pdf .pdf-page .pdf-contact{margin-top:1.2mm;line-height:1.4}
+#pdf .pdf-page .quotation h2{font-size:17pt!important;letter-spacing:.2em!important;margin-right:-.2em!important;margin-bottom:1.5mm!important}
+#pdf .pdf-page .qmeta-box .qrow:not([style*="none"]){padding:.8mm 0!important}
+#pdf .pdf-page .pdf-for{margin:3.6mm 0 1.2mm;letter-spacing:.16em}
+#pdf .pdf-page .client-grid{margin:0 0 3.4mm!important}
+#pdf .pdf-page .client-box{padding:1.7mm 3mm!important}
+#pdf .pdf-page .client-box small{letter-spacing:.08em!important;margin-bottom:.4mm}
+#pdf .pdf-page .section-title{font-size:10.5pt!important;letter-spacing:.1em!important;margin:3.6mm 0 1.8mm!important;padding:0 0 1mm!important}
+#pdf .pdf-page .pdf-service-head{padding:1.5mm 3mm!important;letter-spacing:.12em!important}
+#pdf .pdf-page .pdf-incl-title{margin:2mm 0 0!important;padding:0 0 .9mm!important;letter-spacing:.12em!important}
+#pdf .pdf-page .pdf-service{padding:1.4mm 0!important}
+#pdf .pdf-page .pdf-service-name{margin:0 0 .2mm!important;line-height:1.3!important}
+#pdf .pdf-page .pdf-service-type{line-height:1.38!important}
+#pdf .pdf-page .pdf-final > .stat{padding:2mm 3.2mm!important}
+#pdf .pdf-page .pdf-final > .stat small{letter-spacing:.08em!important;margin-bottom:.6mm!important}
+#pdf .pdf-page .pdf-final > .stat:first-child{padding:2.4mm 3.6mm!important}
+#pdf .pdf-page .pdf-final > .stat:first-child small{letter-spacing:.14em!important}
+#pdf .pdf-page .pdf-terms{line-height:1.45!important}
+#pdf .pdf-page .pdf-thanks{margin-top:2mm!important}
+#pdf .pdf-page .pdf-sign{margin-top:4.5mm}
+#pdf .pdf-page .pdf-footer{margin-top:3.5mm!important;padding-top:1.8mm!important}
+#pdf .pdf-page.compact1 .pdf-service{padding:1.1mm 0!important}
+#pdf .pdf-page.compact2 .pdf-service{padding:.8mm 0!important}
+/* a quotation a little longer than one page printed an EMPTY first page (the signature was glued to the block before it,
+   so the whole chain could not be split). The signature + footer may now start the next page on their own. */
+@media print{#pdf .pdf-page .pdf-sign{break-before:auto!important;page-break-before:auto!important}}
 </style>
 <script>
 /* =====================================================================
@@ -18969,7 +19038,7 @@ body.itin-pp #itinerary .itin-wrap{background:transparent!important;border:0!imp
 try{(function(){
   var bar=document.createElement('div');bar.className='easy-bar no-print';bar.id='itinEasyBar';bar.hidden=true;
   bar.setAttribute('role','region');bar.setAttribute('aria-label','Save the itinerary');
-  bar.innerHTML='<div class="eb-info"></div><div class="eb-actions"><button type="button" class="btn-ghost" id="ieBack" hidden>← Back to Itinerary</button><button type="button" class="green" id="ieSave">💾 Save Complete Itinerary</button></div>';
+  bar.innerHTML='<div class="eb-info"></div><div class="eb-actions"><button type="button" class="btn-ghost" id="ieBack" hidden>← Back to Itinerary</button><button type="button" class="btn-ghost" id="ieCancel" hidden title="Throw this itinerary away (it is not saved and not kept in Drafts)">✖ Cancel</button><button type="button" class="green" id="ieSave">💾 Save Complete Itinerary</button></div>';
   document.body.appendChild(bar);
   function api(){try{var f=document.getElementById('itinFrame');return f&&f.contentWindow&&f.contentWindow.tvBar||null;}catch(e){return null;}}
   function onItin(){var p=document.querySelector('.page.active');return !!(p&&p.id==='itinerary');}
@@ -18981,6 +19050,8 @@ try{(function(){
     document.body.classList.toggle('itin-pp',!!(on&&s.pp));
     if(!on)return;
     document.getElementById('ieBack').hidden=!s.pp;
+    var cw=null;try{cw=document.getElementById('itinFrame').contentWindow;}catch(e){}
+    document.getElementById('ieCancel').hidden=!!s.pp||!(cw&&typeof cw.hxItinHasWork==='function'&&cw.hxItinHasWork());
     document.getElementById('ieSave').textContent=s.saved?'💾 Save Changes':'💾 Save Complete Itinerary';
   }
   /* the 3 steps on top, like the Costing Sheet's */
@@ -19005,6 +19076,7 @@ try{(function(){
   }
   window.itinBarUpdate=function(){upd();try{var a=api();if(a)updSteps(a.state());}catch(e){}};
   document.getElementById('ieSave').addEventListener('click',function(){var a=api();if(a)a.save();});
+  document.getElementById('ieCancel').addEventListener('click',function(){try{var cw=document.getElementById('itinFrame').contentWindow;if(cw&&cw.hxItinCancel)cw.hxItinCancel();}catch(e){}});
   document.getElementById('ieBack').addEventListener('click',function(){var a=api();if(a)a.back();window.scrollTo(0,0);});
   var prev=window.showPage;if(typeof prev==='function')window.showPage=function(){var r=prev.apply(this,arguments);setTimeout(upd,0);return r;};
   ['finishLogin','logoutUser'].forEach(function(fn){var p=window[fn];if(typeof p==='function')window[fn]=function(){var r=p.apply(this,arguments);setTimeout(upd,300);return r;};});
@@ -20938,6 +21010,79 @@ try{(function(){
   }
   setTimeout(restore,2300);
 })();}catch(err){console.error('Keep my work failed to start:',err);}
+</script>
+<style id="cancelWorkCss">
+#ebCancel{background:#fff!important;color:#b42318!important;border:1px solid #f1b5ae!important;box-shadow:none!important}
+#ebCancel:hover{background:#fff1f0!important}
+#ebCancel[hidden],#ieCancel[hidden]{display:none!important}
+#ieCancel{background:#fff!important;color:#b42318!important;border:1px solid #f1b5ae!important;box-shadow:none!important}
+#ieCancel:hover{background:#fff1f0!important}
+body.dark #ieCancel{background:#2a1c1c!important;color:#ffb4ab!important;border-color:#7a3a35!important}
+@media (max-width:600px){.eb-actions #ieCancel{flex:0 0 auto!important;padding:0 14px!important}}
+body.dark #ebCancel{background:#2a1c1c!important;color:#ffb4ab!important;border-color:#7a3a35!important}
+@media (max-width:600px){.eb-actions #ebCancel{flex:0 0 auto!important;padding:0 14px!important}body:has(#ebCancel:not([hidden])) #ebTotal{white-space:nowrap;font-size:20px}}
+</style>
+<script>
+/* =====================================================================
+   CANCEL A COSTING — a "✖ Cancel" button next to Save, only while a costing is being made.
+   Cancel = thrown away (not saved, not in Drafts). Not cancelled = it stays in Drafts by itself.
+   ===================================================================== */
+try{(function(){
+  function $(id){return document.getElementById(id);}
+  var save=$('ebSave');if(!save||typeof window.hxCancelCosting!=='function')return;
+  var b=document.createElement('button');b.type='button';b.id='ebCancel';b.className='btn-ghost';b.textContent='✖ Cancel';b.hidden=true;
+  b.title='Throw this costing away (it is not saved and not kept in Drafts)';
+  save.parentNode.insertBefore(b,save);
+  function upd(){try{b.hidden=!hxCostingHasWork();}catch(e){b.hidden=true;}}
+  var t=null;function later(){clearTimeout(t);t=setTimeout(upd,250);}
+  b.addEventListener('click',function(){if(hxCancelCosting())upd();});
+  var pc=window.calculate;if(typeof pc==='function')window.calculate=function(){var r=pc.apply(this,arguments);later();return r;};
+  var ps=window.showPage;if(typeof ps==='function')window.showPage=function(){var r=ps.apply(this,arguments);later();return r;};
+  ['input','change'].forEach(function(ev){document.addEventListener(ev,later,true);});
+  setTimeout(upd,2600);
+})();}catch(err){console.error('Cancel costing failed to start:',err);}
+</script>
+<style id="itinDraftCss">
+#draftItin{margin:0 0 14px}
+#draftItin .draft-row{list-style:none}
+</style>
+<script>
+/* =====================================================================
+   AN ITINERARY THAT IS NOT SAVED shows in My Costings → Drafts too (with "Continue").
+   The itinerary maker writes a small note (client, voucher no.) when it has unsaved work.
+   ===================================================================== */
+try{(function(){
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function user(){try{return localStorage.getItem('travelCurrentUserKey')||'';}catch(e){return '';}}
+  function state(){
+    var u=user();if(!u)return null;
+    try{var o=JSON.parse(localStorage.getItem('tv.draftState.v1:'+u)||'null');return o&&o.work?o:null;}catch(e){return null;}
+  }
+  function when(t){var x=Date.parse(t||'');if(!isFinite(x))return '';var d=(Date.now()-x)/1000;
+    return d<60?'just now':d<3600?Math.floor(d/60)+' min ago':d<86400?Math.floor(d/3600)+' h ago':new Date(x).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});}
+  function render(){
+    var st=state(),box=$('draftItin');
+    if(!st){if(box)box.hidden=true;return;}
+    if(!box){
+      var anchor=$('draftCostings')||document.querySelector('.records-toolbar');if(!anchor)return;
+      box=document.createElement('div');box.id='draftItin';box.className='card drafts-card';box.setAttribute('aria-label','Itinerary that is not saved yet');
+      anchor.parentNode.insertBefore(box,anchor.id==='draftCostings'?anchor.nextSibling:anchor);
+      box.addEventListener('click',function(e){if(e.target.closest('[data-itin-open]')&&window.goToPage)goToPage('itinerary');});
+    }
+    box.hidden=false;
+    var tag=st.editing?'<span class="draft-tag is-edit">Changes to '+esc(st.no||'saved voucher')+'</span>':'<span class="draft-tag">New itinerary</span>';
+    var meta=[st.days?st.days+(st.days===1?' day':' days'):'',st.start?'Travel '+esc(st.start):'',st.at?'Last change '+when(st.at):''].filter(Boolean).join(' · ');
+    box.innerHTML='<div class="drafts-head"><h2>🗺️ Itinerary — not saved yet</h2><p>Open it to finish and press <b>Save</b>, or press <b>✖ Cancel</b> there to throw it away.</p></div>'
+      +'<ul class="drafts-list"><li class="draft-row"><div class="draft-info"><b>'+esc(st.client||'No client name')+'</b> '+tag+'<small>'+meta+'</small></div>'
+      +'<div class="draft-acts"><button type="button" class="green" data-itin-open>✏️ Continue</button></div></li></ul>';
+  }
+  window.hxItinChanged=function(){try{render();}catch(e){}try{if(window.itinBarUpdate)itinBarUpdate();}catch(e){}};
+  window.addEventListener('storage',function(e){if(e.key&&e.key.indexOf('tv.draftState.v1')===0)render();});
+  var ps=window.showPage;if(typeof ps==='function')window.showPage=function(){var r=ps.apply(this,arguments);try{render();}catch(e){}return r;};
+  var pr=window.renderCostingDrafts;if(typeof pr==='function')window.renderCostingDrafts=function(){var r=pr.apply(this,arguments);try{render();}catch(e){}return r;};
+  setTimeout(render,2700);
+})();}catch(err){console.error('Itinerary draft note failed to start:',err);}
 </script>
 <style id="normalSizePhoneCss">
 /* phones / small tablets: headings, labels, text and buttons a little smaller (boxes you type in stay 16px:
