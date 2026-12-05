@@ -15930,7 +15930,12 @@ try{(function(){
     /* a departure before the last day (a flight to the next city): first, before that day's arrival and hotel */
     var lastKey='';blocks.forEach(function(b){if(b.key>lastKey)lastKey=b.key;});
     blocks.forEach(function(b){if(b.rank===RANK.dep&&b.key&&b.key<lastKey)b.rank=-1;});
-    blocks.sort(function(a,b){return a.key!==b.key?(a.key<b.key?-1:1):(a.rank!==b.rank?a.rank-b.rank:a.i-b.i);});
+    /* hotels first (by check-in date), then everything else in date order */
+    blocks.sort(function(a,b){
+      var ha=a.rank===RANK.hotel,hb=b.rank===RANK.hotel;
+      if(ha!==hb)return ha?-1:1;
+      return a.key!==b.key?(a.key<b.key?-1:1):(a.rank!==b.rank?a.rank-b.rank:a.i-b.i);
+    });
     var out=[];blocks.forEach(function(b){out.push.apply(out,b.items);});
     var changed=out.some(function(x,i){return x!==all[i];});
     if(changed)all.splice.apply(all,[0,all.length].concat(out));
