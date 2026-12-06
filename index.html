@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-18';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-19';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11168,7 +11168,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (18)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (19)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -19240,9 +19240,25 @@ try{(function(){
       var d=f.contentDocument;if(!d)return;var r=f.getBoundingClientRect(),hd=document.querySelector('.topbar'),top=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
       var bar=document.getElementById('itinEasyBar'),bb=bar&&!bar.hidden?bar.getBoundingClientRect().height:0;
       var vy=Math.max(0,top-r.top),vh=Math.max(200,Math.min(r.bottom,innerHeight)-Math.max(r.top,top));
-      d.documentElement.style.setProperty('--vy',vy+'px');d.documentElement.style.setProperty('--vh',vh+'px');d.documentElement.style.setProperty('--vb',(Math.max(0,Math.min(r.bottom,innerHeight)-(innerHeight-bb))+16)+'px');
+      var ov=Math.max(0,Math.min(r.bottom,innerHeight)-(innerHeight-bb));   /* part of the frame under the bottom Save bar */
+      d.documentElement.style.setProperty('--vy',vy+'px');d.documentElement.style.setProperty('--vh',vh+'px');d.documentElement.style.setProperty('--vb',(ov+16)+'px');
+      d.documentElement.style.setProperty('--vp',Math.max(200,vh-ov)+'px');   /* room for a pop-up: on screen and not under the Save bar */
     }catch(e){}
   }
+  /* a pop-up opens in the itinerary (Choose tour): when too little of the frame is on screen, scroll the page so the
+     frame starts just under the header; when it closes, go back to where the person was */
+  var backTo=null;
+  window.itinPopup=function(open){
+    try{
+      var hd=document.querySelector('.topbar'),top=hd?Math.max(0,hd.getBoundingClientRect().bottom):0,r=f.getBoundingClientRect();
+      if(open){
+        var bar=document.getElementById('itinEasyBar'),bb=bar&&!bar.hidden?bar.getBoundingClientRect().height:0;
+        var room=Math.min(r.bottom,innerHeight-bb)-Math.max(r.top,top);
+        if(room<560&&r.top>top+1){backTo=window.pageYOffset;window.scrollTo({top:backTo+r.top-top,behavior:'instant'});}
+      }else if(backTo!==null){window.scrollTo({top:backTo,behavior:'instant'});backTo=null;}
+      view();
+    }catch(e){}
+  };
   /* changes inside the itinerary (rows added, text typed, pictures loaded) → fit again; a MutationObserver
      and a few events, not a ResizeObserver (that one gives a browser warning when the frame grows) */
   var mo=null,ft=0;
@@ -21420,6 +21436,21 @@ html body .page:not(#pdf) h2.card-title,html body .page:not(#pdf) .card h2.pg-h2
 html body .page h2.card-title .count-badge,html body .page h2 .ct-sub-btn,html body #mylists .ml-head h2 .ml-n{font-family:var(--sans,Inter,system-ui,sans-serif)}
 /* My Costing & Itinerary: all row buttons same text size */
 html body #mylists .ml-acts button{font-size:13.5px!important;font-weight:700!important;min-height:38px!important;padding:0 12px!important}
+/* phone menu: the Dark/Light button shows its moon/sun icon (the emoji hider had hidden it), the language box
+   lines up with the menu rows and has the same dark look, Logout text readable */
+html body #themeIcon.lux-emo{display:inline-flex!important}
+html body .user-chip button{font-size:13px}
+@media (max-width:1023px){
+  html body .topbar.menu-open #google_translate_element{display:block!important;padding:0!important}
+  html body .topbar.menu-open #google_translate_element select.gt-sel{width:100%!important;max-width:none!important;min-width:0!important;min-height:48px;padding:0 40px 0 22px!important;border-radius:12px!important;
+    background-color:rgba(255,255,255,.06)!important;color:#fff!important;border:1px solid rgba(255,255,255,.16)!important;font-size:15px!important;font-weight:600!important;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23c6d2e3'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 16px center!important}
+  html body .topbar.menu-open #google_translate_element select.gt-sel option{color:#0b1f3a;background:#fff}
+}
+/* home: the small guide and "Open" buttons match the other buttons (36px+) on every screen */
+html body .home-guide .hg-go,html body #homeGuide .hg-head button,html body #homeItinRecent .hi-open{min-height:36px!important}
+/* Transfers / Services: the "(this costing only)" note readable */
+html body .segmented label small,html body #trForm .segmented small{font-size:12px}
 /* 3. buttons big enough for a finger on phone and tablet */
 @media (max-width:1100px){
   html body .home-guide .hg-go{min-height:40px!important;padding:0 16px!important}

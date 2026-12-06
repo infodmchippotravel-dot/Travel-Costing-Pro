@@ -653,12 +653,12 @@ html.theme-dark section.sec>.sec-h .vno input{background:#13284a;color:#c6a76b;b
 @media print{section.sec>.sec-h .vno{display:none}}
 @media (max-width:640px){section.sec:not(#s-list)>.sec-h{padding:16px 16px 10px!important;font-size:19px!important}section.sec:not(#s-list)>.sec-h::after{left:16px}}
 /* the page scrolls as one: pop-ups and messages are placed in the part of the page that is on screen */
-html.autoh #dlg,html.autoh #tp,html.autoh #lb{position:absolute!important;inset:auto!important;left:0!important;right:0!important;top:var(--vy,0px)!important;height:var(--vh,100vh)!important}
+html.autoh #dlg,html.autoh #tp,html.autoh #lb{position:absolute!important;inset:auto!important;left:0!important;right:0!important;top:var(--vy,0px)!important;height:var(--vp,var(--vh,100vh))!important}
 html.autoh #toast{position:absolute!important;bottom:auto!important;top:calc(var(--vy,0px) + var(--vh,100vh) - var(--vb,96px))!important;transform:translate(-50%,-100%)!important}   /* its bottom sits just above the website's bottom bar */
-html.autoh #tp{padding:calc(var(--vh,100vh) * .04) 12px!important}
-html.autoh .tp-box{max-height:calc(var(--vh,100vh) * .92)!important}
+html.autoh #tp{padding:calc(var(--vp,var(--vh,100vh)) * .04) 12px!important}
+html.autoh .tp-box{max-height:calc(var(--vp,var(--vh,100vh)) * .92)!important}
 html.autoh #dlg{padding:calc(var(--vh,100vh) * .18) 16px 0!important}
-@media (max-width:640px){html.autoh #tp{padding:0!important}html.autoh .tp-box{max-height:var(--vh,100vh)!important;height:var(--vh,100vh)!important}}
+@media (max-width:640px){html.autoh #tp{padding:0!important}html.autoh .tp-box{max-height:var(--vp,var(--vh,100vh))!important;height:var(--vp,var(--vh,100vh))!important}}
 </style>
 <style id="listMoreCss">
 /* Show all / Show less — same slim look as the website */
@@ -1636,10 +1636,11 @@ function openTour(i) {
   if (!draft.days[i]) return;
   tpDay = i; tpCity = guessCity(i); $('tpQ').value = '';
   $('tpTitle').textContent = `Choose tour for ${dLabel(i)}`;
+  try { if (parent !== window && typeof parent.itinPopup === 'function') parent.itinPopup(true); } catch (e) {}   // make room on the website's screen first
   renderTp(); $('tp').classList.add('show'); document.body.style.overflow = 'hidden';
-  $('tpList').scrollTop = 0; $('tpQ').focus();
+  $('tpList').scrollTop = 0; $('tpQ').focus({ preventScroll: true });   // the box is already on screen: focusing must not scroll the page
 }
-function closeTour() { $('tp').classList.remove('show'); document.body.style.overflow = ''; }
+function closeTour() { $('tp').classList.remove('show'); document.body.style.overflow = ''; try { if (parent !== window && typeof parent.itinPopup === 'function') parent.itinPopup(false); } catch (e) {} }
 function renderTp() {
   const w = words($('tpQ').value), i = tpDay;
   // a word matches the start of a word ("phi" finds "Phi Phi", not "Dolphin")
@@ -2036,6 +2037,8 @@ function renderSettings() {
   <div class="card"><h2 class="card-title">🗄️ Backup</h2>
     <p class="small muted" style="margin-top:-6px">Your vouchers live in this browser. Download a backup now and then, or to move to another computer.</p>
     <div class="btn-row"><button class="btn blue" type="button" id="bkDown">⬇️ Download backup</button><button class="btn ghost" type="button" id="bkUp">⬆️ Restore backup</button><input type="file" id="bkFile" accept=".json,application/json" hidden></div></div>`;
+  /* tie each label to its box, so screen readers and a click on the label work */
+  $('settingsForm').querySelectorAll('.grid > div').forEach((d, i) => { const l = d.querySelector('label'), f = d.querySelector('input,textarea,select'); if (l && f) { if (!f.id) f.id = 'set-f' + i; l.htmlFor = f.id; } });
   $('resetText').onclick = () => { const d = settingsDefault(); Object.assign(settings, { notes: d.notes, closing: d.closing }); saveSettings(); renderSettings(); toast('Original notes put back'); };
   $('bkDown').onclick = async () => {
     let tickets = []; try { tickets = await IDB.all() || []; } catch (e) { tickets = []; }
@@ -3007,5 +3010,21 @@ window.addEventListener('storage',function(e){
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
+<style id="uiPolishCss">
+/* UI polish (audit Dec 2026): small labels readable (12px+), finger-size buttons on phone and tablet.
+   The voucher preview (.slip) is a print page and keeps its own sizes. */
+table.st th,table.list th{font-size:12px}
+.tag,.tp-item .meta span,.chip small{font-size:12px}
+/* dark theme: the group names in the tour box (ARRIVAL DAY …) were too dark to read */
+html.theme-dark .tp-grp{color:var(--gold-l,#e2c48a)}
+/* header buttons (Add flight, Add PDF vouchers) and the tour box buttons: same height and corners as the website buttons */
+section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn{min-height:36px;border-radius:10px}
+@media (max-width:900px),(pointer:coarse){
+  .btn.xs,.btn.sm{min-height:36px}
+  tr td.x .btn.red{min-width:36px;min-height:36px}
+  td.acts .btn-row .btn,section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn,.chip{min-height:38px}
+  table.st input:not([type=checkbox]):not([type=radio]),table.st select{min-height:40px}
+}
+</style>
 </body>
 </html>
