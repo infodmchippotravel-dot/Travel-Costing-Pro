@@ -695,6 +695,7 @@ html.theme-dark .list-more button:hover{background:#C6A76B;color:#0B1F3A}
 <div id="warnbar" class="warnbar">⚠️ Saving is OFF in this browser (private window or blocked storage). Your vouchers cannot be kept.</div>
 
 <main class="no-print">
+<h1 class="vh">Create Itinerary</h1>
   <section class="sec" id="c-client"><div class="sec-h"><span class="n">1</span>Client <span class="hint" id="editTag"></span><span class="vno"><label for="vnoField">Voucher No.</label><input id="vnoField" readonly tabindex="-1" aria-label="Voucher number"></span></div>
     <div id="clientBox"></div></section>
 
@@ -1481,7 +1482,7 @@ function tripSummary(v) {
 function renderDays() {
   const v = draft, n = v.days.length, place = hotelPlacement(v);
   $('daysBox').innerHTML = `<table class="st days"><colgroup><col style="width:94px"><col style="width:23%"><col><col style="width:15%"><col style="width:110px"><col style="width:42px"></colgroup>
-    <thead><tr><th>Date</th><th>Tour / Activity</th><th>Itinerary details</th><th>Meals</th><th>Transfer</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Tour / Activity</th><th>Itinerary details</th><th>Meals</th><th>Transfer</th><th><span class="vh">Remove</span></th></tr></thead>
     <tbody>${v.days.map((d, i) => {
       const dt = dayDate(v, i);
       const ta = (id, kind, path, val, ph, label, cls = '') => `<textarea ${id ? `id="${id}"` : ''} class="ag ${cls}" rows="1" ${kind ? `data-combo="${kind}" data-i="${i}"` : ''} data-f="${path}" placeholder="${ph}" autocomplete="off" spellcheck="false" aria-label="${label}">${esc(val)}</textarea>`;
@@ -1553,7 +1554,7 @@ function shiftHotels(oldStart) {
 function renderHotels() {
   const v = draft;
   $('hotelsBox').innerHTML = `<table class="st"><colgroup><col style="width:25%"><col style="width:150px"><col style="width:150px"><col style="width:66px"><col><col style="width:15%"><col style="width:42px"></colgroup>
-    <thead><tr><th>Hotel name</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Room type / meal</th><th>Confirmation #</th><th></th></tr></thead>
+    <thead><tr><th>Hotel name</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th>Room type / meal</th><th>Confirmation #</th><th><span class="vh">Remove</span></th></tr></thead>
     <tbody>${v.hotels.map((h, j) => `<tr id="hotel-${j}">
       <td data-l="Hotel name"><div class="cell"><textarea id="hn-${j}" class="ag strong" rows="1" data-combo="hrow" data-i="${j}" data-f="hotels.${j}.name" placeholder="🔍 Type hotel name…" autocomplete="off" spellcheck="false" aria-label="Hotel name">${esc(h.name)}</textarea><div class="sres" id="sr-H-${j}"></div></div></td>
       <td data-l="Check-in"><input type="date" data-hdate="${j},checkIn" value="${isoOf(h.checkIn)}" aria-label="Check-in date"></td>
@@ -1569,7 +1570,7 @@ function renderHotels() {
 function renderFlights() {
   const v = draft;
   $('flightsBox').innerHTML = `<table class="st"><colgroup><col style="width:10%"><col style="width:15%"><col><col><col style="width:9%"><col style="width:9%"><col style="width:15%"><col style="width:46px"></colgroup>
-    <thead><tr><th>Date</th><th>Flight</th><th>From</th><th>To</th><th>Departs</th><th>Arrives</th><th>PNR / note</th><th></th></tr></thead>
+    <thead><tr><th>Date</th><th>Flight</th><th>From</th><th>To</th><th>Departs</th><th>Arrives</th><th>PNR / note</th><th><span class="vh">Remove</span></th></tr></thead>
     <tbody>${v.flights.map((x, j) => `<tr>
       <td data-l="Date"><input ${f(`flights.${j}.date`, x.date, 'placeholder="10 DEC" aria-label="Date"')}></td>
       <td data-l="Flight"><input ${f(`flights.${j}.flight`, x.flight, 'placeholder="IndiGo 6E 1081" aria-label="Flight"')}></td>
@@ -1917,7 +1918,7 @@ function renderList() {
       ? `<div class="list-more"><button type="button" data-act="showLess"><span class="lm-ic up" aria-hidden="true"></span>Show less</button><span class="lm-hint">Showing all ${items.length} vouchers</span></div>`
       : '';
   $('list').innerHTML = items.length
-    ? more + `<table class="list"><thead><tr><th style="width:110px">Month</th><th>Client</th><th style="width:180px">Travel dates</th><th style="width:100px">Days</th><th style="width:230px"></th></tr></thead><tbody>${items.slice(0, max).map(x => x.html).join('')}</tbody></table>`
+    ? more + `<table class="list"><thead><tr><th style="width:110px">Month</th><th>Client</th><th style="width:180px">Travel dates</th><th style="width:100px">Days</th><th style="width:230px"><span class="vh">Actions</span></th></tr></thead><tbody>${items.slice(0, max).map(x => x.html).join('')}</tbody></table>`
     : (q.length
       ? '<p class="hint" style="text-align:center;padding:14px">No voucher matches your search.</p>'
       : '<p class="hint" style="text-align:center;padding:14px">No vouchers yet. Fill in the client and the day-by-day plan above, then press <b>💾 Save</b> — your vouchers will show here.</p>');
@@ -3011,6 +3012,8 @@ window.addEventListener('storage',function(e){
 })();
 </script>
 <style id="uiPolishCss">
+/* text only for screen readers (column names of the button columns, the page title) */
+.vh{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
 /* UI polish (audit Dec 2026): small labels readable (12px+), finger-size buttons on phone and tablet.
    The voucher preview (.slip) is a print page and keeps its own sizes. */
 table.st th,table.list th{font-size:12px}

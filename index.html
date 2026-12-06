@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-19';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-20';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -9537,12 +9537,11 @@ function toggleChatbot(){
 
   /* ---------- which text is translated ---------- */
   var SKIPTAG={SCRIPT:1,STYLE:1,NOSCRIPT:1,TEMPLATE:1,TEXTAREA:1,CODE:1,svg:1,SVG:1};
-  function skipEl(el){
-    for(var p=el;p&&p.nodeType===1;p=p.parentNode){
-      if(SKIPTAG[p.nodeName]||p.id==='hxWork'||p.id==='gtHost'||p.id==='siteLang')return true;
-      if(p.classList&&(p.classList.contains('notranslate')||p.classList.contains('skiptranslate')))return true;
-      if(p.getAttribute&&p.getAttribute('translate')==='no'&&!p.hasAttribute('data-hxno'))return true;}
-    return false;}
+  function skipSelf(p){
+    if(SKIPTAG[p.nodeName]||p.id==='hxWork'||p.id==='gtHost'||p.id==='siteLang')return true;
+    if(p.classList&&(p.classList.contains('notranslate')||p.classList.contains('skiptranslate')))return true;
+    return !!(p.getAttribute&&p.getAttribute('translate')==='no'&&!p.hasAttribute('data-hxno'));}
+  function skipEl(el){for(var p=el;p&&p.nodeType===1;p=p.parentNode){if(skipSelf(p))return true;}return false;}
   function needs(t,l){if(!t||t.length>3000)return false;if(!LETTER.test(t)&&!FOREIGN.test(t))return false;
     if(/\d{1,2}:\d{2}/.test(t))return false;   /* clock / time: changes every second, stays as it is */
     if(l==='en')return FOREIGN.test(t);return true;}
@@ -9565,7 +9564,8 @@ function toggleChatbot(){
     if(root.nodeType!==1||skipEl(root))return;
     if(root.hasAttribute('placeholder')||root.hasAttribute('title'))doAttrs(root);
     var w=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT,{acceptNode:function(n){
-      if(n.nodeType===1)return skipEl(n)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;return NodeFilter.FILTER_ACCEPT;}});
+      /* the walker never goes inside a skipped part, and the root was checked above, so only the element itself needs checking */
+      if(n.nodeType===1)return skipSelf(n)?NodeFilter.FILTER_REJECT:NodeFilter.FILTER_ACCEPT;return NodeFilter.FILTER_ACCEPT;}});
     var n;while((n=w.nextNode())){if(n.nodeType===3){if(n.nodeValue.trim())doText(n);}else if(n.hasAttribute('placeholder')||n.hasAttribute('title'))doAttrs(n);}}
   function origAttr(el,k){var a=attrO.get(el);return a&&a[k]!=null?a[k]:el.getAttribute(k);}
   function all(){if(document.body)walk(document.body);}
@@ -11168,7 +11168,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (19)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (20)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -11892,9 +11892,13 @@ try{(function(){
     var any=false;
     for(var i=0;i<list.length;i++){
       var m=list[i],t=m.target;
-      if(m.type==='attributes'){if(t===document.body){full=true;any=true;}continue;}   // dark / light theme
+      if(m.type==='attributes'){if(t===document.body)any=true;continue;}   // dark / light theme: only the icons change (sun / moon) — a class change adds no new text, so no full emoji search
       var el=t&&t.nodeType===1?t:(t&&t.parentNode);
       if(!el||el.nodeType!==1||(el.closest&&el.closest(SKIP)))continue;
+      if(el===document.body&&m.type==='childList'){   // something added straight to the page (a message, a pop-up): check only what was added, not the whole page
+        for(var k=0;k<m.addedNodes.length;k++){var a=m.addedNodes[k];if(a.nodeType!==1||a.matches(SKIP))continue;if(roots.length<600){if(roots.indexOf(a)<0)roots.push(a);}else full=true;}
+        any=true;continue;
+      }
       if(roots.length<600){if(roots.indexOf(el)<0)roots.push(el);}else full=true;
       any=true;
     }
