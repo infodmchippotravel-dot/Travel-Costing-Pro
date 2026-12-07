@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-26';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-27';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4041,6 +4041,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </section>
 <section id="settings" class="page">
 <div class="page-header"><div aria-hidden="true" class="ph-icon navy">⚙️</div><div><div class="ph-eyebrow">Account</div><h1 class="ph-title" tabindex="-1">Settings</h1><div class="ph-sub">Your profile, sounds, company details and backups</div></div></div>
+<div id="offlineNoteSettings" class="offline-note" role="status" aria-live="polite" data-what="settings" hidden></div>
 <div class="card">
 <h3>🔊 Sounds</h3>
 <label class="switch-row" for="soundToggle"><input type="checkbox" id="soundToggle" onchange="setSoundEnabled(this.checked)" checked> Play click, notification and voice greeting sounds</label>
@@ -11171,7 +11172,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (26)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (27)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21494,6 +21495,8 @@ html body .segmented label small,html body #trForm .segmented small{font-size:12
 .offline-note[hidden]{display:none!important}
 .offline-note.is-back{border-color:#cfe3d6;background:#eefaf2;color:#14532d}
 .offline-note .on-ic{flex:none;line-height:1.45}
+.offline-note.on-landing{position:relative;z-index:5;max-width:1100px;margin:10px auto 0;width:calc(100% - 32px)}
+.login-card .offline-note{margin:0 0 12px;font-size:13.5px}
 body.dark .offline-note{background:#33260b;border-color:#6b5320;color:#ffe2a8}
 body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#bff0d0}
 @media print{.offline-note{display:none!important}}
@@ -21519,25 +21522,43 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
 })();
 </script>
 <script id="offlineNoteJs">
-/* Costing, Itinerary and saved-list pages: say when this device has no internet. Work is still saved on this device, and
-   the cloud copy is sent by the existing sync as soon as the internet is back ("online" event). */
+/* Every page (and the login screen) says when this device has no internet. Work is still saved on this device, and
+   the cloud copy is sent by the existing sync as soon as the internet is back ("online" event).
+   Costing, Itinerary, My lists and Settings have their note in the page; the other pages get one made here. */
 (function(){
-  var boxes=['offlineNote','offlineNoteItin','offlineNoteLists'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+  var MAKE=[['home','.page-header','work'],['transfers','.page-header','work'],['services','.page-header','work'],
+            ['pdf','.pdf-toolbar','work'],['help','.page-header','info'],['about','.page-header','info'],
+            ['landing','.ld-top','login'],['loginError','','login']];
+  MAKE.forEach(function(m){
+    var host=document.getElementById(m[0]);if(!host)return;
+    var at=m[1]?host.querySelector(m[1]):host;if(!at)return;
+    var d=document.createElement('div');d.className='offline-note';d.setAttribute('role','status');d.setAttribute('aria-live','polite');
+    d.setAttribute('data-what',m[2]);d.hidden=true;
+    if(m[0]==='landing')d.classList.add('on-landing');
+    if(m[1])at.insertAdjacentElement('afterend',d);else at.insertAdjacentElement('beforebegin',d);
+  });
+  var boxes=[].slice.call(document.querySelectorAll('.offline-note'));
   if(!boxes.length)return;
+  var OFF={
+    settings:'Sounds and Download Backup (admin) still work. Changing the admin password or deleting the account needs the internet, so please wait until it is back.',
+    list:'This list shows what is saved on this device. Changes go to the cloud when the internet is back.',
+    work:'You can keep working. Your work is saved on this device and goes to the cloud when the internet is back.',
+    info:'This page still works without the internet.',
+    login:'Log in and sign up need the internet. Please wait until it is back.'
+  };
+  var BACK={settings:'Everything works again.',info:'Everything works again.',login:'You can log in now.'};
   var timer=null;
   function show(off){
     clearTimeout(timer);
     boxes.forEach(function(box){
-      var what=box.getAttribute('data-what')||'costing';
+      var what=box.getAttribute('data-what')||'costing',keep=box.classList.contains('on-landing')?' on-landing':'';
       if(off){
-        box.className='offline-note';
-        box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> '+(what==='list'
-          ?'This list shows what is saved on this device. Changes go to the cloud when the internet is back.'
-          :'This '+what+' is saved on this device and will go to the cloud when the internet is back.')+'</span>';
+        box.className='offline-note'+keep;
+        box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> '+(OFF[what]||('This '+what+' is saved on this device and will go to the cloud when the internet is back.'))+'</span>';
         box.hidden=false;
       }else if(!box.hidden){
-        box.className='offline-note is-back';
-        box.innerHTML='<span class="on-ic" aria-hidden="true">✅</span><span><b>Internet is back.</b> Your changes are being sent to the cloud.</span>';
+        box.className='offline-note is-back'+keep;
+        box.innerHTML='<span class="on-ic" aria-hidden="true">✅</span><span><b>Internet is back.</b> '+(BACK[what]||'Your changes are being sent to the cloud.')+'</span>';
       }
     });
     if(!off)timer=setTimeout(function(){boxes.forEach(function(b){b.hidden=true;});},5000);
