@@ -16539,7 +16539,8 @@ body.dark .dp-it{background:rgba(198,167,107,.10)}
   .dp-day>.dp-body::before{content:"";flex-basis:100%;height:0;order:2}
   .dp-h .dp-add{order:1!important}
   .dp-stay{order:3!important}
-  #dashboard.dp-on .page-header .dash-head-text{display:none!important}
+  /* hidden on the screen to save space, but still read by screen readers (it holds the page title, the h1) */
+  #dashboard.dp-on .page-header .dash-head-text{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important;flex:none!important}
   #dashboard.dp-on .page-header .sheet-head-actions{margin:0!important;width:100%!important}
   #dashboard.dp-on .page-header .sheet-head-actions button{flex:1 1 0}
   .dp-badge{display:inline-flex!important;flex-direction:row!important;gap:5px;padding:2px 8px!important;border-radius:999px;margin:0;align-items:center}
