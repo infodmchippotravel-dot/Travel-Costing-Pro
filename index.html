@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-25';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-26';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4020,6 +4020,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </section>
 <section id="mylists" class="page" aria-labelledby="myListsTitle">
 <div class="page-header"><div aria-hidden="true" class="ph-icon orange">📁</div><div><div class="ph-eyebrow">Client Records</div><h1 class="ph-title" id="myListsTitle" tabindex="-1">My Costing &amp; Itinerary</h1><div class="ph-sub">Left: your saved costings · Right: your saved itineraries</div></div></div>
+<div id="offlineNoteLists" class="offline-note" role="status" aria-live="polite" data-what="list" hidden></div>
 <div class="ml-jump" role="group" aria-label="Go to list"><button type="button" class="btn-ghost" data-ml-jump="mlCostCol">💰 Costings <span class="ml-n" id="mlJumpC">0</span></button><button type="button" class="btn-ghost" data-ml-jump="mlItinCol">🗺️ Itineraries <span class="ml-n" id="mlJumpI">0</span></button></div>
 <div class="ml-grid">
 <section class="card ml-col" id="mlCostCol" aria-labelledby="mlCostTitle">
@@ -11170,7 +11171,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (25)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (26)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21518,10 +21519,10 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
 })();
 </script>
 <script id="offlineNoteJs">
-/* Costing and Itinerary pages: say when this device has no internet. Work is still saved on this device, and
+/* Costing, Itinerary and saved-list pages: say when this device has no internet. Work is still saved on this device, and
    the cloud copy is sent by the existing sync as soon as the internet is back ("online" event). */
 (function(){
-  var boxes=['offlineNote','offlineNoteItin'].map(function(id){return document.getElementById(id);}).filter(Boolean);
+  var boxes=['offlineNote','offlineNoteItin','offlineNoteLists'].map(function(id){return document.getElementById(id);}).filter(Boolean);
   if(!boxes.length)return;
   var timer=null;
   function show(off){
@@ -21530,7 +21531,9 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
       var what=box.getAttribute('data-what')||'costing';
       if(off){
         box.className='offline-note';
-        box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> This '+what+' is saved on this device and will go to the cloud when the internet is back.</span>';
+        box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> '+(what==='list'
+          ?'This list shows what is saved on this device. Changes go to the cloud when the internet is back.'
+          :'This '+what+' is saved on this device and will go to the cloud when the internet is back.')+'</span>';
         box.hidden=false;
       }else if(!box.hidden){
         box.className='offline-note is-back';
