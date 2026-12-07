@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-20';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-21';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -256,7 +256,7 @@ body.dark #loginGate .login-card .login-main-btn:hover,body.dark #loginGate .log
   .lg-side-title{margin:0 0 12px;font-family:'Playfair Display',Georgia,serif;font-size:38px;line-height:1.15;font-weight:700;color:#fff}
   .lg-side-text{margin:0 0 26px;font-size:16px;line-height:1.6;color:#c9d5e6}
   .lg-side-points{list-style:none;margin:0;padding:0;display:grid;gap:12px}
-  .lg-side-points li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(226,196,138,.22);backdrop-filter:blur(4px)}
+  .lg-side-points li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(226,196,138,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
   .lg-side-points li>span:first-child{flex-shrink:0;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:rgba(226,196,138,.16);font-size:19px}
   .lg-side-points b{display:block;color:#fff;font-size:15px;margin-bottom:2px}
   .lg-side-points li>span:last-child{font-size:13.5px;line-height:1.5;color:#b9c7da}
@@ -472,7 +472,7 @@ button,input,select{font:inherit}.topbar{position:sticky;top:0;z-index:20;backgr
 .brand-text span.brand-underline{display:none}
 .brand-text .tag-pill{font-size:9.5px;font-weight:700;letter-spacing:1.4px;background:#ffffff12;border:1px solid #ffffff20;padding:4px 10px;border-radius:20px;color:#7bd4f0;text-transform:uppercase;white-space:nowrap}
 .brand-text small{display:none}
-.nav{position:relative;z-index:1;display:flex;align-items:center;gap:2px;flex-wrap:wrap;background:#ffffff0f;border:1px solid #ffffff1c;border-radius:999px;padding:6px;backdrop-filter:blur(4px)}
+.nav{position:relative;z-index:1;display:flex;align-items:center;gap:2px;flex-wrap:wrap;background:#ffffff0f;border:1px solid #ffffff1c;border-radius:999px;padding:6px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .nav button{background:transparent;color:#c3d0e6;border:0;padding:11px 18px;border-radius:999px;cursor:pointer;font-weight:800;font-size:14px;transition:background .15s,color .15s,transform .15s}
 .nav button:hover{background:#ffffff1c;color:#fff}
 .nav button.active{background:linear-gradient(135deg,var(--blue),#38b6e0);color:#fff;box-shadow:0 4px 14px #0e93c970}
@@ -496,7 +496,7 @@ button,input,select{font:inherit}.topbar{position:sticky;top:0;z-index:20;backgr
 @keyframes splashLoad{0%{left:-40%}100%{left:100%}}
 @keyframes splashPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
 .topbar{transition:padding .25s ease,box-shadow .25s ease,background .25s ease}
-.topbar.scrolled{padding-top:8px;padding-bottom:8px;box-shadow:0 10px 28px #00000060;backdrop-filter:blur(10px)}
+.topbar.scrolled{padding-top:8px;padding-bottom:8px;box-shadow:0 10px 28px #00000060;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .topbar.scrolled .brand-logo{height:68px;transition:height .25s ease}
 .brand-logo{transition:height .25s ease}.sitefooter{background:linear-gradient(120deg,#123a5c 0%,#0d2740 55%,#0a1830 100%);color:#93a6bd;padding:20px 28px;margin-top:40px;font-size:12.5px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-top:3px solid var(--blue)}.foot-brand{position:relative;display:flex;align-items:center;gap:12px}.foot-brand::before{content:'';position:absolute;left:-10px;top:50%;transform:translateY(-50%);width:60px;height:60px;background:radial-gradient(circle,#0e93c93d,transparent 72%);border-radius:50%;z-index:0;pointer-events:none}.foot-brand b{position:relative;z-index:1;color:#fff;font-size:14.5px;letter-spacing:.2px}.foot-logo{position:relative;z-index:1;height:56px;flex-shrink:0;display:flex;align-items:center;perspective:600px}.foot-logo img{height:100%;width:auto;display:block;filter:drop-shadow(0 3px 8px #0006);animation:logoSpin3d 6s ease-in-out infinite;transform-style:preserve-3d;backface-visibility:hidden}.foot-info{display:flex;gap:12px;flex-wrap:wrap;border-left:1px solid #ffffff22;padding-left:20px}.foot-info span{display:inline-flex;align-items:center;gap:7px;background:#ffffff0d;border:1px solid #ffffff14;padding:7px 14px;border-radius:20px}.foot-info a:hover{text-decoration:underline!important}.foot-credit{position:relative;z-index:1;font-size:11.5px;font-weight:800;letter-spacing:.4px;background:linear-gradient(90deg,#7bd4f0,#38b6e0,#0e93c9);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
 main{max-width:1500px;margin:auto;padding:26px;overflow-x:hidden}.page{display:none}.page.active{display:block;animation:pageSlideIn .45s cubic-bezier(.22,1,.36,1)}@keyframes pageSlideIn{0%{opacity:0;transform:translateX(40px)}100%{opacity:1;transform:translateX(0)}}h1,h2,h3{margin-top:0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:24px;margin-bottom:20px;box-shadow:0 10px 30px -12px #0f172a1f,0 2px 8px -3px #0f172a10;transition:box-shadow .25s ease,transform .25s ease}.card:hover,.panel:hover{box-shadow:0 18px 42px -16px #0f172a2c,0 4px 12px -3px #0f172a14}.card h3,.panel h3{font-size:15px;font-weight:900;letter-spacing:-.1px;margin-bottom:16px;color:var(--text)}.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px}.dashboard-grid{grid-template-columns:repeat(6,1fr)}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.transfer-grid{grid-template-columns:repeat(4,1fr)}.two{display:grid;grid-template-columns:1fr 1fr;gap:20px}label{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-bottom:7px;letter-spacing:.5px;text-transform:uppercase}input,select{width:100%;height:46px;border:1.5px solid #e1e7ef;border-radius:11px;padding:0 14px;outline:none;background:#fff;font-size:14px;transition:border-color .15s ease,box-shadow .15s ease}input:hover,select:hover{border-color:#c4d0e0}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px #0e93c91a}input[readonly]{background:#f8fafc;color:var(--muted);cursor:default}button{border:0;border-radius:11px;padding:12px 18px;font-weight:800;cursor:pointer;transition:filter .15s ease,transform .15s ease,box-shadow .15s ease;letter-spacing:.1px}.blue{background:linear-gradient(135deg,var(--blue),#0c7ba8);color:white;box-shadow:0 6px 16px -6px #0e93c970}.green{background:linear-gradient(135deg,var(--green),#0c7ba8);color:white;box-shadow:0 6px 16px -6px #0e93c970}.orange{background:linear-gradient(135deg,var(--orange),#0c7ba8);color:white;box-shadow:0 6px 16px -6px #0e93c970}.red{background:linear-gradient(135deg,var(--red),#0c7ba8);color:white;box-shadow:0 6px 16px -6px #0e93c970}.blue:hover,.green:hover,.orange:hover,.red:hover{filter:brightness(1.08);transform:translateY(-1px)}.blue:active,.green:active,.orange:active,.red:active{transform:scale(.97)}
@@ -11168,7 +11168,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (20)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (21)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21479,6 +21479,32 @@ html body .segmented label small,html body #trForm .segmented small{font-size:12
   html body #homeItinRecent td:nth-child(6) button{min-height:38px!important;width:auto!important;padding:0 14px!important}
   html body #homeItinRecent td[colspan]{grid-column:1/-1;grid-area:auto;white-space:normal}
 }
+/* very small phones (320–359px): the top bar needs 342px, so the menu button went past the screen edge
+   and the page scrolled sideways. Slightly smaller gaps keep logo, name, chat and menu on screen. */
+@media (max-width:359px){
+  html body .topbar{padding-left:10px!important;padding-right:10px!important;gap:8px}
+  html body .topbar .brand{gap:10px}
+}
 </style>
+<script id="numberBoxLimits">
+/* Number boxes already say their limits in the HTML (min, max, step="1" for counts). The +/− buttons
+   respect them, but a number typed by hand did not: "-5" or "500" adults stayed in the box while the
+   costing used another number. When the person leaves the box, the typed number is brought inside the
+   box's own limits (whole numbers for counts) and the usual "input" update runs, so box and totals agree.
+   An empty box is left empty, so the existing "please fill in" messages still work. */
+(function(){
+  function fix(e){
+    var x=e.target;
+    if(!x||x.tagName!=='INPUT'||x.type!=='number'||x.value==='')return;
+    var v=parseFloat(x.value);if(!isFinite(v))return;
+    var lo=x.min!==''?parseFloat(x.min):NaN,hi=x.max!==''?parseFloat(x.max):NaN,w=v;
+    if(x.step==='1')w=Math.round(w);
+    if(isFinite(lo)&&w<lo)w=lo;
+    if(isFinite(hi)&&w>hi)w=hi;
+    if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+  document.addEventListener('change',fix,true);
+})();
+</script>
 </body>
 </html>

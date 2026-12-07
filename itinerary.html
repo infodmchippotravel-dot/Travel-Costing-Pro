@@ -3029,5 +3029,22 @@ section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn{min-height:36px;border
   table.st input:not([type=checkbox]):not([type=radio]),table.st select{min-height:40px}
 }
 </style>
+<script id="numberBoxLimits">
+/* Same as on the main page: a number typed by hand (e.g. "-4" adults) is brought inside the box's own
+   limits when the person leaves the box, so the box shows the number the voucher really uses. */
+(function(){
+  function fix(e){
+    var x=e.target;
+    if(!x||x.tagName!=='INPUT'||x.type!=='number'||x.value==='')return;
+    var v=parseFloat(x.value);if(!isFinite(v))return;
+    var lo=x.min!==''?parseFloat(x.min):NaN,hi=x.max!==''?parseFloat(x.max):NaN,w=v;
+    if(x.step==='1')w=Math.round(w);
+    if(isFinite(lo)&&w<lo)w=lo;
+    if(isFinite(hi)&&w>hi)w=hi;
+    if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));}
+  }
+  document.addEventListener('change',fix,true);
+})();
+</script>
 </body>
 </html>
