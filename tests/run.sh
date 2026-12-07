@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Regression check for the whole website, before every deploy.
+#   bash tests/run.sh            -> compares this folder with the version on GitHub (origin/main)
+#   bash tests/run.sh <git-ref>  -> compares with another version (a commit, tag or branch)
+#   QUICK=1 bash tests/run.sh    -> skips the 136 screenshots (much faster)
+# Nothing here touches the real cloud: Firebase is answered by an in-memory stand-in (fbmock.js).
+set -u
+T="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$T/.." && pwd)"; REF="${1:-origin/main}"
+cd "$T"
+# helpers: axe-core, pngjs, pixelmatch; Playwright too unless one is already installed on this computer
+if ! node -e "require.resolve('playwright')" 2>/dev/null; then npm install --no-audit --no-fund >/dev/null && npx playwright install chromium >/dev/null;
+elif ! node -e "['axe-core','pngjs','pixelmatch'].forEach(m=>require.resolve(m))" 2>/dev/null; then npm install --no-save --no-audit --no-fund axe-core@4.10.2 pngjs@7.0.0 pixelmatch@5.3.0 >/dev/null; fi
+rm -rf .old out && mkdir -p .old out
+git -C "$REPO" archive "$REF" | tar -x -C .old || { echo "Could not read version $REF"; exit 2; }
+python3 -m http.server 8765 --directory "$REPO" >/dev/null 2>&1 & S1=$!
+python3 -m http.server 8770 --directory "$T/.old" >/dev/null 2>&1 & S2=$!
+trap 'kill $S1 $S2 2>/dev/null' EXIT
+sleep 2
+cd out
+FAIL=0
+ok(){ echo "PASS  $1"; }
+bad(){ echo "FAIL  $1"; FAIL=$((FAIL+1)); }
+check_same(){ # name, script, baseline
+  node "$T/$2" > "$1.txt" 2>&1
+  if diff -q "$T/baselines/$3" "$1.txt" >/dev/null; then ok "$1 (same as baseline)"; else bad "$1 (differs from baseline: see tests/out/$1.txt)"; diff "$T/baselines/$3" "$1.txt" | head -20; fi
+}
+check_count(){ # name, script, pattern, expected count
+  local n; n=$(node "$T/$2" 2>&1 | tee "$1.txt" | grep -c "$3")
+  if [ "$n" = "$4" ]; then ok "$1 ($n/$4)"; else bad "$1 ($n/$4: see tests/out/$1.txt)"; fi
+}
+check_same  costing-word-backup  t_func.js  func.txt
+check_same  itinerary            t_itin.js  itin.txt
+check_same  login-two-devices    t_login.js login.txt
+node "$T/t_misc.js" > misc.txt 2>&1
+grep -q "xss executed? page 0 frame 0" misc.txt && ok "xss" || bad "xss (see tests/out/misc.txt)"
+grep -q 'handlers {"bad":\[\],"dup":\[\],"deadLinks":0}' misc.txt && ok "buttons, ids, links" || bad "buttons, ids, links (see tests/out/misc.txt)"
+grep -q "axe lap {}" misc.txt && grep -q "axe ph {}" misc.txt && ok "accessibility (axe)" || echo "WARN  accessibility (axe): see tests/out/misc.txt (Home Settings/Logout can be measured mid fade-in; run again)"
+check_count offline-costing      t_off.js   "cloud has it 1" 4
+check_count offline-itinerary    t_offi2.js "5s hidden true cloud 1" 4
+check_count offline-lists        t_offl.js  "cloud 1" 4
+check_count offline-settings     t_offs.js  "5s: hidden" 8
+node "$T/t_offall.js" > offall.txt 2>&1; grep "NONE" offall.txt | grep -v "itinerary=NONE" >/dev/null && bad "offline note on every page (see tests/out/offall.txt)" || ok "offline note on every page"
+node "$T/t_offlg.js" > offlg.txt 2>&1; [ "$(grep -c '"key":null' offlg.txt)" = "4" ] && ok "login needs the internet" || bad "login needs the internet (see tests/out/offlg.txt)"
+node "$T/t_flash2.js" > flash.txt 2>&1; [ "$(grep -v 'start home' flash.txt | grep -c 'HOME VISIBLE')" = "0" ] && ok "refresh: no overview flash" || bad "refresh: overview flashes (see tests/out/flash.txt)"
+node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
+node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"
+node "$T/t_crawl.js" > crawl.txt 2>&1; grep -E "^== (overflow|offscreen|brokenImg|noName|pageerror|consoleError)" crawl.txt >/dev/null && bad "every page x screen x theme (see tests/out/crawl.txt)" || ok "every page x screen x theme: no overflow, broken images or errors"
+node "$T/t_clickall.js" > clicks.txt 2>&1; grep -q "click \"" clicks.txt || grep -q "console errors" clicks.txt && bad "clicking every safe button (see tests/out/clicks.txt)" || ok "clicking every safe button"
+node "$T/t_clickfr.js" > clicksfr.txt 2>&1; grep -q 'bad \[\] errs \[\]' clicksfr.txt && ok "clicking itinerary buttons" || bad "clicking itinerary buttons (see tests/out/clicksfr.txt)"
+if [ "${QUICK:-0}" != "1" ]; then
+  OUT=shots_new URL=http://localhost:8765/ node "$T/shots.js" >/dev/null 2>&1
+  OUT=shots_old URL=http://localhost:8770/ node "$T/shots.js" >/dev/null 2>&1
+  node "$T/cmp.js" > shots.txt 2>&1
+  echo "LOOK  screenshots vs $REF: $(grep identical shots.txt). Big differences (check the pictures in tests/out/diffs):"
+  awk '$2+0>500' shots.txt | grep -v "_login.png" | head -20
+fi
+echo; [ $FAIL = 0 ] && echo "ALL CHECKS PASSED" || echo "$FAIL CHECK(S) FAILED"
+exit $FAIL

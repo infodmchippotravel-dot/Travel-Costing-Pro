@@ -1,0 +1,24 @@
+admin {"key":"admin:main","err":"","locked":false}
+before 0
+afterCreate ["Test Client|COST-001"]
+afterUpdate ["Test Client 2|COST-001|services 1"]
+word Quotation_COST-001_Test_Client_2.doc hasName hasService
+backup Travel_Pro_Backup_DATE.json version,exportedAt,transfers,tickets,otherTransfers,costings,appState,theme,companyName,companyTagline,companyAddress,companyPhone Test Client 2
+afterDelete 0
+afterRestore ["Test Client 2"]
+dialogs ["confirm: Delete this costing?\n\nYou can press Undo right after if you change your mind.","confirm: Restore this backup?\n\n• N new costing(s) and N new itinerary(ies) will be added.\n• Everyth","alert: Backup restored successfully. Page will reload."]
+errs []
+adults -5 0/1
+adults 500 99/99
+adults 2.5 3/3
+adults abc /1
+adults 4 4/4
+plus button after 3 4/4
+itin adults -4 0 0
+itin adults 5 5 5
+errs []
+login "" "9829011111" {"key":null,"err":"Please enter your name."}
+login "Amit Jain" "123" {"key":null,"err":"Please enter your 10-digit mobile number (e.g. 98290 11111)."}
+login "Amit Jain" "abcdefghij" {"key":null,"err":"Please use only numbers in the phone number."}
+login "<img src=x onerror=alert(1)>" "9829011111" {"key":null,"err":"Please use letters only in the name (no numbers or symbols)."}
+login "Amit Jain" "   " {"key":null,"err":"Please enter your phone number."}

@@ -1,0 +1,8 @@
+laptop days 2 popup {"open":true,"items":280} picked Coral Island by + Ripley's Believe It Or | tour  | 
+laptop list after save: MONTH CLIENT TRAVEL DATES DAYS ACTIONS DEC 2026 ITIN CLIENT LAPTOP X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open → 🖨️ 📄 🗑️
+laptop list after reload: MONTH CLIENT TRAVEL DATES DAYS ACTIONS DEC 2026 ITIN CLIENT LAPTOP X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open → 🖨️ 📄 🗑️
+laptop errs [] dialogs []
+phone days 2 popup {"open":true,"items":280} picked Coral Island by + Ripley's Believe It Or | tour  | 
+phone list after save: DEC 2026 ITIN CLIENT PHONE X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open → 🖨️ 📄 🗑️ DEC 2026 ITIN CLIENT LAPTOP X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open 
+phone list after reload: DEC 2026 ITIN CLIENT PHONE X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open → 🖨️ 📄 🗑️ DEC 2026 ITIN CLIENT LAPTOP X 2 💾 HT-0001 20 DEC – 21 DEC 01N / 02D Open 
+phone errs [] dialogs []

@@ -1,0 +1,8 @@
+1 laptop signup {"key":"phone:829011111","err":""}
+  laptop has: Laptop client
+2 phone login same {"key":"phone:829011111","err":""}
+  phone has: Laptop client
+3 other phone {"key":null,"err":"No account found with this phone number. Please check it, or press Sign up to make a new account."}
+  other has: (nothing)
+4 same laptop other phone {"key":null,"err":"No account found with this phone number. Please check it, or press Sign up to make a new account."}
+errs [] [] []
