@@ -21548,8 +21548,19 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
   };
   var BACK={settings:'Everything works again.',info:'Everything works again.',login:'You can log in now.'};
   var timer=null;
+  /* Settings, Help and About rebuild their cards (with a "jump to" row) after loading: keep the note just under that row */
+  function place(){
+    boxes.forEach(function(box){
+      var pg=box.parentElement;if(!pg||!pg.classList.contains('page'))return;
+      var jump=null;for(var c=pg.firstElementChild;c;c=c.nextElementSibling)if(c.classList.contains('pg-jump')){jump=c;break;}
+      if(jump&&jump.nextElementSibling!==box)jump.insertAdjacentElement('afterend',box);
+    });
+  }
+  var prevShow=window.showPage;
+  if(typeof prevShow==='function')window.showPage=function(){var r=prevShow.apply(this,arguments);try{if(navigator.onLine===false){place();setTimeout(place,0);setTimeout(place,300);}}catch(e){}return r;};
   function show(off){
     clearTimeout(timer);
+    if(off)place();
     boxes.forEach(function(box){
       var what=box.getAttribute('data-what')||'costing',keep=box.classList.contains('on-landing')?' on-landing':'';
       if(off){
