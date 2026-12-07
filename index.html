@@ -446,6 +446,14 @@ body.dark .login-card .su-link{color:#c6a76b}
    (like the browser's zoom at 90%), so text, boxes and buttons keep their sizes to each other */
 @media screen and (min-width:900px){html{zoom:.9}}
 </style>
+<script id="reopenEarly">
+/* After a refresh the page that was open comes back (see "Keep my work"). Until it does, the Home overview is
+   not shown, so it does not flash on screen for a moment. Shown again at the latest after 4 seconds. */
+try{(function(){var o=JSON.parse(localStorage.getItem('hxKeepWork')||'null'),u=localStorage.getItem('travelCurrentUserKey')||'';
+  if(o&&o.page&&o.page!=='home'&&o.user&&o.user===u&&Date.now()-(+o.at||0)<7*86400000){
+    var h=document.documentElement;h.classList.add('hx-reopen');setTimeout(function(){h.classList.remove('hx-reopen');},4000);}})();}catch(e){}
+</script>
+<style id="reopenEarlyCss">html.hx-reopen #home{visibility:hidden!important}</style>
 </head>
 <body>
 <div class="splash no-print" id="splashScreen" aria-hidden="true">
@@ -19643,7 +19651,7 @@ try{(function(){
   var touched=false;['pointerdown','keydown'].forEach(function(ev){addEventListener(ev,function(){touched=true;},{capture:true,once:true});});
   if(loggedIn()&&!window.__updRestore){
     home();
-    addEventListener('load',function(){if(!touched&&!window.__updRestore&&loggedIn())home();});
+    addEventListener('load',function(){if(!touched&&!window.__updRestore&&!window.__hxReopened&&loggedIn())home();});   /* __hxReopened: the page that was open came back (Keep my work) */
   }
   var pf=window.finishLogin;
   if(typeof pf==='function')window.finishLogin=function(){var r=pf.apply(this,arguments);setTimeout(home,0);return r;};
@@ -21132,6 +21140,25 @@ try{(function(){
     },250);
   }
   setTimeout(restore,2300);
+  /* the page itself (and a saved costing that was open) comes back at once, not after 2.3 seconds,
+     so the Home overview does not show first; the half-filled forms still come back in restore() */
+  function earlyPage(){
+    try{
+      var k=k0,u=user();
+      if(u&&k&&k.user===u&&Date.now()-(+k.at||0)<=MAXAGE){
+        if(!k.reopen&&k.saved&&typeof currentCostingId!=='undefined'&&!currentCostingId&&!(typeof services!=='undefined'&&services.length)
+          &&savedCostings.some(function(x){return x.id===k.saved;})&&typeof loadCosting==='function'){
+          var st=window.showToast;window.showToast=function(){};
+          try{loadCosting(k.saved);}finally{window.showToast=st;}
+        }
+        var a=document.querySelector('.page.active');
+        if(k.page&&k.page!=='home'&&$(k.page)&&(!a||a.id!==k.page)&&window.goToPage)goToPage(k.page);
+        a=document.querySelector('.page.active');if(a&&k.page&&a.id===k.page&&k.page!=='home')window.__hxReopened=true;
+      }
+    }catch(e){console.error('Keep work: could not open the page again',e);}
+    document.documentElement.classList.remove('hx-reopen');
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',earlyPage);else earlyPage();
 })();}catch(err){console.error('Keep my work failed to start:',err);}
 </script>
 <style id="cancelWorkCss">
