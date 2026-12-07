@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-23';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-24';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3511,6 +3511,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <div class="dash-head-text"><div class="ph-eyebrow" id="heroHello">Welcome</div><h1 class="ph-title" tabindex="-1">Costing</h1><div class="ph-sub">Fill in the boxes, add transfers or services, then press <b>💾 Save Costing</b>.</div></div>
 <button class="btn-ghost" type="button" onclick="goToPage('home')">← Back to Dashboard</button>
 </div>
+<div id="offlineNote" class="offline-note" role="status" aria-live="polite" hidden></div>
 <ol class="flow" aria-label="Steps to make a quotation">
 <li><button type="button" class="flow-step" data-flow="details" data-step-no="1"><span class="flow-num" aria-hidden="true">1</span><span class="flow-text"><b><span class="visually-hidden">Step 1: </span>Client details</b><small>Name, date &amp; travellers</small></span></button></li>
 <li><button type="button" class="flow-step" data-flow="transfers" data-step-no="2"><span class="flow-num" aria-hidden="true">2</span><span class="flow-text"><b><span class="visually-hidden">Step 2: </span>Add transfers</b><small>Airport, hotel &amp; city transfers</small></span></button></li>
@@ -11168,7 +11169,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (23)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (24)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21486,6 +21487,13 @@ html body .segmented label small,html body #trForm .segmented small{font-size:12
   html body .topbar{padding-left:10px!important;padding-right:10px!important;gap:8px}
   html body .topbar .brand{gap:10px}
 }
+/* Costing page: a note while this device has no internet (same colours as the Cloud card warning in Settings) */
+.offline-note{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid #f3d28b;background:#fff7e6;color:#7a4b00;font-size:14px;font-weight:600;line-height:1.45}
+.offline-note[hidden]{display:none!important}
+.offline-note.is-back{border-color:#cfe3d6;background:#eefaf2;color:#14532d}
+.offline-note .on-ic{flex:none;line-height:1.45}
+body.dark .offline-note{background:#33260b;border-color:#6b5320;color:#ffe2a8}
+body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#bff0d0}
 </style>
 <script id="numberBoxLimits">
 /* Number boxes already say their limits in the HTML (min, max, step="1" for counts). The +/− buttons
@@ -21505,6 +21513,29 @@ html body .segmented label small,html body #trForm .segmented small{font-size:12
     if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));}
   }
   document.addEventListener('change',fix,true);
+})();
+</script>
+<script id="offlineNoteJs">
+/* Costing page: says when this device has no internet. Work is still saved on this device, and the
+   cloud copy is sent by the existing sync as soon as the internet is back ("online" event). */
+(function(){
+  var box=document.getElementById('offlineNote');if(!box)return;
+  var timer=null;
+  function show(off){
+    clearTimeout(timer);
+    if(off){
+      box.className='offline-note';
+      box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> This costing is saved on this device and will go to the cloud when the internet is back.</span>';
+      box.hidden=false;
+    }else if(!box.hidden){
+      box.className='offline-note is-back';
+      box.innerHTML='<span class="on-ic" aria-hidden="true">✅</span><span><b>Internet is back.</b> Your changes are being sent to the cloud.</span>';
+      timer=setTimeout(function(){box.hidden=true;},5000);
+    }
+  }
+  window.addEventListener('offline',function(){show(true);});
+  window.addEventListener('online',function(){show(false);});
+  if(navigator.onLine===false)show(true);
 })();
 </script>
 </body>
