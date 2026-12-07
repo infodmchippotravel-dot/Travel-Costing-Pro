@@ -382,6 +382,16 @@ details.qa p,details.qa ol{margin:8px 0 0;color:#334155;line-height:1.6}
   .slip .close{padding:7px}
   .slip .tix{gap:6px;padding:6px}
 }
+
+/* a note while this device has no internet (same colours as on the main website) */
+.offline-note{display:flex;align-items:flex-start;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:12px;border:1px solid #f3d28b;background:#fff7e6;color:#7a4b00;font-size:14px;font-weight:600;line-height:1.45}
+.offline-note[hidden]{display:none!important}
+body.pp main>#offlineNote:not([hidden]){display:flex!important}
+.offline-note.is-back{border-color:#cfe3d6;background:#eefaf2;color:#14532d}
+.offline-note .on-ic{flex:none;line-height:1.45}
+html.theme-dark .offline-note{background:#33260b;border-color:#6b5320;color:#ffe2a8}
+html.theme-dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#bff0d0}
+@media print{.offline-note{display:none!important}}
 </style>
 <style id="premiumLux">
 /* =====================================================================
@@ -696,6 +706,7 @@ html.theme-dark .list-more button:hover{background:#C6A76B;color:#0B1F3A}
 
 <main class="no-print">
 <h1 class="vh">Create Itinerary</h1>
+<div id="offlineNote" class="offline-note" role="status" aria-live="polite" hidden></div>
   <section class="sec" id="c-client"><div class="sec-h"><span class="n">1</span>Client <span class="hint" id="editTag"></span><span class="vno"><label for="vnoField">Voucher No.</label><input id="vnoField" readonly tabindex="-1" aria-label="Voucher number"></span></div>
     <div id="clientBox"></div></section>
 
@@ -3044,6 +3055,34 @@ section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn{min-height:36px;border
     if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));}
   }
   document.addEventListener('change',fix,true);
+})();
+</script>
+<script id="offlineNoteJs">
+/* Says when this device has no internet. The voucher is still saved on this device; on the website the
+   cloud copy is sent as soon as the internet is back. */
+(function(){
+  var box=document.getElementById('offlineNote');if(!box)return;
+  var inSite=false;try{inSite=window.parent!==window&&typeof window.parent.hxItinChanged==='function';}catch(e){}
+  function lang(){var m=/(?:^|;\s*)googtrans=\/[^\/]*\/([a-z-]+)/i.exec(document.cookie||'');if(!m){try{m=/(?:^|;\s*)googtrans=\/[^\/]*\/([a-z-]+)/i.exec(window.parent.document.cookie||'');}catch(e){}}return m&&m[1]!=='en'?m[1]:'';}
+  var timer=null;
+  function show(off){
+    clearTimeout(timer);
+    if(off){
+      box.className='offline-note';
+      box.innerHTML='<span class="on-ic" aria-hidden="true">📴</span><span><b>No internet.</b> This itinerary is saved on this device'
+        +(inSite?' and will go to the cloud when the internet is back.':'.')
+        +' Tours, hotels, Save and Print / PDF still work.'
+        +(lang()?' Typing in your language waits for the internet.':'')+'</span>';
+      box.hidden=false;
+    }else if(!box.hidden){
+      box.className='offline-note is-back';
+      box.innerHTML='<span class="on-ic" aria-hidden="true">✅</span><span><b>Internet is back.</b> '+(inSite?'Your changes are being sent to the cloud.':'Everything works again.')+'</span>';
+      timer=setTimeout(function(){box.hidden=true;},5000);
+    }
+  }
+  window.addEventListener('offline',function(){show(true);});
+  window.addEventListener('online',function(){show(false);});
+  if(navigator.onLine===false)show(true);
 })();
 </script>
 </body>
