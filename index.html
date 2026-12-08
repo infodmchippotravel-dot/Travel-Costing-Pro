@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-28';   /* change with every new version */
+window.SITE_BUILD='2026-12-06-29';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -119,6 +119,19 @@ try{if(/(^|;\s*)googtrans=\/(en|auto)\/(?!en(;|$))[a-zA-Z-]+/.test(document.cook
 <meta property="og:type" content="website">
 <meta property="og:title" content="Hippo Travel – Costing &amp; Itinerary">
 <meta property="og:description" content="Make travel costings, client-ready quotations (PDF and Word) and day-by-day tour itineraries — Hippo Travel.">
+<meta property="og:site_name" content="Hippo Travel">
+<meta property="og:url" content="https://infodmchippotravel-dot.github.io/Travel-Costing-Pro/">
+<!-- the picture shown when the link is shared (WhatsApp, Facebook, LinkedIn…): 1200 × 630, assets/og-image.jpg -->
+<meta property="og:image" content="https://infodmchippotravel-dot.github.io/Travel-Costing-Pro/assets/og-image.jpg?v=1">
+<meta property="og:image:secure_url" content="https://infodmchippotravel-dot.github.io/Travel-Costing-Pro/assets/og-image.jpg?v=1">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hippo Travel logo with the words Hippo Travel – Costing &amp; Itinerary">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hippo Travel – Costing &amp; Itinerary">
+<meta name="twitter:description" content="Make travel costings, client-ready quotations (PDF and Word) and day-by-day tour itineraries — Hippo Travel.">
+<meta name="twitter:image" content="https://infodmchippotravel-dot.github.io/Travel-Costing-Pro/assets/og-image.jpg?v=1">
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -11179,7 +11192,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (28)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (29)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
