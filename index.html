@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-06-30';   /* change with every new version */
+window.SITE_BUILD='2026-12-08-30';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3428,7 +3428,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </div>
 </section>
 <section class="card" aria-labelledby="recentTitle"><h2 class="card-title" id="recentTitle"><span aria-hidden="true">🕘</span> Costings <button class="btn-ghost ct-sub-btn" type="button" onclick="goToPage('mylists')">View all →</button></h2>
-<table class="data-table records-table" id="homeRecentTable"><caption class="visually-hidden">Your first five costings, by costing number</caption>
+<table class="data-table records-table" id="homeRecentTable"><caption class="visually-hidden">Your five newest costings, newest first</caption>
 <thead><tr><th scope="col">Costing No.</th><th scope="col">Created on</th><th scope="col">Client</th><th scope="col">Travel date</th><th scope="col" class="num">Total</th><th scope="col">Updated</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead>
 <tbody id="homeRecent"></tbody></table>
 </section>
@@ -3993,6 +3993,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <div id="mlItinDraft"></div>
 <ul class="ml-list" id="mlItinList"></ul>
 <div class="ml-more" id="mlItinMore"></div>
+<div class="ml-old"><button type="button" class="btn-ghost" data-ml-oldv>📂 Old PDF vouchers &amp; ➕ Add PDF vouchers</button></div>
 </section>
 </div>
 </section>
@@ -5441,7 +5442,7 @@ function saveWORD(){
     let blobW=new Blob(['\ufeff',html],{type:'application/msword'});
     let aW=document.createElement('a');aW.href=URL.createObjectURL(blobW);
     let fnW=(costingNumberField&&costingNumberField.value.trim())||costingNumber();
-    aW.download='Quotation_'+fnW+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())+'.doc';document.body.appendChild(aW);aW.click();aW.remove();
+    aW.download=((window.hxFileName&&hxFileName('Costing'))||('Quotation_'+fnW+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())))+'.doc';document.body.appendChild(aW);aW.click();aW.remove();
     setTimeout(function(){URL.revokeObjectURL(aW.href);},2000);
     return;
   }
@@ -5489,7 +5490,7 @@ function saveWORD(){
   let a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   let fileName=(costingNumberField&&costingNumberField.value.trim())||costingNumber();
-  a.download='Quotation_'+fileName+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())+'.doc';
+  a.download=((window.hxFileName&&hxFileName('Costing'))||('Quotation_'+fileName+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())))+'.doc';
   document.body.appendChild(a);a.click();a.remove();
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 }
@@ -8541,8 +8542,8 @@ try{(function(){
       $('statFourthSub').textContent=tV>tC?('🗺️ '+(lastV.no||'')+' · '+String(lastV.client||'').toUpperCase()):(last?('🧾 '+(last.costingNumber||'')+' · '+(last.name||'')):'Nothing saved yet');
     }
     // recent
-    /* in order of the costing number from the first one: 001, 002, 003, 004, 005 (all costings: "View all") */
-    var recent=list.slice().sort(function(a,b){return seqNo(a)-seqNo(b)||updatedTime(a)-updatedTime(b);}).slice(0,5);
+    /* the newest costings on top (the one made last first: 007, 006, 005 …) — the same order as My Costing & Itinerary */
+    var recent=list.slice().sort(function(a,b){return seqNo(b)-seqNo(a)||updatedTime(b)-updatedTime(a);}).slice(0,5);
     $('homeRecent').innerHTML=recent.length?recent.map(function(r){
       var id=jsAttr(r.id);
       /* Created: the day the costing was first saved (older costings did not keep it: "—") */
@@ -11018,7 +11019,7 @@ try{(function(){
     el('sheetBalance').textContent=money(Math.max(0,fin-advance()))+' '+c;
     var counts_=counts();
     el('sheetPerPerson').textContent='Adult '+money2(b.adult+m/b.pax)+(counts_.c?' · Child '+money2(b.child+m/b.pax):'')+' '+c;
-    if(document.activeElement!==el('sheetMargin'))el('sheetMargin').value=el('marginAmount')&&el('marginAmount').value!=='0'?el('marginAmount').value:'';
+    if(document.activeElement!==el('sheetMargin'))el('sheetMargin').value=el('marginAmount')&&(el('marginAmount').value!=='0'||window.__hxMarginSet)?el('marginAmount').value:'';
   }
   function renderSheet(){
     try{renderStatement();renderTotals();updatePdfExtras();renderSteps();}catch(e){console.error(e);}
@@ -11086,6 +11087,7 @@ try{(function(){
       rec.destination=(el('sheetDestination').value||'').trim();
       rec.nights=int(el('sheetNights').value);
       rec.margin=m;
+      rec.marginSet=!!window.__hxMarginSet;
       rec.advance=advance();
       rec.totals={byCategory:sums,grand:b.total,final:b.total+m,balance:Math.max(0,b.total+m-advance())};
       saveJSON('travelSavedCostings',savedCostings);
@@ -11101,6 +11103,7 @@ try{(function(){
       el('sheetNights').value=rec.nights||'';
       el('sheetAdvance').value=rec.advance||'';
       if(el('marginAmount'))el('marginAmount').value=rec.margin||0;
+      window.__hxMarginSet=!!rec.marginSet||(+rec.margin||0)>0;   /* older costings: a margin above 0 counts as filled in */
       cancelEdit();
       try{updatePDF();}catch(e){}
       renderSheet();
@@ -11129,7 +11132,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 6 Dec 2026 (30)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 8 Dec 2026 (30)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -11958,7 +11961,8 @@ try{(function(){
       destination:(($('sheetDestination')&&$('sheetDestination').value)||'').trim(),
       nights:int($('sheetNights')&&$('sheetNights').value),
       advance:num($('sheetAdvance')&&$('sheetAdvance').value),
-      margin:num($('marginAmount')&&$('marginAmount').value)
+      margin:num($('marginAmount')&&$('marginAmount').value),
+      marginSet:!!window.__hxMarginSet
     };
   }
   function sig(o){return JSON.stringify([o.name,o.phoneCode,o.taglineNumber,o.date,String(o.currency).toUpperCase(),o.destination,o.nights,o.advance,o.margin,o.adults,o.children,o.services]);}
@@ -12660,7 +12664,7 @@ try{(function(){
     oldTitle=document.title;
     var no=($('pdfCostingNo')&&$('pdfCostingNo').textContent.trim())||'';
     var nm=($('personName')&&$('personName').value.trim())||'';
-    document.title=['Quotation',no,nm].filter(Boolean).join(' - ')+(isPlain()?'':' - '+company());
+    document.title=(window.hxFileName&&hxFileName('Costing'))||(['Quotation',no,nm].filter(Boolean).join(' - ')+(isPlain()?'':' - '+company()));
   });
   window.addEventListener('afterprint',function(){if(oldTitle!=null){document.title=oldTitle;oldTitle=null;}});
 
@@ -19450,7 +19454,10 @@ try{(function(){
   }
   function render(){
     var tb=$('homeItinRecent');if(!tb)return;
-    var all=mine().sort(function(a,b){return String(b.updated||'').localeCompare(String(a.updated||''));});
+    /* the newest itinerary on top (the one made last) — the same order as My Costing & Itinerary */
+    function vno(v){var m=/(\d+)\s*$/.exec(v.no||'');return m?+m[1]:0;}
+    function made(v){return Date.parse(v.created||'')||Date.parse(v.updated||'')||0;}
+    var all=mine().sort(function(a,b){return made(b)-made(a)||vno(b)-vno(a);});
     if($('statItin'))$('statItin').textContent=all.length;
     if($('statItinSub')){var mth=new Date().toISOString().slice(0,7);var n=all.filter(function(v){return String(v.updated||'').slice(0,7)===mth;}).length;$('statItinSub').textContent=n?n+' this month':'tour vouchers saved';}
     var top=all.slice(0,5);
@@ -21248,6 +21255,33 @@ body.dark #mylists .ml-tag{background:#78350f;color:#fef3c7}
 #mylists .ml-sub{font-size:13px;font-weight:800;color:var(--muted);margin:4px 0 6px}
 #mylists #mlCostDrafts:not(:empty),#mylists #mlItinDraft:not(:empty){margin-bottom:12px}
 #mylists .ml-jump{display:none}
+/* every costing / itinerary / draft on ONE line: number · name · date · buttons */
+#mylists .ml-row.ml-one{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:6px 8px;padding:6px 8px 6px 10px}
+#mylists .ml-row.ml-one.is-open{flex-wrap:wrap}
+#mylists .ml-one .ml-no{flex:0 0 auto;font-size:12px!important;padding:3px 7px!important;letter-spacing:.5px!important;line-height:1.2!important}
+#mylists .ml-one .ml-tag{flex:0 0 auto;white-space:nowrap}
+#mylists .ml-one .ml-nm{flex:1 1 0;min-width:60px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mylists .ml-one .ml-dt,#mylists .ml-one .ml-tot{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
+#mylists .ml-one .ml-tot{font-weight:700;color:var(--text)}
+#mylists .ml-one .ml-dt:empty{display:none}
+#mylists .ml-one .ml-acts{flex:0 0 auto;flex-wrap:nowrap;gap:4px;margin-left:auto}
+#mylists .ml-one .ml-acts button{min-height:36px;padding:0 10px}
+#mylists .ml-one .ml-acts .ml-ic{min-width:36px;padding:0 6px;font-size:15px}
+#mylists .ml-one .ml-x{display:none;min-width:36px;padding:0 6px;font-size:18px;font-weight:800}
+#mylists .ml-old{margin-top:10px;text-align:center}
+#mylists .ml-old button{min-height:40px}
+@media screen and (max-width:1499px){#mylists .ml-one .ml-tot{display:none}}
+@media screen and (min-width:900px) and (max-width:1199px){#mylists .ml-one .ml-dt{display:none}}
+/* phones: Open + ⋯ on the line; ⋯ shows the other buttons */
+@media screen and (max-width:599px){
+  #mylists .ml-one .ml-acts .ml-ic{display:none}
+  #mylists .ml-one .ml-x{display:inline-flex;align-items:center;justify-content:center}
+  #mylists .ml-one.is-open .ml-acts{flex:1 0 100%;flex-wrap:wrap;justify-content:flex-end}
+  #mylists .ml-one.is-open .ml-acts .ml-ic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px}
+  #mylists .ml-one .ml-dt{display:none}
+  #mylists .ml-one.is-draft .ml-tag{display:none}
+  #mylists .ml-one .ml-acts button{padding:0 8px}
+}
 @media screen and (max-width:899px){#mylists .ml-grid{grid-template-columns:1fr;gap:14px}#mylists .ml-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#mylists .ml-jump button{min-height:44px;justify-content:center;display:flex;align-items:center;gap:6px}#mylists .ml-col{scroll-margin-top:84px}}
 @media print{#mylists{display:none!important}}
 </style>
@@ -21292,7 +21326,8 @@ try{(function(){
   function seq(r){var m=/(\d+)$/.exec(r.costingNumber||'');return m?+m[1]:0;}
   function renderCost(){
     var box=$('mlCostList');if(!box)return;
-    var all=costings().sort(function(a,b){var x=Date.parse(b.updatedAt||'')||0,y=Date.parse(a.updatedAt||'')||0;return x-y||seq(b)-seq(a);});
+    /* the newest costing on top (the one made last), then the one before it … */
+    var all=costings().sort(function(a,b){return seq(b)-seq(a)||(Date.parse(b.createdAt||'')||0)-(Date.parse(a.createdAt||'')||0);});
     $('mlCostN').textContent=all.length;if($('mlJumpC'))$('mlJumpC').textContent=all.length;
     var q=(($('mlCostSearch')||{}).value||'').trim().toLowerCase();
     var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
@@ -21302,27 +21337,20 @@ try{(function(){
     else box.innerHTML=list.slice(0,lim).map(function(r){
       var id=esc(r.id),name=esc(r.name||'—');
       var items=(r.services||[]).filter(function(s){return !(s.type==='Ticket'&&s.linked);}).length;
-      var meta=[r.date?'📅 '+esc(fd(dt(r.date),1)):'','👥 '+esc(String(r.pax||0)),'💰 '+money(total(r))+' '+esc(r.currency||''),items+(items===1?' item':' items'),r.updatedAt?'Updated '+esc(when(r.updatedAt)):''].filter(Boolean);
-      return '<li class="ml-row"><div class="ml-top"><span class="cost-no">'+esc(r.costingNumber||'')+'</span><b>'+name+'</b></div>'
-        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
-        +'<div class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open / Edit</button>'
-        +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
-        +'<button type="button" class="itin-make" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'">🗺️ Create Itinerary</button>'
-        +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
-        +'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></div></li>';
+      var dd=dt(r.date);
+      return '<li class="ml-row ml-one"><span class="cost-no ml-no">'+esc(r.costingNumber||'')+'</span><b class="ml-nm" title="'+name+'">'+name+'</b>'
+        +'<span class="ml-dt">'+(dd?'📅 '+esc(fd(dd,1)):'')+'</span><span class="ml-tot">'+money(total(r))+' '+esc(r.currency||'')+'</span>'
+        +'<span class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open</button>'
+        +'<button type="button" class="btn-ghost ml-ic" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'" title="Print / PDF">🖨️</button>'
+        +'<button type="button" class="itin-make ml-ic" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'" title="Create Itinerary">🗺️</button>'
+        +'<button type="button" class="btn-ghost ml-ic" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'" title="Word file">⬇️</button>'
+        +'<button type="button" class="red ml-ic" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'" title="Delete">🗑️</button>'
+        +'<button type="button" class="btn-ghost ml-x" aria-label="More buttons for '+name+'" aria-expanded="false">⋯</button></span></li>';
     }).join('');
     var more=$('mlCostMore');
     more.innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="c">'+(allC?'Show less':'Show all '+list.length+' costings')+'</button>';
-    /* drafts (not saved yet) */
-    var dbox=$('mlCostDrafts'),dl=[];
-    try{if(typeof window.getCostingDrafts==='function')dl=getCostingDrafts()||[];}catch(e){dl=[];}
-    dbox.innerHTML=!dl.length?'':'<div class="ml-sub">📝 Drafts — not saved yet ('+dl.length+')</div><ul class="ml-list">'+dl.map(function(d){
-      var n=(d.services||[]).length;
-      var tag=d.draftOf?'Changes to '+esc(d.costingNumber||'saved costing'):'New costing';
-      return '<li class="ml-row is-draft"><div class="ml-top"><b>'+esc(d.name||'No client name')+'</b><span class="ml-tag">'+tag+'</span></div>'
-        +'<div class="ml-meta"><span>'+n+(n===1?' item':' items')+'</span>'+(d.updatedAt?'<span>Last change '+esc(when(d.updatedAt))+'</span>':'')+'</div>'
-        +'<div class="ml-acts"><button type="button" class="green" data-ml-draft="'+esc(d.id)+'">✏️ Continue draft</button></div></li>';
-    }).join('')+'</ul>';
+    /* drafts are not shown here: they are under the costing sheet (Costing page) */
+    if($('mlCostDrafts'))$('mlCostDrafts').innerHTML='';
   }
 
   /* ---- right: itineraries ---- */
@@ -21334,7 +21362,10 @@ try{(function(){
   }
   function renderItin(){
     var box=$('mlItinList');if(!box)return;
-    var all=vouchers().sort(function(a,b){return String(b.updated||'').localeCompare(String(a.updated||''));});
+    /* the newest itinerary on top (the one made last) */
+    function vno(v){var m=/(\d+)\s*$/.exec(v.no||'');return m?+m[1]:0;}
+    function made(v){return Date.parse(v.created||'')||Date.parse(v.updated||'')||0;}
+    var all=vouchers().sort(function(a,b){return made(b)-made(a)||vno(b)-vno(a);});
     $('mlItinN').textContent=all.length;if($('mlJumpI'))$('mlJumpI').textContent=all.length;
     var q=(($('mlItinSearch')||{}).value||'').trim().toLowerCase();
     var list=q?all.filter(function(v){return [v.client,v.no,v.phone,v.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
@@ -21343,24 +21374,46 @@ try{(function(){
     else if(!list.length)box.innerHTML='<li class="ml-empty">No itinerary matches “'+esc(q)+'”.</li>';
     else box.innerHTML=list.slice(0,lim).map(function(v){
       var n=(v.days||[]).length,a=dt(v.start),z=dt(v.start,Math.max(n-1,0));
-      var pax=(+v.adults||0)+(+v.kids?' + '+(+v.kids):'');
-      var meta=[a?'📅 '+esc(fd(a)+' – '+fd(z,1)):'',n?esc(String(Math.max(n-1,0)).padStart(2,'0')+'N / '+String(n).padStart(2,'0')+'D'):'',pax?'👥 '+esc(pax)+' pax':'',v.updated?'Updated '+esc(when(v.updated)):''].filter(Boolean);
-      var nm=esc(String(v.client||'—').toUpperCase());
-      return '<li class="ml-row"><div class="ml-top"><span class="cost-no">'+esc(v.no||'—')+'</span><b>'+nm+'</b></div>'
-        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
-        +'<div class="ml-acts"><button type="button" class="blue" data-ml-vid="'+esc(v.id)+'" aria-label="Open itinerary for '+nm+'">✏️ Open</button></div></li>';
+      var nm=esc(String(v.client||'—').toUpperCase()),vid=esc(v.id);
+      return '<li class="ml-row ml-one"><span class="cost-no ml-no">'+esc(v.no||'—')+'</span><b class="ml-nm" title="'+nm+'">'+nm+'</b>'
+        +'<span class="ml-dt">'+(a?'📅 '+esc(fd(a)+' – '+fd(z,1)):'')+'</span>'
+        +'<span class="ml-acts"><button type="button" class="blue" data-ml-vid="'+vid+'" aria-label="Open itinerary for '+nm+'">✏️ Open</button>'
+        +'<button type="button" class="btn-ghost ml-ic" data-ml-vact="printSaved" data-vid="'+vid+'" aria-label="Print or save PDF for '+nm+'" title="Print / PDF">🖨️</button>'
+        +'<button type="button" class="btn-ghost ml-ic" data-ml-vact="copy" data-vid="'+vid+'" aria-label="Make a copy of '+nm+'" title="Copy">📋</button>'
+        +'<button type="button" class="red ml-ic" data-ml-vact="del" data-vid="'+vid+'" aria-label="Delete itinerary '+nm+'" title="Delete">🗑️</button>'
+        +'<button type="button" class="btn-ghost ml-x" aria-label="More buttons for '+nm+'" aria-expanded="false">⋯</button></span></li>';
     }).join('');
     $('mlItinMore').innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="i">'+(allI?'Show less':'Show all '+list.length+' itineraries')+'</button>';
-    /* the itinerary that is not saved yet */
-    var st=null,u=userKey();
-    if(u)try{st=JSON.parse(localStorage.getItem('tv.draftState.v1:'+u)||'null');}catch(e){st=null;}
-    var dbox=$('mlItinDraft');
-    dbox.innerHTML=!(st&&st.work)?'':'<div class="ml-sub">📝 Not saved yet</div><ul class="ml-list"><li class="ml-row is-draft"><div class="ml-top"><b>'+esc(st.client||'No client name')+'</b><span class="ml-tag">'+(st.editing?'Changes to '+esc(st.no||'saved voucher'):'New itinerary')+'</span></div>'
-      +'<div class="ml-meta">'+(st.days?'<span>'+st.days+(st.days===1?' day':' days')+'</span>':'')+(st.at?'<span>Last change '+esc(when(st.at))+'</span>':'')+'</div>'
-      +'<div class="ml-acts"><button type="button" class="green" data-ml-itin-cont>✏️ Continue</button></div></li></ul>';
+    /* the itinerary draft is not shown here: it is under the itinerary (Create Itinerary page) */
+    if($('mlItinDraft'))$('mlItinDraft').innerHTML='';
   }
   function render(){try{renderCost();}catch(e){console.error('My Costing list:',e);}try{renderItin();}catch(e){console.error('My Itinerary list:',e);}}
   window.renderMyLists=render;
+  /* the itinerary buttons use the itinerary maker (same as before, in the list under the itinerary page) */
+  function frameWin(){var f=$('itinFrame'),w=null;try{w=f&&f.contentWindow;}catch(e){}try{return w&&w.document&&w.document.readyState==='complete'&&w.tvBar&&typeof w.tvBar.act==='function'?w:null;}catch(e){return null;}}
+  function itinDo(act,id){
+    if(act==='del'){
+      var v=vouchers().filter(function(x){return x.id===id;})[0];if(!v)return;
+      if(!confirm('Delete itinerary '+(v.no||'')+' — '+String(v.client||'').toUpperCase()+'?\nThis cannot be undone.'))return;
+      var w=frameWin();
+      if(w)w.tvBar.delNoAsk(id);
+      else{
+        var l=[];try{l=JSON.parse(localStorage.getItem('tv.saved.v1')||'[]')||[];}catch(e){l=[];}
+        localStorage.setItem('tv.saved.v1',JSON.stringify(l.filter(function(x){return x&&x.id!==id;})));
+        try{window.postMessage({tvCloudDelete:id},location.origin);}catch(e){}
+      }
+      renderItin();if(window.showToast)showToast('🗑️ Deleted '+(v.no||'itinerary'),'success');
+      return;
+    }
+    try{showPage('itinerary',$('navItinerary'));}catch(e){}
+    var tries=0;(function go(){
+      var w=frameWin();
+      if(w){try{if(act==='list')w.tvBar.showList(true);else w.tvBar.act(act,id);}catch(e){console.error(e);}return;}
+      if(!tries&&typeof window.itinLoadFrame==='function')try{window.itinLoadFrame();}catch(e){}
+      if(++tries<100)setTimeout(go,200);
+    })();
+  }
+  window.hxItinDo=itinDo;
 
   page.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!page.contains(b))return;
@@ -21373,7 +21426,10 @@ try{(function(){
       else if(c==='word'&&window.downloadCostingWord)downloadCostingWord(id);
       else if(c==='del'&&window.deleteCosting){deleteCosting(id);renderCost();}
       return;}
+    if(b.classList.contains('ml-x')){var row=b.closest('.ml-row'),on=!row.classList.contains('is-open');row.classList.toggle('is-open',on);b.setAttribute('aria-expanded',on?'true':'false');return;}
     if(b.hasAttribute('data-ml-vid')){if(window.homeOpenVoucher)homeOpenVoucher(b.getAttribute('data-ml-vid'));return;}
+    if(b.hasAttribute('data-ml-vact')){itinDo(b.getAttribute('data-ml-vact'),b.getAttribute('data-vid'));return;}
+    if(b.hasAttribute('data-ml-oldv')){itinDo('list');return;}
     if(b.hasAttribute('data-ml-draft')){if(window.openCostingDraft)openCostingDraft(b.getAttribute('data-ml-draft'));return;}
     if(b.hasAttribute('data-ml-itin-cont')){showPage('itinerary',$('navItinerary'));return;}
     var m=b.getAttribute('data-ml-more');
@@ -21585,6 +21641,131 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
   window.addEventListener('online',function(){show(false);});
   if(navigator.onLine===false)show(true);
 })();
+</script>
+<style id="listsOneLineCss">
+/* Costing page bottom: only the drafts (the saved costings are in My Costing & Itinerary) */
+#sheetSaved>.sv-toggle{display:none!important}
+html body #sheetSaved>#draftCostings:not([hidden]){display:block!important}
+#sheetSaved[hidden],#sheetSaved #draftItin{display:none!important}
+/* drafts: one line each */
+.drafts-list .draft-row{display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important;gap:6px 10px!important}
+.drafts-list .draft-acts button{white-space:nowrap;flex:0 0 auto!important;width:auto!important}
+.drafts-list{grid-template-columns:minmax(0,1fr)}
+.drafts-list .draft-row{min-width:0}
+.drafts-list .draft-info{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drafts-list .draft-info small{display:inline!important;margin-left:8px}
+.drafts-list .draft-acts{flex:0 0 auto;display:flex;flex-wrap:nowrap;gap:6px;margin-left:auto}
+#itinerary #draftItin{margin-top:16px}
+#itinerary #draftItin .draft-row{display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap}
+/* Overview (home): every costing and itinerary on one line, on every screen */
+html body #homeItinRecent td:nth-child(2) .cell-sub{display:inline;margin-left:6px}
+html body #homeItinRecent td:nth-child(2){white-space:nowrap}
+@media (max-width:900px){
+  html body #homeRecentTable .ov-meta{display:none!important}
+  html body #homeRecentTable td.cell-name{white-space:nowrap!important;max-width:0;overflow:hidden;text-overflow:ellipsis}
+  html body #homeRecentTable td.cell-name b{white-space:nowrap!important}
+  html body #homeRecentTable .rec-actions{flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important}
+  html body #homeRecentTable .rec-actions button{width:auto!important;min-height:36px!important;padding:0 10px!important;font-size:13px!important}
+  html body #homeItinRecent tr{grid-template-columns:auto minmax(0,1fr) auto!important;grid-template-areas:"no cl act"!important}
+  html body #homeItinRecent td:nth-child(2){white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+  html body #homeItinRecent td:nth-child(2) .cell-sub,html body #homeItinRecent td:nth-child(3){display:none!important}
+  html body #homeItinRecent td:nth-child(1) .cost-no{font-size:11px;padding:2px 6px}
+}
+@media (max-width:599px){.drafts-list .draft-info small,.drafts-list .draft-info .draft-tag:not(.is-now){display:none!important}.drafts-list .draft-acts button{padding:0 10px!important}}
+</style>
+<script>
+/* =====================================================================
+   LISTS IN ONE PLACE
+   • Costing page: under the costing only the Drafts (not saved yet).
+     The saved costings are in My Costing & Itinerary (menu).
+   • Itinerary page: under the itinerary only its draft (not saved yet).
+     The saved itineraries are in My Costing & Itinerary (menu).
+   • Download file name: client name + travel date.
+   • Print / PDF and Word only after Extra (margin) is filled in (0 is fine).
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  /* --- the saved costings leave the costing page (they stay on the hidden Saved page, where the old code still fills them) --- */
+  var saved=$('sheetSaved'),oldPage=$('saved');
+  if(saved&&oldPage){
+    ['.records-toolbar','#savedCostings','#savedPager'].forEach(function(sel){var n=saved.querySelector(sel);if(n)oldPage.appendChild(n);});
+    saved.classList.remove('is-shut');
+    /* changes only when something is different (no endless loop with the watcher below) */
+    var show=function(){var d=$('draftCostings'),h=!(d&&!d.hidden);if(saved.hidden!==h)saved.hidden=h;if(saved.classList.contains('is-shut'))saved.classList.remove('is-shut');
+      var di=$('draftItin'),ip=$('itinerary');if(di&&ip&&di.parentNode!==ip)ip.appendChild(di);};
+    new MutationObserver(show).observe(saved,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class']});
+    show();
+  }
+  /* "My Saved Costings" (menu, buttons, messages) → My Costing & Itinerary */
+  var sp=window.showPage;
+  if(typeof sp==='function')window.showPage=function(id,btn){
+    if(id==='saved')return sp.call(this,'mylists',$('navMyCostings')||btn);
+    var r=sp.apply(this,arguments);
+    if(id==='itinerary')try{if(window.renderItinDraft)renderItinDraft();}catch(e){}
+    return r;
+  };
+  window.homeSavedItineraries=function(){
+    try{showPage('mylists',$('navMyCostings'));}catch(e){}
+    setTimeout(function(){var c=$('mlItinCol');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},60);
+  };
+
+  /* --- file name: "Client Name - 20 Dec 2026 - Costing" --- */
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function nice(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?(+m[3]<10?'0':'')+(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'';}
+  function clean(t){return String(t||'').replace(/[\\/:*?"<>|#%{}~&]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80);}
+  window.hxFileName=function(kind,name,date){
+    var n=clean(name!=null?name:($('personName')||{}).value),d=nice(date!=null?date:($('travelDate')||{}).value);
+    if(!n&&!d)return '';
+    return [n||'Client',d,kind].filter(Boolean).join(' - ');
+  };
+
+  /* --- margin: Print / PDF and Word only after it is filled in --- */
+  ['sheetMargin','marginAmount'].forEach(function(id){var x=$(id);if(x)x.addEventListener('input',function(e){if(e.isTrusted)window.__hxMarginSet=String(this.value).trim()!=='';});});
+  var rs=window.resetNewEntry;if(typeof rs==='function')window.resetNewEntry=function(){window.__hxMarginSet=false;return rs.apply(this,arguments);};
+  function marginOk(){
+    if(window.__hxMarginSet)return true;
+    var msg='Please fill in Extra (margin) first — type 0 if there is no margin. Then Print / PDF and Word work.';
+    if(window.showToast)showToast('⚠️ '+msg,'error');
+    var onPdf=$('pdf')&&$('pdf').classList.contains('active'),box=onPdf?$('marginAmount'):$('sheetMargin');
+    if(!box||!box.offsetParent)box=$('marginAmount')&&$('marginAmount').offsetParent?$('marginAmount'):$('sheetMargin');
+    if(box){try{box.scrollIntoView({block:'center'});}catch(e){}try{box.focus({preventScroll:true});}catch(e){}box.classList.add('hx-need');setTimeout(function(){box.classList.remove('hx-need');},2600);}
+    return false;
+  }
+  window.hxMarginOk=marginOk;
+  ['savePDF','saveWORD'].forEach(function(fn){
+    var f=window[fn];if(typeof f!=='function')return;
+    window[fn]=function(){if(!marginOk())return;return f.apply(this,arguments);};
+  });
+  /* the print shortcut (Ctrl+P) on the costing PDF page goes the same way */
+  window.addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&String(e.key).toLowerCase()==='p'&&$('pdf')&&$('pdf').classList.contains('active')&&!window.__hxMarginSet){e.preventDefault();marginOk();}
+  },true);
+})();}catch(err){console.error('Lists in one place failed to start:',err);}
+</script>
+<style>.hx-need{outline:3px solid #d92d20!important;outline-offset:2px;box-shadow:0 0 0 6px rgba(217,45,32,.18)!important}</style>
+<style id="itinSameCss">
+/* Create Itinerary looks the same as the Costing Sheet: one slim header bar (title + Print / PDF), no big welcome text, no step strip */
+body #itinerary>.page-header{min-height:0!important;padding:8px 14px!important;margin-bottom:8px!important}
+body #itinerary>.page-header .ph-icon,body #itinerary>.page-header .ph-eyebrow,body #itinerary>.page-header .ph-sub{display:none!important}
+body #itinerary>.page-header .ph-title{font-size:22px!important;margin:0!important}
+body #itinerary #itinSteps{display:none!important}
+@media (min-width:1024px){#itinerary #itinNewBtn{display:none!important}}
+@media (max-width:720px){
+  body #itinerary>.page-header{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px!important;padding:20px 18px!important}
+  body #itinerary>.page-header>div:not(.ph-icon):not(.sheet-head-actions){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important;flex:none!important}
+  body #itinerary #itinHeadActs{display:flex!important;gap:6px!important;margin:0 0 0 auto!important;width:auto!important;flex:0 1 auto!important}
+  body #itinerary #itinHeadActs button{flex:1 1 0;min-height:38px!important;height:38px!important;padding:0 10px!important;font-size:13.5px!important;width:auto!important}
+}
+</style>
+<script>
+/* "+ Create New Itinerary" next to Print / PDF, like the costing's "+ Create New Costing" (the voucher on screen is kept first) */
+try{(function(){
+  var a=document.getElementById('itinHeadActs');if(!a||document.getElementById('itinNewBtn'))return;
+  var b=document.createElement('button');b.type='button';b.className='btn-ghost';b.id='itinNewBtn';b.textContent='\uFF0B Create New Itinerary';
+  a.appendChild(b);
+  b.addEventListener('click',function(){try{var w=document.getElementById('itinFrame').contentWindow;if(w&&w.tvBar&&w.tvBar.act)w.tvBar.act('newVoucher');}catch(e){}});
+})();}catch(e){console.error('Itinerary new button failed:',e);}
 </script>
 </body>
 </html>

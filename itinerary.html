@@ -2303,7 +2303,10 @@ const baseTitle = document.title;
 window.addEventListener('beforeprint', () => {
   $('printArea').innerHTML = renderSlip(draft, printMode); // also when Ctrl+P is pressed
   /* the PDF file name starts with the voucher number, so saved PDFs sort in serial order: "Voucher - HT-0001 - CLIENT" */
-  const t = ['Voucher', draft.no, (draft.client || 'Client').replace(/[\\/:*?"<>|]+/g, '').trim()].filter(Boolean).join(' - ');
+  /* the PDF file name: client name + travel date ("ANITA SHAH - 20 Dec 2026 - Itinerary") */
+  const fnD = (/^(\d{4})-(\d{2})-(\d{2})/.exec(draft.start || '') || []);
+  const t = [String(draft.client || 'Client').replace(/[\\/:*?"<>|#%{}~&]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase() || 'CLIENT',
+    fnD[1] ? `${fnD[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+fnD[2] - 1]} ${fnD[1]}` : '', 'Itinerary'].filter(Boolean).join(' - ');
   document.title = t;
   try { if (window.parent !== window && window.parent.document) { if (window.__parentTitle == null) window.__parentTitle = window.parent.document.title; window.parent.document.title = t; } } catch (e) { }
 });
@@ -3084,6 +3087,41 @@ section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn{min-height:36px;border
   window.addEventListener('online',function(){show(false);});
   if(navigator.onLine===false)show(true);
 })();
+</script>
+<style id="hxListAwayCss">
+/* inside the website the voucher list is in My Costing & Itinerary; here it shows only when asked for (old PDF vouchers, Add PDF) */
+html.hx-in-site:not(.hx-list) #s-list{display:none!important}
+#s-list .hx-hide-list{display:none}
+html.hx-in-site #s-list .hx-hide-list{display:inline-flex}
+</style>
+<script>
+try{(function(){
+  var inSite=false;try{inSite=window.parent!==window&&typeof window.parent.hxItinChanged==='function';}catch(e){}
+  if(!window.tvBar)window.tvBar={};
+  /* the buttons of My Costing & Itinerary use these (same actions as the list had) */
+  window.tvBar.act=function(n,a){if(typeof ACT[n]==='function')return ACT[n](a);};
+  window.tvBar.delNoAsk=function(id){
+    var list=savedList(),v=list.find(function(x){return x.id===id;});if(!v)return false;
+    LS.set(K.saved,list.filter(function(x){return x.id!==id;}));
+    try{if(window.parent!==window)window.parent.postMessage({tvCloudDelete:id},location.origin);}catch(e){}
+    if(draft.id===id){draft.id=null;draft.no='';dirty=true;LS.set(K.draft,draft);}
+    try{renderList();renderClient();}catch(e){}
+    return true;
+  };
+  function showList(on){
+    document.documentElement.classList.toggle('hx-list',!!on);
+    if(on){try{renderList();}catch(e){}setTimeout(function(){try{window.tvBar.go('s-list');}catch(e){$('s-list').scrollIntoView({block:'start'});}},60);}
+    try{if(window.parent!==window&&window.parent.itinResize)window.parent.itinResize();}catch(e){}
+    try{window.dispatchEvent(new Event('resize'));}catch(e){}
+  }
+  window.tvBar.showList=showList;
+  if(!inSite)return;
+  document.documentElement.classList.add('hx-in-site');
+  var r=document.querySelector('#s-list .sec-h .r');
+  if(r){var b=document.createElement('button');b.type='button';b.className='btn ghost sm hx-hide-list';b.textContent='✕ Hide list';b.addEventListener('click',function(){showList(false);window.scrollTo(0,0);});r.appendChild(b);}
+  /* "saved" / "old vouchers" links inside the maker show the list */
+  var g=window.goPage;if(typeof g==='function')window.goPage=function(id){if(id==='saved'||id==='old')document.documentElement.classList.add('hx-list');return g.apply(this,arguments);};
+})();}catch(e){console.error('Voucher list setup failed:',e);}
 </script>
 </body>
 </html>
