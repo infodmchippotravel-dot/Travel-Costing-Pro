@@ -2,7 +2,7 @@ admin {"key":"admin:main","err":"","locked":false}
 before 0
 afterCreate ["Test Client|COST-001"]
 afterUpdate ["Test Client 2|COST-001|services 1"]
-word Quotation_COST-001_Test_Client_2.doc hasName hasService
+word Test Client 2 - 20 Dec 2026 - Costing.doc hasName hasService
 backup Travel_Pro_Backup_DATE.json version,exportedAt,transfers,tickets,otherTransfers,costings,appState,theme,companyName,companyTagline,companyAddress,companyPhone Test Client 2
 afterDelete 0
 afterRestore ["Test Client 2"]

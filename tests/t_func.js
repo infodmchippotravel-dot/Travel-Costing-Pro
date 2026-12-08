@@ -11,6 +11,8 @@ await p.evaluate(()=>{const f=document.getElementById('personName');f.value='Tes
 await p.locator('#ebSave, #sheetSaveBtn, #saveCurrentCostingBtn').filter({visible:true}).first().click();await p.waitForTimeout(1500);
 log('afterUpdate',await p.evaluate(()=>savedCostings.map(c=>c.name+'|'+c.costingNumber+'|services '+(c.services||[]).length)));
 await p.evaluate(()=>{loadCosting(savedCostings[0].id);showPage('pdf');});await p.waitForTimeout(900);
+/* Extra (margin) must be typed before a download (0 is fine) */
+await p.click('#marginAmount');await p.keyboard.press('Control+A');await p.keyboard.type('0');await p.waitForTimeout(200);
 const [w]=await Promise.all([p.waitForEvent('download',{timeout:15000}).catch(e=>null),p.evaluate(()=>saveWORD())]);
 if(w){const f=await w.path();const t=fs.readFileSync(f,'utf8');log('word',w.suggestedFilename(),t.includes('Test Client 2')?'hasName':'NO NAME',t.includes('Airport to Hotel')?'hasService':'NO SERVICE');}else log('word','NO DOWNLOAD');
 await p.evaluate(()=>showPage('settings'));await p.waitForTimeout(700);
