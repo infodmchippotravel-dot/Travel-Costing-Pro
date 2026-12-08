@@ -16023,6 +16023,7 @@ try{(function(){
   body.addEventListener('change',function(e){
     var inp=e.target.closest&&e.target.closest('.st-date');if(!inp)return;
     var tr=inp.closest('tr[data-i]'),i=+tr.dataset.i,sv=list()[i],v=inp.value;if(!sv)return;
+    var oldOut=sv.type==='Hotel'?(sv.checkOut||''):'',moved=0;
     if(sv.type==='Hotel'){
       if(!v)return;
       var n=parseInt(sv.nights,10)||1;sv.checkIn=v;sv.checkOut=addD(v,n);sv.date=v;
@@ -16032,8 +16033,9 @@ try{(function(){
       if(sv.groupId)list().forEach(function(x){if(x!==sv&&x.groupId===sv.groupId){if(v)x.date=v;else delete x.date;}});
       if(sv._ticket){if(v)sv._ticket.date=v;else delete sv._ticket.date;}
     }
+    if(oldOut&&sv.checkOut&&sv.checkOut!==oldOut)moved=shiftAfter(oldOut,days(oldOut,sv.checkOut),[sv]);
     sortByDate(sv);
-    if(window.showToast)showToast('Date changed — the list is in date order','success');
+    if(window.showToast)showToast(moved?'Date changed — '+moved+' '+(moved===1?'entry':'entries')+' after this hotel moved with it. The list is in date order':'Date changed — the list is in date order','success');
   });
 
   /* ---- keep the list in date order (a ticket or transfer that belongs to an entry stays right under it) ---- */
@@ -16085,6 +16087,63 @@ try{(function(){
       return baseCalc.apply(this,arguments);
     };
   }
+  /* ---- dates move together ----
+     • the travel date is changed → every dated entry moves the same number of days
+     • a hotel's stay changes (nights or dates, in Edit or in the statement) → every entry from its old
+       check-out day on moves the same number of days (the next hotel, transfers, tours, departure)   */
+  function isD(s){return /^\d{4}-\d{2}-\d{2}$/.test(String(s||''));}
+  function days(a,b){var x=day(a),y=day(b);return x&&y?Math.round((y-x)/864e5):0;}
+  function moveOne(x,k){
+    ['date','checkIn','checkOut'].forEach(function(f){if(isD(x[f]))x[f]=addD(x[f],k);});
+    if(x._ticket&&isD(x._ticket.date))x._ticket.date=addD(x._ticket.date,k);
+    if(x.type==='Hotel'&&typeof x.detail==='string'&&typeof window.hotelDetail==='function')try{x.detail=hotelDetail(x);}catch(er){}
+  }
+  /* entries starting on or after `from` move k days (not the ones in `skip`); returns how many moved */
+  function shiftAfter(from,k,skip){
+    if(!k||!isD(from))return 0;var n=0;
+    list().forEach(function(x){
+      if(!x||skip.indexOf(x)>=0)return;
+      var st=x.type==='Hotel'?(x.checkIn||x.date):x.date;
+      if(isD(st)&&st>=from){moveOne(x,k);n++;}
+    });
+    return n;
+  }
+  function moveAll(k){var n=0;list().forEach(function(x){if(!x)return;var st=x.type==='Hotel'?(x.checkIn||x.date):x.date;if(isD(st)){moveOne(x,k);n++;}});return n;}
+  /* travel date: the change is applied once the date is complete (not while the year is still being typed) */
+  var tdEl=$('travelDate'),tdPrev=tdEl?tdEl.value:'',tdT=0;
+  function tdOk(v){return isD(v)&&+v.slice(0,4)>=2000&&+v.slice(0,4)<=2100;}
+  function tdApply(){
+    clearTimeout(tdT);if(!tdEl)return;var v=tdEl.value;
+    if(!tdOk(v))return;
+    var k=tdOk(tdPrev)?days(tdPrev,v):0;tdPrev=v;
+    if(!k)return;
+    var n=moveAll(k);
+    if(!n)return;
+    if(typeof window.calculate==='function')calculate();
+    var a=Math.abs(k);
+    if(window.showToast)showToast('Travel date changed — '+n+' '+(n===1?'date':'dates')+' moved '+a+' '+(a===1?'day':'days')+(k>0?' later':' earlier'),'success');
+  }
+  if(tdEl){
+    /* the date before you change it (also after a saved costing is opened) */
+    tdEl.addEventListener('focus',function(){if(tdOk(tdEl.value))tdPrev=tdEl.value;});
+    ['input','change'].forEach(function(t){tdEl.addEventListener(t,function(e){if(!e.isTrusted)return;clearTimeout(tdT);tdT=setTimeout(tdApply,700);});});
+    tdEl.addEventListener('blur',function(){if(tdT)tdApply();});
+  }
+  /* Edit → Save change on a hotel: the old and the new stay are compared */
+  document.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='entryForm'||!editing())return;
+    var before=list().slice();
+    setTimeout(function(){
+      var now=list(),gone=before.filter(function(x){return now.indexOf(x)<0;}),added=now.filter(function(x){return before.indexOf(x)<0;});
+      var o=gone.filter(function(x){return x&&x.type==='Hotel';})[0],h=added.filter(function(x){return x&&x.type==='Hotel';})[0];
+      if(!o||!h||!isD(o.checkOut)||!isD(h.checkOut)||o.checkOut===h.checkOut)return;
+      var n=shiftAfter(o.checkOut,days(o.checkOut,h.checkOut),added);
+      if(!n)return;
+      sortByDate(h);
+      var a=Math.abs(days(o.checkOut,h.checkOut));
+      if(window.showToast)setTimeout(function(){showToast('Hotel stay changed — '+n+' '+(n===1?'entry':'entries')+' after it moved '+a+' '+(a===1?'day':'days')+(h.checkOut>o.checkOut?' later':' earlier'),'success');},400);
+    },0);
+  },true);
   /* a date changed in Edit (Save change) → the list goes in date order too */
   document.addEventListener('click',function(e){
     if(e.target.closest&&e.target.closest('#efAdd')&&editing())setTimeout(function(){if(!editing())sortByDate();},120);
@@ -16516,7 +16575,7 @@ try{(function(){
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];});}
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function day(s){var d=new Date(String(s||'')+'T00:00:00');return isNaN(d)?null:d;}
-  function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function iso(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function addD(s,k){var d=day(s);if(!d)return '';d.setDate(d.getDate()+k);return iso(d);}
   function dm(s){var d=day(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';}
   function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
@@ -16543,7 +16602,7 @@ try{(function(){
   function render(){
     var all=list(),st=(($('travelDate')||{}).value)||'',n=parseInt((($('sheetNights')||{}).value)||'0',10)||0;
     var dates=[];all.forEach(function(s){var d=s.type==='Hotel'?(s.checkIn||s.date):s.date;if(d&&day(d))dates.push(d);if(s.type==='Hotel'&&s.checkOut&&day(s.checkOut))dates.push(s.checkOut);});
-    var first=st&&day(st)?st:(dates.slice().sort()[0]||''),last=first?(n?addD(first,n):first):'';
+    var first=st&&day(st)&&+st.slice(0,4)>=1900?st:(dates.slice().sort()[0]||'')   /* a year still being typed (0002…) is not used */,last=first?(n?addD(first,n):first):'';
     dates.forEach(function(d){if(first&&d>last)last=d;if(first&&d<first)first=d;});
     var days=[];if(first){for(var d=first,k=0;d<=last&&k<60;d=addD(d,1),k++)days.push(d);}
     var byDay={},none=[];
