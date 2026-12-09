@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-08-30';   /* change with every new version */
+window.SITE_BUILD='2026-12-09-31';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11132,7 +11132,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 8 Dec 2026 (30)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (31)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21255,32 +21255,29 @@ body.dark #mylists .ml-tag{background:#78350f;color:#fef3c7}
 #mylists .ml-sub{font-size:13px;font-weight:800;color:var(--muted);margin:4px 0 6px}
 #mylists #mlCostDrafts:not(:empty),#mylists #mlItinDraft:not(:empty){margin-bottom:12px}
 #mylists .ml-jump{display:none}
-/* every costing / itinerary / draft on ONE line: number · name · date · buttons */
-#mylists .ml-row.ml-one{flex-direction:row;align-items:center;flex-wrap:nowrap;gap:6px 8px;padding:6px 8px 6px 10px}
-#mylists .ml-row.ml-one.is-open{flex-wrap:wrap}
-#mylists .ml-one .ml-no{flex:0 0 auto;font-size:12px!important;padding:3px 7px!important;letter-spacing:.5px!important;line-height:1.2!important}
-#mylists .ml-one .ml-tag{flex:0 0 auto;white-space:nowrap}
-#mylists .ml-one .ml-nm{flex:1 1 0;min-width:60px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#mylists .ml-one .ml-dt,#mylists .ml-one .ml-tot{flex:0 0 auto;font-size:13px;color:var(--muted);white-space:nowrap}
-#mylists .ml-one .ml-tot{font-weight:700;color:var(--text)}
-#mylists .ml-one .ml-dt:empty{display:none}
-#mylists .ml-one .ml-acts{flex:0 0 auto;flex-wrap:nowrap;gap:4px;margin-left:auto}
-#mylists .ml-one .ml-acts button{min-height:36px;padding:0 10px}
-#mylists .ml-one .ml-acts .ml-ic{min-width:36px;padding:0 6px;font-size:15px}
-#mylists .ml-one .ml-x{display:none;min-width:36px;padding:0 6px;font-size:18px;font-weight:800}
+/* one box per costing / itinerary, with room to breathe:
+   COST no. · client name ........ total
+   travel date · pax · items · created · updated · created by
+   [Open / Edit] [Print / PDF] [Create Itinerary] [Word file] [Delete]   — nothing goes outside the box */
+#mylists .ml-list{gap:10px}
+#mylists .ml-row.ml-card{padding:12px 14px;gap:8px;min-width:0}
+#mylists .ml-card .ml-top{align-items:center;flex-wrap:nowrap;min-width:0}
+#mylists .ml-card .ml-nm{flex:1 1 auto;min-width:0;font-size:16px;overflow-wrap:anywhere}
+#mylists .ml-card .ml-tot{flex:0 0 auto;margin-left:auto;font-weight:800;font-size:15px;white-space:nowrap;color:var(--text)}
+#mylists .ml-card .ml-tot small{font-weight:700;color:var(--muted)}
+#mylists .ml-card .ml-tot:empty{display:none}
+#mylists .ml-card .ml-meta{gap:4px 14px}
+#mylists .ml-card .ml-meta span{white-space:nowrap}
+#mylists .ml-card .ml-acts{gap:6px;min-width:0}
+#mylists .ml-card .ml-acts button{flex:0 1 auto;min-width:0!important;width:auto!important;margin:0!important;white-space:nowrap}
 #mylists .ml-old{margin-top:10px;text-align:center}
 #mylists .ml-old button{min-height:40px}
-@media screen and (max-width:1499px){#mylists .ml-one .ml-tot{display:none}}
-@media screen and (min-width:900px) and (max-width:1199px){#mylists .ml-one .ml-dt{display:none}}
-/* phones: Open + ⋯ on the line; ⋯ shows the other buttons */
+/* phones: the buttons fill the box, two or three in a row */
 @media screen and (max-width:599px){
-  #mylists .ml-one .ml-acts .ml-ic{display:none}
-  #mylists .ml-one .ml-x{display:inline-flex;align-items:center;justify-content:center}
-  #mylists .ml-one.is-open .ml-acts{flex:1 0 100%;flex-wrap:wrap;justify-content:flex-end}
-  #mylists .ml-one.is-open .ml-acts .ml-ic{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px}
-  #mylists .ml-one .ml-dt{display:none}
-  #mylists .ml-one.is-draft .ml-tag{display:none}
-  #mylists .ml-one .ml-acts button{padding:0 8px}
+  #mylists .ml-card .ml-top{flex-wrap:wrap}
+  #mylists .ml-card .ml-meta span{white-space:normal}
+  #mylists .ml-card .ml-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  #mylists .ml-card .ml-acts button{min-height:42px!important;padding:0 8px!important;white-space:normal;line-height:1.15}
 }
 @media screen and (max-width:899px){#mylists .ml-grid{grid-template-columns:1fr;gap:14px}#mylists .ml-jump{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}#mylists .ml-jump button{min-height:44px;justify-content:center;display:flex;align-items:center;gap:6px}#mylists .ml-col{scroll-margin-top:84px}}
 @media print{#mylists{display:none!important}}
@@ -21323,6 +21320,7 @@ try{(function(){
   function total(r){
     return (r.services||[]).reduce(function(a,s){try{return a+(typeof lineTotal==='function'?(+lineTotal(s)||0):(+s.price||0));}catch(e){return a+(+s.price||0);}},0);
   }
+  function byWho(c){if(userKey()!=='admin:main'||!c||c.role==='admin')return '';return '👤 Created by <b>'+esc(c.name||'—')+'</b> (User)';}
   function seq(r){var m=/(\d+)$/.exec(r.costingNumber||'');return m?+m[1]:0;}
   function renderCost(){
     var box=$('mlCostList');if(!box)return;
@@ -21338,14 +21336,16 @@ try{(function(){
       var id=esc(r.id),name=esc(r.name||'—');
       var items=(r.services||[]).filter(function(s){return !(s.type==='Ticket'&&s.linked);}).length;
       var dd=dt(r.date);
-      return '<li class="ml-row ml-one"><span class="cost-no ml-no">'+esc(r.costingNumber||'')+'</span><b class="ml-nm" title="'+name+'">'+name+'</b>'
-        +'<span class="ml-dt">'+(dd?'📅 '+esc(fd(dd,1)):'')+'</span><span class="ml-tot">'+money(total(r))+' '+esc(r.currency||'')+'</span>'
-        +'<span class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open</button>'
-        +'<button type="button" class="btn-ghost ml-ic" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'" title="Print / PDF">🖨️</button>'
-        +'<button type="button" class="itin-make ml-ic" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'" title="Create Itinerary">🗺️</button>'
-        +'<button type="button" class="btn-ghost ml-ic" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'" title="Word file">⬇️</button>'
-        +'<button type="button" class="red ml-ic" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'" title="Delete">🗑️</button>'
-        +'<button type="button" class="btn-ghost ml-x" aria-label="More buttons for '+name+'" aria-expanded="false">⋯</button></span></li>';
+      var meta=[dd?'📅 Travel '+esc(fd(dd,1)):'','👥 '+esc(String(r.pax||0))+' pax',items+(items===1?' item':' items'),
+        r.createdAt?'🕒 Created '+esc(when(r.createdAt)):'',r.updatedAt&&r.updatedAt!==r.createdAt?'Updated '+esc(when(r.updatedAt)):'',byWho(r.createdBy)].filter(Boolean);
+      return '<li class="ml-row ml-card"><div class="ml-top"><span class="cost-no">'+esc(r.costingNumber||'')+'</span><b class="ml-nm">'+name+'</b>'
+        +'<span class="ml-tot">'+money(total(r))+' <small>'+esc(r.currency||'')+'</small></span></div>'
+        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
+        +'<div class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open / Edit</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
+        +'<button type="button" class="itin-make" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'">🗺️ Create Itinerary</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
+        +'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></div></li>';
     }).join('');
     var more=$('mlCostMore');
     more.innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="c">'+(allC?'Show less':'Show all '+list.length+' costings')+'</button>';
@@ -21375,13 +21375,17 @@ try{(function(){
     else box.innerHTML=list.slice(0,lim).map(function(v){
       var n=(v.days||[]).length,a=dt(v.start),z=dt(v.start,Math.max(n-1,0));
       var nm=esc(String(v.client||'—').toUpperCase()),vid=esc(v.id);
-      return '<li class="ml-row ml-one"><span class="cost-no ml-no">'+esc(v.no||'—')+'</span><b class="ml-nm" title="'+nm+'">'+nm+'</b>'
-        +'<span class="ml-dt">'+(a?'📅 '+esc(fd(a)+' – '+fd(z,1)):'')+'</span>'
-        +'<span class="ml-acts"><button type="button" class="blue" data-ml-vid="'+vid+'" aria-label="Open itinerary for '+nm+'">✏️ Open</button>'
-        +'<button type="button" class="btn-ghost ml-ic" data-ml-vact="printSaved" data-vid="'+vid+'" aria-label="Print or save PDF for '+nm+'" title="Print / PDF">🖨️</button>'
-        +'<button type="button" class="btn-ghost ml-ic" data-ml-vact="copy" data-vid="'+vid+'" aria-label="Make a copy of '+nm+'" title="Copy">📋</button>'
-        +'<button type="button" class="red ml-ic" data-ml-vact="del" data-vid="'+vid+'" aria-label="Delete itinerary '+nm+'" title="Delete">🗑️</button>'
-        +'<button type="button" class="btn-ghost ml-x" aria-label="More buttons for '+nm+'" aria-expanded="false">⋯</button></span></li>';
+      var nd=n?String(Math.max(n-1,0)).padStart(2,'0')+'N / '+String(n).padStart(2,'0')+'D':'';
+      var pax=(+v.adults||0)+(+v.kids?' + '+(+v.kids):'');
+      var meta=[a?'📅 Travel '+esc(fd(a)+' – '+fd(z,1)):'',pax?'👥 '+esc(pax)+' pax':'',
+        v.created?'🕒 Created '+esc(when(v.created)):'',v.updated&&v.updated!==v.created?'Updated '+esc(when(v.updated)):'',byWho(v.createdBy)].filter(Boolean);
+      return '<li class="ml-row ml-card"><div class="ml-top"><span class="cost-no">'+esc(v.no||'—')+'</span><b class="ml-nm">'+nm+'</b>'
+        +'<span class="ml-tot">'+esc(nd)+'</span></div>'
+        +'<div class="ml-meta">'+meta.map(function(m){return '<span>'+m+'</span>';}).join('')+'</div>'
+        +'<div class="ml-acts"><button type="button" class="blue" data-ml-vid="'+vid+'" aria-label="Open and edit itinerary for '+nm+'">✏️ Open / Edit</button>'
+        +'<button type="button" class="btn-ghost" data-ml-vact="printSaved" data-vid="'+vid+'" aria-label="Print or save PDF for '+nm+'">🖨️ Print / PDF</button>'
+        +'<button type="button" class="btn-ghost" data-ml-vact="copy" data-vid="'+vid+'" aria-label="Make a copy of '+nm+'">📋 Copy</button>'
+        +'<button type="button" class="red" data-ml-vact="del" data-vid="'+vid+'" aria-label="Delete itinerary '+nm+'">🗑️ Delete</button></div></li>';
     }).join('');
     $('mlItinMore').innerHTML=(q||list.length<=LIM)?'':'<button type="button" class="btn-ghost" data-ml-more="i">'+(allI?'Show less':'Show all '+list.length+' itineraries')+'</button>';
     /* the itinerary draft is not shown here: it is under the itinerary (Create Itinerary page) */

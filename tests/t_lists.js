@@ -2,7 +2,7 @@
 const L=require('./lib');
 const want=(l,ok,info)=>console.log((ok?'OK  ':'BAD ')+l+(ok?'':'  '+(info||'')));
 (async()=>{const b=await L.chromium.launch();
-for(const vp of [[1366,900],[390,844]]){
+for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  const D=await L.admin(b,{viewport:{width:vp[0],height:vp[1]},acceptDownloads:true});const p=D.p;const W=' @'+vp[0];
  for(const n of ['Ramesh Gupta','Anita Shah','Mohit Verma'])await L.newCosting(p,n);
  // a saved itinerary (as the itinerary maker stores it)
@@ -13,9 +13,13 @@ for(const vp of [[1366,900],[390,844]]){
  const ml=await p.evaluate(()=>({c:[...document.querySelectorAll('#mlCostList .ml-row')].map(r=>[r.querySelector('.cost-no').textContent,Math.round(r.getBoundingClientRect().height)]),
    i:[...document.querySelectorAll('#mlItinList .ml-row')].map(r=>[r.querySelector('.cost-no').textContent,Math.round(r.getBoundingClientRect().height)])}));
  want('costings newest on top'+W,ml.c.map(x=>+x[0].slice(5)).every((n,i,a)=>!i||a[i-1]>n),JSON.stringify(ml.c));
- want('costings one line'+W,ml.c.every(x=>x[1]<=56),JSON.stringify(ml.c));
+ const box=await p.evaluate(()=>{const bad=[];document.querySelectorAll('#mylists .ml-row').forEach(row=>{const rr=row.getBoundingClientRect(),cr=row.closest('.ml-col').getBoundingClientRect();if(rr.right>cr.right+1||rr.left<cr.left-1)bad.push('row outside card');row.querySelectorAll('button,.ml-nm').forEach(x=>{const xr=x.getBoundingClientRect();if(xr.right>rr.right+1||xr.left<rr.left-1)bad.push('outside: '+x.textContent.trim());});const nm=row.querySelector('.ml-nm');if(nm&&nm.scrollWidth>nm.clientWidth+1)bad.push('name cut: '+nm.textContent);});return [...new Set(bad)];});
+ want('nothing outside the box, names in full'+W,box.length===0,JSON.stringify(box));
+ const lab=await p.evaluate(()=>{const c=[...document.querySelectorAll('#mlCostList .ml-row')][0],i=[...document.querySelectorAll('#mlItinList .ml-row')][0];return [c&&[...c.querySelectorAll('.ml-acts button')].map(b=>b.textContent.replace(/[^A-Za-z /]/g,'').trim()).join('|'),i&&[...i.querySelectorAll('.ml-acts button')].map(b=>b.textContent.replace(/[^A-Za-z /]/g,'').trim()).join('|')];});
+ want('costing buttons have names'+W,lab[0]==='Open / Edit|Print / PDF|Create Itinerary|Word file|Delete',lab[0]);
  want('itineraries newest on top'+W,ml.i.map(x=>x[0]).join()==='HT-0002,HT-0001',JSON.stringify(ml.i));
- want('itineraries one line'+W,ml.i.every(x=>x[1]<=56),JSON.stringify(ml.i));
+ want('itinerary buttons have names'+W,lab[1]==='Open / Edit|Print / PDF|Copy|Delete',lab[1]);
+ want('created date shown'+W,await p.evaluate(()=>/Created /.test(document.querySelector('#mlCostList .ml-meta').textContent)&&/Created /.test(document.querySelector('#mlItinList .ml-meta').textContent)));
  const ov=await p.evaluate(()=>[...document.querySelectorAll('#mylists')].length&&document.documentElement.scrollWidth<=innerWidth+1);want('no sideways scroll on My lists'+W,ov);
  // Overview: newest on top
  await p.evaluate(()=>showPage('home'));await p.waitForTimeout(700);

@@ -688,6 +688,26 @@ html.theme-dark .list-more button:hover{background:#C6A76B;color:#0B1F3A}
 @media (max-width:600px){.list-more .lm-hint{display:none}}
 @media print{.list-more{display:none}}
 </style>
+<style id="hxClientLikeCosting">
+/* Client details look like the Costing Sheet's: a name above each box, roomy rounded boxes (no spreadsheet lines) */
+#clientBox table.st{border-collapse:separate!important;border-spacing:12px 0!important;margin:6px 0 4px!important;width:100%!important}
+#clientBox table.st th{background:transparent!important;text-transform:none!important;letter-spacing:normal!important;font-size:15px!important;font-weight:600!important;color:#14213a!important;padding:4px 2px 6px!important;border:0!important;text-align:left!important}
+#clientBox table.st td{border:0!important;padding:0 0 12px!important;background:transparent!important;vertical-align:middle!important}
+#clientBox table.st input{height:48px!important;font-size:16px!important;border:1px solid #d8d1c4!important;border-radius:10px!important;padding:0 14px!important;background:#fff!important;color:#14213a!important;box-sizing:border-box!important;width:100%!important}
+#clientBox table.st input:focus{border-color:#c6a76b!important;box-shadow:0 0 0 3px rgba(198,167,107,.25)!important;outline:0!important}
+#clientBox #tripSummary{font-size:15px!important;font-weight:700!important;line-height:1.3!important;padding-left:2px!important}
+html.theme-dark #clientBox table.st th{color:#eee9df!important}
+html.theme-dark #clientBox table.st input{border-color:#22385c!important;background:#0d1726!important;color:#e6edf7!important}
+html.theme-dark #clientBox table.st input:focus{border-color:#c6a76b!important}
+@media (max-width:900px){
+  #clientBox{padding:0 16px!important}
+  #clientBox table.st{margin:4px 0 0!important}
+  #clientBox table.st tr{border:0!important;border-radius:0!important;padding:0!important;margin:0!important;background:transparent!important}
+  #clientBox table.st td{padding:0 0 12px!important}
+  #clientBox table.st td[data-l]::before{font-size:15px!important;font-weight:600!important;text-transform:none!important;letter-spacing:normal!important;color:#14213a!important;padding:0 0 6px!important}
+  html.theme-dark #clientBox table.st td[data-l]::before{color:#eee9df!important}
+}
+</style>
 </head>
 <body>
 
@@ -707,7 +727,7 @@ html.theme-dark .list-more button:hover{background:#C6A76B;color:#0B1F3A}
 <main class="no-print">
 <h1 class="vh">Create Itinerary</h1>
 <div id="offlineNote" class="offline-note" role="status" aria-live="polite" hidden></div>
-  <section class="sec" id="c-client"><div class="sec-h"><span class="n">1</span>Client <span class="hint" id="editTag"></span><span class="vno"><label for="vnoField">Voucher No.</label><input id="vnoField" readonly tabindex="-1" aria-label="Voucher number"></span></div>
+  <section class="sec" id="c-client"><div class="sec-h"><span class="n">1</span>Client Details <span class="hint" id="editTag"></span><span class="vno"><label for="vnoField">Voucher No.</label><input id="vnoField" readonly tabindex="-1" aria-label="Voucher number"></span></div>
     <div id="clientBox"></div></section>
 
   <section class="sec" id="c-days"><div class="sec-h"><span class="n">2</span>Day by day plan <span class="hint">Press 🔍 Choose tour — the whole row fills itself · 🖍 Yellow: select words, then press · • bullets come in the PDF by themselves</span></div>
