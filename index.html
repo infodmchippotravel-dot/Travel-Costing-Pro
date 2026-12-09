@@ -3931,7 +3931,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </section>
 
 <section id="pdf" class="page">
-<div class="pdf-toolbar no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px"><div><h1 class="ph-title" tabindex="-1">Print &amp; Download</h1><small class="ph-sub">Check the quotation below. To get a PDF file, press <b>Print / Download PDF</b> and choose <b>“Save as PDF”</b>.</small></div><div style="display:flex;align-items:center;gap:12px"><div style="min-width:160px"><label for="marginAmount" style="margin-bottom:4px">Extra amount (margin) <span class="opt-tag">optional</span></label><input id="marginAmount" type="number" min="0" value="0" placeholder="0" oninput="updatePDF()"></div><button class="blue" id="savePdfBtn" onclick="savePDF()" type="button">🖨️ Print / Download PDF</button><button class="blue" id="saveWordBtn" onclick="saveWORD()" type="button">📝 Download Word file</button></div></div>
+<div class="pdf-toolbar no-print" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:12px"><div><h1 class="ph-title" tabindex="-1">Print &amp; Download</h1><small class="ph-sub">Check the quotation below. To get a PDF file, press <b>Print / Download PDF</b> and choose <b>“Save as PDF”</b>.</small></div><div style="display:flex;align-items:center;gap:12px"><div style="min-width:160px"><label for="marginAmount" style="margin-bottom:4px">Extra amount (margin)<span class="req" aria-hidden="true"> *</span></label><input id="marginAmount" type="number" min="0" value="0" placeholder="Type 0 if no margin" aria-required="true" oninput="updatePDF()"></div><button class="blue" id="savePdfBtn" onclick="savePDF()" type="button">🖨️ Print / Download PDF</button><button class="blue" id="saveWordBtn" onclick="saveWORD()" type="button">📝 Download Word file</button></div></div>
 <div class="pdf-area" role="region" aria-label="Quotation preview"><div class="pdf-page">
 <div class="pdf-watermark" id="pdfWatermark">QUOTATION</div>
 <div class="pdf-topbar"></div>
@@ -10131,7 +10131,7 @@ try{(function(){
    +'<div class="tot-grid">'
    +'<table class="tot-table" aria-label="Totals by category"><tbody id="totBody"></tbody></table>'
    +'<div class="pay-box">'
-   +'<div class="pay-row"><label for="sheetMargin">Extra (margin)</label><input type="number" id="sheetMargin" min="0" step="any" inputmode="decimal" placeholder="0"></div>'
+   +'<div class="pay-row"><label for="sheetMargin">Extra (margin)<span class="req" aria-hidden="true"> *</span></label><input type="number" id="sheetMargin" min="0" step="any" inputmode="decimal" placeholder="Type 0 if no margin" aria-required="true"></div>'
    +'<div class="pay-row pay-final"><span>Final price</span><b id="sheetFinal">0</b></div>'
    +'<div class="pay-row"><label for="sheetAdvance">Advance paid</label><input type="number" id="sheetAdvance" min="0" step="any" inputmode="decimal" placeholder="0"></div>'
    +'<div class="pay-row"><span>Left to pay</span><b id="sheetBalance">0</b></div>'
@@ -21762,6 +21762,9 @@ try{(function(){
     return false;
   }
   window.hxMarginOk=marginOk;
+  /* Extra (margin) must be filled in: until it is, the Print / PDF page shows the box empty (not a ready-made 0) */
+  function blankPdfMargin(){var m=$('marginAmount');if(m&&!window.__hxMarginSet&&m.value==='0'&&document.activeElement!==m)m.value='';}
+  var sp2=window.showPage;if(typeof sp2==='function')window.showPage=function(id){var r=sp2.apply(this,arguments);if(id==='pdf')setTimeout(blankPdfMargin,0);return r;};
   ['savePDF','saveWORD'].forEach(function(fn){
     var f=window[fn];if(typeof f!=='function')return;
     window[fn]=function(){if(!marginOk())return;return f.apply(this,arguments);};
