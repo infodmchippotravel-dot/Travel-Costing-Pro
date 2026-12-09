@@ -14,9 +14,9 @@ await f.evaluate(()=>{const q=document.getElementById('tpQ');q.value='Coral';q.d
 const tname=await f.evaluate(()=>{const x=document.querySelector('#tpList [data-act="tpPick"]');const t=x.innerText.split('\n')[0];x.click();return t;});await p.waitForTimeout(700);
 const tour=await f.evaluate(()=>draft.days.map(d=>d.tour||d.t||'').join(' | '));
 await f.evaluate(()=>document.querySelector('[data-act="save"]').click());await p.waitForTimeout(1500);
-const list=await f.evaluate(()=>{if(window.tvBar&&tvBar.showList)tvBar.showList(true);return document.getElementById('list').innerText.replace(/\s+/g,' ').slice(0,160);});
+const list=await f.evaluate(()=>{var sl=document.getElementById('s-list');if(sl)sl.style.setProperty('display','block','important');return document.getElementById('list').innerText.replace(/\s+/g,' ').slice(0,160);});
 await p.reload();await p.waitForTimeout(3000);await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);
-const f2=p.frames().find(x=>/itinerary\.html/.test(x.url()));const list2=await f2.evaluate(()=>{if(window.tvBar&&tvBar.showList)tvBar.showList(true);return document.getElementById('list').innerText.replace(/\s+/g,' ').slice(0,160);});
+const f2=p.frames().find(x=>/itinerary\.html/.test(x.url()));const list2=await f2.evaluate(()=>{var sl=document.getElementById('s-list');if(sl)sl.style.setProperty('display','block','important');return document.getElementById('list').innerText.replace(/\s+/g,' ').slice(0,160);});
 log(vn,'days',days,'popup',pop,'picked',tname.slice(0,40),'| tour',tour.slice(0,80));
 log(vn,'list after save:',list.replace(/\d{1,2}:\d\d/g,'T'));log(vn,'list after reload:',list2.replace(/\d{1,2}:\d\d/g,'T'));
 log(vn,'errs',A.errs,'dialogs',A.dl);await A.ctx.close();}

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-09-32';   /* change with every new version */
+window.SITE_BUILD='2026-12-09-33';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10989,6 +10989,7 @@ try{(function(){
         +'<td class="num c-rate'+(hidden?' is-na':'')+'" data-label="Rate">'+(hidden?'<span class="muted">—</span>':esc(rateText(s)))+'</td>'
         +'<td class="num c-amt" data-label="Amount"><b>'+money(lineTotal(s))+'</b></td>'   // everyone sees the line total (the unit price stays hidden)
         +'<td class="c-act" data-label="">'+(linked?'':'<button type="button" class="btn-ghost st-edit" data-st-edit="'+i+'" aria-label="Edit entry '+n+'">Edit</button>'
+          +'<button type="button" class="btn-ghost st-dup" data-st-dup="'+i+'" aria-label="Duplicate entry '+n+'" title="Duplicate (make a copy)">Duplicate</button>'
           +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
         +'</tr>');
     });
@@ -11000,8 +11001,23 @@ try{(function(){
     var r=page.querySelector('#stmtBody tr[data-i="'+i+'"]');
     if(r){r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');}
   }
+  /* ---------------- duplicate (a copy of one item, with its linked ticket/transfer) ---------------- */
+  function dupEntry(i){
+    var s=services[i];if(!s||s.linked)return;
+    var snapshot=JSON.stringify(services),grp=[],last=i;
+    if(s.groupId)services.forEach(function(x,k){if(x.groupId===s.groupId){grp.push(x);last=k;}});else grp=[s];
+    var copy=JSON.parse(JSON.stringify(grp));
+    if(s.groupId){var gid='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);copy.forEach(function(x){x.groupId=gid;});}
+    if(editIndex!=null)cancelEdit();
+    services.splice.apply(services,[last+1,0].concat(copy));
+    calculate();
+    var at=last+1;setTimeout(function(){var c=document.querySelector('#dpDays .dp-it[data-dp-i="'+at+'"]');if(c){c.classList.remove('is-new');void c.offsetWidth;c.classList.add('is-new');}},80);
+    undoToast('Copy added: '+baseName(s.name)+'. Tap it to change the date or details.',function(){services=JSON.parse(snapshot);calculate();if(window.showToast)showToast('✅ The copy is removed.','success');});
+    var tr=el('toastRegion'),lt=tr&&tr.lastElementChild,ic=lt&&lt.querySelector('.toast-icon');if(ic)ic.textContent='⧉';
+  }
   page.addEventListener('click',function(e){
     var ed=e.target.closest('[data-st-edit]');if(ed){startEdit(+ed.dataset.stEdit);return;}
+    var du=e.target.closest('[data-st-dup]');if(du){dupEntry(+du.dataset.stDup);return;}
     var dl=e.target.closest('[data-st-del]');if(dl){removeEntry(+dl.dataset.stDel);}
   });
 
@@ -11132,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (32)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (33)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16621,7 +16637,7 @@ try{(function(){
       var t=typeof window.lineTotal==='function'?lineTotal(s):(+s.price||0);
       all.forEach(function(x){if(x!==s&&linked(x)&&x.groupId===s.groupId)t+=typeof window.lineTotal==='function'?lineTotal(x):(+x.price||0);});
       return '<li class="dp-it" data-dp-i="'+i+'"><span class="dp-ic" aria-hidden="true">'+icon(s)+'</span><span class="dp-nm"><b>'+esc(name)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+subs+'</span>'
-        +'<span class="dp-pr">'+money(t)+'</span><span class="dp-btns"><button type="button" data-st-edit="'+i+'" aria-label="Edit '+esc(name)+'">✏️<span class="dp-bt"> Edit</span></button><button type="button" class="dp-del" data-st-del="'+i+'" aria-label="Delete '+esc(name)+'">🗑️</button></span></li>';
+        +'<span class="dp-pr">'+money(t)+'</span><span class="dp-btns"><button type="button" data-st-edit="'+i+'" aria-label="Edit '+esc(name)+'">✏️<span class="dp-bt"> Edit</span></button><button type="button" class="dp-dup" data-st-dup="'+i+'" aria-label="Duplicate '+esc(name)+'" title="Duplicate (make a copy)">⧉</button><button type="button" class="dp-del" data-st-del="'+i+'" aria-label="Delete '+esc(name)+'">🗑️</button></span></li>';
     }
     var html=days.map(function(d,k){
       var its=byDay[d]||[],sl=stay(d),dd=day(d),tag=k===0?'Arrival':(k===days.length-1&&days.length>1?'Departure':'');
@@ -16837,6 +16853,7 @@ try{(function(){
   .lr-side .stmt-table .c-act button{min-height:34px!important;height:34px;width:34px;padding:0!important;margin-left:4px;font-size:0!important;display:inline-flex;align-items:center;justify-content:center}
   .lr-side .stmt-table .c-act .st-edit::before{content:"✏️";font-size:15px}
   .lr-side .stmt-table .c-act .st-del::before{content:"🗑️";font-size:15px}
+  .lr-side .stmt-table .c-act .st-dup::before{content:"⧉";font-size:17px;font-weight:700;color:var(--text)}
   .lr-side .stmt-table .c-mdate,.lr-side .stmt-table .st-more{display:none!important}
 }
 @media (min-width:1200px){
