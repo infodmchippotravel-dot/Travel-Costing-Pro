@@ -3978,7 +3978,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <section id="mylists" class="page" aria-labelledby="myListsTitle">
 <div class="page-header"><div aria-hidden="true" class="ph-icon orange">📁</div><div><div class="ph-eyebrow">Client Records</div><h1 class="ph-title" id="myListsTitle" tabindex="-1">My Costing &amp; Itinerary</h1><div class="ph-sub">New (last 5 days) on top, then all in number order: 1, 2, 3 …</div></div></div>
 <div id="offlineNoteLists" class="offline-note" role="status" aria-live="polite" data-what="list" hidden></div>
-<div class="ml-jump" role="group" aria-label="Go to list"><button type="button" class="btn-ghost" data-ml-jump="mlCostCol">💰 Costings <span class="ml-n" id="mlJumpC">0</span></button><button type="button" class="btn-ghost" data-ml-jump="mlItinCol">🗺️ Itineraries <span class="ml-n" id="mlJumpI">0</span></button></div>
+<div class="ml-jump" role="group" aria-label="Show costings or itineraries"><button type="button" class="btn-ghost" data-ml-jump="mlCostCol" aria-pressed="true">💰 Costings <span class="ml-n" id="mlJumpC">0</span></button><button type="button" class="btn-ghost" data-ml-jump="mlItinCol" aria-pressed="false">🗺️ Itineraries <span class="ml-n" id="mlJumpI">0</span></button></div>
 <div class="ml-grid">
 <section class="card ml-col" id="mlCostCol" aria-labelledby="mlCostTitle">
 <div class="ml-head"><h2 id="mlCostTitle">💰 My Costings <span class="ml-n" id="mlCostN">0</span></h2><button type="button" class="green ml-new" onclick="newCostingFromHome()">＋ New Costing</button></div>
@@ -21474,7 +21474,7 @@ try{(function(){
       more.innerHTML=(q.length||l.length<=10)?'':'<button type="button" class="btn-ghost" data-ml-oldmore>'+(allO?'Show less':'Show all '+l.length+' old vouchers')+'</button>';
     });
   }
-  window.hxShowOldVouchers=function(){try{showPage('mylists');}catch(e){}oldOpen=true;var b=document.querySelector('[data-ml-oldv]');if(b)b.setAttribute('aria-expanded','true');renderOld();setTimeout(function(){var o=$('mlOld');if(o)o.scrollIntoView({block:'start',behavior:'smooth'});},120);};
+  window.hxShowOldVouchers=function(){try{showPage('mylists');}catch(e){}if(window.hxMyListsTab)hxMyListsTab('mlItinCol');oldOpen=true;var b=document.querySelector('[data-ml-oldv]');if(b)b.setAttribute('aria-expanded','true');renderOld();setTimeout(function(){var o=$('mlOld');if(o)o.scrollIntoView({block:'start',behavior:'smooth'});},120);};
   (function(){var fi=$('mlPdfIn');if(!fi)return;fi.addEventListener('change',function(){
     var files=[].slice.call(fi.files||[]);fi.value='';if(!files.length)return;
     withFrame(function(w){w.tvBar.addPdfFiles(files);
@@ -21483,7 +21483,7 @@ try{(function(){
 
   page.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!page.contains(b))return;
-    var j=b.getAttribute('data-ml-jump');if(j){var col=$(j);if(col)col.scrollIntoView({block:'start',behavior:'smooth'});return;}
+    var j=b.getAttribute('data-ml-jump');if(j){if(window.hxMyListsTab)hxMyListsTab(j);return;}
     var c=b.getAttribute('data-ml-cost');
     if(c){var id=b.getAttribute('data-id');
       if(c==='open'&&window.openCosting)openCosting(id);
@@ -21776,7 +21776,7 @@ try{(function(){
   };
   window.homeSavedItineraries=function(){
     try{showPage('mylists',$('navMyCostings'));}catch(e){}
-    setTimeout(function(){var c=$('mlItinCol');if(c)c.scrollIntoView({block:'start',behavior:'smooth'});},60);
+    if(window.hxMyListsTab)hxMyListsTab('mlItinCol');
   };
 
   /* --- file name: "Client Name - 20 Dec 2026 - Costing" --- */
@@ -21838,6 +21838,29 @@ try{(function(){
   a.appendChild(b);
   b.addEventListener('click',function(){try{var w=document.getElementById('itinFrame').contentWindow;if(w&&w.tvBar&&w.tvBar.act)w.tvBar.act('newVoucher');}catch(e){}});
 })();}catch(e){console.error('Itinerary new button failed:',e);}
+</script>
+<style id="mlTabsCss">
+/* My Costing & Itinerary: the two buttons on top are tabs — Costings OR Itineraries, one at a time */
+#mylists .ml-jump{display:flex!important;gap:8px;margin:0 0 12px}
+#mylists .ml-jump button{flex:0 1 220px;min-height:44px!important;justify-content:center;display:flex;align-items:center;gap:8px;font-weight:800}
+#mylists .ml-jump button[aria-pressed="true"]{background:var(--navy,#0B1F3A)!important;color:#fff!important;border-color:var(--navy,#0B1F3A)!important}
+body.dark #mylists .ml-jump button[aria-pressed="true"]{background:var(--gold,#C6A76B)!important;color:#0B1F3A!important;border-color:var(--gold,#C6A76B)!important}
+#mylists .ml-col[hidden]{display:none!important}
+@media screen and (max-width:599px){#mylists .ml-jump button{flex:1 1 0}}
+</style>
+<script>
+try{(function(){
+  var tab='mlCostCol';
+  function set(id){
+    if(id!=='mlCostCol'&&id!=='mlItinCol')id='mlCostCol';tab=id;
+    ['mlCostCol','mlItinCol'].forEach(function(c){var x=document.getElementById(c);if(x)x.hidden=c!==id;});
+    [].forEach.call(document.querySelectorAll('#mylists [data-ml-jump]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-ml-jump')===id?'true':'false');});
+  }
+  window.hxMyListsTab=set;
+  set(tab);
+  /* "View all" of the costings (Overview) opens the Costings tab */
+  var sp=window.showPage;if(typeof sp==='function')window.showPage=function(id){if(id==='saved')set('mlCostCol');var r=sp.apply(this,arguments);if(id==='mylists'||id==='saved')set(tab);return r;};
+})();}catch(e){console.error('My lists tabs failed:',e);}
 </script>
 </body>
 </html>

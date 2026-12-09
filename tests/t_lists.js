@@ -10,6 +10,8 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
   localStorage.setItem('tv.saved.v1',JSON.stringify([mk('v1','HT-0001','old client','2027-01-05','2026-11-01T10:00:00Z'),mk('v2','HT-0002','new client','2027-02-05',new Date(Date.now()-2*86400000).toISOString())]));});
  // My Costing & Itinerary
  await p.evaluate(()=>showPage('mylists'));await p.waitForTimeout(800);
+ /* both lists on screen for the layout checks (normally one tab at a time) */
+ await p.evaluate(()=>{document.getElementById('mlCostCol').hidden=false;document.getElementById('mlItinCol').hidden=false;});
  const ml=await p.evaluate(()=>({c:[...document.querySelectorAll('#mlCostList .ml-row')].map(r=>[r.querySelector('.cost-no').textContent,Math.round(r.getBoundingClientRect().height)]),
    i:[...document.querySelectorAll('#mlItinList .ml-row')].map(r=>[r.querySelector('.cost-no').textContent,Math.round(r.getBoundingClientRect().height)])}));
  want('costings newest on top'+W,ml.c.map(x=>+x[0].slice(5)).every((n,i,a)=>!i||a[i-1]>n),JSON.stringify(ml.c));
