@@ -3109,8 +3109,8 @@ section.sec>.sec-h .btn.ghost,.tp-head .btn,.tp-foot .btn{min-height:36px;border
 })();
 </script>
 <style id="hxListAwayCss">
-/* inside the website the voucher list is in My Costing & Itinerary; here it shows only when asked for (old PDF vouchers, Add PDF) */
-html.hx-in-site:not(.hx-list) #s-list{display:none!important}
+/* inside the website the voucher list (saved + old PDF vouchers) is ONLY in My Costing & Itinerary, never on this page */
+html.hx-in-site #s-list{display:none!important}
 #s-list .hx-hide-list{display:none}
 html.hx-in-site #s-list .hx-hide-list{display:inline-flex}
 </style>
@@ -3128,7 +3128,28 @@ try{(function(){
     try{renderList();renderClient();}catch(e){}
     return true;
   };
+  /* old PDF vouchers for My Costing & Itinerary (admin): the same list the page had */
+  window.tvBar.isAdmin=function(){return !!(window.ITIN_SESSION||{}).admin;};
+  window.tvBar.oldVouchers=function(){
+    try{return VOUCHERS.map(function(v,i){var d=v.days||[],a=d[0]||{},z=d[d.length-1]||{};
+      return {i:i,guest:String(v.guest||v.file||''),cities:(v.cities||[]).join(', '),start:oldStartKey(v),from:dmShort(a.date)||a.date||'',to:dmShort(z.date)||z.date||'',n:d.length,added:String(v.file||'').indexOf('Added/')===0,
+        words:[v.guest,v.month].concat(v.cities||[]).concat(d.map(function(x){return x.title;})).join(' ').toLowerCase()};});}catch(e){return [];}
+  };
+  /* "Add PDF vouchers" from My Costing & Itinerary: the files chosen there are read here, the same way */
+  window.tvBar.addPdfFiles=function(files){
+    if(!window.tvBar.isAdmin())return false;
+    var dt=new DataTransfer();[].forEach.call(files,function(f){dt.items.add(f);});
+    /* while these are read, the messages ("Reading PDF 1 of 2…", "2 vouchers added") show on the website page too */
+    var own=window.toast;window.tvBar.pdfDone=false;
+    window.toast=function(msg){try{var r=own.apply(this,arguments);}finally{}
+      try{if(window.parent!==window&&window.parent.showToast)window.parent.showToast(String(msg).replace(/ — they are at the top of the list/,' — see Old PDF vouchers'),/added|skipped/.test(msg)?'success':(/not a real|Could not|storage/.test(msg)?'error':'info'));}catch(e){}
+      if(/added|not a real PDF|Could not|Open this file|pdf\.min|Failed/i.test(String(msg))){window.tvBar.pdfDone=true;window.toast=own;}
+      return r;};
+    setTimeout(function(){if(window.toast!==own){window.toast=own;window.tvBar.pdfDone=true;}},180000);
+    var inp=$('pdfIn');inp.files=dt.files;inp.dispatchEvent(new Event('change'));return true;
+  };
   function showList(on){
+    if(inSite){if(on)try{window.parent.hxShowOldVouchers&&window.parent.hxShowOldVouchers();}catch(e){}return;}
     document.documentElement.classList.toggle('hx-list',!!on);
     if(on){try{renderList();}catch(e){}setTimeout(function(){try{window.tvBar.go('s-list');}catch(e){$('s-list').scrollIntoView({block:'start'});}},60);}
     try{if(window.parent!==window&&window.parent.itinResize)window.parent.itinResize();}catch(e){}
@@ -3139,8 +3160,8 @@ try{(function(){
   document.documentElement.classList.add('hx-in-site');
   var r=document.querySelector('#s-list .sec-h .r');
   if(r){var b=document.createElement('button');b.type='button';b.className='btn ghost sm hx-hide-list';b.textContent='✕ Hide list';b.addEventListener('click',function(){showList(false);window.scrollTo(0,0);});r.appendChild(b);}
-  /* "saved" / "old vouchers" links inside the maker show the list */
-  var g=window.goPage;if(typeof g==='function')window.goPage=function(id){if(id==='saved'||id==='old')document.documentElement.classList.add('hx-list');return g.apply(this,arguments);};
+  /* "saved" / "old vouchers" links inside the maker open My Costing & Itinerary (the list is there, not here) */
+  var g=window.goPage;if(typeof g==='function')window.goPage=function(id){if(id==='saved'||id==='old'){showList(true);return;}return g.apply(this,arguments);};
 })();}catch(e){console.error('Voucher list setup failed:',e);}
 </script>
 </body>

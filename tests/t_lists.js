@@ -59,9 +59,9 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  await p.evaluate(()=>showPage('mylists'));await p.waitForTimeout(600);
  await p.evaluate(()=>document.querySelector('[data-ml-oldv]').click());await p.waitForTimeout(1500);
  f=p.frames().find(x=>/itinerary\.html/.test(x.url()));
- want('old PDF vouchers button shows the list'+W,await f.evaluate(()=>!!document.getElementById('s-list').offsetParent&&document.querySelectorAll('#list tr').length>2));
- await f.evaluate(()=>document.querySelector('.hx-hide-list').click());await p.waitForTimeout(300);
- want('hide list again'+W,await f.evaluate(()=>!document.getElementById('s-list').offsetParent));
+ want('old PDF vouchers open here in My Costing & Itinerary'+W,await p.evaluate(()=>document.querySelector('.page.active').id==='mylists'&&!document.getElementById('mlOldList').hidden)&&await f.evaluate(()=>!document.getElementById('s-list').offsetParent));
+ await p.evaluate(()=>document.querySelector('[data-ml-oldv]').click());await p.waitForTimeout(300);
+ want('old PDF vouchers close again'+W,await p.evaluate(()=>document.getElementById('mlOldList').hidden));
  // copy
  await p.evaluate(()=>showPage('mylists'));await p.waitForTimeout(500);
  await p.evaluate(()=>{const r=document.querySelector('#mlItinList [data-ml-vact="copy"][data-vid="v2"]');r.click();});await p.waitForTimeout(1500);

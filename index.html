@@ -3993,7 +3993,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <div id="mlItinDraft"></div>
 <div class="ml-colhead" aria-hidden="true"><span>No.</span><span>Client</span><span>Travel dates</span><span>Days</span><span></span></div><ul class="ml-list" id="mlItinList"></ul>
 <div class="ml-more" id="mlItinMore"></div>
-<div class="ml-old"><button type="button" class="btn-ghost" data-ml-oldv>📂 Old PDF vouchers &amp; ➕ Add PDF vouchers</button></div>
+<div class="ml-old" id="mlOld" hidden><div class="ml-old-h"><button type="button" class="btn-ghost" data-ml-oldv aria-expanded="false" aria-controls="mlOldList">📂 Old PDF vouchers <span class="ml-n" id="mlOldN">…</span></button><button type="button" class="btn-ghost" data-ml-addpdf>➕ Add PDF vouchers</button><input type="file" id="mlPdfIn" accept="application/pdf,.pdf" multiple hidden></div><ul class="ml-list" id="mlOldList" hidden></ul><div class="ml-more" id="mlOldMore"></div></div>
 </section>
 </div>
 </section>
@@ -21281,8 +21281,10 @@ body.dark #mylists .ml-tag{background:#78350f;color:#fef3c7}
 #mylists .ml-line .c-tot small{font-weight:700;color:var(--muted)}
 #mylists .ml-line .ml-acts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
 #mylists .ml-line .ml-acts button{flex:0 0 auto;min-width:0!important;width:auto!important;margin:0!important;white-space:nowrap}
-#mylists .ml-old{margin-top:10px;text-align:center}
-#mylists .ml-old button{min-height:40px}
+#mylists .ml-old{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line,#e5e7eb)}
+#mylists .ml-old-h{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+#mylists .ml-old-h button{min-height:40px}
+#mylists #mlOldList{margin-top:6px}
 /* smaller laptops / tablets: the buttons go on a second line inside the same row */
 @media screen and (max-width:1219px){
   #mylists .ml-colhead{grid-template-columns:118px minmax(150px,1fr) var(--dtw,112px) var(--totw,112px)}
@@ -21418,7 +21420,7 @@ try{(function(){
     /* the itinerary draft is not shown here: it is under the itinerary (Create Itinerary page) */
     if($('mlItinDraft'))$('mlItinDraft').innerHTML='';
   }
-  function render(){try{renderCost();}catch(e){console.error('My Costing list:',e);}try{renderItin();}catch(e){console.error('My Itinerary list:',e);}}
+  function render(){try{renderCost();}catch(e){console.error('My Costing list:',e);}try{renderItin();}catch(e){console.error('My Itinerary list:',e);}try{renderOld();}catch(e){console.error('Old vouchers list:',e);}}
   window.renderMyLists=render;
   /* the itinerary buttons use the itinerary maker (same as before, in the list under the itinerary page) */
   function frameWin(){var f=$('itinFrame'),w=null;try{w=f&&f.contentWindow;}catch(e){}try{return w&&w.document&&w.document.readyState==='complete'&&w.tvBar&&typeof w.tvBar.act==='function'?w:null;}catch(e){return null;}}
@@ -21446,6 +21448,39 @@ try{(function(){
   }
   window.hxItinDo=itinDo;
 
+  /* ---- old PDF vouchers (admin): here, not on the Create Itinerary page ---- */
+  var oldOpen=false,allO=false;
+  function withFrame(fn){var tries=0;(function go(){var w=frameWin();if(w){fn(w);return;}if(!tries&&typeof window.itinLoadFrame==='function')try{window.itinLoadFrame();}catch(e){}if(++tries<150)setTimeout(go,200);})();}
+  function renderOld(){
+    var box=$('mlOld');if(!box)return;
+    var admin=userKey()==='admin:main';box.hidden=!admin;if(!admin)return;
+    var list=$('mlOldList'),more=$('mlOldMore');list.hidden=!oldOpen;
+    withFrame(function(w){
+      var all=[];try{all=w.tvBar.oldVouchers()||[];}catch(e){all=[];}
+      all.sort(function(a,b){return String(b.start).localeCompare(String(a.start));});
+      $('mlOldN').textContent=all.length;
+      if(!oldOpen){list.innerHTML='';more.innerHTML='';return;}
+      var q=(($('mlItinSearch')||{}).value||'').trim().toLowerCase().split(/\s+/).filter(Boolean);
+      var l=q.length?all.filter(function(v){return q.every(function(x){return v.words.indexOf(x)!==-1;});}):all;
+      var lim=(allO||q.length)?l.length:10;
+      list.innerHTML=!l.length?'<li class="ml-empty">'+(q.length?'No old voucher matches your search.':'No old PDF vouchers yet. Press <b>➕ Add PDF vouchers</b>.')+'</li>'
+        :l.slice(0,lim).map(function(v){var nm=esc(v.guest);
+          return '<li class="ml-row ml-line"><span class="c-no"><span class="cost-no">'+(v.added?'ADDED':'PDF')+'</span></span>'
+            +'<span class="c-nm"><b class="ml-nm">'+nm+'</b><small class="c-sub">'+esc(v.cities||'')+'</small></span>'
+            +'<span class="c-dt"><small class="c-lbl">Travel</small>'+esc(v.from&&v.to?v.from+' – '+v.to:(v.from||'—'))+'</span>'
+            +'<span class="c-tot">'+String(Math.max(v.n-1,0)).padStart(2,'0')+'N / '+String(v.n).padStart(2,'0')+'D</span>'
+            +'<span class="ml-acts"><button type="button" class="blue" data-ml-olda="useOld" data-i="'+v.i+'" aria-label="Open old voucher '+nm+'">✏️ Open / Edit</button>'
+            +'<button type="button" class="btn-ghost" data-ml-olda="printOld" data-i="'+v.i+'" aria-label="Print or save PDF for '+nm+'">🖨️ Print / PDF</button></span></li>';}).join('');
+      more.innerHTML=(q.length||l.length<=10)?'':'<button type="button" class="btn-ghost" data-ml-oldmore>'+(allO?'Show less':'Show all '+l.length+' old vouchers')+'</button>';
+    });
+  }
+  window.hxShowOldVouchers=function(){try{showPage('mylists');}catch(e){}oldOpen=true;var b=document.querySelector('[data-ml-oldv]');if(b)b.setAttribute('aria-expanded','true');renderOld();setTimeout(function(){var o=$('mlOld');if(o)o.scrollIntoView({block:'start',behavior:'smooth'});},120);};
+  (function(){var fi=$('mlPdfIn');if(!fi)return;fi.addEventListener('change',function(){
+    var files=[].slice.call(fi.files||[]);fi.value='';if(!files.length)return;
+    withFrame(function(w){w.tvBar.addPdfFiles(files);
+      var n=0;(function wait(){if(w.tvBar.pdfDone||++n>450){oldOpen=true;allO=false;var ob=document.querySelector('[data-ml-oldv]');if(ob)ob.setAttribute('aria-expanded','true');renderOld();return;}setTimeout(wait,400);})();});
+  });})();
+
   page.addEventListener('click',function(e){
     var b=e.target.closest('button');if(!b||!page.contains(b))return;
     var j=b.getAttribute('data-ml-jump');if(j){var col=$(j);if(col)col.scrollIntoView({block:'start',behavior:'smooth'});return;}
@@ -21460,13 +21495,16 @@ try{(function(){
     if(b.classList.contains('ml-x')){var row=b.closest('.ml-row'),on=!row.classList.contains('is-open');row.classList.toggle('is-open',on);b.setAttribute('aria-expanded',on?'true':'false');return;}
     if(b.hasAttribute('data-ml-vid')){if(window.homeOpenVoucher)homeOpenVoucher(b.getAttribute('data-ml-vid'));return;}
     if(b.hasAttribute('data-ml-vact')){itinDo(b.getAttribute('data-ml-vact'),b.getAttribute('data-vid'));return;}
-    if(b.hasAttribute('data-ml-oldv')){itinDo('list');return;}
+    if(b.hasAttribute('data-ml-oldv')){oldOpen=!oldOpen;b.setAttribute('aria-expanded',oldOpen?'true':'false');renderOld();return;}
+    if(b.hasAttribute('data-ml-addpdf')){var fi=$('mlPdfIn');if(fi)fi.click();return;}
+    if(b.hasAttribute('data-ml-olda')){itinDo(b.getAttribute('data-ml-olda'),b.getAttribute('data-i'));return;}
+    if(b.hasAttribute('data-ml-oldmore')){allO=!allO;renderOld();return;}
     if(b.hasAttribute('data-ml-draft')){if(window.openCostingDraft)openCostingDraft(b.getAttribute('data-ml-draft'));return;}
     if(b.hasAttribute('data-ml-itin-cont')){showPage('itinerary',$('navItinerary'));return;}
     var m=b.getAttribute('data-ml-more');
     if(m){if(m==='c'){allC=!allC;renderCost();}else{allI=!allI;renderItin();}var nb=page.querySelector('[data-ml-more="'+m+'"]');if(nb)nb.focus();}
   });
-  ['mlCostSearch','mlItinSearch'].forEach(function(id){var x=$(id);if(x)x.addEventListener('input',function(){if(id==='mlCostSearch')renderCost();else renderItin();});});
+  ['mlCostSearch','mlItinSearch'].forEach(function(id){var x=$(id);if(x)x.addEventListener('input',function(){if(id==='mlCostSearch')renderCost();else{renderItin();if(oldOpen)renderOld();}});});
 
   var prev=window.showPage;
   if(typeof prev==='function')window.showPage=function(id,btn){
