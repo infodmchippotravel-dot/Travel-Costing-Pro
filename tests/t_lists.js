@@ -7,7 +7,7 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  for(const n of ['Ramesh Gupta','Anita Shah','Mohit Verma'])await L.newCosting(p,n);
  // a saved itinerary (as the itinerary maker stores it)
  await p.evaluate(()=>{const k=localStorage.getItem('travelCurrentUserKey');const mk=(id,no,c,st,cr)=>({id,no,client:c,start:st,adults:2,kids:0,days:[{title:'Arrival'},{title:'Tour'},{title:'Departure'}],created:cr,updated:cr,createdBy:{key:k,name:'Admin',role:'admin'}});
-  localStorage.setItem('tv.saved.v1',JSON.stringify([mk('v1','HT-0001','old client','2027-01-05','2026-11-01T10:00:00Z'),mk('v2','HT-0002','new client','2027-02-05','2026-12-07T10:00:00Z')]));});
+  localStorage.setItem('tv.saved.v1',JSON.stringify([mk('v1','HT-0001','old client','2027-01-05','2026-11-01T10:00:00Z'),mk('v2','HT-0002','new client','2027-02-05',new Date(Date.now()-2*86400000).toISOString())]));});
  // My Costing & Itinerary
  await p.evaluate(()=>showPage('mylists'));await p.waitForTimeout(800);
  const ml=await p.evaluate(()=>({c:[...document.querySelectorAll('#mlCostList .ml-row')].map(r=>[r.querySelector('.cost-no').textContent,Math.round(r.getBoundingClientRect().height)]),
