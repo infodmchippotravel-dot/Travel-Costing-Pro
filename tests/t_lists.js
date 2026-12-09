@@ -19,7 +19,8 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  want('costing buttons have names'+W,lab[0]==='Open / Edit|Print / PDF|Create Itinerary|Word file|Delete',lab[0]);
  want('itineraries newest on top'+W,ml.i.map(x=>x[0]).join()==='HT-0002,HT-0001',JSON.stringify(ml.i));
  want('itinerary buttons have names'+W,lab[1]==='Open / Edit|Print / PDF|Copy|Delete',lab[1]);
- want('created date shown'+W,await p.evaluate(()=>/Created /.test(document.querySelector('#mlCostList .ml-meta').textContent)&&/Created /.test(document.querySelector('#mlItinList .ml-meta').textContent)));
+ if(vp[0]>=1280)want('one row per costing on a laptop'+W,await p.evaluate(()=>[...document.querySelectorAll('#mlCostList .ml-row,#mlItinList .ml-row')].every(r=>r.getBoundingClientRect().height<75)));
+ want('created date shown'+W,await p.evaluate(()=>/Created /.test(document.querySelector('#mlCostList .c-sub').textContent)&&/Created /.test(document.querySelector('#mlItinList .c-sub').textContent)));
  const ov=await p.evaluate(()=>[...document.querySelectorAll('#mylists')].length&&document.documentElement.scrollWidth<=innerWidth+1);want('no sideways scroll on My lists'+W,ov);
  // Overview: newest on top
  await p.evaluate(()=>showPage('home'));await p.waitForTimeout(700);
