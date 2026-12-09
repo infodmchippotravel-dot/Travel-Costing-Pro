@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-09-33';   /* change with every new version */
+window.SITE_BUILD='2026-12-09-34';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (33)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (34)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16933,6 +16933,185 @@ try{(function(){
   layout();
 })();}catch(err){console.error('List on the right failed to start:',err);}
 </script>
+<style id="livePreviewCss">
+/* ===== Live preview of the costing (inside the website only; never printed) ===== */
+.lp-card{padding:0!important;overflow:hidden}
+.lp-card>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 18px;font-weight:700;color:var(--text)}
+.lp-card>summary::-webkit-details-marker{display:none}
+.lp-card>summary .lp-sum-r{font-size:14px;color:var(--muted);font-weight:600}
+.lp-card>summary .lp-sum-r::after{content:" ▾"}
+.lp-card[open]>summary .lp-sum-r::after{content:" ▴"}
+.lp-card[open]>summary{border-bottom:1px solid var(--border,#E7DFCF)}
+.lp{padding:14px 16px 16px;font-size:13px;color:var(--text);line-height:1.4}
+.lp-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:10px;border-bottom:2px solid var(--navy,#0B1F3A)}
+body.dark .lp-top{border-bottom-color:var(--gold,#C6A76B)}
+.lp-co{font-family:Georgia,'Times New Roman',serif;font-size:17px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--navy,#0B1F3A)}
+body.dark .lp-co{color:var(--gold,#C6A76B)}
+.lp-ttl{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.lp-no{text-align:right;font-size:12px;color:var(--muted)}
+.lp-no b{display:block;font-size:14px;color:var(--text);letter-spacing:.04em}
+.lp-state{margin:10px 0 0;padding:8px 10px;border-radius:10px;font-size:12.5px;font-weight:600}
+.lp-state.is-draft{background:#FFF4E5;color:#8A4B00;border:1px solid #F2C78A}
+.lp-state.is-ready{background:#ECF8F0;color:#17663A;border:1px solid #A9DDBC}
+body.dark .lp-state.is-draft{background:rgba(242,199,138,.12);color:#F6C98E;border-color:rgba(242,199,138,.4)}
+body.dark .lp-state.is-ready{background:rgba(169,221,188,.10);color:#9EE0B5;border-color:rgba(169,221,188,.35)}
+.lp-client{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px 12px;margin:12px 0}
+.lp-client div{min-width:0}
+.lp-client span{display:block;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.lp-client b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-client b.is-miss{color:#B42318;font-weight:600}
+body.dark .lp-client b.is-miss{color:#ff8a80}
+.lp-h{margin:12px 0 6px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold-deep,#9A7B3C);font-weight:800}
+body.dark .lp-h{color:var(--gold,#C6A76B)}
+.lp-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
+.lp-tbl th{font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:left;padding:6px 6px;border-bottom:1px solid var(--border,#E7DFCF);font-weight:700}
+.lp-tbl td{padding:7px 6px;border-bottom:1px solid var(--border,#EFE8DA);vertical-align:top;overflow-wrap:anywhere}
+.lp-tbl .n{text-align:right;white-space:nowrap}
+.lp-tbl td:nth-child(3),.lp-tbl td:last-child{white-space:nowrap}
+.lp-tbl col.c1{width:30px}.lp-tbl col.c3{width:62px}.lp-tbl col.c4{width:21%}.lp-tbl col.c5{width:17%}.lp-tbl col.c6{width:17%}
+.lp-tbl td small{display:block;color:var(--muted);font-size:11.5px}
+.lp-tbl tr.is-sub td{padding-top:2px;color:var(--muted)}
+.lp-tbl tr.is-sub td:nth-child(2){padding-left:14px}
+.lp-cats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:4px}
+.lp-cats div{border:1px solid var(--border,#E7DFCF);border-radius:10px;padding:6px 8px;min-width:0}
+.lp-cats span{display:block;font-size:11px;color:var(--muted)}
+.lp-cats b{font-size:13px;white-space:nowrap}
+.lp-sum{margin-top:10px;border-top:1px solid var(--border,#E7DFCF)}
+.lp-sum div{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13.5px}
+.lp-sum div b{white-space:nowrap}
+.lp-sum .lp-final{margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--navy,#0B1F3A);color:#fff;font-size:15px}
+.lp-sum .lp-final b{color:var(--gold,#C6A76B)}
+.lp-note{margin-top:8px;font-size:11.5px;color:var(--muted)}
+.lp-empty{margin:14px 0 4px;padding:22px 16px;text-align:center;border:1.5px dashed var(--gold-line,#D8C9A6);border-radius:12px;color:var(--muted);font-size:13.5px}
+.lp-empty b{display:block;font-size:22px;margin-bottom:6px}
+/* big screens: the preview is a tab in the right panel (Items | Live preview) */
+.lr-tabs{display:none}
+@media (min-width:1200px){
+  #dashboard.lr-on .lr-tabs{display:inline-flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:999px}
+  #dashboard.lr-on .lr-tabs button{border:0!important;background:transparent!important;color:#fff!important;font-weight:700;font-size:13px;min-height:32px!important;height:32px;padding:0 12px!important;border-radius:999px;cursor:pointer;box-shadow:none!important}
+  #dashboard.lr-on .lr-tabs button[aria-selected="true"]{background:var(--gold,#C6A76B)!important;color:#0B1F3A!important}
+  #dashboard.lr-on .lr-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  #dashboard.lr-on .lr-side #lrTitle{display:none}
+  #dashboard.lr-on .lr-side.lp-on #lrBody>.stmt-wrap{display:none}
+  #dashboard.lr-on .lr-side:not(.lp-on) #lrBody>.lp{display:none}
+  #dashboard.lr-on #lpCard{display:none!important}
+}
+@media (max-width:520px){
+  .lp{padding:12px}
+  .lp-client{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lp-tbl{table-layout:auto}
+  .lp-tbl col{width:auto!important}
+  .lp-tbl .c-q,.lp-tbl .c-r{display:none}
+}
+@media print{.lp,.lp-card,.lr-tabs{display:none!important}}
+</style>
+<script>
+/* =====================================================================
+   LIVE PREVIEW — the costing as it is being made
+   • Big screens: a tab in the right panel ("📋 Items" | "👁 Live preview").
+   • Phones / tablets: a card under Price details (tap to open).
+   • Every number is read from the Items list and Price details on this
+     page (the same calculation), so the preview can never show another
+     total. Updates by itself on every change. Never printed.
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var page=$('dashboard'),body=$('stmtBody'),tot=$('sheetTotals'),side=document.querySelector('#dashboard .lr-side');
+  if(!page||!body||!tot)return;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function val(id){var x=$(id);return x?String(x.value||'').trim():'';}
+  function txt(el){return el?String(el.textContent||'').replace(/\s+/g,' ').trim():'';}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function dmy(s){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?(+m[3])+' '+MON[+m[2]-1]+' '+m[1]:'';}
+  function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+  /* the preview box (one element; it moves between the right panel and the card) */
+  var lp=document.createElement('div');lp.className='lp';lp.id='livePreview';lp.setAttribute('aria-live','off');
+  var card=document.createElement('details');card.className='card sheet-card lp-card no-print';card.id='lpCard';
+  card.innerHTML='<summary><span>👁 Live preview</span><span class="lp-sum-r" id="lpSumR"></span></summary>';
+  tot.parentNode.insertBefore(card,tot.nextSibling);
+  if(store('hxLpOpen')==='1')card.open=true;
+  card.addEventListener('toggle',function(){store('hxLpOpen',card.open?'1':'0');});
+  var tabs=null,big=matchMedia('(min-width:1200px)');
+  if(side){
+    var head=side.querySelector('.lr-head');
+    tabs=document.createElement('div');tabs.className='lr-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Right panel');
+    tabs.innerHTML='<button type="button" role="tab" id="lrTabItems" aria-selected="true">📋 Items</button><button type="button" role="tab" id="lrTabPrev" aria-selected="false">👁 Live preview</button>';
+    if(head)head.insertBefore(tabs,head.firstChild);
+    tabs.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;setTab(b.id==='lrTabPrev');});
+  }
+  function setTab(on){
+    if(!side)return;side.classList.toggle('lp-on',!!on);store('hxLpTab',on?'1':'0');
+    if(tabs){$('lrTabItems').setAttribute('aria-selected',on?'false':'true');$('lrTabPrev').setAttribute('aria-selected',on?'true':'false');}
+    if(on)render();
+  }
+  function place(){
+    var host=big.matches&&side&&page.classList.contains('lr-on')?$('lrBody'):card;
+    if(lp.parentNode!==host)host.appendChild(lp);
+    render();
+  }
+  if(store('hxLpTab')==='1')setTab(true);
+  /* ---- build it ---- */
+  var last='';
+  function render(){
+    var cur=val('currency')||'',co=val('companyName')||'Hippo Travel',no=val('costingNumberField');
+    var name=val('personName'),ph=val('taglineNumber'),code=val('phoneCode'),dest=val('sheetDestination'),td=val('travelDate'),nt=parseInt(val('sheetNights'),10)||0;
+    var a=parseInt(val('dashAdults'),10)||0,c=parseInt(val('dashChildren'),10)||0;
+    var trav=a+' Adult'+(a===1?'':'s')+(c?' · '+c+' Child'+(c===1?'':'ren'):'');
+    var rows=[].slice.call(body.querySelectorAll('tr[data-i]')),items=0;
+    var tr=rows.map(function(r){
+      var sub=r.classList.contains('is-linked');if(!sub)items++;
+      var det=r.querySelector('.c-det'),nm=txt(det&&det.querySelector('b')),note=txt(det&&det.querySelector('small'));
+      var di=r.querySelector('.c-date input'),d=di?dmy(di.value):txt(r.querySelector('.c-date'));if(d==='—')d='';
+      return '<tr'+(sub?' class="is-sub"':'')+'><td>'+(sub?'↳':esc(txt(r.querySelector('.c-no'))))+'</td><td><b>'+esc(nm)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>'
+        +'<td>'+esc(d.replace(/ \d{4}$/,'').replace(/^0/,''))+'</td><td class="n c-q">'+esc(txt(r.querySelector('.c-qty')))+'</td><td class="n c-r">'+esc(txt(r.querySelector('.c-rate')))+'</td><td class="n">'+esc(txt(r.querySelector('.c-amt b')||r.querySelector('.c-amt')))+'</td></tr>';
+    }).join('');
+    var cats=[].slice.call(($('totBody')||document.createElement('tbody')).querySelectorAll('tr:not(.tot-grand):not(.is-zero)')).map(function(r){
+      return '<div><span>'+esc(txt(r.querySelector('th')))+'</span><b>'+esc(txt(r.querySelector('td')))+'</b></div>';}).join('');
+    var g=($('totBody')||document).querySelector('.tot-grand td'),costTot=txt(g)||('0 '+cur);
+    var m=parseFloat(val('marginAmount'))||0,mSet=val('marginAmount')!==''&&(val('marginAmount')!=='0'||window.__hxMarginSet);
+    var adv=parseFloat(val('sheetAdvance'))||0;
+    var miss=[];if(!name)miss.push('client name');if(!td)miss.push('travel date');if(a+c<1)miss.push('number of travellers');if(!items)miss.push('at least one item');if(!mSet)miss.push('Extra (margin) — type 0 if none');
+    var ready=!miss.length;
+    var html='<div class="lp-top"><div><div class="lp-co">'+esc(co)+'</div><div class="lp-ttl">Costing sheet · live preview</div></div><div class="lp-no">Costing No.<b>'+esc(no||'—')+'</b></div></div>'
+      +'<p class="lp-state '+(ready?'is-ready':'is-draft')+'">'+(ready?'✅ Complete — ready to save and print.':'✏️ Draft, not final yet. Still needed: '+esc(miss.join(', '))+'.')+'</p>'
+      +'<div class="lp-client">'
+      +'<div><span>Client</span><b class="'+(name?'':'is-miss')+'">'+esc(name||'not added')+'</b></div>'
+      +'<div><span>Contact</span><b>'+esc(ph?code+' '+ph:'—')+'</b></div>'
+      +'<div><span>Destination</span><b>'+esc(dest||'—')+'</b></div>'
+      +'<div><span>Travel date</span><b class="'+(td?'':'is-miss')+'">'+esc(dmy(td)||'not added')+'</b></div>'
+      +'<div><span>Nights</span><b>'+(nt?nt+' Night'+(nt===1?'':'s'):'—')+'</b></div>'
+      +'<div><span>Travellers</span><b>'+esc(trav)+'</b></div>'
+      +'<div><span>Currency</span><b>'+esc(cur||'—')+'</b></div>'
+      +'<div><span>Items</span><b>'+items+'</b></div></div>';
+    if(!rows.length){
+      html+='<div class="lp-empty"><b>🧳</b>Start adding your travel services to see your costing preview here.</div>';
+    }else{
+      html+='<div class="lp-h">Services</div><table class="lp-tbl"><colgroup><col class="c1"><col class="c2"><col class="c3"><col class="c4"><col class="c5"><col class="c6"></colgroup>'
+        +'<thead><tr><th>No.</th><th>Item</th><th>Date</th><th class="n c-q">Qty</th><th class="n c-r">Rate</th><th class="n">Total</th></tr></thead><tbody>'+tr+'</tbody></table>'
+        +(cats?'<div class="lp-h">By category</div><div class="lp-cats">'+cats+'</div>':'')
+        +'<div class="lp-sum"><div><span>Total cost</span><b>'+esc(costTot)+'</b></div>'
+        +'<div><span>Extra (margin)</span><b>'+(mSet?esc(txt({textContent:String(m)}))+' '+esc(cur):'not added')+'</b></div>'
+        +'<div class="lp-final"><span>Final price for the client</span><b>'+esc(txt($('sheetFinal')))+'</b></div>'
+        +'<div><span>Per person</span><b>'+esc(txt($('sheetPerPerson')))+'</b></div>'
+        +(adv>0?'<div><span>Advance received</span><b>'+esc(String(adv))+' '+esc(cur)+'</b></div><div><span>Balance</span><b>'+esc(txt($('sheetBalance')))+'</b></div>':'')
+        +'</div><p class="lp-note">Only for you. The client PDF shows the package total (not the price of each item).</p>';
+    }
+    var sr=$('lpSumR');if(sr)sr.textContent=items?(items+(items===1?' item':' items')+' · '+txt($('sheetFinal'))):'nothing added yet';
+    if(html!==last){last=html;lp.innerHTML=html;}
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(render,60);}
+  new MutationObserver(soon).observe(body,{childList:true,subtree:true,attributes:true,attributeFilter:['value']});
+  ['totBody','sheetFinal','sheetPerPerson','sheetBalance'].forEach(function(id){var x=$(id);if(x)new MutationObserver(soon).observe(x,{childList:true,characterData:true,subtree:true});});
+  document.addEventListener('input',function(e){if(e.target&&e.target.closest&&e.target.closest('#dashboard,#pdf'))soon();},true);
+  document.addEventListener('change',function(e){if(e.target&&e.target.closest&&e.target.closest('#dashboard,#pdf'))soon();},true);
+  document.addEventListener('click',function(e){if(e.target&&e.target.closest&&e.target.closest('#dashboard'))setTimeout(soon,30);},true);
+  if(big.addEventListener)big.addEventListener('change',function(){setTimeout(place,0);});
+  window.hxLivePreview={render:render,tab:setTab};
+  place();
+})();}catch(err){console.error('Live preview failed to start:',err);}
+</script>
 <style id="footIconsCss">
 .foot-info>span>.foot-ico{width:18px!important;height:18px!important;flex:0 0 18px;color:#D9B977!important;display:inline-block!important;vertical-align:-3px;background:none!important;border:0!important;padding:0!important;box-shadow:none!important}
 .foot-info>span>.foot-ico svg{width:18px;height:18px;display:block}
@@ -21661,7 +21840,9 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
     if(x.step==='1')w=Math.round(w);
     if(isFinite(lo)&&w<lo)w=lo;
     if(isFinite(hi)&&w>hi)w=hi;
-    if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));}
+    if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));
+      /* say it (a minus price used to become 0 without a word) */
+      if(v<0&&isFinite(lo)&&lo>=0&&window.showToast)try{showToast('A price or number cannot be negative — it was changed to '+w+'.','error');}catch(er){}}
   }
   document.addEventListener('change',fix,true);
 })();
