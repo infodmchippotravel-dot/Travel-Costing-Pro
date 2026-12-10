@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-09-34';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-35';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -8542,8 +8542,9 @@ try{(function(){
       $('statFourthSub').textContent=tV>tC?('🗺️ '+(lastV.no||'')+' · '+String(lastV.client||'').toUpperCase()):(last?('🧾 '+(last.costingNumber||'')+' · '+(last.name||'')):'Nothing saved yet');
     }
     // recent
-    /* the newest costings on top (the one made last first: 007, 006, 005 …) — the same order as My Costing & Itinerary */
-    var recent=list.slice().sort(function(a,b){return seqNo(b)-seqNo(a)||updatedTime(b)-updatedTime(a);}).slice(0,5);
+    /* the 5 newest costings, shown in number order (004, 005, 006 … never 008, 007, 006) */
+    var recent=list.slice().sort(function(a,b){return seqNo(b)-seqNo(a)||updatedTime(b)-updatedTime(a);}).slice(0,5)
+      .sort(function(a,b){return seqNo(a)-seqNo(b)||updatedTime(a)-updatedTime(b);});
     $('homeRecent').innerHTML=recent.length?recent.map(function(r){
       var id=jsAttr(r.id);
       /* Created: the day the costing was first saved (older costings did not keep it: "—") */
@@ -11148,7 +11149,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 9 Dec 2026 (34)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (35)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -19656,7 +19657,8 @@ try{(function(){
     var all=mine().sort(function(a,b){return made(b)-made(a)||vno(b)-vno(a);});
     if($('statItin'))$('statItin').textContent=all.length;
     if($('statItinSub')){var mth=new Date().toISOString().slice(0,7);var n=all.filter(function(v){return String(v.updated||'').slice(0,7)===mth;}).length;$('statItinSub').textContent=n?n+' this month':'tour vouchers saved';}
-    var top=all.slice(0,5);
+    /* the 5 newest itineraries, shown in number order (HT-0004, 0005 … never 0008, 0007) */
+    var top=all.slice(0,5).sort(function(a,b){return vno(a)-vno(b)||made(a)-made(b);});
     if(!top.length){tb.innerHTML='<tr><td colspan="6" class="empty" style="text-align:center;padding:22px;color:var(--muted)">No itineraries yet. Press <b>🗺️ Create Itinerary</b> above, or <b>Create Itinerary</b> on a costing in My Costings.</td></tr>';return;}
     tb.innerHTML=top.map(function(v){
       var n=(v.days||[]).length,a=d(v.start),z=d(v.start,Math.max(n-1,0));
