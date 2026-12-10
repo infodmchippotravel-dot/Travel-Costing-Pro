@@ -44,7 +44,7 @@ check_count offline-lists        t_offl.js  "cloud 1" 4
 check_count offline-settings     t_offs.js  "5s: hidden" 8
 check_count dates-move-and-order t_dates.js "^OK " 10
 check_count lists-one-line t_lists.js "^OK " 118
-check_count itinerary-same-as-costing t_same.js "^OK " 20
+check_count itinerary-same-as-costing t_same.js "^OK " 21
 check_count list-order-newest-on-top t_order.js "^OK " 6
 check_count old-vouchers-only-in-my-lists t_oldv.js "^OK " 12
 check_count my-lists-tabs t_tabs.js "^OK " 18

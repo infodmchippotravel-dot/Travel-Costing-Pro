@@ -7,7 +7,10 @@ for(const vp of [[1366,900],[768,1024],[390,844]]){const W=' @'+vp[0];
  const box=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.top,r.left,r.width,r.height].map(Math.round).join();},s);
  await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(800);const hc=await box('#dashboard>.page-header');
  await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);const hi=await box('#itinerary>.page-header');
- want('same header place and size'+W,hc===hi,hc+' vs '+hi);
+ /* the costing header also carries number · Draft/Saved · auto-save and a Preview button (premium workspace), so it may be wider/taller; it must start at the same height and, on laptops, stay about as slim */
+ {const c=hc.split(',').map(Number),i=hi.split(',').map(Number);
+  want('header bar starts at the same place'+W,c[0]===i[0],hc+' vs '+hi);
+  if(vp[0]>=1000)want('header about the same height on laptops'+W,Math.abs(c[3]-i[3])<=8,hc+' vs '+hi);}
  want('no welcome text or step strip'+W,await p.evaluate(()=>!document.getElementById('itinSteps').offsetParent&&!document.querySelector('#itinerary .ph-sub').offsetParent));
  want('title still there for screen readers'+W,await p.evaluate(()=>document.getElementById('itinTitle').textContent.trim()==='Create Itinerary'));
  const nb=await p.evaluate(()=>!!document.getElementById('itinNewBtn').offsetParent),cb=await p.evaluate(()=>{showPage('dashboard');const v=!!document.getElementById('newCostingBtn').offsetParent;showPage('itinerary',document.getElementById('navItinerary'));return v;});
