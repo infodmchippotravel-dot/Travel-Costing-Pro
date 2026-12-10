@@ -28,9 +28,8 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   ok(sticky,T+'preview stays in sight when scrolled down to Price details');
  }else{
   ok(!r.side,T+'one column (no side panel)');
-  ok(r.card&&r.lpIn==='lpCard',T+'preview card is there');
-  await p.evaluate(()=>{document.getElementById('lpCard').open=false;});
-  if(r.prev){await p.click('#cwPrevBtn');await p.waitForTimeout(800);ok(await p.evaluate(()=>document.getElementById('lpCard').open),T+'Preview button opens the preview');}
+  ok(!r.card&&r.lpIn==='lpCard'&&await p.isVisible('#cwTabEd')&&await p.isVisible('#cwTabPv'),T+'two tabs: Costing editor | Live preview (editor shown first)');
+  if(r.prev){await p.click('#cwPrevBtn');await p.waitForTimeout(800);ok(await p.evaluate(()=>{const c=document.getElementById('lpCard');return c.open&&c.getClientRects().length>0&&!document.getElementById('detailsCard').getClientRects().length;}),T+'Preview button opens the Live preview tab');}
   else ok(false,T+'Preview button visible');
  }
  ok(r.previews===1,T+'exactly one live preview');
