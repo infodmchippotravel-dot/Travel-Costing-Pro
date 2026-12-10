@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-39';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-40';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (39)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (40)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16148,6 +16148,8 @@ try{(function(){
     tdEl.addEventListener('focus',function(){if(tdOk(tdEl.value))tdPrev=tdEl.value;});
     ['input','change'].forEach(function(t){tdEl.addEventListener(t,function(e){if(!e.isTrusted)return;clearTimeout(tdT);tdT=setTimeout(tdApply,700);});});
     tdEl.addEventListener('blur',function(){if(tdT)tdApply();});
+    /* the travel date was changed by you in the quotation editor (Save): move the dates from the old one */
+    window.hxTravelDateFrom=function(prev){if(tdOk(prev))tdPrev=prev;tdApply();};
   }
   /* Edit → Save change on a hotel: the old and the new stay are compared */
   document.addEventListener('submit',function(e){
@@ -17491,7 +17493,7 @@ try{(function(){
   }
   function save(){
     if(!cur)return;
-    if(cur.kind==='field'){cur.map.forEach(function(m){if(m.src.value!==m.p.value){m.src.value=m.p.value;fire(m.src,'input');}fire(m.src,'change');});close(true);flash();return;}
+    if(cur.kind==='field'){var td=null;cur.map.forEach(function(m){if(m.src.id==='travelDate'&&m.orig!==m.p.value)td=m.orig;if(m.src.value!==m.p.value){m.src.value=m.p.value;fire(m.src,'input');}fire(m.src,'change');});if(td!==null&&window.hxTravelDateFrom)window.hxTravelDateFrom(td);close(true);flash();return;}
     var add=$('efAdd');if(!add)return;
     cur.map.forEach(function(m){if(m.src.value!==m.p.value){m.src.value=m.p.value;fire(m.src,'input');fire(m.src,'change');}});
     add.click();
@@ -17893,7 +17895,7 @@ try{(function(){
   page.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('#lpsBody .lr-side [data-st-edit]');
     if(!b||window.__lpDirect||!window.hxStudio)return;
-    e.preventDefault();e.stopImmediatePropagation();hxStudio.openItem(+b.dataset.stEdit);
+    e.preventDefault();e.stopImmediatePropagation();var i=+b.dataset.stEdit;setTimeout(function(){hxStudio.openItem(i);},0); /* after this click: a click inside the same click is ignored by the browser */
   },true);
   /* 06 — Price summary (its bar is redrawn by itself, so keep the title in) */
   var tt=document.querySelector('#sheetTotals .tt-toggle');
