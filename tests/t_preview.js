@@ -52,7 +52,7 @@ ok(Math.abs(n(fin)-(EXP+99))<0.001,'final price = cost + margin = '+(EXP+99)+' (
 const pp=await p.evaluate(()=>document.getElementById('sheetPerPerson').textContent);
 ok(!/NaN|Infinity/.test(pp)&&n(pp)>0,'per person shown: '+pp);
 /* live preview */
-if(W>=1200)await p.click('#lrTabPrev');else await p.evaluate(()=>{document.getElementById('lpCard').open=true;});
+if(W<1200)await p.evaluate(()=>{document.getElementById('lpCard').open=true;});
 await p.waitForTimeout(600);
 const pv=await p.evaluate(()=>{const lp=document.getElementById('livePreview');const r=lp.getBoundingClientRect();return {txt:lp.innerText,vis:r.width>0&&r.height>0,
   rows:[...lp.querySelectorAll('.lp-tbl tbody tr')].length,last:[...lp.querySelectorAll('.lp-tbl tbody tr td:last-child')].map(t=>t.textContent),

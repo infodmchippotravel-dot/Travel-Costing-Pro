@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-35';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-36';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (35)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (36)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16933,6 +16933,102 @@ try{(function(){
   layout();
 })();}catch(err){console.error('List on the right failed to start:',err);}
 </script>
+<style id="costRedesignCss">
+/* ===== Costing workspace (big screens): left = build the costing, right = live preview always in sight ===== */
+.cw-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:6px}
+.cw-chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.02em;white-space:nowrap;border:1px solid rgba(255,255,255,.22);color:#fff;background:rgba(255,255,255,.08)}
+.cw-chip.cw-no{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;color:var(--gold,#C6A76B);border-color:rgba(198,167,107,.55)}
+.cw-chip.is-draft::before,.cw-chip.is-saved::before{content:"";width:7px;height:7px;border-radius:50%;background:#F2B544}
+.cw-chip.is-saved::before{background:#4ADE80}
+.cw-save{font-size:12px;color:rgba(255,255,255,.75);white-space:nowrap}
+.cw-save.is-on::before{content:"✓ ";color:#4ADE80;font-weight:800}
+#cwPrevBtn{margin-right:8px}
+@media (max-width:640px){.cw-save{display:none}}
+#lpSide{display:none}
+@media (min-width:1200px){
+  html.hx-wide main#main{max-width:min(1560px,100%)!important}
+  html.hx-wide footer.sitefooter{max-width:min(1361px,calc(100% - 32px))!important}
+  html body #dashboard.dp-on.lr-on .lr-grid{grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:20px}
+  /* the list of added items sits under the add form (left), with its ✏️ ⧉ 🗑️ */
+  html body #dashboard.dp-on.lr-on .lr-main>.lr-side{position:static;max-height:none;margin:16px 0 0;box-shadow:0 6px 18px rgba(11,31,58,.07)}
+  html body #dashboard.dp-on.lr-on .lr-main>.lr-side #lrBody{overflow:visible;max-height:none}
+  html body #dashboard.dp-on.lr-on .lr-main>.lr-side #lrBody>.stmt-wrap{display:block!important}
+  html body #dashboard.lr-on .lr-tabs{display:none!important}
+  html body #dashboard.lr-on .lr-main>.lr-side #lrTitle{display:block!important}
+  /* the live preview: right, always in sight while you scroll */
+  #dashboard.lr-on #lpSide{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + 10px);max-height:calc(100vh - var(--ssTop,74px) - 110px);
+    background:var(--card,#fff);border:1px solid var(--gold-line,#D8C9A6);border-radius:16px;overflow:hidden;box-shadow:0 14px 34px rgba(11,31,58,.12)}
+  #lpSide .lps-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--navy,#0B1F3A);color:#fff}
+  #lpSide .lps-head h2{margin:0;font-size:15px;font-weight:700;color:#fff;font-family:inherit}
+  #lpSide .lps-head span{font-size:12px;color:var(--gold,#C6A76B);font-weight:600}
+  #lpSide .lps-body{overflow:auto;flex:1 1 auto;overscroll-behavior:contain}
+  #lpSide .lp{padding:18px 20px 20px}
+  #lpSide.is-flash{animation:lpsFlash 1.2s ease-out}
+  /* service choice: neat equal tiles (3 a row) */
+  #dashboard.lr-on #entryForm .efc-row.efc-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #dashboard.lr-on #entryForm .efc-row.efc-main .efc{width:100%;justify-content:center;min-height:46px}
+}
+@keyframes lpsFlash{0%{box-shadow:0 0 0 4px rgba(198,167,107,.75)}100%{box-shadow:0 14px 34px rgba(11,31,58,.12)}}
+body.dark #lpSide{background:var(--card)}
+@media (prefers-reduced-motion:reduce){#lpSide.is-flash{animation:none}}
+@media print{#lpSide,.cw-meta,#cwPrevBtn{display:none!important}}
+</style>
+<script id="costRedesignJs">
+/* =====================================================================
+   COSTING WORKSPACE
+   • Big screens: the page uses more of the width; left = client details,
+     add items, the added items (✏️ ⧉ 🗑️) and price details; right = the
+     live preview, always in sight (it moves into #lpSide).
+   • Header: costing number, Draft / Saved, auto-save time, Preview button.
+   Only places and labels change: every calculation, form and button is
+   the one that was there before.
+   ===================================================================== */
+try{(function(){
+  'use strict';
+  function $(id){return document.getElementById(id);}
+  var page=$('dashboard');if(!page)return;
+  /* wider page while the costing is open (big screens only, by CSS) */
+  function wide(){document.documentElement.classList.toggle('hx-wide',page.classList.contains('active'));}
+  new MutationObserver(wide).observe(page,{attributes:true,attributeFilter:['class']});wide();
+  /* two columns: the items list goes left under the add form, the preview gets the right */
+  var grid=page.querySelector('.lr-grid'),main=grid&&grid.querySelector('.lr-main'),side=grid&&grid.querySelector('.lr-side'),stm=$('sheetStatement');
+  if(grid&&main&&side&&stm){
+    stm.parentNode.insertBefore(side,stm.nextSibling);
+    var ps=document.createElement('aside');ps.id='lpSide';ps.className='no-print';ps.setAttribute('aria-labelledby','lpsTitle');
+    ps.innerHTML='<div class="lps-head"><h2 id="lpsTitle">👁 Live preview</h2><span>updates as you type</span></div><div class="lps-body" id="lpsBody"></div>';
+    grid.appendChild(ps);
+    try{localStorage.removeItem('hxLpTab');}catch(e){}
+  }
+  /* header: number · status · auto-save · Preview */
+  var head=page.querySelector('.page-header'),txt=head&&head.querySelector('.dash-head-text'),pr=$('sheetPreviewBtn');
+  if(head&&txt){
+    var meta=document.createElement('div');meta.className='cw-meta';
+    meta.innerHTML='<span class="cw-chip cw-no" id="cwNo" title="Costing number"></span><span class="cw-chip is-draft" id="cwState"></span><span class="cw-save" id="cwSave" aria-live="polite"></span>';
+    var t1=txt.querySelector('.ph-title');if(t1)t1.parentNode.insertBefore(meta,t1.nextSibling);else txt.appendChild(meta);
+    if(pr){var pb=document.createElement('button');pb.type='button';pb.id='cwPrevBtn';pb.className=pr.className;pb.textContent='👁 Preview';pr.parentNode.insertBefore(pb,pr);
+      pb.addEventListener('click',function(){
+        var s=$('lpSide');
+        if(s&&s.offsetParent){s.classList.remove('is-flash');void s.offsetWidth;s.classList.add('is-flash');var b=$('lpsBody');if(b)b.scrollTop=0;try{s.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(e){}return;}
+        var c=$('lpCard');if(c){c.open=true;try{c.scrollIntoView({block:'start',behavior:'smooth'});}catch(e){}}
+      });}
+  }
+  function hm(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+  function status(){
+    var n=$('cwNo'),st=$('cwState');if(!n||!st)return;
+    var no=(($('costingNumberField')||{}).value||'').trim();n.textContent=no||'New costing';
+    var saveBtn=$('sheetSaveBtn'),saved=!!(saveBtn&&/CHANGES/i.test(saveBtn.textContent||''));
+    st.className='cw-chip '+(saved?'is-saved':'is-draft');st.textContent=saved?'Saved · editing':'Draft · not saved yet';
+  }
+  /* every change runs calculate(), which keeps the work on this device — say so */
+  var base=window.calculate;
+  if(typeof base==='function'){
+    window.calculate=function(){var r=base.apply(this,arguments);try{var s=$('cwSave');if(s){s.textContent='Kept on this device · '+hm();s.classList.add('is-on');}status();}catch(e){}return r;};
+  }
+  var sb=$('sheetSaveBtn');if(sb)new MutationObserver(status).observe(sb,{childList:true,characterData:true,subtree:true});
+  var cn=$('costingNumberField');if(cn){cn.addEventListener('input',status);cn.addEventListener('change',status);}
+  setInterval(status,4000);status();
+})();}catch(err){console.error('Costing workspace failed to start:',err);}
+</script>
 <style id="livePreviewCss">
 /* ===== Live preview of the costing (inside the website only; never printed) ===== */
 .lp-card{padding:0!important;overflow:hidden}
@@ -17047,11 +17143,11 @@ try{(function(){
     if(on)render();
   }
   function place(){
-    var host=big.matches&&side&&page.classList.contains('lr-on')?$('lrBody'):card;
+    var host=big.matches&&side&&page.classList.contains('lr-on')?($('lpsBody')||$('lrBody')):card;
     if(lp.parentNode!==host)host.appendChild(lp);
     render();
   }
-  if(store('hxLpTab')==='1')setTab(true);
+  if(store('hxLpTab')==='1'&&!$('lpsBody'))setTab(true);
   /* ---- build it ---- */
   var last='';
   function render(){
