@@ -3976,7 +3976,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <div class="itin-wrap"><iframe id="itinFrame" title="Create Itinerary — tour voucher maker"></iframe><p class="itin-loading">Loading the itinerary maker…</p></div>
 </section>
 <section id="mylists" class="page" aria-labelledby="myListsTitle">
-<div class="page-header"><div aria-hidden="true" class="ph-icon orange">📁</div><div><div class="ph-eyebrow">Client Records</div><h1 class="ph-title" id="myListsTitle" tabindex="-1">My Costing &amp; Itinerary</h1><div class="ph-sub">New (last 5 days) on top, then all in number order: 1, 2, 3 …</div></div></div>
+<div class="page-header"><div aria-hidden="true" class="ph-icon orange">📁</div><div><div class="ph-eyebrow">Client Records</div><h1 class="ph-title" id="myListsTitle" tabindex="-1">My Costing &amp; Itinerary</h1><div class="ph-sub">Newest on top: 9, 8, 7 … 1 (NEW = made in the last 5 days).</div></div></div>
 <div id="offlineNoteLists" class="offline-note" role="status" aria-live="polite" data-what="list" hidden></div>
 <div class="ml-jump" role="group" aria-label="Show costings or itineraries"><button type="button" class="btn-ghost" data-ml-jump="mlCostCol" aria-pressed="true">💰 Costings <span class="ml-n" id="mlJumpC">0</span></button><button type="button" class="btn-ghost" data-ml-jump="mlItinCol" aria-pressed="false">🗺️ Itineraries <span class="ml-n" id="mlJumpI">0</span></button></div>
 <div class="ml-grid">
@@ -8542,9 +8542,8 @@ try{(function(){
       $('statFourthSub').textContent=tV>tC?('🗺️ '+(lastV.no||'')+' · '+String(lastV.client||'').toUpperCase()):(last?('🧾 '+(last.costingNumber||'')+' · '+(last.name||'')):'Nothing saved yet');
     }
     // recent
-    /* the 5 newest costings, shown in number order (004, 005, 006 … never 008, 007, 006) */
-    var recent=list.slice().sort(function(a,b){return seqNo(b)-seqNo(a)||updatedTime(b)-updatedTime(a);}).slice(0,5)
-      .sort(function(a,b){return seqNo(a)-seqNo(b)||updatedTime(a)-updatedTime(b);});
+    /* newest on top: the highest number first (009, 008, 007 …) — the same order everywhere */
+    var recent=list.slice().sort(function(a,b){return seqNo(b)-seqNo(a)||updatedTime(b)-updatedTime(a);}).slice(0,5);
     $('homeRecent').innerHTML=recent.length?recent.map(function(r){
       var id=jsAttr(r.id);
       /* Created: the day the costing was first saved (older costings did not keep it: "—") */
@@ -19654,11 +19653,10 @@ try{(function(){
     /* the newest itinerary on top (the one made last) — the same order as My Costing & Itinerary */
     function vno(v){var m=/(\d+)\s*$/.exec(v.no||'');return m?+m[1]:0;}
     function made(v){return Date.parse(v.created||'')||Date.parse(v.updated||'')||0;}
-    var all=mine().sort(function(a,b){return made(b)-made(a)||vno(b)-vno(a);});
+    var all=mine().sort(function(a,b){return vno(b)-vno(a)||made(b)-made(a);});   /* newest on top: HT-0009, 0008 … */
     if($('statItin'))$('statItin').textContent=all.length;
     if($('statItinSub')){var mth=new Date().toISOString().slice(0,7);var n=all.filter(function(v){return String(v.updated||'').slice(0,7)===mth;}).length;$('statItinSub').textContent=n?n+' this month':'tour vouchers saved';}
-    /* the 5 newest itineraries, shown in number order (HT-0004, 0005 … never 0008, 0007) */
-    var top=all.slice(0,5).sort(function(a,b){return vno(a)-vno(b)||made(a)-made(b);});
+    var top=all.slice(0,5);
     if(!top.length){tb.innerHTML='<tr><td colspan="6" class="empty" style="text-align:center;padding:22px;color:var(--muted)">No itineraries yet. Press <b>🗺️ Create Itinerary</b> above, or <b>Create Itinerary</b> on a costing in My Costings.</td></tr>';return;}
     tb.innerHTML=top.map(function(v){
       var n=(v.days||[]).length,a=d(v.start),z=d(v.start,Math.max(n-1,0));
@@ -21551,7 +21549,8 @@ try{(function(){
     var box=$('mlCostList');if(!box)return;
     /* the newest costing on top (the one made last), then the one before it … */
     /* order: made in the last 5 days on top (NEW, newest first); after 5 days it goes back to its own place — 1, 2, 3 … by number */
-    var all=costings().sort(function(a,b){var na=isNew(a.createdAt),nb=isNew(b.createdAt);if(na!==nb)return na?-1:1;if(na)return seq(b)-seq(a)||(Date.parse(b.createdAt||'')||0)-(Date.parse(a.createdAt||'')||0);return seq(a)-seq(b)||(Date.parse(a.createdAt||'')||0)-(Date.parse(b.createdAt||'')||0);});
+    /* newest on top: the highest number first (COST-009, 008, 007 … 001); NEW still marks the last 5 days */
+    var all=costings().sort(function(a,b){return seq(b)-seq(a)||(Date.parse(b.createdAt||'')||0)-(Date.parse(a.createdAt||'')||0);});
     $('mlCostN').textContent=all.length;if($('mlJumpC'))$('mlJumpC').textContent=all.length;
     var q=(($('mlCostSearch')||{}).value||'').trim().toLowerCase();
     var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
@@ -21592,7 +21591,7 @@ try{(function(){
     function vno(v){var m=/(\d+)\s*$/.exec(v.no||'');return m?+m[1]:0;}
     function made(v){return Date.parse(v.created||'')||Date.parse(v.updated||'')||0;}
     /* the same order as the costings: last 5 days on top (NEW), then HT-0001, 0002, 0003 … */
-    var all=vouchers().sort(function(a,b){var na=isNew(a.created),nb=isNew(b.created);if(na!==nb)return na?-1:1;if(na)return made(b)-made(a)||vno(b)-vno(a);return vno(a)-vno(b)||made(a)-made(b);});
+    var all=vouchers().sort(function(a,b){return vno(b)-vno(a)||made(b)-made(a);});   /* newest on top: HT-0009, 0008 … */
     $('mlItinN').textContent=all.length;if($('mlJumpI'))$('mlJumpI').textContent=all.length;
     var q=(($('mlItinSearch')||{}).value||'').trim().toLowerCase();
     var list=q?all.filter(function(v){return [v.client,v.no,v.phone,v.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;

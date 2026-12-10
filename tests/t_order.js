@@ -1,4 +1,4 @@
-// My Costing & Itinerary order: made in the last 5 days on top (with NEW), the rest by number 1, 2, 3 … Prints OK/BAD lines.
+// My Costing & Itinerary order: newest on top, highest number first (9, 8, 7 … 1); NEW marks the last 5 days. Prints OK/BAD lines.
 const L=require('./lib');
 const want=(l,ok,info)=>console.log((ok?'OK  ':'BAD ')+l+(ok?'':'  '+(info||'')));
 (async()=>{const b=await L.chromium.launch();
@@ -14,8 +14,8 @@ for(const vp of [[1536,864],[390,844]]){const W=' @'+vp[0];
  await p.waitForTimeout(800);
  const r=await p.evaluate(()=>({c:[...document.querySelectorAll('#mlCostList .ml-row')].map(x=>x.querySelector('.cost-no').textContent+(x.querySelector('.ml-fresh')?'*':'')).join(),
    i:[...document.querySelectorAll('#mlItinList .ml-row')].map(x=>x.querySelector('.cost-no').textContent+(x.querySelector('.ml-fresh')?'*':'')).join()}));
- want('costings: new on top, then 1 2 3'+W,r.c==='COST-005*,COST-004*,COST-001,COST-002,COST-003',r.c);
- want('itineraries: new on top, then 1 2 3'+W,r.i==='HT-0004*,HT-0001,HT-0002,HT-0003',r.i);
+ want('costings: newest on top 5 4 3 2 1'+W,r.c==='COST-005*,COST-004*,COST-003,COST-002,COST-001',r.c);
+ want('itineraries: newest on top 4 3 2 1'+W,r.i==='HT-0004*,HT-0003,HT-0002,HT-0001',r.i);
  want('no page errors'+W,D.errs.length===0,JSON.stringify(D.errs));
  await D.ctx.close();}
 await b.close();})();
