@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-38';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-39';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (38)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (39)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -17390,7 +17390,7 @@ try{(function(){
     side.appendChild(foot);
   }
   function placeBar(){
-    hint.textContent=isBig()?'✎ Click any detail or item to change it. The form on the left changes with it.':'✎ Tap ✎ to change a detail. Items open in the Costing editor tab.';
+    hint.textContent=isBig()?'✎ Click any detail, or ✏️ Edit on an item — it opens right here. The form on the left changes with it.':'✎ Tap ✎ to change a detail. Items open in the Costing editor tab.';
     if(isBig()){var h=side.querySelector('.lps-head'),lv=h&&h.querySelector('.lps-live'),b=$('lpsBody');if(h&&bar.parentNode!==h)h.insertBefore(bar,lv);if(b&&hint.nextSibling!==b)side.insertBefore(hint,b);}
     else{var s=card.querySelector('summary');var at=s?s.nextSibling:card.firstChild;if(at!==bar)card.insertBefore(bar,at);if(bar.nextSibling!==hint)card.insertBefore(hint,bar.nextSibling);}
   }
@@ -17528,7 +17528,7 @@ try{(function(){
       return;
     }
     var b=document.querySelector('#stmtBody [data-st-edit="'+i+'"]');if(!b)return;
-    b.click();
+    window.__lpDirect=1;try{b.click();}finally{window.__lpDirect=0;}
     setTimeout(function(){
       var form=$('entryForm');if(!form)return;
       var list=[].filter.call(form.querySelectorAll('input,select'),function(x){
@@ -17574,7 +17574,7 @@ html.cx body #dashboard{color:var(--cx-ink);font-family:var(--cx-ui)}
 
 /* ---------- page header: editorial, no dark band ---------- */
 html.cx body #dashboard>.page-header{background:transparent!important;border:0!important;border-bottom:1px solid var(--cx-line)!important;border-radius:0!important;box-shadow:none!important;
-  padding:4px 2px 12px!important;margin:0 0 16px!important;min-height:63px!important;box-sizing:border-box!important;color:var(--cx-ink)!important;align-items:center!important}
+  padding:4px 2px 12px!important;margin:0 0 24px!important;min-height:63px!important;box-sizing:border-box!important;color:var(--cx-ink)!important;align-items:center!important}
 html.cx body #dashboard>.page-header::before,html.cx body #dashboard>.page-header::after{display:none!important}
 html.cx body #dashboard>.page-header .ph-icon{display:none!important}
 html.cx body #dashboard>.page-header .ph-title{font-family:var(--cx-ui)!important;font-size:28px!important;font-weight:750!important;letter-spacing:-.02em!important;color:var(--cx-ink)!important;line-height:1.15!important;text-shadow:none!important}
@@ -17594,7 +17594,7 @@ html.cx body #dashboard>.page-header #sheetPreviewBtn:hover{background:var(--cx-
 
 /* ---------- the editor: one calm surface, numbered sections ---------- */
 html.cx body #dashboard .lr-main>#detailsCard,html.cx body #dashboard .lr-main>#sheetStatement,html.cx body #dashboard .lr-main>.lr-side,html.cx body #dashboard .lr-main>#sheetTotals{
-  background:var(--cx-surface)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:26px 28px!important;border-bottom:1px solid var(--cx-line)!important}
+  background:var(--cx-surface)!important;border:0!important;border-radius:0!important;box-shadow:none!important;margin:0!important;padding:34px 34px!important;border-bottom:1px solid var(--cx-line)!important}
 html.cx body #dashboard .lr-main>*:first-child{border-top-left-radius:16px!important;border-top-right-radius:16px!important}
 html.cx body #dashboard .lr-main>#sheetTotals{border-bottom:0!important;border-bottom-left-radius:16px!important;border-bottom-right-radius:16px!important}
 html.cx body #dashboard .lr-main{background:var(--cx-surface);border:1px solid var(--cx-line);border-radius:16px}
@@ -17603,13 +17603,13 @@ html.cx body #dashboard .lr-main{background:var(--cx-surface);border:1px solid v
 .cx-tt{font-size:19px;font-weight:750;letter-spacing:-.01em;color:var(--cx-ink)}
 .cx-sub{display:block;font-size:13px;font-weight:500;color:var(--cx-mute);letter-spacing:0;margin-top:2px}
 html.cx body #dashboard .step-no{display:none!important}
-html.cx body #dashboard #detailsCard .cd-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border:0!important;padding:0!important;margin:0 0 18px!important}
+html.cx body #dashboard #detailsCard .cd-head{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border:0!important;padding:0!important;margin:0 0 26px!important}
 html.cx body #dashboard #detailsCard .cd-head h2,html.cx body #dashboard #stmtTitle,html.cx body #dashboard .lr-side #lrTitle{font-family:var(--cx-ui)!important;margin:0!important;padding:0!important;border:0!important;color:var(--cx-ink)!important;background:none!important}
 html.cx body #dashboard #detailsCard .cd-head h2::after,html.cx body #dashboard #stmtTitle::after{display:none!important}
 html.cx body #dashboard #detailsCard .cd-help{display:none!important}
 /* client / trip / passengers: one grid, three groups */
-html.cx body #dashboard #detailsCard .dashboard-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:16px 16px!important}
-html.cx body #dashboard #detailsCard .dashboard-grid>.cx-gh{grid-column:1/-1!important;margin:12px 0 -4px;padding-top:16px;border-top:1px dashed var(--cx-line)}
+html.cx body #dashboard #detailsCard .dashboard-grid{display:grid!important;grid-template-columns:repeat(12,minmax(0,1fr))!important;gap:22px 20px!important}
+html.cx body #dashboard #detailsCard .dashboard-grid>.cx-gh{grid-column:1/-1!important;margin:18px 0 0;padding-top:28px;border-top:1px dashed var(--cx-line)}
 html.cx body #dashboard.sheet-page #detailsCard.card .dashboard-grid>[data-f="name"]{order:1;grid-column:span 7!important}
 html.cx body #dashboard.sheet-page #detailsCard.card .dashboard-grid>[data-f="phone"]{order:2;grid-column:span 5!important}
 html.cx body #dashboard #detailsCard .dashboard-grid>.cx-gh-b{order:3}
@@ -17623,7 +17623,7 @@ html.cx body #dashboard #detailsCard .cd-fold{order:10}
 html.cx body #dashboard #detailsCard .field-hint{display:none!important}
 .cx-gh .cx-no{font-size:12px}.cx-gh .cx-tt{font-size:16px}
 /* fields: large and calm */
-html.cx body #dashboard .lr-main label{font-family:var(--cx-ui)!important;font-size:13px!important;font-weight:650!important;color:var(--cx-ink)!important;letter-spacing:0!important;text-transform:none!important}
+html.cx body #dashboard .lr-main label{margin-bottom:8px!important;font-family:var(--cx-ui)!important;font-size:13px!important;font-weight:650!important;color:var(--cx-ink)!important;letter-spacing:0!important;text-transform:none!important}
 html.cx body #dashboard .lr-main :is(input[type=text],input[type=tel],input[type=number],input[type=date],input:not([type]),select){min-height:48px!important;height:48px;border-radius:10px!important;border:1px solid var(--cx-line)!important;
   background:var(--cx-surface)!important;color:var(--cx-ink)!important;font-family:var(--cx-ui)!important;font-size:15px!important;box-shadow:none!important;transition:border-color .15s,box-shadow .15s}
 html.cx body #dashboard .lr-main :is(input,select):hover{border-color:#CFC8B8!important}
@@ -17641,12 +17641,14 @@ html.cx body #dashboard #detailsCard .cd-sum button{background:var(--cx-surface)
 html.cx body #dashboard #costingNumberField{max-width:150px;font-weight:700!important;letter-spacing:.04em!important;color:var(--cx-acc)!important;text-align:center}
 
 /* ---------- 04 Select services: icon tiles ---------- */
-html.cx body #dashboard #entryForm{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:18px!important}
+html.cx body #dashboard #entryForm{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-top:26px!important}
+html.cx body #dashboard #entryForm .ef-step{margin:18px 0 14px!important}
+html.cx body #dashboard #entryForm .ef-grid{row-gap:18px!important;column-gap:16px!important}
 html.cx body #dashboard #entryForm .ef-head{display:none!important}
 html.cx body #dashboard #entryForm .ef-step{font-family:var(--cx-ui)!important;color:var(--cx-mute)!important;font-size:12px!important;font-weight:750!important;letter-spacing:.12em!important;text-transform:uppercase!important;margin:4px 0 10px!important}
 html.cx body #dashboard #entryForm .ef-step .ef-sn,html.cx body #dashboard #entryForm .ef-step b:first-child{background:var(--cx-acc)!important;color:#fff!important;border:0!important}
-html.cx body #dashboard #entryForm .efc-row.efc-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
-html.cx body #dashboard #entryForm .efc{height:auto!important;min-height:84px!important;padding:12px 8px!important;border-radius:14px!important;border:1px solid var(--cx-line)!important;background:var(--cx-surface)!important;color:var(--cx-ink)!important;
+html.cx body #dashboard #entryForm .efc-row.efc-main{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+html.cx body #dashboard #entryForm .efc{height:auto!important;min-height:96px!important;padding:14px 10px!important;border-radius:14px!important;border:1px solid var(--cx-line)!important;background:var(--cx-surface)!important;color:var(--cx-ink)!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;font-family:var(--cx-ui)!important;font-size:14px!important;font-weight:650!important;box-shadow:none!important;text-align:center;transition:border-color .15s,background .15s,transform .15s}
 html.cx body #dashboard #entryForm .efc::before{content:"";width:26px;height:26px;background:currentColor;-webkit-mask:var(--cx-ic) center/contain no-repeat;mask:var(--cx-ic) center/contain no-repeat;color:var(--cx-acc);flex:0 0 auto}
 html.cx body #dashboard #entryForm .efc:hover{border-color:var(--cx-champ)!important;background:var(--cx-champ-soft)!important;transform:translateY(-1px)}
@@ -17662,7 +17664,7 @@ html.cx #entryForm .efc[data-cat=hotel]{--cx-ic:url("data:image/svg+xml,%3Csvg x
 html.cx #entryForm .efc[data-cat=other]{--cx-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 3h12v18l-3-2-3 2-3-2-3 2z'/%3E%3Cpath d='M9 8h6M9 12h6'/%3E%3C/svg%3E")}
 html.cx #entryForm .efc[data-cat=meal]{--cx-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3v8a2 2 0 0 1-4 0V3M5 11v10M17 3c-2 1-3 4-3 7h3v11M17 3v18'/%3E%3C/svg%3E")}
 html.cx #entryForm .efc[data-cat=ctransfer],html.cx #entryForm .efc[data-cat=cservice]{--cx-ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E")}
-html.cx body #dashboard #entryForm .ef-grid{background:var(--cx-bg)!important;border:1px solid var(--cx-line2)!important;border-radius:14px!important;padding:18px!important;margin-top:12px!important}
+html.cx body #dashboard #entryForm .ef-grid{background:var(--cx-bg)!important;border:1px solid var(--cx-line2)!important;border-radius:14px!important;padding:24px!important;margin-top:20px!important}
 html.cx body #dashboard #entryForm .ef-amt output,html.cx body #dashboard #entryForm .ef-amt #efAmt{background:var(--cx-surface)!important;border:1px solid var(--cx-line)!important;color:var(--cx-ink)!important;border-radius:10px!important;font-weight:750!important}
 html.cx body #dashboard #entryForm .svb-group{background:var(--cx-surface)!important;border:1px solid var(--cx-line)!important;border-radius:12px!important}
 html.cx body #dashboard #entryForm .svb-btn{border-radius:9px!important;border:1px solid transparent!important;background:transparent!important;color:var(--cx-ink)!important;box-shadow:none!important}
@@ -17675,10 +17677,10 @@ html.cx body #dashboard .form-error{color:var(--cx-danger)!important}
 html.cx body #dashboard .ef-custom-row,html.cx body #dashboard .efc-row:not(.efc-main){border-color:var(--cx-line)!important}
 
 /* ---------- 05 Costing details: a clean ledger ---------- */
-html.cx body #dashboard .lr-main>.lr-side .lr-head{background:transparent!important;color:var(--cx-ink)!important;padding:0 0 14px!important;border:0!important;border-radius:0!important;display:flex!important;align-items:baseline!important;justify-content:space-between!important}
-html.cx body #dashboard .lr-main>.lr-side .lr-n{color:var(--cx-mute)!important;background:transparent!important;font-weight:600!important}
-html.cx body #dashboard .lr-main>.lr-side #lrBody,html.cx body #dashboard .lr-main>.lr-side .lr-foot{background:transparent!important;border:0!important}
-html.cx body #dashboard .lr-main>.lr-side .lr-foot{border-top:2px solid var(--cx-ink)!important;color:var(--cx-ink)!important;padding:12px 4px 0!important}
+html.cx body #dashboard .lr-side .lr-head{background:transparent!important;color:var(--cx-ink)!important;padding:0 0 14px!important;border:0!important;border-radius:0!important;display:flex!important;align-items:baseline!important;justify-content:space-between!important}
+html.cx body #dashboard .lr-side .lr-n{color:var(--cx-mute)!important;background:transparent!important;font-weight:600!important}
+html.cx body #dashboard .lr-side #lrBody,html.cx body #dashboard .lr-side .lr-foot{background:transparent!important;border:0!important}
+html.cx body #dashboard .lr-side .lr-foot{border-top:2px solid var(--cx-ink)!important;color:var(--cx-ink)!important;padding:12px 4px 0!important}
 html.cx body #dashboard .lr-side .stmt-table{border:0!important;background:transparent!important}
 html.cx body #dashboard .lr-side .stmt-table thead th{background:transparent!important;color:var(--cx-mute)!important;font-size:11px!important;letter-spacing:.12em!important;border-bottom:1px solid var(--cx-line)!important;font-family:var(--cx-ui)!important}
 html.cx body #dashboard .lr-side .stmt-table tbody td{background:transparent!important;border-bottom:1px solid var(--cx-line2)!important;color:var(--cx-ink)!important}
@@ -17687,13 +17689,27 @@ html.cx body #dashboard .lr-side .stmt-table .c-no{color:var(--cx-acc)!important
 html.cx body #dashboard .lr-side .stmt-table .c-act button{border:1px solid var(--cx-line)!important;background:var(--cx-surface)!important;border-radius:9px!important;box-shadow:none!important}
 html.cx body #dashboard .lr-side .stmt-table .c-act button:hover{border-color:var(--cx-acc)!important}
 html.cx body #dashboard .lr-side .stmt-table .st-date{height:36px!important;min-height:36px!important;font-size:13px!important}
-/* ---------- 06 Price summary ---------- */
+/* Costing details on the right, above the quotation */
+html.cx body #dashboard #lpsBody>.lr-side{position:static!important;top:auto!important;display:block!important;max-height:none!important;max-width:860px;margin:28px auto 0!important;
+  background:var(--cx-surface)!important;border:1px solid var(--cx-line)!important;border-radius:12px!important;padding:28px 32px 24px!important;box-shadow:0 1px 2px rgba(37,42,48,.05)!important}
+html.cx body #dashboard #lpsBody>.lr-side .lr-tabs{display:none!important}
+html.cx body #dashboard #lpsBody>.lr-side #lrTitle{display:block!important}
+html.cx body #dashboard #lpsBody>.lr-side #lrBody{overflow:visible!important;max-height:none!important;padding:0!important}
+html.cx body #dashboard #lpsBody>.lr-side #lrBody>.stmt-wrap{display:block!important;overflow:visible!important}
+html.cx body #dashboard #lpsBody>.lr-side #lrBody>.lp{display:none!important}
+html.cx body #dashboard #lpsBody>.lr-side .stmt-table tbody td{padding-top:14px!important;padding-bottom:14px!important}
+html.cx body #dashboard #lpsBody>.lr-side .stmt-table .c-act{white-space:nowrap}
+html.cx body #dashboard #lpsBody>.lr-side .stmt-table .c-act button{margin-left:6px!important}
+html.cx body #dashboard #lpsBody>.lr-side .stmt-table .st-date{width:136px!important;max-width:136px!important}
+html.cx body #dashboard .lr-side .lr-foot *{color:var(--cx-ink)!important;font-family:var(--cx-ui)!important}
+html.cx body #dashboard .lr-side .lr-foot b:last-child,html.cx body #dashboard .lr-side .lr-foot strong:last-child{color:var(--cx-acc)!important}
+/* ---------- 05 Price summary ---------- */
 html.cx body #dashboard #sheetTotals .tt-toggle{background:transparent!important;border:0!important;color:var(--cx-ink)!important;font-family:var(--cx-ui)!important;padding:0!important;box-shadow:none!important;width:100%;display:flex!important;align-items:baseline!important;gap:12px!important}
 html.cx body #dashboard #sheetTotals .tt-toggle .tt-t{margin-left:auto!important;color:var(--cx-acc)!important;font-weight:750!important;font-size:15px!important}
 html.cx body #dashboard #sheetTotals .tt-toggle .tt-arr{color:var(--cx-mute)!important}
 html.cx body #dashboard #sheetTotals .lux-emo,html.cx body #dashboard .lr-side .lux-emo{display:none!important}
 html.cx body #dashboard #sheetTotals #totTitle{display:none!important}
-html.cx body #dashboard #sheetTotals .tot-grid{margin-top:16px!important}
+html.cx body #dashboard #sheetTotals .tot-grid{margin-top:24px!important;gap:22px!important}
 html.cx body #dashboard #sheetTotals table{background:transparent!important}
 html.cx body #dashboard #sheetTotals .tot-grand th,html.cx body #dashboard #sheetTotals .tot-grand td{border-top:2px solid var(--cx-ink)!important;background:transparent!important;color:var(--cx-ink)!important}
 html.cx body #dashboard #sheetTotals .sheet-save{background:var(--cx-acc)!important;border:0!important;color:#fff!important;border-radius:12px!important;box-shadow:none!important}
@@ -17714,7 +17730,7 @@ html.cx body #easyBar button:not(#ebSave){border-radius:12px!important;backgroun
 /* ---------- desktop: full-screen workspace, two panels that scroll on their own ---------- */
 @media (min-width:1000px){
   html.cx.hx-wide main#main{max-width:min(1680px,100%)!important}
-  html.cx body #dashboard.dp-on.lr-on .lr-grid{grid-template-columns:minmax(0,44fr) minmax(0,56fr)!important;gap:20px!important;height:var(--cxH,calc(100vh - 230px));min-height:520px;align-items:stretch!important}
+  html.cx body #dashboard.dp-on.lr-on .lr-grid{grid-template-columns:minmax(0,44fr) minmax(0,56fr)!important;gap:28px!important;height:var(--cxH,calc(100vh - 230px));min-height:520px;align-items:stretch!important}
   html.cx body #dashboard.lr-on .lr-grid>.lr-main{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--cx-line) transparent;min-height:0}
   html.cx body #dashboard.lr-on .lr-grid>#lpSide{position:relative!important;top:auto!important;height:100%;max-height:none!important;min-height:0}
   html.cx body #dashboard.lr-on .lr-main #lpCard{display:none!important}
@@ -17744,8 +17760,8 @@ html.cx body #dashboard .lps-foot small{color:var(--cx-mute)!important}
 html.cx body #dashboard .lps-foot b{color:var(--cx-acc)!important;font-family:var(--cx-doc);font-size:24px!important;font-weight:700}
 
 /* the document itself */
-html.cx body #dashboard #livePreview.lp{max-width:860px;margin:24px auto!important;background:var(--cx-paper)!important;border:1px solid var(--cx-line)!important;border-radius:4px!important;
-  box-shadow:0 1px 2px rgba(37,42,48,.06),0 18px 40px -18px rgba(37,42,48,.25)!important;padding:48px 52px 40px!important;color:var(--cx-ink)!important;font-family:var(--cx-ui);font-size:13.5px}
+html.cx body #dashboard #livePreview.lp{max-width:860px;margin:28px auto!important;background:var(--cx-paper)!important;border:1px solid var(--cx-line)!important;border-radius:4px!important;
+  box-shadow:0 1px 2px rgba(37,42,48,.06),0 18px 40px -18px rgba(37,42,48,.25)!important;padding:56px 60px 46px!important;color:var(--cx-ink)!important;font-family:var(--cx-ui);font-size:13.5px}
 html.cx body #dashboard #livePreview.lp::before{height:0!important;background:none!important}
 html.cx body #dashboard #livePreview .lp-top{border-bottom:1px solid var(--cx-ink)!important;padding-bottom:20px!important;align-items:flex-end!important}
 html.cx body #dashboard #livePreview .lp-co{font-family:var(--cx-doc)!important;font-size:30px!important;font-weight:600!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--cx-ink)!important;line-height:1.1}
@@ -17756,15 +17772,15 @@ html.cx body #dashboard #livePreview .lp-dt{display:block;letter-spacing:.08em}
 html.cx body #dashboard #livePreview .lp-state{border-radius:8px!important;font-size:12.5px!important;margin-top:16px!important}
 html.cx body #dashboard #livePreview .lp-state.is-draft{background:var(--cx-champ-soft)!important;border:1px solid var(--cx-champ)!important;color:var(--cx-ink)!important}
 html.cx body #dashboard #livePreview .lp-state.is-ready{background:var(--cx-acc-soft)!important;border:1px solid var(--cx-acc)!important;color:var(--cx-ink)!important}
-html.cx body #dashboard #livePreview .lp-client{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:22px 0 8px!important;gap:16px 24px!important}
+html.cx body #dashboard #livePreview .lp-client{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:28px 0 12px!important;gap:22px 32px!important}
 html.cx body #dashboard #livePreview .lp-client>div{border-top:1px solid var(--cx-line);padding-top:8px!important}
 html.cx body #dashboard #livePreview .lp-client span{color:var(--cx-mute)!important;font-size:10.5px!important;letter-spacing:.14em!important;font-weight:700}
 html.cx body #dashboard #livePreview .lp-client b{font-size:14px!important;font-weight:600!important;color:var(--cx-ink)!important;margin-top:3px}
 html.cx body #dashboard #livePreview .lp-client b.is-miss{color:var(--cx-danger)!important;font-weight:500!important;font-style:italic}
-html.cx body #dashboard #livePreview .lp-h{font-family:var(--cx-doc)!important;font-size:17px!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--cx-ink)!important;font-weight:600!important;margin:30px 0 10px!important}
+html.cx body #dashboard #livePreview .lp-h{font-family:var(--cx-doc)!important;font-size:17px!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--cx-ink)!important;font-weight:600!important;margin:38px 0 14px!important}
 html.cx body #dashboard #livePreview .lp-h::after{background:var(--cx-line)!important}
 html.cx body #dashboard #livePreview .lp-tbl thead th{background:transparent!important;color:var(--cx-mute)!important;font-size:10.5px!important;letter-spacing:.14em!important;border-bottom:1px solid var(--cx-ink)!important;border-radius:0!important;padding:8px 8px!important}
-html.cx body #dashboard #livePreview .lp-tbl td{padding:11px 8px!important;font-variant-numeric:tabular-nums}
+html.cx body #dashboard #livePreview .lp-tbl td{padding:14px 10px!important;font-variant-numeric:tabular-nums}
 html.cx body #dashboard #livePreview .lp-tbl tbody tr:not(.is-sub) td{border-top:1px solid var(--cx-line2)!important}
 html.cx body #dashboard #livePreview .lp-tbl td b{font-weight:600;color:var(--cx-ink)}
 html.cx body #dashboard #livePreview .lp-tbl td small{color:var(--cx-mute)!important}
@@ -17848,7 +17864,7 @@ try{(function(){
   function $(id){return document.getElementById(id);}
   var page=$('dashboard'),root=document.documentElement;if(!page)return;
   var big=matchMedia('(min-width:1000px)');
-  function on(){root.classList.toggle('cx',page.classList.contains('active'));fit();}
+  function on(){root.classList.toggle('cx',page.classList.contains('active'));if(typeof placeItems==='function')placeItems();fit();}
   new MutationObserver(on).observe(page,{attributes:true,attributeFilter:['class']});
 
   function sh(no,title,sub){return '<span class="cx-sh"><span class="cx-no">'+no+'</span><span class="cx-tt">'+title+(sub?'<span class="cx-sub">'+sub+'</span>':'')+'</span></span>';}
@@ -17865,13 +17881,26 @@ try{(function(){
   var t4=$('stmtTitle');
   if(t4){var cnt=$('stmtCount');t4.innerHTML=sh('04','Select services','Pick a service, fill in the details, add it');if(cnt)t4.firstChild.appendChild(cnt);}
   /* 05 — Costing details (the added items) */
-  var t5=$('lrTitle');if(t5)t5.innerHTML=sh('05','Costing details','Every item, with edit · copy · delete');
+  var t5=$('lrTitle');if(t5)t5.innerHTML='<span class="cx-sh"><span class="cx-tt">Costing details<span class="cx-sub">Every item · ✏️ Edit opens right here · ⧉ Copy · 🗑️ Delete</span></span></span>';
+  /* big screens: Costing details sit on the right, above the quotation; phones/tablets: back in the editor */
+  var items=page.querySelector('.lr-side'),stm=$('sheetStatement');
+  function placeItems(){
+    var body=$('lpsBody');if(!items)return;
+    if(root.classList.contains('cx')&&big.matches&&page.classList.contains('lr-on')&&body){if(items.parentNode!==body)body.insertBefore(items,body.firstChild);}
+    else if(stm&&items.parentNode!==stm.parentNode)stm.parentNode.insertBefore(items,stm.nextSibling);
+  }
+  /* ✏️ Edit in Costing details (right): edit the item right here, in the panel */
+  page.addEventListener('click',function(e){
+    var b=e.target.closest&&e.target.closest('#lpsBody .lr-side [data-st-edit]');
+    if(!b||window.__lpDirect||!window.hxStudio)return;
+    e.preventDefault();e.stopImmediatePropagation();hxStudio.openItem(+b.dataset.stEdit);
+  },true);
   /* 06 — Price summary (its bar is redrawn by itself, so keep the title in) */
   var tt=document.querySelector('#sheetTotals .tt-toggle');
   function t6(){
     if(!tt||tt.querySelector('.cx-sh'))return;
     [].slice.call(tt.childNodes).forEach(function(n){if(n.nodeType===3&&/Price details/.test(n.nodeValue))n.parentNode.removeChild(n);});
-    var s=document.createElement('span');s.innerHTML=sh('06','Price summary','Margin, advance, per person');tt.insertBefore(s.firstChild,tt.firstChild);
+    var s=document.createElement('span');s.innerHTML=sh('05','Price summary','Margin, advance, per person');tt.insertBefore(s.firstChild,tt.firstChild);
   }
   if(tt){t6();new MutationObserver(t6).observe(tt,{childList:true});}
   /* service tiles: keep the words, the emoji gives way to a line icon */
@@ -17912,7 +17941,7 @@ try{(function(){
     var want=(innerHeight-ebh-14-top)/k;
     lg.style.setProperty('--cxH',Math.max(520,Math.round(want))+'px');
   }
-  var ft=0;function fitSoon(){clearTimeout(ft);ft=setTimeout(fit,60);}
+  var ft=0;function fitSoon(){clearTimeout(ft);ft=setTimeout(function(){placeItems();fit();},60);}
   addEventListener('resize',fitSoon);
   if(big.addEventListener)big.addEventListener('change',fitSoon);
   if(window.ResizeObserver){var ro=new ResizeObserver(fitSoon);var ph=page.querySelector('.page-header');if(ph)ro.observe(ph);if(eb)ro.observe(eb);}

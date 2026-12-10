@@ -52,7 +52,7 @@ check_count item-duplicate t_dup.js "^PASS " 48
 check_count live-preview-and-totals t_preview.js "^PASS " 27
 check_count overview-newest-on-top t_homeorder.js "^PASS " 6
 check_count costing-workspace-layout t_workspace.js "^PASS " 174
-check_count costing-studio-desktop t_studio.js "^PASS " 38
+check_count costing-studio-desktop t_studio.js "^PASS " 41
 W=390 H=900 check_count costing-studio-phone t_studio.js "^PASS " 27
 node "$T/t_offall.js" > offall.txt 2>&1; grep "NONE" offall.txt | grep -v "itinerary=NONE" >/dev/null && bad "offline note on every page (see tests/out/offall.txt)" || ok "offline note on every page"
 node "$T/t_offlg.js" > offlg.txt 2>&1; [ "$(grep -c '"key":null' offlg.txt)" = "4" ] && ok "login needs the internet" || bad "login needs the internet (see tests/out/offlg.txt)"

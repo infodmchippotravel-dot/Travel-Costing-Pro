@@ -22,7 +22,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   const share=r.side&&r.main?r.side.w/(r.side.w+r.main.w):0;ok(share>0.5&&share<0.6,T+'preview gets about 55% ('+Math.round(share*100)+'%)');
   ok(r.lp&&r.lpIn==='lpsBody',T+'live preview shown in the right column without pressing anything');
   ok(!r.tabs&&!r.card,T+'no Items/Preview tabs and no second preview card');
-  ok(r.dup&&r.dup.r<=r.main.r+1,T+'added items with ✏️ ⧉ 🗑️ are on the left');
+  ok(r.dup&&r.side&&r.dup.l>=r.side.l-1,T+'Costing details (✏️ ⧉ 🗑️) are on the right, above the quotation');
   await p.evaluate(()=>document.getElementById('sheetTotals').scrollIntoView({block:'end'}));await p.waitForTimeout(500);
   const sticky=await p.evaluate(()=>{const b=document.getElementById('lpSide').getBoundingClientRect();return b.top>=0&&b.top<innerHeight&&b.bottom>0;});
   ok(sticky,T+'preview stays in sight when scrolled down to Price details');

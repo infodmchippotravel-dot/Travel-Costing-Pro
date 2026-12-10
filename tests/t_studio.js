@@ -75,6 +75,12 @@ if(big){
   ok(Math.abs(t1-4551.25)<0.001&&n(await prev('.lp-sum div:first-child b'))===4551.25,T+'6. totals after the change: 3×450 + 1×200 + 3001.25 = 4551.25 ('+t1+')');
   ok(n(await p.textContent('#sheetFinal'))===4650,T+'6. final price 4650 = 4551.25 + 98.75');
   ok(n(await p.textContent('#lpsFootTot'))===4650,T+'6. the total at the bottom of the preview says 4650 too');
+  /* ✏️ Edit in Costing details (right side) opens the same editor right there */
+  ok(await p.evaluate(()=>{const b=document.querySelector('#lpsBody .lr-side [data-st-edit]'),s=document.getElementById('lpSide');return !!b&&s.contains(b);}),T+'Costing details with ✏️ ⧉ 🗑️ are in the right panel');
+  await p.click('#lpsBody .lr-side [data-st-edit]');await p.waitForTimeout(600);
+  ok(await p.isVisible('#lpEd')&&await p.evaluate(()=>document.getElementById('lpSide').contains(document.getElementById('lpEd')))&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the editor on the right');
+  await p.click('#lpEdCancel');await p.waitForTimeout(500);
+  ok(!await p.isVisible('#lpEd')&&!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
   /* a wrong edit is refused with the form's own message, nothing changes */
   await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(500);
   await p.fill('#lpx_efA','0');await p.fill('#lpx_efC','0');await p.click('#lpEdSave');await p.waitForTimeout(600);
