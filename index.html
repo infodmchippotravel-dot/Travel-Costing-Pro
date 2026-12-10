@@ -17888,8 +17888,8 @@ try{(function(){
   var items=page.querySelector('.lr-side'),stm=$('sheetStatement');
   function placeItems(){
     var body=$('lpsBody');if(!items)return;
-    if(root.classList.contains('cx')&&big.matches&&page.classList.contains('lr-on')&&body){if(items.parentNode!==body)body.insertBefore(items,body.firstChild);}
-    else if(stm&&items.parentNode!==stm.parentNode)stm.parentNode.insertBefore(items,stm.nextSibling);
+    if(root.classList.contains('cx')&&big.matches&&page.classList.contains('lr-on')&&body){if(items.parentNode!==body)body.insertBefore(items,body.firstChild);items.setAttribute('role','region');}   /* inside the right panel (an aside): a named region, not a second aside */
+    else{if(stm&&items.parentNode!==stm.parentNode)stm.parentNode.insertBefore(items,stm.nextSibling);items.removeAttribute('role');}
   }
   /* ✏️ Edit in Costing details (right): edit the item right here, in the panel */
   page.addEventListener('click',function(e){
