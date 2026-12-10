@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-36';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-37';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (36)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (37)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16828,7 +16828,7 @@ try{(function(){
 <style id="listRightCss">
 /* ===== big screens: left = add the items (the form is on the page), right = the list of items (as it was under the form) ===== */
 .lr-side{display:none}
-@media (min-width:1200px){
+@media (min-width:1000px){
   #dashboard.dp-on.lr-on .lr-grid{display:grid;grid-template-columns:minmax(0,1fr) clamp(600px,55%,820px);gap:16px;align-items:start}
   #dashboard.dp-on.lr-on .lr-main{min-width:0}
   #dashboard.dp-on.lr-on .lr-side{display:flex;flex-direction:column;position:sticky;top:calc(var(--ssTop,74px) + 10px);max-height:calc(100vh - var(--ssTop,74px) - 100px);
@@ -16856,7 +16856,7 @@ try{(function(){
   .lr-side .stmt-table .c-act .st-dup::before{content:"⧉";font-size:17px;font-weight:700;color:var(--text)}
   .lr-side .stmt-table .c-mdate,.lr-side .stmt-table .st-more{display:none!important}
 }
-@media (min-width:1200px){
+@media (min-width:1000px){
   #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="name"]{grid-column:span 7!important}
   #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="phone"]{grid-column:span 5!important}
   #dashboard.lr-on #detailsCard.cd-simple .dashboard-grid>[data-f="pax"]{grid-column:span 12!important}
@@ -16902,7 +16902,7 @@ try{(function(){
   [det,stm,tot].forEach(function(n){main.appendChild(n);});
   /* My Saved Costings keeps the full width under the two columns (its table needs the room for Open / Edit …) */
   if(saved)page.insertBefore(saved,grid.nextSibling);
-  var big=matchMedia('(min-width:1200px)');
+  var big=matchMedia('(min-width:1000px)');
   /* the small Edit / Delete icons show their name on hover */
   new MutationObserver(function(){[].forEach.call(body.querySelectorAll('.st-edit,.st-del'),function(b){if(!b.title)b.title=b.classList.contains('st-edit')?'Edit':'Delete';});}).observe(body,{childList:true});
   function sums(){
@@ -16945,10 +16945,12 @@ try{(function(){
 #cwPrevBtn{margin-right:8px}
 @media (max-width:640px){.cw-save{display:none}}
 #lpSide{display:none}
-@media (min-width:1200px){
+@media (min-width:1000px){
   html.hx-wide main#main{max-width:min(1560px,100%)!important}
   html.hx-wide footer.sitefooter{max-width:min(1361px,calc(100% - 32px))!important}
   html body #dashboard.dp-on.lr-on .lr-grid{grid-template-columns:minmax(0,45fr) minmax(0,55fr);gap:20px}
+  /* 1000–1100px: the tablet rule (6 columns) must not squeeze the client details next to the preview */
+  html body #dashboard.lr-on #detailsCard .dashboard-grid{grid-template-columns:repeat(12,minmax(0,1fr))!important}
   /* the list of added items sits under the add form (left), with its ✏️ ⧉ 🗑️ */
   html body #dashboard.dp-on.lr-on .lr-main>.lr-side{position:static;max-height:none;margin:16px 0 0;box-shadow:0 6px 18px rgba(11,31,58,.07)}
   html body #dashboard.dp-on.lr-on .lr-main>.lr-side #lrBody{overflow:visible;max-height:none}
@@ -17082,7 +17084,7 @@ body.dark .lp-h{color:var(--gold,#C6A76B)}
 .lp-empty b{display:block;font-size:22px;margin-bottom:6px}
 /* big screens: the preview is a tab in the right panel (Items | Live preview) */
 .lr-tabs{display:none}
-@media (min-width:1200px){
+@media (min-width:1000px){
   #dashboard.lr-on .lr-tabs{display:inline-flex;gap:4px;background:rgba(255,255,255,.10);padding:3px;border-radius:999px}
   #dashboard.lr-on .lr-tabs button{border:0!important;background:transparent!important;color:#fff!important;font-weight:700;font-size:13px;min-height:32px!important;height:32px;padding:0 12px!important;border-radius:999px;cursor:pointer;box-shadow:none!important}
   #dashboard.lr-on .lr-tabs button[aria-selected="true"]{background:var(--gold,#C6A76B)!important;color:#0B1F3A!important}
@@ -17129,7 +17131,7 @@ try{(function(){
   tot.parentNode.insertBefore(card,tot.nextSibling);
   if(store('hxLpOpen')==='1')card.open=true;
   card.addEventListener('toggle',function(){store('hxLpOpen',card.open?'1':'0');});
-  var tabs=null,big=matchMedia('(min-width:1200px)');
+  var tabs=null,big=matchMedia('(min-width:1000px)');
   if(side){
     var head=side.querySelector('.lr-head');
     tabs=document.createElement('div');tabs.className='lr-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','Right panel');

@@ -1,4 +1,4 @@
-/* Costing workspace: big screens = left builder + right live preview (always visible), items list with ✏️ ⧉ 🗑️ on the left;
+/* Costing workspace: screens 1000px+ = builder on the left + live preview on the RIGHT (always visible, never below), items list with ✏️ ⧉ 🗑️ on the left;
    header shows number, Draft/Saved and auto-save; Preview button; no overflow; phones/tablets = one column + preview card */
 const L=require('./lib');
 (async()=>{const b=await L.chromium.launch();let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS':'FAIL')+'  '+m);c?pass++:fail++;};
@@ -17,7 +17,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
    no:(document.getElementById('cwNo')||{}).textContent,st:(document.getElementById('cwState')||{}).textContent,sv:(document.getElementById('cwSave')||{}).textContent,
    prev:g('#cwPrevBtn'),print:g('#sheetPreviewBtn'),tabs:g('.lr-tabs'),over:document.documentElement.scrollWidth>innerWidth+1,
    previews:document.querySelectorAll('#livePreview').length,fld:document.getElementById('costingNumberField').value};});
- if(w>=1200){
+ if(w>=1000){
   ok(r.main&&r.side&&r.side.l>=r.main.r-1,T+'two columns: builder left, preview right');
   const share=r.side&&r.main?r.side.w/(r.side.w+r.main.w):0;ok(share>0.5&&share<0.6,T+'preview gets about 55% ('+Math.round(share*100)+'%)');
   ok(r.lp&&r.lpIn==='lpsBody',T+'live preview shown in the right column without pressing anything');
@@ -27,7 +27,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   const sticky=await p.evaluate(()=>{const b=document.getElementById('lpSide').getBoundingClientRect();return b.top>=0&&b.top<innerHeight&&b.bottom>0;});
   ok(sticky,T+'preview stays in sight when scrolled down to Price details');
  }else{
-  ok(!r.side,T+'one column (no right panel)');
+  ok(!r.side,T+'one column (no side panel)');
   ok(r.card&&r.lpIn==='lpCard',T+'preview card is there');
   await p.evaluate(()=>{document.getElementById('lpCard').open=false;});
   if(r.prev){await p.click('#cwPrevBtn');await p.waitForTimeout(800);ok(await p.evaluate(()=>document.getElementById('lpCard').open),T+'Preview button opens the preview');}

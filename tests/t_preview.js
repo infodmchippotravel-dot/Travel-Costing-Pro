@@ -8,7 +8,7 @@ const n=s=>parseFloat(String(s).replace(/[^\d.\-]/g,''))||0;
 await p.fill('#personName','Test Family');await p.fill('#taglineNumber','9829012345');await p.fill('#sheetDestination','Phuket');
 await p.fill('#dashAdults','2');await p.dispatchEvent('#dashAdults','change');await p.fill('#dashChildren','1');await p.dispatchEvent('#dashChildren','change');
 await p.fill('#travelDate','2027-03-01');await p.dispatchEvent('#travelDate','change');await p.fill('#sheetNights','4');await p.dispatchEvent('#sheetNights','input');await p.waitForTimeout(800);
-const open=async()=>{if(W<1200)await p.evaluate(()=>window.hxDayPlan&&hxDayPlan.open(null));await p.waitForTimeout(400);};
+const open=async()=>{if(W<1000)await p.evaluate(()=>window.hxDayPlan&&hxDayPlan.open(null));await p.waitForTimeout(400);};
 const cat=async c=>{await open();await p.click(`.efc[data-cat=${c}]`);await p.waitForTimeout(400);};
 const add=async()=>{const n0=await p.evaluate(()=>services.length);await p.click('#efAdd');await p.waitForTimeout(900);return (await p.evaluate(()=>services.length))-n0;};
 const nm=async(c,name)=>{await cat(c);await p.fill('#efName',name);await p.dispatchEvent('#efName','input');await p.waitForTimeout(300);};
@@ -52,7 +52,7 @@ ok(Math.abs(n(fin)-(EXP+99))<0.001,'final price = cost + margin = '+(EXP+99)+' (
 const pp=await p.evaluate(()=>document.getElementById('sheetPerPerson').textContent);
 ok(!/NaN|Infinity/.test(pp)&&n(pp)>0,'per person shown: '+pp);
 /* live preview */
-if(W<1200)await p.evaluate(()=>{document.getElementById('lpCard').open=true;});
+if(W<1000)await p.evaluate(()=>{document.getElementById('lpCard').open=true;});
 await p.waitForTimeout(600);
 const pv=await p.evaluate(()=>{const lp=document.getElementById('livePreview');const r=lp.getBoundingClientRect();return {txt:lp.innerText,vis:r.width>0&&r.height>0,
   rows:[...lp.querySelectorAll('.lp-tbl tbody tr')].length,last:[...lp.querySelectorAll('.lp-tbl tbody tr td:last-child')].map(t=>t.textContent),
