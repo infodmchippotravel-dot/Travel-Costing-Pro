@@ -140,7 +140,8 @@ ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),T+'1
 ok(await p.$$eval('#livePreview',a=>a.length)===1,T+'exactly one preview');
 
 /* 11. Print / PDF from the preview toolbar */
-await p.click('#lpPrintBtn');await p.waitForTimeout(1500);
+if(big)ok(!await p.isVisible('#lpPrintBtn')&&await p.isVisible('#sheetPreviewBtn'),T+'only one Print / PDF button on big screens');
+await p.click(await p.isVisible('#lpPrintBtn')?'#lpPrintBtn':'#sheetPreviewBtn');await p.waitForTimeout(1500);
 const pdf=await p.evaluate(()=>{const g=document.getElementById('pdf');return {on:!!(g&&g.classList.contains('active')),txt:g?g.textContent.replace(/\s+/g,' '):''};});
 ok(pdf.on&&/1,?828\.75/.test(pdf.txt),T+'11. Print / PDF opens the PDF page with the final price 1,828.75');
 ok(!errs.length,T+'no page errors '+JSON.stringify(errs).slice(0,200));

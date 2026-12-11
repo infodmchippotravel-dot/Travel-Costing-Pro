@@ -19,6 +19,9 @@ await p.fill('#dashAdults','2');await p.dispatchEvent('#dashAdults','input');
 await p.fill('#travelDate','2027-03-01');await p.dispatchEvent('#travelDate','input');await p.dispatchEvent('#travelDate','change');
 await p.fill('#sheetNights','4');await p.dispatchEvent('#sheetNights','input');await p.dispatchEvent('#sheetNights','change');await p.waitForTimeout(400);
 
+/* the Add form already open takes a newly typed travel date (before any tile is clicked) */
+if(big){await p.evaluate(()=>{document.getElementById('efDate').value='2026-12-20';});await p.click('#travelDate',{position:{x:14,y:20}});await p.keyboard.type('03012027',{delay:50});await p.keyboard.press('Tab');await p.waitForTimeout(900);
+ ok(await p.inputValue('#efDate')==='2027-03-01',T+'Add form date follows the typed travel date ('+await p.inputValue('#efDate')+')');}
 /* a new item gets the trip's first date by itself */
 await open();await p.click('.efc[data-cat=ctransfer]');await p.waitForTimeout(400);
 ok(await p.inputValue('#efDate')==='2027-03-01',T+'new item: date filled with the travel date (1 Mar)');

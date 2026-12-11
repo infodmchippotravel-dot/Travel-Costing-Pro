@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-40';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-41';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (40)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (41)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -16023,6 +16023,8 @@ try{(function(){
   },true);
   var pk=$('efPick');if(pk)pk.addEventListener('change',function(){setTimeout(fill,0);});
   var nm=$('efName');if(nm)nm.addEventListener('input',function(){clearTimeout(nm._t);nm._t=setTimeout(fill,250);});
+  /* travel date / nights changed: the open Add form takes the new trip date too (not when you typed the item date yourself) */
+  ['travelDate','sheetNights'].forEach(function(id){var x=$(id);if(x)['input','change'].forEach(function(t){x.addEventListener(t,function(){setTimeout(fill,0);});});});
 
   /* ---- change a line's date straight in the costing statement ---- */
   var body=$('stmtBody');if(!body)return;
@@ -17392,7 +17394,7 @@ try{(function(){
     side.appendChild(foot);
   }
   function placeBar(){
-    hint.textContent=isBig()?'✎ Click any detail, or ✏️ Edit on an item — it opens right here. The form on the left changes with it.':'✎ Tap ✎ to change a detail. Items open in the Costing editor tab.';
+    hint.textContent=isBig()?'✎ Click any detail or ✏️ on an item to change it.':'✎ Tap ✎ to change a detail. Items open in the Costing editor tab.';
     if(isBig()){var h=side.querySelector('.lps-head'),lv=h&&h.querySelector('.lps-live'),b=$('lpsBody');if(h&&bar.parentNode!==h)h.insertBefore(bar,lv);if(b&&hint.nextSibling!==b)side.insertBefore(hint,b);}
     else{var s=card.querySelector('summary');var at=s?s.nextSibling:card.firstChild;if(at!==bar)card.insertBefore(bar,at);if(bar.nextSibling!==hint)card.insertBefore(hint,bar.nextSibling);}
   }
@@ -17848,6 +17850,8 @@ html.cx body #dashboard>#sheetSaved{background:var(--cx-surface)!important;borde
   html.cx body #dashboard #livePreview .lp-docfoot{flex-direction:column;align-items:flex-start}
 }
 @media print{.cx-gh{display:none!important}}
+/* big screens: one Print / PDF (the one at the top of the page); the quotation bar keeps Download PDF */
+@media (min-width:1000px){html.cx #dashboard.lr-on #lpPrintBtn{display:none!important}}
 </style>
 <script id="cxJs">
 /* =====================================================================
@@ -22190,6 +22194,9 @@ body.dark #ieCancel{background:#2a1c1c!important;color:#ffb4ab!important;border-
 @media (max-width:600px){.eb-actions #ieCancel{flex:0 0 auto!important;padding:0 14px!important}}
 body.dark #ebCancel{background:#2a1c1c!important;color:#ffb4ab!important;border-color:#7a3a35!important}
 @media (max-width:600px){.eb-actions #ebCancel{flex:0 0 auto!important;padding:0 14px!important}body:has(#ebCancel:not([hidden])) #ebTotal{white-space:nowrap;font-size:20px}}
+/* small phones: total + Cancel + Save fit in one row without covering the total */
+@media (max-width:430px){body:has(#ebCancel:not([hidden])) #ebTotal{font-size:17px!important}html body #easyBar .eb-actions{gap:6px!important}html body #easyBar .eb-actions button{padding:0 11px!important;font-size:15px!important}html body #easyBar #ebSave{white-space:normal;line-height:1.15;max-width:150px}}
+@media (max-width:360px){html body #easyBar #ebCancel{font-size:0!important;min-width:48px;padding:0!important}html body #easyBar #ebCancel::before{content:"✕";font-size:20px}html body #easyBar #ebSave{max-width:128px;font-size:14px!important;padding:0 8px!important}body:has(#ebCancel:not([hidden])) #ebTotal{font-size:15px!important}}
 </style>
 <script>
 /* =====================================================================
