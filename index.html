@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-43';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-44';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (43)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (44)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -14201,7 +14201,7 @@ try{(function(){
 try{(function(){
   'use strict';
   var C={navy:'#0B1F3A',gold:'#A8874F',goldText:'#876830',gold2:'#D9C49A',cream:'#FAF6EE',text:'#1D2430',muted:'#667085',rule:'#E6DCC7',white:'#FFFFFF'};
-  var SANS="'Segoe UI',Calibri,Arial,sans-serif",SERIF="Georgia,'Times New Roman',serif";
+  var SANS="'Segoe UI',Calibri,Arial,sans-serif",SERIF="'Segoe UI Semibold','Segoe UI',Calibri,Arial,sans-serif";
   function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function shown(el,stop){for(var e=el;e&&e!==stop;e=e.parentElement){var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return false;}return !!el;}
   function txt(el){if(!el)return '';var c=el.cloneNode(true);c.querySelectorAll('.lux-emo,.pdf-emo,.lux-ico,svg').forEach(function(x){x.remove();});return c.textContent.replace(/\s+/g,' ').trim();}
@@ -23131,7 +23131,6 @@ try{(function(){
 /* ===== Site theme (Dec 2026): navy for trust, one gold accent, Space Grotesk headings + Inter text, quiet page headers.
    Colours and fonts only — no layout or behaviour changes. The PDF quotation keeps its own document fonts. ===== */
 :root{--serif:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--hx-head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
-#pdf,.pdf-page{--serif:"Playfair Display",Georgia,"Times New Roman",serif}
 html body:not(.dark){--text:#0F172A;--muted:#475569;--bg:#F8FAFC;--line:#E2E8F0;--cream:#F8FAFC;--lx-navy2:#163A6B;--royal:#163A6B;--blue:#163A6B}
 html body:not(.dark){background-image:none!important;background-color:#F8FAFC!important}
 html body.dark{background-image:none!important}
@@ -23167,6 +23166,16 @@ html.cx body.dark{--cx-acc:#9DBBEA;--cx-acc-d:#B9CFF1;--cx-acc-soft:rgba(157,187
 /* dark mode: readable search box + selected route button */
 html body.dark .page>.page-header .hero-search input{background:#0F1B2E!important;border:1px solid #334155!important;color:#E6EDF7!important}
 html.cx body.dark #dashboard #entryForm .svb-btn[aria-checked="true"],html.cx body.dark #dashboard #entryForm .svb-btn.is-on{color:#0B1F3A!important}
+/* PDF quotation + live preview: same palette and fonts as the site */
+html body #pdf .pdf-page{--q-text:#0F172A;--q-muted:#475569;--q-cream:#F8FAFC;--q-rule:#E2E8F0}
+html body #pdf .pdf-page .pdf-company,html body #pdf .pdf-page .quotation h2,html body #pdf .pdf-page .section-title,html body #pdf .pdf-page .pdf-number,html body #pdf .pdf-page .pdf-final>.stat strong{font-family:"Space Grotesk",Inter,"Segoe UI",Arial,sans-serif!important}
+html body #pdf .pdf-page .pdf-thanks{font-family:Inter,"Segoe UI",Arial,sans-serif!important}
+html.cx body{--cx-doc:"Space Grotesk",Inter,"Segoe UI",Arial,sans-serif}
+html body .lp-co{font-family:"Space Grotesk",Inter,"Segoe UI",Arial,sans-serif}
+/* First page (before login): same calm ground below the navy hero */
+html body:not(.dark) #loginGate.lg-landing #landing{background:#F8FAFC!important;color:#0F172A}
+html body.dark #loginGate.lg-landing #landing{background:#0A121F!important}
+html body #landing .ld-sec::before{display:none}
 </style>
 </body>
 </html>
