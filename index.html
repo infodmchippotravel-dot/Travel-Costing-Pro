@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-42';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-43';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -135,7 +135,7 @@ try{if(/(^|;\s*)googtrans=\/(en|auto)\/(?!en(;|$))[a-zA-Z-]+/.test(document.cook
 <meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap"></noscript>
 <style id="splashFirst">
 /* The opening screen is drawn from the first moment: its look is here, before everything else loads */
 html,body{margin:0;background:#0a1830}
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (42)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (43)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23127,5 +23127,46 @@ try{(function(){
   var sp=window.showPage;if(typeof sp==='function')window.showPage=function(id){if(id==='saved')set('mlCostCol');var r=sp.apply(this,arguments);if(id==='mylists'||id==='saved')set(tab);return r;};
 })();}catch(e){console.error('My lists tabs failed:',e);}
 </script>
+<style id="hxThemeCss">
+/* ===== Site theme (Dec 2026): navy for trust, one gold accent, Space Grotesk headings + Inter text, quiet page headers.
+   Colours and fonts only — no layout or behaviour changes. The PDF quotation keeps its own document fonts. ===== */
+:root{--serif:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--hx-head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+#pdf,.pdf-page{--serif:"Playfair Display",Georgia,"Times New Roman",serif}
+html body:not(.dark){--text:#0F172A;--muted:#475569;--bg:#F8FAFC;--line:#E2E8F0;--cream:#F8FAFC;--lx-navy2:#163A6B;--royal:#163A6B;--blue:#163A6B}
+html body:not(.dark){background-image:none!important;background-color:#F8FAFC!important}
+html body.dark{background-image:none!important}
+html body header.topbar{background:#0B1F3A!important}
+html body .sfx-bg{display:none!important}   /* the coloured light blobs behind every page: a plain, calm ground instead */
+/* headings that named the old serif directly */
+html body .lg-side-brand b,html body .lg-side-title,html body #landing .ld-brand b,html body #landing h1,html body #landing h2,
+html body .page .stat-value,html body .easy-bar .eb-info strong,html body .dp-badge b,html body .ask-box h2,html body #blockScreen h1,
+html body .welcome-screen .welcome-title,html body .lk-card .idle-lock-title{font-family:var(--hx-head)!important;letter-spacing:-.01em}
+html body .page:not(#pdf) h1,html body .page:not(#pdf) h2,html body .page:not(#pdf) h3{letter-spacing:-.012em}
+/* page headers: quiet, the work comes first */
+html body .page>.page-header{background:transparent!important;border:0!important;border-bottom:1px solid var(--line,#E2E8F0)!important;border-radius:0!important;box-shadow:none!important;padding:6px 2px 20px!important}
+html body .page>.page-header::after,html body .page>.page-header::before{display:none!important}
+html body:not(.dark) .page>.page-header{color:#0F172A!important}
+html body:not(.dark) .page>.page-header .ph-title{color:#0F172A!important}
+html body:not(.dark) .page>.page-header .ph-sub,html body:not(.dark) .page>.page-header .dash-head-text>div:not(.ph-eyebrow),html body:not(.dark) .page>.page-header p{color:#475569!important}
+html body:not(.dark) .page>.page-header .ph-sub b,html body:not(.dark) .page>.page-header .ph-sub strong{color:#0F172A!important}
+html body:not(.dark) .page>.page-header .ph-eyebrow{color:#7A5A22!important}
+html body .page>.page-header .ph-icon{background:#EAF0F8!important;color:#163A6B!important;box-shadow:none!important;border:1px solid #D5E0EF!important}
+html body .page>.page-header .ph-icon *{color:#163A6B!important}
+html body.dark .page>.page-header .ph-icon{background:#17305A!important;border-color:#2B4470!important;color:#CFE0FF!important}
+html body.dark .page>.page-header .ph-icon *{color:#CFE0FF!important}
+html body:not(.dark) .page>.page-header .role-badge{background:#F3ECDD!important;color:#6B5220!important;border:1px solid #E3D3B0!important}
+html body:not(.dark) .page>.page-header .btn-ghost{background:#FFFFFF!important;color:#0F172A!important;border:1px solid #CBD5E1!important}
+html body:not(.dark) .page>.page-header .btn-ghost:hover{background:#F1F5F9!important;border-color:#94A3B8!important}
+html body:not(.dark) .page>.page-header .hero-search{background:transparent!important;border:0!important;padding:0!important}
+html body:not(.dark) .page>.page-header .hero-search input{background:#FFFFFF!important;border:1px solid #CBD5E1!important;color:#0F172A!important}
+html body .page>.page-header .hero-search button{background:#0B1F3A!important;color:#FFFFFF!important}
+html body.dark .page>.page-header .hero-search button{background:#C6A76B!important;color:#0B1F3A!important}
+/* costing page: its green accent becomes the site navy */
+html.cx{--cx-bg:#F8FAFC;--cx-ink:#0F172A;--cx-mute:#475569;--cx-acc:#163A6B;--cx-acc-d:#0B1F3A;--cx-acc-soft:#EAF0F8}
+html.cx body.dark{--cx-acc:#9DBBEA;--cx-acc-d:#B9CFF1;--cx-acc-soft:rgba(157,187,234,.14)}
+/* dark mode: readable search box + selected route button */
+html body.dark .page>.page-header .hero-search input{background:#0F1B2E!important;border:1px solid #334155!important;color:#E6EDF7!important}
+html.cx body.dark #dashboard #entryForm .svb-btn[aria-checked="true"],html.cx body.dark #dashboard #entryForm .svb-btn.is-on{color:#0B1F3A!important}
+</style>
 </body>
 </html>
