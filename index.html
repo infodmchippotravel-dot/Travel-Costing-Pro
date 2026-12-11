@@ -23520,6 +23520,8 @@ html body #loginGate .login-card .login-main-btn{border-radius:12px!important;ba
 html body #loginGate .login-card .login-main-btn:hover{background:#163A6B!important}
 html body.dark #loginGate .login-card .login-main-btn{background:#C6A76B!important;border-color:#C6A76B!important;color:#0B1F3A!important}
 html body #loginGate .login-card input:focus,html body #loginGate .login-card select:focus{border-color:#163A6B!important;box-shadow:0 0 0 3px rgba(22,58,107,.16)!important}
+html body #loginGate .hx-su-admin{text-align:center;margin:6px 0 0}
+html body #loginGate #loginPanel-signup .su-switch{margin-bottom:4px!important}
 </style>
 <script id="hxLoginJs">
 (function(){
@@ -23529,7 +23531,16 @@ html body #loginGate .login-card input:focus,html body #loginGate .login-card se
     '<path d="M3 6.5 8.5 4.5l7 2 5.5-2v13l-5.5 2-7-2L3 19.5z"/><path d="M8.5 4.5v13M15.5 6.5v13"/>',
     '<rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M1.5 18.5h16"/><rect x="17" y="9" width="5" height="10" rx="1.2"/>'
   ];
+  /* Sign up gets the same "I am the admin" way in as Log in */
+  function adminOnSignup(){
+    var su=document.getElementById('loginPanel-signup');if(!su||su.querySelector('.hx-su-admin'))return;
+    var w=document.createElement('div');w.className='hx-su-admin';
+    w.innerHTML='<button type="button" class="login-admin-link login-switch">\uD83D\uDD11 I am the admin</button>';
+    w.querySelector('button').addEventListener('click',function(){if(typeof window.showAdminLoginPanel==='function')window.showAdminLoginPanel();});
+    var sw=su.querySelector('.su-switch');if(sw&&sw.parentNode===su)su.insertBefore(w,sw.nextSibling);else su.appendChild(w);
+  }
   function run(){
+    adminOnSignup();
     var li=document.querySelectorAll('#loginGate .lg-side-points li');
     for(var i=0;i<li.length&&i<IC.length;i++){var s=li[i].querySelector('span');if(s&&!s.querySelector('.hx-lgi'))s.innerHTML='<svg class="hx-lgi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[i]+'</svg>';}
   }
