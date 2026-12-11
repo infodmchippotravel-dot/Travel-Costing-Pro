@@ -23421,5 +23421,91 @@ html body.dark #pdf.page>.pdf-toolbar .pdf-plain-switch small{color:#A9B6C8!impo
 /* headers that hold buttons: no route line behind the buttons, only the soft light */
 html body .page:not(#home):not(#pdf)>.page-header:has(button)::before{background:radial-gradient(420px 200px at 88% 0%,rgba(198,167,107,.20),transparent 70%),radial-gradient(360px 200px at 0% 120%,rgba(64,170,190,.18),transparent 70%)!important}
 </style>
+<style id="hxLandCss">
+/* ===== First page before login (Dec 2026): same hero gradient as the site, bordered cards with travel icons, structured footer ===== */
+html body #landing .ld-hero{background:linear-gradient(118deg,#0B1F3A 0%,#12305A 50%,#0E5E73 100%)!important}
+html body.dark #landing .ld-hero{background:linear-gradient(118deg,#081629 0%,#0F2A4F 50%,#0B4E60 100%)!important}
+html body #landing .ld-eyebrow{text-transform:none!important;letter-spacing:0!important;font:600 14px/1.3 Inter,"Segoe UI",Arial,sans-serif!important;color:#EBD9B2!important}
+html body #landing .ld-lock,html body #landing .ld-card{border:1px solid #E2E8F0!important;border-radius:16px!important;box-shadow:none!important;background:#fff!important}
+html body #landing .ld-lock{box-shadow:0 14px 32px -22px rgba(11,31,58,.5)!important}
+html body #landing .ld-card:hover{border-color:#163A6B!important;transform:none!important;box-shadow:none!important}
+html body.dark #landing .ld-lock,html body.dark #landing .ld-card{background:#0F1B2E!important;border-color:#24364F!important}
+html body.dark #landing .ld-card:hover{border-color:#9DBBEA!important}
+html body #landing .hx-li{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;background:#EAF0F8;color:#163A6B;flex:0 0 44px}
+html body.dark #landing .hx-li{background:#17305A;color:#CFE0FF}
+html body #landing .hx-li svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body #landing .hx-li .ac{stroke:#C6A76B}
+html body #landing .ld-feat>.ic{display:none!important}
+html body #landing .ld-feat>.hx-li{margin:0 0 14px}
+html body #landing .ld-card>h3.hx-h{display:flex;align-items:center;gap:12px}
+html body #landing .ld-card>h3.hx-h .hx-li{width:38px;height:38px;flex-basis:38px;border-radius:10px}
+html body #landing .ld-lock>.ic{display:none!important}
+html body #landing .ld-lock>.hx-li{background:#FBF3E2;color:#8A6A2E}
+html body.dark #landing .ld-lock>.hx-li{background:rgba(198,167,107,.16);color:#EBD9B2}
+html body #landing .ld-cta{background:linear-gradient(118deg,#0B1F3A 0%,#12305A 50%,#0E5E73 100%)!important;border:0!important}
+/* the Contact card copies the site footer: leave out the footer's column headings there */
+html body #ldContact .hx-foot-h{display:none!important}
+/* structured footer */
+html body #landing .hx-lfoot{margin:56px 0 0;border-radius:20px;background:linear-gradient(135deg,#0B1F3A 0%,#13325C 100%);color:#fff;padding:32px 34px;display:grid;grid-template-columns:minmax(200px,1.2fr) 1.3fr 1fr 1fr;gap:24px 36px}
+html body #landing .hx-lfoot .b{display:flex;flex-direction:column;gap:10px}
+html body #landing .hx-lfoot .b strong{font:600 20px/1.2 "Space Grotesk",Inter,"Segoe UI",Arial,sans-serif;color:#fff}
+html body #landing .hx-lfoot .b p{margin:0;color:rgba(255,255,255,.74);font-size:14px;line-height:1.5;max-width:30ch}
+html body #landing .hx-lfoot h3{margin:0 0 10px;color:#EBD9B2;font:600 14px/1.3 "Space Grotesk",Inter,"Segoe UI",Arial,sans-serif}
+html body #landing .hx-lfoot ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+html body #landing .hx-lfoot li{display:flex;gap:10px;align-items:flex-start;color:rgba(255,255,255,.88);font-size:14px;line-height:1.45}
+html body #landing .hx-lfoot li svg{width:17px;height:17px;flex:0 0 17px;margin-top:2px;fill:none;stroke:#C6A76B;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+html body #landing .hx-lfoot a{color:inherit!important;text-decoration:none!important;border-bottom:1px solid rgba(255,255,255,.25)}
+html body #landing .hx-lfoot a:hover{border-bottom-color:#EBD9B2}
+html body #landing .hx-lfoot a:focus-visible{outline:3px solid #EBD9B2;outline-offset:2px}
+html body #landing .hx-lfoot+.ld-foot{margin-top:18px!important;border-top:0!important}
+@media (max-width:900px){html body #landing .hx-lfoot{grid-template-columns:1fr 1fr}html body #landing .hx-lfoot .b{grid-column:1 / -1}}
+@media (max-width:520px){html body #landing .hx-lfoot{grid-template-columns:1fr;padding:26px 22px}}
+</style>
+<script id="hxLandJs">
+(function(){
+  'use strict';
+  var IC={
+    who:'<path d="M3.5 19.5h17"/><path d="M5.5 19.5V9.5l6.5-4.5 6.5 4.5v10"/><path class="ac" d="M10 19.5v-5h4v5"/>',
+    pin:'<path d="M12 21s-6-5.2-6-10a6 6 0 0 1 12 0c0 4.8-6 10-6 10z"/><circle class="ac" cx="12" cy="11" r="2.2"/>',
+    cost:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path class="ac" d="M10 12h5M10 15h5M10 18h3"/>',
+    itin:'<path d="M3 6.5 8.5 4.5l7 2 5.5-2v13l-5.5 2-7-2L3 19.5z"/><path d="M8.5 4.5v13M15.5 6.5v13"/><circle class="ac" cx="12" cy="11" r="1.6"/>',
+    print:'<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="1.5"/><path d="M7 14.5h10V21H7z"/><path class="ac" d="M17 12h.5"/>',
+    folder:'<path d="M3.5 7.5a1.5 1.5 0 0 1 1.5-1.5h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8.5a1.5 1.5 0 0 1-1.5 1.5H5a1.5 1.5 0 0 1-1.5-1.5z"/><path class="ac" d="M8 13h8"/>',
+    tag:'<path d="M3.5 12.5V4.5a1 1 0 0 1 1-1h8l8 8-9 9z"/><circle class="ac" cx="8.5" cy="8.5" r="1.6"/>',
+    devices:'<rect x="3" y="5" width="13" height="10" rx="1.5"/><path d="M1.5 18.5h16"/><rect class="ac" x="17" y="9" width="5" height="10" rx="1.2"/>',
+    lock:'<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/><path class="ac" d="M12 14.5v2.5"/>',
+    phone:'<path d="M5 4h3.5l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5V19a1.5 1.5 0 0 1-1.6 1.5C10.5 20 4 13.5 3.5 5.6A1.5 1.5 0 0 1 5 4z"/>',
+    mail:'<rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 6.5 8 6 8-6"/>',
+    web:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.3 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.3-3.5-8.5s1-6 3.5-8.5z"/>',
+    insta:'<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.8 7.2h.01"/>'
+  };
+  function ic(n){var s=document.createElement('span');s.className='hx-li';s.setAttribute('aria-hidden','true');s.innerHTML='<svg viewBox="0 0 24 24" focusable="false">'+IC[n]+'</svg>';return s;}
+  function bare(n){return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+IC[n]+'</svg>';}
+  function stripEmoji(h){var f=h.firstChild;if(f&&f.nodeType===3)f.textContent=f.textContent.replace(/^[^A-Za-z0-9]+/,'');}
+  function run(){
+    var L=document.getElementById('landing');if(!L||L.getAttribute('data-hx')==='1')return;L.setAttribute('data-hx','1');
+    var feats=[['Costing','cost'],['Itinerary','itin'],['Print','print'],['My Costings','folder'],['Rates','tag'],['phone','devices']];
+    L.querySelectorAll('.ld-feat').forEach(function(c){var t=(c.querySelector('h3')||{}).textContent||'';for(var i=0;i<feats.length;i++){if(t.indexOf(feats[i][0])>-1){c.insertBefore(ic(feats[i][1]),c.firstChild);break;}}});
+    L.querySelectorAll('.ld-about>.ld-card>h3').forEach(function(h){var n=/Who/.test(h.textContent)?'who':/Contact/.test(h.textContent)?'pin':null;if(!n)return;stripEmoji(h);h.classList.add('hx-h');h.insertBefore(ic(n),h.firstChild);});
+    var lk=L.querySelector('.ld-lock');if(lk)lk.insertBefore(ic('lock'),lk.firstChild);
+    /* footer with the same contact details as the site footer */
+    var foot=L.querySelector('.ld-foot'),src=document.querySelector('.sitefooter .foot-info');
+    if(foot&&src&&!L.querySelector('.hx-lfoot')){
+      var link=function(sel){var a=src.querySelector(sel);return a?{href:a.getAttribute('href'),text:a.textContent.replace(/\s+/g,' ').trim(),ext:a.getAttribute('target')==='_blank'}:null;};
+      var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+      var li=function(icon,l){if(!l)return '';return '<li>'+bare(icon)+'<a href="'+esc(l.href)+'"'+(l.ext?' target="_blank" rel="noopener"':'')+'>'+esc(l.text)+'</a></li>';};
+      var tels=[].map.call(src.querySelectorAll('a[href^="tel:"]'),function(a){return {href:a.getAttribute('href'),text:a.textContent.replace(/\s+/g,' ').trim()};});
+      var f=document.createElement('div');f.className='hx-lfoot';
+      f.innerHTML='<div class="b"><strong>Hippo Travel</strong><p>Holidays, hotels, transfers and sightseeing in Thailand, planned from Kota.</p></div>'
+        +'<div><h3>Visit us</h3><ul>'+li('pin',link('#footMap'))+'</ul></div>'
+        +'<div><h3>Call us</h3><ul>'+tels.map(function(t){return li('phone',t);}).join('')+'</ul></div>'
+        +'<div><h3>Write or follow</h3><ul>'+li('mail',link('a[href^="mailto:"]'))+li('web',link('a[href^="http"]:not([href*="instagram"]):not([href*="google"])'))+li('insta',link('a[href*="instagram"]'))+'</ul></div>';
+      foot.parentNode.insertBefore(f,foot);
+    }
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  window.addEventListener('load',run);
+})();
+</script>
 </body>
 </html>
