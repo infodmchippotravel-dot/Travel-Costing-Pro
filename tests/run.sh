@@ -43,6 +43,8 @@ check_count offline-itinerary    t_offi2.js "5s hidden true cloud 1" 4
 check_count offline-lists        t_offl.js  "cloud 1" 4
 check_count offline-settings     t_offs.js  "5s: hidden" 8
 check_count dates-move-and-order t_dates.js "^OK " 10
+check_count help-center-desktop t_help.js "^PASS " 19
+W=390 check_count help-center-phone t_help.js "^PASS " 19
 check_count dates-flow-desktop t_dateflow.js "^PASS " 18
 W=1024 check_count dates-flow-1024 t_dateflow.js "^PASS " 18
 W=390 check_count dates-flow-phone t_dateflow.js "^PASS " 15
