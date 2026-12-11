@@ -1,6 +1,6 @@
-const {chromium,devices}=require('playwright');const fb=require('./fbmock');
+const PW=require('playwright');const devices=PW.devices;/* BR=firefox or BR=webkit runs the same tests in that browser (default Chromium) */const BR=process.env.BR||'chromium';const chromium=PW[BR];const fb=require('./fbmock');
 const U=process.env.URL||'http://localhost:8765';
-async function fresh(b,o){const ctx=await b.newContext(o||{viewport:{width:1366,height:900}});await ctx.route(/fonts\.googleapis|gstatic|translate\.google|accounts\.google/,r=>r.abort());await fb(ctx);
+async function fresh(b,o){o=o||{viewport:{width:1366,height:900}};if(BR==='firefox'&&o.isMobile){o=Object.assign({},o);delete o.isMobile;}const ctx=await b.newContext(o);await ctx.route(/fonts\.googleapis|gstatic|translate\.google|accounts\.google/,r=>r.abort());await fb(ctx);
  const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message.slice(0,150)));const dl=[];p.on('dialog',d=>{dl.push(d.type()+': '+d.message().slice(0,90));d.accept()});
  await p.goto(U+'/index.html');await p.waitForTimeout(400);await p.evaluate(()=>localStorage.setItem('travelCacheConsent','1'));await p.reload();await p.waitForTimeout(1500);return {p,errs,dl,ctx};}
 fb.USERS.set('admin@test.local',{localId:'admin1',password:'TestPass123'});
