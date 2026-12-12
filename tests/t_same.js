@@ -5,12 +5,15 @@ const want=(l,ok,info)=>console.log((ok?'OK  ':'BAD ')+l+(ok?'':'  '+(info||''))
 for(const vp of [[1366,900],[768,1024],[390,844]]){const W=' @'+vp[0];
  const D=await L.admin(b,{viewport:{width:vp[0],height:vp[1]}});const p=D.p;
  const box=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.top,r.left,r.width,r.height].map(Math.round).join();},s);
- await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(800);const hc=await box('#dashboard>.page-header');
+ await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(800);const hc=await box('#dashboard>.page-header');const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));const tb=await box('header.topbar');
  await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);const hi=await box('#itinerary>.page-header');
  /* the costing header also carries number · Draft/Saved · auto-save and a Preview button (premium workspace), so it may be wider/taller; it must start at the same height and, on laptops, stay about as slim */
  {const c=hc.split(',').map(Number),i=hi.split(',').map(Number);
+  if(one){ /* one-screen costing: its header sits inside the top line (no separate bar), the itinerary keeps its own */
+   want('one-screen costing: header sits in the top line'+W,c[0]<=2&&c[3]<=+tb.split(',')[3]+2,hc+' vs '+tb);
+  }else{
   want('header bar starts at the same place'+W,c[0]===i[0],hc+' vs '+hi);
-  if(vp[0]>=1000)want('header about the same height on laptops'+W,Math.abs(c[3]-i[3])<=8,hc+' vs '+hi);}
+  if(vp[0]>=1000)want('header about the same height on laptops'+W,Math.abs(c[3]-i[3])<=8,hc+' vs '+hi);}}
  want('no welcome text or step strip'+W,await p.evaluate(()=>!document.getElementById('itinSteps').offsetParent&&!document.querySelector('#itinerary .ph-sub').offsetParent));
  want('title still there for screen readers'+W,await p.evaluate(()=>document.getElementById('itinTitle').textContent.trim()==='Create Itinerary'));
  const nb=await p.evaluate(()=>!!document.getElementById('itinNewBtn').offsetParent),cb=await p.evaluate(()=>{showPage('dashboard');const v=!!document.getElementById('newCostingBtn').offsetParent;showPage('itinerary',document.getElementById('navItinerary'));return v;});

@@ -12,7 +12,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   services.push({name:'Airport - Hotel',type:'Transfer',customKind:'transfer',perPerson:true,custom:true,adultPrice:400,adultQty:1,childPrice:0,childQty:0,price:400,date:'2027-03-01',sheet:true});calculate();});
  await p.evaluate(()=>document.querySelectorAll('[class*=sfx]').forEach(e=>e.classList.add('sfx-in')));await p.waitForTimeout(1500);
  const r=await p.evaluate(()=>{const g=e=>{const x=typeof e==='string'?document.querySelector(e):e;if(!x)return null;const b=x.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(x).visibility!=='hidden'?{l:b.left,r:b.right,t:b.top,w:b.width}:null;};
-  return {main:g('.lr-main'),side:g('#lpSide'),card:g('#lpCard'),lp:g('#livePreview'),dup:g('#stmtBody [data-st-dup]')||g('#dpDays [data-st-dup]'),
+  return {main:g('.lr-main'),side:g('#lpSide'),card:g('#lpCard'),lp:g('#livePreview'),dup:g('#stmtBody [data-st-dup]')||g('#dpDays [data-st-dup]'),hx1:document.documentElement.classList.contains('hx1'),
    lpIn:(document.getElementById('livePreview')||{}).parentElement&&document.getElementById('livePreview').parentElement.id,
    no:(document.getElementById('cwNo')||{}).textContent,st:(document.getElementById('cwState')||{}).textContent,sv:(document.getElementById('cwSave')||{}).textContent,
    prev:g('#cwPrevBtn'),print:g('#sheetPreviewBtn'),tabs:g('.lr-tabs'),over:document.documentElement.scrollWidth>innerWidth+1,
@@ -22,7 +22,9 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   const share=r.side&&r.main?r.side.w/(r.side.w+r.main.w):0;ok(share>0.5&&share<0.6,T+'preview gets about 55% ('+Math.round(share*100)+'%)');
   ok(r.lp&&r.lpIn==='lpsBody',T+'live preview shown in the right column without pressing anything');
   ok(!r.tabs&&!r.card,T+'no Items/Preview tabs and no second preview card');
-  ok(r.dup&&r.side&&r.dup.l>=r.side.l-1,T+'Costing details (✏️ ⧉ 🗑️) are on the right, above the quotation');
+  const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));
+  if(one)ok(r.dup&&r.main&&r.dup.l>=r.main.l-1&&r.dup.r<=r.main.r+1,T+'one-screen: Costing details (✏️ ⧉ 🗑️) are on the left, under the form');
+  else ok(r.dup&&r.side&&r.dup.l>=r.side.l-1,T+'Costing details (✏️ ⧉ 🗑️) are on the right, above the quotation');
   await p.evaluate(()=>document.getElementById('sheetTotals').scrollIntoView({block:'end'}));await p.waitForTimeout(500);
   const sticky=await p.evaluate(()=>{const b=document.getElementById('lpSide').getBoundingClientRect();return b.top>=0&&b.top<innerHeight&&b.bottom>0;});
   ok(sticky,T+'preview stays in sight when scrolled down to Price details');
@@ -33,7 +35,8 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   else ok(false,T+'Preview button visible');
  }
  ok(r.previews===1,T+'exactly one live preview');
- ok(r.prev&&r.print,T+'Preview and Print / PDF buttons in the header');
+ if(r.hx1)ok(!r.prev&&r.print,T+'one-screen: Print / PDF in the top line (the quotation is always on screen, so no Preview button)');
+ else ok(r.prev&&r.print,T+'Preview and Print / PDF buttons in the header');
  ok(r.no===r.fld&&/Draft/.test(r.st||''),T+'header: number '+r.no+' · '+r.st);
  ok(/Kept on this device/.test(r.sv||''),T+'header: auto-save note "'+(r.sv||'')+'"');
  ok(!r.over,T+'no sideways scroll');

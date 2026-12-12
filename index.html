@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-48';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-49';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -6680,7 +6680,8 @@ try{(function(){
       if(s.type==='Ticket'){
         if(s.linked)return;                       // shown under its SIC / Private transfer
         if(!s.groupId&&mergeLoose)return;         // old rule for costings saved long ago
-        n++;html+=pdfRow(n,name,[withDate('Entry Ticket',s),partyText(s)]);return;
+        var ttr=s.groupId&&services.find(function(x){return x.groupId===s.groupId&&x.linked&&x.mealTransfer;});   /* an entry ticket with its own transfer */
+        n++;html+=pdfRow(n,name+(ttr?' (with Transfer)':''),[withDate('Entry Ticket',s),ttr?'Includes transfer: '+escapeHtml(baseName(ttr.name))+(ttr.vehicle?' ('+escapeHtml(ttr.vehicle)+')':''):'',partyText(s)]);return;
       }
       if(s.linked&&s.mealTransfer)return;        // shown under its meal
       n++;
@@ -10409,8 +10410,8 @@ try{(function(){
     })[cat]||'';
     page.querySelectorAll('.ef-cats [data-cat]').forEach(function(b){var on=b.dataset.cat===cat;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     el('efSvcBar').hidden=cat!=='cservice';
-    el('efMealBar').hidden=cat!=='meal';
-    if(cat==='meal')fillMealTransferPick();
+    el('efMealBar').hidden=cat!=='meal'&&cat!=='ticket';   /* a meal or an entry ticket can come with a transfer */
+    if(cat==='meal'||cat==='ticket')fillMealTransferPick();
     if(typeof syncMealTransfer==='function')syncMealTransfer();
     el('efMealBar').querySelectorAll('[data-mealopt]').forEach(function(b){var on=b.dataset.mealopt===el('efMealOpt').value;b.classList.toggle('is-on',on);b.setAttribute('aria-checked',on?'true':'false');});
     var tcap=!!e.svc||cat==='transfer'||cat==='ctransfer';
@@ -10504,13 +10505,15 @@ try{(function(){
           line={name:name,type:'Transfer',customKind:'transfer',custom:true,perPerson:true};
           var oldL=editIndex!=null&&services[editIndex];if(oldL&&oldL.customKind==='transfer'&&oldL.description)line.description=oldL.description;
         }
-        else if(cat==='ticket')line={name:name,type:'Ticket',category:'ticket'};
         else if(cat==='transfer')line={name:name,type:'Transfer',perPerson:true};
         else if(cat==='activity')line={name:name,type:'Activity',category:'activity',perPerson:true};
-        else if(cat==='meal'){
-          if(strict&&!custom&&r.missing)return fail('efPick','This meal has no price yet. Please ask the admin.');
-          line={name:name,type:'Meal',category:'meal',perPerson:true,mealOption:el('efMealOpt').value==='with'?'with':'without'};
-          if(line.mealOption==='with'){
+        else if(cat==='meal'||cat==='ticket'){
+          if(cat==='ticket')line={name:name,type:'Ticket',category:'ticket'};
+          else{
+            if(strict&&!custom&&r.missing)return fail('efPick','This meal has no price yet. Please ask the admin.');
+            line={name:name,type:'Meal',category:'meal',perPerson:true,mealOption:el('efMealOpt').value==='with'?'with':'without'};
+          }
+          if(el('efMealOpt').value==='with'){
             var mk=el('efMtPick').value,mtl=null;
             if(!mk){if(strict)return fail('efMtPick','Please choose the transfer (or press “Without Transfer”).');}
             else if(mk!==CUSTOM){
@@ -10534,7 +10537,8 @@ try{(function(){
             if(mtl){
               mtl.mealTransfer=true;mtl.sheet=true;if(mtl.perPerson)mtl.price=lineTotal(mtl);
               var md=el('efDate').value;if(md)mtl.date=md;
-              line.withTransfer=true;line._ticket=mtl;
+              if(cat==='meal')line.withTransfer=true;else line.ticketTransfer=true;   /* the ticket's own transfer (a ticket that belongs to a transfer is withTransfer) */
+              line._ticket=mtl;
             }
           }
         }
@@ -10715,7 +10719,7 @@ try{(function(){
     pk.value=curV;if(pk.value!==curV)pk.value='';
   }
   function syncMealTransfer(){
-    var on=el('efCat').value==='meal'&&el('efMealOpt').value==='with',k=el('efMtPick').value;
+    var on=(el('efCat').value==='meal'||el('efCat').value==='ticket')&&el('efMealOpt').value==='with',k=el('efMtPick').value;
     var savedT=on&&k&&k!==CUSTOM,own=on&&k===CUSTOM;
     show('[data-mtp]',on);show('[data-mt]',own);
     var t=savedT&&(typeof transfers!=='undefined'?transfers:[])[+k],r=t&&rateInfo(t);
@@ -10752,7 +10756,7 @@ try{(function(){
     var editing=editIndex!=null&&services[editIndex];
     if(editing){
       var old=services[editIndex];
-      if(old.customKind==='service'||line.customKind==='service'||catOfLine(old)==='transfer'||catOfLine(old)==='ctransfer'||catOfLine(old)==='meal'){
+      if(old.customKind==='service'||line.customKind==='service'||catOfLine(old)==='transfer'||catOfLine(old)==='ctransfer'||catOfLine(old)==='meal'||(catOfLine(old)==='ticket'&&!old.linked)){
         services[editIndex]=line;
         if(old.groupId)services=services.filter(function(x){return x===line||!(x.groupId===old.groupId&&x.linked);});
       }else{
@@ -10806,7 +10810,7 @@ try{(function(){
     if(s.linked&&s.groupId){var mainI=services.findIndex(function(x){return x.groupId===s.groupId&&!x.linked;});if(mainI!==-1){i=mainI;s=services[i];}}
     var cat=catOfLine(s);
     el('efCat').value=cat;onCat(true);
-    if(cat==='meal'){
+    if(cat==='meal'||cat==='ticket'){
       var mtk=s.groupId&&services.find(function(x){return x.groupId===s.groupId&&x.linked;});
       el('efMealOpt').value=mtk||(s.mealOption==='with'&&!s.vehiclePrice)?'with':'without';
       onCat(false);
@@ -11148,7 +11152,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (48)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (49)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23714,6 +23718,667 @@ html.cx body #dashboard.sheet-page #entryForm .ef-amt :is(output,#efAmt){min-hei
   grid.classList.add('hx-dg');
   var t=dc.querySelector('.cd-head .cx-tt');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Client & trip';
 }catch(err){console.error('Costing dashboard layout failed to start:',err);}})();
+</script>
+<style id="hxOneCss">
+/* ===== One-screen costing workspace (big screens only: html.hx1 is set by hxOneJs)
+   Everything fits the screen: one slim top line, the editor on the left (45%),
+   the live quotation on the right (55%). No page scroll, no panel scrollbars:
+   long item lists and long quotations get Page 1 / 2 buttons instead. ===== */
+html.hx1{overflow:hidden!important;overscroll-behavior:none}
+html.hx1 body{overflow:visible!important}
+html.hx1 body footer.sitefooter,html.hx1 body .sfx-top,html.hx1 body #scrollProgress,html.hx1 body #cwPrevBtn{display:none!important}
+html.hx1 body #main{padding:8px 12px 0!important;z-index:auto!important;min-height:0!important}
+html.hx1 body #dashboard.sheet-page{margin:0!important;padding:0!important}
+
+/* --- the one top line: site bar (left) + costing bar (middle) + save bar (right) --- */
+html.hx1 body header.topbar{height:52px!important;min-height:52px!important;padding:0 12px!important;gap:10px!important;justify-content:flex-start!important}
+html.hx1 body header.topbar .brand{transform:scale(.72);transform-origin:left center;margin-right:-56px!important}
+html.hx1 body header.topbar .brand-text .tag-pill,html.hx1 body header.topbar .header-clock-wrap{display:none!important}
+html.hx1 body header.topbar .menu-toggle{display:inline-flex!important;width:40px;height:36px;align-items:center;justify-content:center}
+html.hx1 body header.topbar .header-menu{display:none!important;position:absolute!important;top:100%!important;left:8px!important;right:auto!important;width:340px!important;
+  flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;background:#fff!important;border:1px solid #E2E8F0!important;border-radius:14px!important;
+  box-shadow:0 18px 40px -16px rgba(15,23,42,.35)!important;max-height:calc(100vh - 70px)!important;overflow-y:auto!important;z-index:2600!important}
+html.hx1 body header.topbar.menu-open .header-menu{display:flex!important}
+html.hx1 body header.topbar .header-menu .nav,html.hx1 body header.topbar .header-menu .header-actions{flex-direction:column!important;align-items:stretch!important;margin:0!important;border-radius:12px!important;flex-wrap:nowrap!important}
+html.hx1 body header.topbar .header-menu .nav button,html.hx1 body header.topbar .header-menu .header-actions .pill-btn{width:100%!important;justify-content:flex-start!important;text-align:left!important;border-radius:10px!important;padding:9px 12px!important}
+html.hx1 body.dark header.topbar .header-menu{background:#0d2740!important;border-color:#ffffff22!important}
+
+/* middle: title, costing no., state, Drafts, Print / PDF, New */
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header{position:fixed!important;top:0!important;left:190px!important;right:auto!important;height:52px!important;margin:0!important;padding:0 8px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;z-index:30!important;display:flex!important;align-items:center!important;gap:10px!important;overflow:visible!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header::before,html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header::after{display:none!important}
+html.hx1 body #dashboard>.page-header .dash-head-text{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:0 1 auto!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .ph-title{font-size:17px!important;line-height:1!important;white-space:nowrap!important;margin:0!important}
+html.hx1 body #dashboard>.page-header .ph-icon,html.hx1 body #dashboard>.page-header .ph-sub,html.hx1 body #dashboard>.page-header #cwSave{display:none!important}
+html.hx1 body #dashboard>.page-header .cw-meta{flex-wrap:nowrap!important;gap:6px!important;margin:0!important}
+html.hx1 body #dashboard>.page-header .cw-chip{white-space:nowrap!important}
+html.hx1 body #dashboard>.page-header .sheet-head-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important}
+html.hx1.hx1-tight body header.topbar .brand-text{display:none!important}
+html.hx1.hx1-tight body #main #dashboard#dashboard.sheet-page>.page-header{left:64px!important}
+html.hx1 body #dashboard>.page-header .sheet-head-actions button{height:34px!important;min-height:0!important;padding:0 12px!important;white-space:nowrap!important;font-size:13px!important}
+html.hx1 body #dashboard>.page-header #hx1Drafts[hidden]{display:none!important}
+
+/* right: total, Cancel, Save (the bottom bar moves up into the line) */
+html.hx1 body #easyBar.easy-bar{top:0!important;bottom:auto!important;left:auto!important;right:0!important;width:auto!important;height:52px!important;min-height:0!important;padding:0 14px 0 8px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;gap:12px!important;transform:none!important;z-index:30!important}
+html.hx1 body #easyBar .eb-info{display:flex!important;align-items:baseline!important;gap:6px!important;padding:0!important;white-space:nowrap!important}
+html.hx1 body #easyBar .eb-info .eb-label{font-size:12px!important}
+html.hx1 body #easyBar .eb-info strong{font-size:19px!important;line-height:1!important}
+html.hx1 body #easyBar .eb-items{display:none!important}
+html.hx1 body #easyBar .eb-actions{display:flex!important;gap:6px!important;padding:0!important;flex-wrap:nowrap!important}
+html.hx1 body #easyBar .eb-actions button{height:36px!important;min-height:0!important;padding:0 14px!important;white-space:nowrap!important;font-size:13.5px!important}
+
+/* Drafts: a small window under the top line (opened with the Drafts button) */
+html.hx1 body #sheetSaved{display:none!important}
+html.hx1.hx1-drafts body #sheetSaved{display:block!important;position:fixed!important;top:56px!important;left:190px!important;width:min(720px,calc(100vw - 220px))!important;max-height:calc(100vh - 80px)!important;overflow:auto!important;
+  z-index:2500!important;margin:0!important;padding:0!important;border-radius:14px!important;box-shadow:0 22px 50px -18px rgba(15,23,42,.45)!important}
+html.hx1.hx1-drafts body #sheetSaved>.card{margin:0!important}
+
+/* --- the workspace: exactly the screen under the top line --- */
+html.hx1 body #dashboard .lr-grid{height:var(--hx1H,640px)!important;min-height:0!important;grid-template-columns:minmax(0,45fr) minmax(0,55fr)!important;grid-template-rows:minmax(0,1fr)!important;gap:12px!important;margin:0!important;align-items:stretch!important}
+html.hx1 body #dashboard .lr-grid>.lr-main{display:flex!important;flex-direction:column!important;gap:8px!important;overflow:hidden!important;position:relative!important;height:100%!important;min-height:0!important;padding:0!important}
+html.hx1 body #dashboard .lr-grid>.lr-main>*{margin:0!important;flex:0 0 auto}
+html.hx1 body #dashboard .lr-grid>.lr-main>.lr-side{flex:1 1 auto!important;min-height:0!important}
+
+/* client & trip: 3 short rows */
+html.hx1 body #dashboard #detailsCard.card{padding:10px 14px 12px!important}
+html.hx1 body #dashboard #detailsCard .cd-head{margin:0 0 6px!important}
+html.hx1 body #dashboard #detailsCard .cd-help{display:none!important}
+html.hx1 body #dashboard #detailsCard.card .dashboard-grid.hx-dg{row-gap:8px!important;column-gap:10px!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid label{margin-bottom:3px!important;font-size:12.5px!important;line-height:1.2!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid input:not([type=checkbox]):not([type=radio]),html.hx1 body #dashboard #detailsCard .dashboard-grid select{height:34px!important;min-height:34px!important;padding-top:0!important;padding-bottom:0!important}
+html.hx1 body #dashboard #detailsCard .field-hint,html.hx1 body #dashboard #detailsCard .hint,html.hx1 body #dashboard #detailsCard small.help{display:none!important}
+
+/* services: pills + the small form stay in place */
+html.hx1 body #dashboard #sheetStatement.card{padding:10px 14px 12px!important}
+html.hx1 body #dashboard #sheetStatement #stmtTitle{margin:0 0 6px!important}
+html.hx1 body #dashboard #sheetStatement .ef-cats{margin-bottom:6px!important}
+html.hx1 body #dashboard #sheetStatement .ef-svcbar{margin:0 0 6px!important;padding:0!important;min-height:0!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid{row-gap:8px!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid label{margin-bottom:3px!important;font-size:12.5px!important}
+html.hx1 body #dashboard #sheetStatement .hx1-pop-h{display:none}
+/* big forms (hotel …) open as a window over the left side */
+html.hx1 body #dashboard #sheetStatement.hx1-pop{position:absolute!important;inset:0!important;z-index:40!important;display:flex!important;flex-direction:column!important;
+  box-shadow:0 24px 60px -20px rgba(15,23,42,.5),0 0 0 1px #CBD5E1!important;border-radius:14px!important;overflow:hidden!important}
+html.hx1 body #dashboard #sheetStatement.hx1-pop .hx1-pop-h{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 6px}
+html.hx1 body #dashboard #sheetStatement.hx1-pop .hx1-pop-h b{font-size:14px;color:var(--d-ink,#0F172A)}
+html.hx1 body #dashboard #sheetStatement.hx1-pop .hx1-pop-x{height:32px;padding:0 14px;border-radius:9px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;font-weight:600;cursor:pointer}
+html.hx1 body #dashboard #sheetStatement.hx1-pop .hx1-pop-x:focus-visible{outline:3px solid #1E3A8A;outline-offset:2px}
+html.hx1 body.dark #dashboard #sheetStatement.hx1-pop .hx1-pop-x{background:#0F1A2B;color:#E2E8F0;border-color:#334155}
+
+/* added items: compact rows, Edit / Delete in every row, Page 1 / 2 when they do not fit */
+html.hx1 body #dashboard .lr-main>.lr-side{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:8px 12px!important;border-radius:14px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .lr-head{flex:0 0 auto;margin:0 0 4px!important;padding:0!important;min-height:0!important;display:flex!important;align-items:center!important;gap:8px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .lr-tabs{display:none!important}
+html.hx1 body #dashboard .lr-main>.lr-side .lr-body{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:0!important;max-height:none!important}
+html.hx1 body #dashboard .lr-main>.lr-side .lr-foot{flex:0 0 auto}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-wrap{overflow:hidden!important;max-height:none!important;margin:0!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table{table-layout:auto!important;width:100%!important;font-size:12.5px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table th,html.hx1 body #dashboard .lr-main>.lr-side .stmt-table td{padding:3px 6px!important;height:auto!important;line-height:1.25!important;vertical-align:middle!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-cat,html.hx1 body #dashboard .lr-main>.lr-side .stmt-table th:nth-child(3),html.hx1 body #dashboard .lr-main>.lr-side .st-more,html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-mdate{display:none!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-det b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-mdate{display:block!important;font-size:11px!important;color:#64748B}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-act{white-space:nowrap!important;text-align:right!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-act button{height:26px!important;min-height:0!important;padding:0 8px!important;font-size:12px!important;margin:0 0 0 3px!important;line-height:1!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table tr.hx1-off{display:none!important}
+html.hx1 body #dashboard .hx1-pg{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:12.5px;font-weight:600;color:#334155;white-space:nowrap}
+html.hx1 body #dashboard .hx1-pg[hidden]{display:none}
+html.hx1 body #dashboard .hx1-pg button{width:30px;height:28px;border-radius:8px;border:1px solid #CBD5E1;background:#fff;color:#0F172A;font-size:15px;line-height:1;cursor:pointer;padding:0}
+html.hx1 body #dashboard .hx1-pg button:disabled{opacity:.4;cursor:default}
+html.hx1 body #dashboard .hx1-pg button:focus-visible{outline:3px solid #1E3A8A;outline-offset:1px}
+html.hx1 body.dark #dashboard .hx1-pg{color:#CBD5E1}
+html.hx1 body.dark #dashboard .hx1-pg button{background:#0F1A2B;color:#E2E8F0;border-color:#334155}
+
+/* price summary: one line */
+html.hx1 body #dashboard #sheetTotals.card{padding:8px 14px!important}
+
+/* --- right: the quotation, fitted to the panel --- */
+html.hx1 body #dashboard #lpSide{height:100%!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+html.hx1 body #dashboard #lpSide>#lpHint,html.hx1 body #dashboard #lpSide>#lpsFoot{display:none!important}
+html.hx1 body #dashboard #lpSide>.lps-head{flex:0 0 auto}
+html.hx1 body #dashboard #lpSide>#lpsBody{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;height:auto!important;max-height:none!important;padding:10px!important}
+html.hx1 body #dashboard #lpsBody>#livePreview{transform-origin:0 0!important;margin:0!important;max-width:none!important}
+html.hx1 body #dashboard #lpSide .hx1-pg{margin-left:6px}
+
+/* client & trip in two rows: name | phone | adults + children  /  destination | date | nights + currency */
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg{grid-template-columns:minmax(0,1.05fr) minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr)!important;grid-auto-flow:row!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>[data-f="name"]{grid-column:1!important;grid-row:1!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>[data-f="phone"]{grid-column:2!important;grid-row:1!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>[data-f="pax"]{grid-column:3 / span 2!important;grid-row:1!important;margin:0!important;padding:0!important;border:0!important;background:none!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>[data-f="dest"]{grid-column:1!important;grid-row:2!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>[data-f="date"]{grid-column:2!important;grid-row:2!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>.hx-pair{grid-column:3 / span 2!important;grid-row:2!important}
+html.hx1 body #main #dashboard.sheet-page #detailsCard.card .dashboard-grid.hx-dg>.cd-no{display:none!important}   /* the same number is in the top line */
+html.hx1 body #dashboard #detailsCard .pax-pair-label{display:none!important}
+html.hx1 body #dashboard #detailsCard .pax-pair-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin:0!important}
+html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper-field{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:3px!important;margin:0!important;min-width:0!important}
+html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper-field>label{margin:0!important;font-size:12.5px!important;line-height:1.2!important;text-align:left!important}
+html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper{height:34px!important;width:100%!important;max-width:none!important;display:grid!important;grid-template-columns:32px 1fr 32px!important;gap:2px!important}
+html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper>*{height:34px!important;min-height:0!important;width:auto!important;min-width:0!important;padding:0!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid .field-hint{display:none!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid .field-error,html.hx1 body #dashboard #sheetStatement .field-error{font-size:11.5px!important;line-height:1.25!important;margin:2px 0 0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid [data-f="phone"] select{width:84px!important;min-width:0!important}
+
+/* services: less air */
+html.hx1 body #dashboard #sheetStatement .ef-svcbar .svb-btn{height:28px!important;min-height:0!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid{padding:8px 10px!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid input:not([type=checkbox]):not([type=radio]),html.hx1 body #dashboard #sheetStatement .ef-grid select,html.hx1 body #dashboard #sheetStatement .ef-grid .cb-input{height:34px!important;min-height:34px!important}
+html.hx1 body #dashboard #sheetStatement #efAdd{height:34px!important;min-height:0!important}
+
+/* price summary: one line, label over value */
+html.hx1 body #dashboard #sheetTotals .pay-box{display:flex!important;flex-wrap:nowrap!important;gap:10px!important;align-items:end!important;padding:0!important;margin:0!important;border:0!important;background:none!important}
+html.hx1 body #dashboard #sheetTotals .pay-row{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;margin:0!important;padding:0!important;border:0!important;min-width:0!important;background:none!important}
+html.hx1 body #dashboard #sheetTotals .pay-row>label,html.hx1 body #dashboard #sheetTotals .pay-row>span{font-size:12px!important;line-height:1.2!important;margin:0!important;white-space:nowrap!important}
+html.hx1 body #dashboard #sheetTotals .pay-row>input{width:100%!important;height:32px!important;min-height:0!important;margin:0!important}
+html.hx1 body #dashboard #sheetTotals .pay-row>b{font-size:14px!important;line-height:32px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important}
+html.hx1 body #dashboard #sheetTotals .pay-row.pay-final>b{font-size:17px!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(1){order:1}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(3){order:2}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(4){order:3}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(5){order:4}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-final{order:5}
+
+/* top line: readable on the dark bar */
+html.hx1 body #easyBar .eb-info .eb-label{color:#CBD5E1!important}
+html.hx1 body #easyBar .eb-info strong{color:#fff!important}
+html.hx1 body #easyBar #ebSave{background:#047857!important;border-color:#047857!important;color:#fff!important}
+html.hx1 body #easyBar #ebSave:hover{background:#065F46!important}
+
+html.hx1 body #dashboard #sheetTotals .pay-row{flex:1 1 0!important;text-align:left!important}
+html.hx1 body #dashboard #sheetTotals .pay-row:not(.pay-final):not(.pay-pp):has(input){flex:1.2 1 0!important}
+html.hx1 body #dashboard #sheetTotals .pay-row.pay-final{flex:1.1 1 0!important;align-items:flex-end!important}
+html.hx1 body #dashboard #sheetTotals .pay-row.pay-final>*{text-align:right!important}
+
+/* items: the total of the items sits in the title line, rows are compact */
+html.hx1 body #dashboard .lr-main>.lr-side{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto minmax(0,1fr)!important;column-gap:12px!important}
+html.hx1 body #dashboard .lr-main>.lr-side>.lr-head{grid-column:1;grid-row:1}
+html.hx1 body #dashboard .lr-main>.lr-side>.lr-foot{grid-column:2;grid-row:1;display:flex!important;align-items:center!important;gap:6px!important;margin:0 0 4px!important;padding:0!important;border:0!important;min-height:0!important;background:none!important}
+html.hx1 body #dashboard .lr-main>.lr-side>.lr-foot *{font-size:14px!important;line-height:1.2!important;margin:0!important;padding:0!important}
+html.hx1 body #dashboard .lr-main>.lr-side>.lr-body{grid-column:1 / span 2;grid-row:2}
+html.hx1 body #dashboard .lr-main>.lr-side .lr-head h2,html.hx1 body #dashboard .lr-main>.lr-side .lr-head .cx-tt{font-size:14px!important;margin:0!important;line-height:1.2!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table th{padding-top:2px!important;padding-bottom:4px!important;font-size:11px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table td{padding-top:2px!important;padding-bottom:2px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-act button{height:24px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-det b{display:inline!important;font-size:12.5px!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-mdate{display:inline!important;margin-left:6px!important}
+
+/* services: tighter */
+html.hx1 body #dashboard #sheetStatement.card,html.hx1 body #dashboard #detailsCard.card{padding:8px 12px 10px!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid{padding:6px 8px!important;row-gap:6px!important}
+html.hx1 body #dashboard #sheetStatement .ef-grid label,html.hx1 body #dashboard #detailsCard .dashboard-grid label,html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper-field>label{margin-bottom:2px!important}
+html.hx1 body #dashboard #sheetStatement .ef-cats,html.hx1 body #dashboard #sheetStatement .ef-svcbar,html.hx1 body #dashboard #sheetStatement #stmtTitle{margin-bottom:5px!important}
+html.hx1 body #dashboard #sheetStatement .efc{height:30px!important;min-height:0!important}
+
+/* everything is on screen at once: no slide-in effect that would leave a card half hidden */
+html.hx1 body #dashboard .sfx,html.hx1 body #dashboard .sfx.sfx-tall{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}
+
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-act button{width:auto!important;min-width:0!important;max-width:none!important;flex:none!important}
+html.hx1 body #dashboard .lr-main>.lr-side .stmt-table .c-act button .lux-emo{display:none!important}
+html.hx1 body #dashboard #sheetTotals .tot-grid{margin:0!important;padding:0!important;display:block!important}
+html.hx1 body #dashboard #sheetTotals .pay-row>label,html.hx1 body #dashboard #sheetTotals .pay-row>span{align-self:flex-start!important;text-align:left!important;width:auto!important}
+html.hx1 body #dashboard #sheetTotals .pay-row.pay-final>span{align-self:flex-end!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(1){flex:1.35 1 0!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(3){flex:1 1 0!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(4){flex:.8 1 0!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-pp{flex:1.25 1 0!important}
+
+/* tighter rhythm so more item rows fit */
+html.hx1 body #main{padding-top:6px!important}
+html.hx1 body #dashboard .lr-grid>.lr-main{gap:6px!important}
+html.hx1 body #dashboard #sheetStatement.card,html.hx1 body #dashboard #detailsCard.card{padding:7px 12px 9px!important}
+html.hx1 body #dashboard #sheetTotals.card{padding:6px 12px 8px!important}
+html.hx1 body #dashboard #detailsCard .dashboard-grid input:not([type=checkbox]):not([type=radio]),html.hx1 body #dashboard #detailsCard .dashboard-grid select,
+html.hx1 body #dashboard #sheetStatement .ef-grid input:not([type=checkbox]):not([type=radio]),html.hx1 body #dashboard #sheetStatement .ef-grid select,html.hx1 body #dashboard #sheetStatement .ef-grid .cb-input,
+html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper,html.hx1 body #dashboard #detailsCard .pax-pair-row .stepper>*,html.hx1 body #dashboard #sheetStatement #efAdd{height:32px!important;min-height:32px!important}
+html.hx1 body #dashboard #sheetStatement .efc{height:28px!important}
+html.hx1 body #dashboard #sheetStatement .ef-svcbar .svb-btn{height:26px!important}
+html.hx1 body #dashboard #detailsCard .cd-head,html.hx1 body #dashboard #sheetStatement #stmtTitle{margin-bottom:4px!important}
+html.hx1 body #dashboard #detailsCard .cd-head .card-title,html.hx1 body #dashboard #sheetStatement #stmtTitle{font-size:14px!important;line-height:18px!important}
+
+html.hx1 body #main #dashboard#dashboard #entryForm{margin-top:4px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-svcbar{margin:0 0 5px!important;padding:0!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-svcbar .svb-group{margin-top:0!important;padding-top:2px!important;padding-bottom:2px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-grid{margin-top:0!important;padding:6px 8px!important;row-gap:6px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-amt .ef-lbl{margin-bottom:2px!important;line-height:15px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-amt output{height:32px!important;min-height:32px!important}
+html.hx1 body #main #dashboard#dashboard #sheetTotals .pay-row>input{height:32px!important;min-height:32px!important}
+html.hx1 body #main #dashboard#dashboard #detailsCard .cd-head{margin-bottom:4px!important}
+
+html.hx1 body #main #dashboard#dashboard #sheetTotals .pay-row>input{margin:0!important;max-width:100%!important;box-sizing:border-box!important}
+html.hx1 body #main #dashboard#dashboard #sheetTotals .pay-box,html.hx1 body #main #dashboard#dashboard #sheetTotals .pay-row{margin-left:0!important;margin-right:0!important}
+/* more items than room: compact rows first, pages only after that */
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table td{padding-top:1px!important;padding-bottom:1px!important;font-size:12px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table .c-act button{height:21px!important;width:24px!important;padding:0!important;font-size:0!important;overflow:hidden}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table .c-mdate{font-size:10.5px!important}
+/* the help chat button waits in the top line, so it never covers the quotation */
+html.hx1 body #chatbotFab.chatbot-fab{top:6px!important;bottom:auto!important;right:var(--hx1FabR,540px)!important;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important}
+html.hx1 body #chatbotFab.chatbot-fab svg{width:18px!important;height:20px!important}
+
+/* in the window: Close sits top right, the custom links move down to the "Select services" line */
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm .efc-own{top:44px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) #entryForm .efc-own{top:7px!important}
+
+html.hx1 body #chatbotFab.chatbot-fab{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html.hx1 body #chatbotFab.chatbot-fab::before,html.hx1 body #chatbotFab.chatbot-fab::after{display:none!important}
+html.hx1 body #chatbotFab.chatbot-fab svg{color:#fff!important;stroke:currentColor}
+html.hx1 body #chatbotFab.chatbot-fab:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
+html.hx1 body #dashboard #livePreview .lp-tbl td:first-child,html.hx1 body #dashboard #livePreview .lp-tbl th:first-child{white-space:nowrap!important}
+
+/* short screens: Client & trip folds into one line; "Change" opens it as a window */
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum{display:none}
+html.hx1 body #main #dashboard#dashboard #detailsCard.hx1-dshut:not(.hx1-dpop)>*:not(.hx1-dsum){display:none!important}
+html.hx1 body #main #dashboard#dashboard #detailsCard.hx1-dshut:not(.hx1-dpop){padding:6px 12px!important}
+html.hx1 body #main #dashboard#dashboard #detailsCard.hx1-dshut:not(.hx1-dpop) .hx1-dsum{display:flex;align-items:center;gap:10px;min-height:32px}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum p{margin:0;flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#0F172A}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum p b{font-weight:700}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum p .hx1-miss{color:#B91C1C;font-weight:700}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum button,html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dpop-x{height:30px;padding:0 12px;border-radius:9px;border:1px solid #CBD5E1;background:#fff;color:#1E3A8A;font-weight:700;cursor:pointer;flex:none;font-size:13px}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum button:focus-visible,html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dpop-x:focus-visible{outline:3px solid #1E3A8A;outline-offset:2px}
+html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dpop-x{display:none}
+html.hx1 body #main #dashboard#dashboard #detailsCard.hx1-dpop{position:absolute!important;top:0!important;left:0!important;right:0!important;z-index:41!important;box-shadow:0 24px 60px -20px rgba(15,23,42,.5),0 0 0 1px #CBD5E1!important}
+html.hx1 body #main #dashboard#dashboard #detailsCard.hx1-dpop .hx1-dpop-x{display:inline-block;position:absolute;top:6px;right:12px}
+html.hx1 body.dark #dashboard #detailsCard .hx1-dsum p{color:#E2E8F0}
+html.hx1 body.dark #dashboard #detailsCard .hx1-dsum button,html.hx1 body.dark #dashboard #detailsCard .hx1-dpop-x{background:#0F1A2B;color:#BFDBFE;border-color:#334155}
+
+/* hotel window: compact so it fits short screens too */
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-grid>.ef-meal{flex:0 0 calc(30% - 6px)!important;max-width:none!important;min-width:0!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-grid>.ef-date{flex:0 0 calc(26% - 6px)!important;max-width:none!important;min-width:0!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-grid>.ef-nts{flex:1 1 0!important;max-width:none!important;min-width:0!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;flex:0 0 100%!important;margin:0!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.ef-hgrp{padding:2px 8px 6px!important;margin:0!important;column-gap:6px!important;row-gap:2px!important;min-width:0!important;grid-column:auto!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.ef-hgrp legend{font-size:12px!important;padding:0 4px!important;margin:0!important;line-height:16px!important;white-space:nowrap!important;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.ef-hgrp label{font-size:11.5px!important;margin-bottom:1px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.ef-hgrp input{height:30px!important;min-height:30px!important;padding-left:6px!important;padding-right:6px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.ef-hgrp .hx-amt{font-size:11.5px!important;line-height:14px!important;margin:0!important;min-height:0!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.hx-sum{grid-column:auto!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:4px 8px!important;margin:0!important;font-size:13px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm.is-hotel .ef-hpx>.hx-sum>span{display:block!important;height:auto!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop .hx1-pop-h{margin-bottom:4px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop .hx1-pop-x,html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dsum button,html.hx1 body #main #dashboard#dashboard #detailsCard .hx1-dpop-x{height:30px!important;min-height:0!important;line-height:1!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm .efc-own{top:38px!important}
+
+/* items list like a small statement: # | Item | Date | Qty | Price | Total | ✏️ ⧉ 🗑 */
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table th:nth-child(4),html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-date,html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table th:nth-child(5),html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-qty,html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table th:nth-child(6),html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-rate{display:table-cell!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-date{width:1%!important;white-space:nowrap!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-date .st-date{width:112px!important;height:24px!important;min-height:0!important;padding:0 4px!important;font-size:12px!important;border-radius:6px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-qty,html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-rate{white-space:nowrap!important;max-width:78px!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:11.5px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-amt{white-space:nowrap!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-det small{display:none!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-det b{max-width:170px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table .c-act button{width:26px!important;padding:0!important;font-size:0!important;margin-left:2px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;vertical-align:middle;overflow:hidden}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table .c-act button::before{font-size:13px;line-height:1}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table .c-act .st-edit::before{content:"✏️"}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table .c-act .st-dup::before{content:"⧉";font-weight:700;color:#1E3A8A}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table .c-act .st-del::before{content:"🗑️"}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table tr.is-linked td.c-no{color:#64748B}
+
+/* "Saved!" note floats under the top line instead of pushing the workspace down */
+html.hx1 body #main #dashboard#dashboard>#savedBox:not([hidden]){position:fixed!important;top:auto!important;bottom:16px!important;left:50%!important;transform:translateX(-50%)!important;width:min(720px,calc(100vw - 40px))!important;z-index:2400!important;margin:0!important;
+  box-shadow:0 22px 50px -18px rgba(15,23,42,.45)!important;padding:10px 14px!important}
+html.hx1 body #main #dashboard#dashboard>#savedBox .sb-icon{font-size:22px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main [data-hx1-flash]{outline:3px solid #F59E0B!important;outline-offset:2px!important;transition:outline-color .6s}
+
+/* the list is on screen: the "Added: … See it in the list" line is not needed (the row lights up instead) */
+html.hx1 body #main #dashboard#dashboard #efDone{display:none!important}
+
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-det>*:not(b){display:none!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-det b{display:block!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+
+/* narrower laptops: keep the service form short so the list and the totals stay on screen */
+@media (max-width:1279px){
+html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) #entryForm .efc-own{position:absolute!important;top:7px!important;right:10px!important;left:auto!important;width:auto!important;margin:0!important;gap:8px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) #entryForm .efc-own .efc{font-size:11.5px!important;padding:0 2px!important;height:22px!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) .stmt-count,html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) #stmtTitle .count-chip{display:none!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-tkbar{display:flex!important;flex-wrap:wrap!important;gap:4px 8px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-tkbar .svb-group{display:inline-flex!important;flex-wrap:nowrap!important;gap:2px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-tkbar .svb-btn{padding:0 8px!important;font-size:12px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .ef-tkbar .svb-lbl{font-size:11.5px!important;padding:0 4px 0 6px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .efc-main{flex-wrap:nowrap!important;gap:3px!important}
+html.hx1 body #main #dashboard#dashboard #entryForm .efc-main .efc{padding:0 5px!important;font-size:11.5px!important;flex:0 1 auto!important;min-width:0!important;white-space:nowrap!important;overflow:hidden!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-det b{max-width:112px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-date .st-date{width:100px!important;font-size:11.5px!important;padding:0 2px!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table th:nth-child(6),html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td.c-rate{display:none!important}
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table td,html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side .stmt-table th{padding-left:4px!important;padding-right:4px!important}
+}
+</style>
+<script id="hxOneJs">
+try{(function(){
+  var root=document.documentElement,page=document.getElementById('dashboard');if(!page)return;
+  function $(i){return document.getElementById(i);}
+  var MINW=1100,MINH=600,MINFONT=9.5;   // the quotation never gets smaller than this on screen (px)
+  var on=false;
+  function want(){return root.classList.contains('cx')&&page.classList.contains('active')&&page.classList.contains('lr-on')&&innerWidth>=MINW&&innerHeight>=MINH;}
+
+  /* ---------- pager buttons (used for the items and for the quotation) ---------- */
+  function pager(label){
+    var d=document.createElement('div');d.className='hx1-pg no-print';d.hidden=true;d.setAttribute('role','group');d.setAttribute('aria-label',label);
+    d.innerHTML='<button type="button" data-pg="-1" aria-label="Previous page">‹</button><span aria-live="polite"></span><button type="button" data-pg="1" aria-label="Next page">›</button>';
+    return d;
+  }
+  function setPg(d,i,n){d.hidden=n<2;d.querySelector('span').textContent='Page '+(i+1)+' / '+n;d.querySelector('[data-pg="-1"]').disabled=i<=0;d.querySelector('[data-pg="1"]').disabled=i>=n-1;}
+
+  /* ---------- top line: Drafts button ---------- */
+  var acts=page.querySelector('.page-header .sheet-head-actions'),db=null;
+  if(acts){
+    db=document.createElement('button');db.type='button';db.className='btn-ghost';db.id='hx1Drafts';db.hidden=true;db.setAttribute('aria-expanded','false');db.setAttribute('aria-controls','sheetSaved');
+    db.textContent='Drafts';acts.insertBefore(db,acts.firstChild);
+    db.addEventListener('click',function(e){e.stopPropagation();drafts(!root.classList.contains('hx1-drafts'));});
+  }
+  function drafts(open){
+    root.classList.toggle('hx1-drafts',!!open);if(db)db.setAttribute('aria-expanded',String(!!open));
+    if(open){var s=$('sheetSaved'),f=s&&s.querySelector('button,a,[tabindex]');if(f)f.focus();}
+  }
+  document.addEventListener('click',function(e){if(root.classList.contains('hx1-drafts')){var s=$('sheetSaved');if(s&&!s.contains(e.target)&&e.target!==db)drafts(false);}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&root.classList.contains('hx1-drafts')){drafts(false);if(db)db.focus();}});
+  function draftsLabel(){
+    if(!db)return;var s=$('sheetSaved'),n=s&&s.querySelector('.drafts-n'),rows=s?s.querySelectorAll('.draft-row').length:0;
+    db.hidden=!on||!rows;db.textContent='Drafts ('+((n&&n.textContent.trim())||rows)+')';
+    if(!rows&&root.classList.contains('hx1-drafts'))drafts(false);
+  }
+
+  /* ---------- left: items sit under the form ---------- */
+  var main=page.querySelector('.lr-grid>.lr-main'),items=page.querySelector('.lr-side'),tot=$('sheetTotals');
+  function placeItems(){
+    if(!items||!main)return;
+    if(on){if(items.parentNode!==main)main.insertBefore(items,tot&&tot.parentNode===main?tot:null);}
+  }
+  var ipg=pager('Pages of the added items'),ip=0,iN=1;
+  function itemsHead(){var h=items&&items.querySelector('.lr-head');if(h&&ipg.parentNode!==h)h.appendChild(ipg);}
+  ipg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;ip+=(+b.dataset.pg);rows();});
+  var lastCount=-1,dense2=false;
+  function rows(){
+    var tb=$('stmtBody');if(!tb||!items)return;
+    var trs=[].filter.call(tb.children,function(r){return r.tagName==='TR';});
+    trs.forEach(function(r){r.classList.remove('hx1-off');});
+    if(!on||items.parentNode!==main){ipg.hidden=true;items.classList.remove('hx1-dense');return;}
+    itemsHead();
+    var body=$('lrBody');if(!body)return;
+    var box=body.getBoundingClientRect(),room=box.bottom-2;
+    /* rows that do not fit go to the next page */
+    var pages=[[]],i,top=null;
+    for(i=0;i<trs.length;i++){
+      var r=trs[i].getBoundingClientRect();
+      if(top===null)top=r.top;
+      var h=r.height;
+      var used=pages[pages.length-1].reduce(function(a,x){return a+x.h;},0);
+      if(pages[pages.length-1].length&&top+used+h>room){pages.push([]);}
+      pages[pages.length-1].push({r:trs[i],h:h});
+    }
+    if(pages.length>1&&!items.classList.contains('hx1-dense')){items.classList.add('hx1-dense');return rows();}
+    if(pages.length===1&&items.classList.contains('hx1-dense')&&!dense2){
+      /* maybe the normal rows fit again (an item was deleted) */
+      items.classList.remove('hx1-dense');dense2=true;var again=rows();dense2=false;return again;
+    }
+    iN=pages.length;
+    if(trs.length!==lastCount){if(lastCount>=0&&trs.length>lastCount)ip=iN-1;lastCount=trs.length;}  // a new item: show the page it is on
+    ip=Math.max(0,Math.min(iN-1,ip));
+    /* an item being edited is always shown */
+    var ec=$('efCancel'),editing=tb.querySelector('tr.is-editing,tr.editing,tr[aria-current]')||(ec&&!ec.hidden&&lastEdit!=null?tb.querySelector('tr[data-i="'+lastEdit+'"]'):null);
+    if(editing)pages.forEach(function(p,k){p.forEach(function(x){if(x.r===editing)ip=k;});});
+    pages.forEach(function(p,k){if(k!==ip)p.forEach(function(x){x.r.classList.add('hx1-off');});});
+    setPg(ipg,ip,iN);
+  }
+
+
+  /* ---------- short screens: fold Client & trip into one line ---------- */
+  var dc0=$('detailsCard'),dsum=null,dfold=false,dpopX=null;
+  if(dc0){
+    dsum=document.createElement('div');dsum.className='hx1-dsum no-print';
+    dsum.innerHTML='<p id="hx1DsumT" aria-live="off"></p><button type="button" aria-controls="detailsCard">Change</button>';
+    dc0.insertBefore(dsum,dc0.firstChild);
+    dpopX=document.createElement('button');dpopX.type='button';dpopX.className='hx1-dpop-x no-print';dpopX.textContent='Done';dc0.appendChild(dpopX);
+    dsum.querySelector('button').addEventListener('click',function(){dc0.classList.add('hx1-dpop');var f=$('personName');if(f)f.focus();});
+    dpopX.addEventListener('click',dClose);
+    dc0.addEventListener('keydown',function(e){if(e.key==='Escape'&&dc0.classList.contains('hx1-dpop')){e.stopPropagation();dClose();}});
+    ['input','change'].forEach(function(ev){dc0.addEventListener(ev,dText);});
+    /* the older "fold after Add" (is-shut) is not used here: this layout folds by itself only when room is short */
+    new MutationObserver(function(){if(on&&dc0.classList.contains('is-shut'))dc0.classList.remove('is-shut');}).observe(dc0,{attributes:true,attributeFilter:['class']});
+    dc0.addEventListener('focusout',function(){setTimeout(function(){if(on&&!dc0.contains(document.activeElement))soon();},30);});
+  }
+  function dClose(){dc0.classList.remove('hx1-dpop');dText();var b=dsum&&dsum.querySelector('button');if(b&&dc0.classList.contains('hx1-dshut'))b.focus();soon();}
+  function val(id){var e=$(id);return e?String(e.value||'').trim():'';}
+  function dText(){
+    if(!dsum)return;
+    var nm=val('personName'),ds=val('sheetDestination'),dt=val('travelDate'),n=val('sheetNights'),a=val('dashAdults')||'0',c=val('dashChildren')||'0',cu=val('currency');
+    var d='';if(dt){var x=new Date(dt+'T00:00:00');if(!isNaN(x))d=x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
+    function esc(s){return s.replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    var parts=[nm?'<b>'+esc(nm)+'</b>':'<span class="hx1-miss">Client name missing</span>'];
+    if(ds)parts.push(esc(ds));if(d)parts.push(esc(d));if(n)parts.push(esc(n)+' nights');
+    parts.push(esc(a)+(a==='1'?' adult':' adults')+(c&&c!=='0'?', '+esc(c)+(c==='1'?' child':' children'):''));if(cu)parts.push(esc(cu));
+    $('hx1DsumT').innerHTML=parts.join(' · ');
+  }
+  /* rows the items list can show now (compact rows) */
+  function roomRows(){
+    var body=$('lrBody'),tb=$('stmtBody');if(!body||!tb)return 99;
+    var r=tb.querySelector('tr[data-i]:not(.hx1-off)');var h=r?r.getBoundingClientRect().height:24;h=Math.max(18,Math.min(h,40));
+    var b=body.getBoundingClientRect(),th=body.querySelector('thead');var top=b.top+(th?th.getBoundingClientRect().height:0);
+    return Math.floor((b.bottom-top-2)/h);
+  }
+  function fold(){
+    if(!dc0||!on){if(dc0){dc0.classList.remove('hx1-dshut','hx1-dpop');}dfold=false;return;}
+    if(dc0.classList.contains('hx1-dpop'))return;
+    var n=document.querySelectorAll('#stmtBody>tr[data-i]').length,want=Math.min(n,8);
+    var shut=dc0.classList.contains('hx1-dshut');
+    if(!shut){
+      if(n&&roomRows()<want&&!dc0.contains(document.activeElement)){
+        var hOpen=dc0.getBoundingClientRect().height;dc0.classList.add('hx1-dshut');dText();dfold=hOpen;
+      }
+    }else{
+      /* open it again when there is room for it */
+      if(dneed)return;   // folded so the form fits; check() opens it again when there is room
+      var hShut=dc0.getBoundingClientRect().height,extra=(dfold||170)-hShut,rh=24;
+      var r=document.querySelector('#stmtBody>tr[data-i]:not(.hx1-off)');if(r)rh=r.getBoundingClientRect().height||24;
+      if(!n||roomRows()-Math.ceil(extra/rh)>=want)dc0.classList.remove('hx1-dshut');
+    }
+  }
+
+  /* ---------- the quotation's ✎ edits in the form on the left (no separate edit box over the quotation) ---------- */
+  var dneed=false;
+  var FMAP={name:'personName',phone:'taglineNumber',dest:'sheetDestination',date:'travelDate',nights:'sheetNights',pax:'dashAdults',cur:'currency',margin:'sheetMargin'},lastEdit=null;
+  function flashEl(x){x.setAttribute('data-hx1-flash','');setTimeout(function(){x.removeAttribute('data-hx1-flash');},1400);}
+  function editItem(i){
+    var b=document.querySelector('#stmtBody [data-st-edit="'+i+'"]');if(!b)return;
+    lastEdit=i;window.__lpDirect=1;try{b.click();}finally{window.__lpDirect=0;}
+    setTimeout(function(){rows();var f=form&&form.querySelector('.ef-grid input:not([type=hidden]):not([readonly]),.ef-grid select');if(f){f.focus({preventScroll:true});flashEl(f);}},150);
+  }
+  var lpE=$('livePreview');   /* (lp is set further down) */
+  if(lpE)lpE.addEventListener('click',function(e){
+    if(!on)return;
+    var t=e.target;if(!t.closest)return;
+    var p=t.closest('[data-lp-ed],[data-lp-item]');
+    if(!p&&page.classList.contains('lp-edit')){var f=t.closest('[data-lp-f],tr[data-lp-i]');if(f)p=f.querySelector('[data-lp-ed],[data-lp-item]');}
+    if(!p)return;
+    e.preventDefault();e.stopPropagation();
+    if(p.hasAttribute('data-lp-item')){editItem(+p.getAttribute('data-lp-item'));return;}
+    var x=$(FMAP[p.getAttribute('data-lp-ed')]);if(!x)return;
+    if(dc0&&dc0.contains(x)&&dc0.classList.contains('hx1-dshut'))dc0.classList.add('hx1-dpop');
+    x.focus({preventScroll:true});flashEl(x);
+  },true);
+  page.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('#stmtBody [data-st-edit]');if(b)lastEdit=+b.dataset.stEdit;},true);
+
+  /* the "Saved!" note closes by itself after a few seconds on this layout (it floats over the workspace) */
+  var sbx=$('savedBox'),sbt=0;
+  if(sbx)new MutationObserver(function(){clearTimeout(sbt);if(on&&!sbx.hidden)sbt=setTimeout(function(){if(on&&!sbx.contains(document.activeElement)||document.activeElement===sbx)sbx.hidden=true;},8000);}).observe(sbx,{attributes:true,attributeFilter:['hidden','data-id']});
+
+  /* added / changed: show the page of the list with that item and light it up */
+  var prevAdded=window.hxAddedNote;
+  window.hxAddedNote=function(line,updated){
+    try{if(prevAdded)prevAdded(line,updated);}catch(e){}
+    if(!on)return;
+    setTimeout(function(){
+      var j=(typeof services!=='undefined'?services:[]).indexOf(line),tb=$('stmtBody'),r=j>=0&&tb&&tb.querySelector('tr[data-i="'+j+'"]');if(!r)return;
+      lastEdit=j;var ec=$('efCancel');
+      rows();
+      if(r.classList.contains('hx1-off')){   // find its page
+        for(var k=0;k<iN;k++){ip=k;rows();if(!r.classList.contains('hx1-off'))break;}
+      }
+      r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');
+    },120);
+  };
+  /* ---------- left: big forms open as a window ---------- */
+  var st=$('sheetStatement'),form=$('entryForm'),popH=null,lastSmall=null;
+  if(st&&form){
+    popH=document.createElement('div');popH.className='hx1-pop-h no-print';
+    popH.innerHTML='<b id="hx1PopT">Fill in the details</b><button type="button" class="hx1-pop-x">Close</button>';
+    st.insertBefore(popH,st.firstChild);
+    popH.querySelector('.hx1-pop-x').addEventListener('click',closePop);
+    st.addEventListener('keydown',function(e){if(e.key==='Escape'&&st.classList.contains('hx1-pop')){e.stopPropagation();closePop();}});
+  }
+  function curCat(){var b=form&&form.querySelector('.efc[aria-pressed="true"],.efc[aria-checked="true"],.efc.active,.efc.is-on');return b?b.getAttribute('data-cat'):'';}
+  function closePop(){
+    var c=$('efCancel');
+    if(c&&!c.hidden){c.click();}   // editing an item: Close = Cancel the edit
+    var back=form.querySelector('.efc[data-cat="'+(lastSmall||'transfer')+'"]');
+    st.classList.remove('hx1-pop');
+    if(back&&curCat()!==(lastSmall||'transfer'))back.click();
+    setTimeout(function(){check();var f=form.querySelector('.efc[data-cat="'+curCat()+'"]');if(f)f.focus();},60);
+  }
+  function check(){
+    if(!st||!form||!main)return;
+    if(!on){st.classList.remove('hx1-pop');return;}
+    var was=st.classList.contains('hx1-pop');
+    if(was)st.classList.remove('hx1-pop');
+    var mh=main.getBoundingClientRect().height,dh=($('detailsCard')||{getBoundingClientRect:function(){return{height:0}}}).getBoundingClientRect().height,
+        th=tot?tot.getBoundingClientRect().height:0,sh=st.getBoundingClientRect().height;
+    var nIt=document.querySelectorAll('#stmtBody>tr[data-i]').length;
+    var room=function(d){return mh-d-th-16-(nIt?130:40);};   // keep room for at least ~3 item rows (just the empty note when there are none)
+    var big=sh>room(dh);
+    /* not enough room: first fold the client card into one line, pop the form out only if that is still not enough */
+    if(dc0&&!dc0.classList.contains('hx1-dpop')){
+      var shut=dc0.classList.contains('hx1-dshut');
+      if(big&&!shut&&!dc0.contains(document.activeElement)){
+        dc0.classList.add('hx1-dshut');dText();var d2=dc0.getBoundingClientRect().height;
+        if(sh<=room(d2)){big=false;dneed=true;dfold=dh;}else dc0.classList.remove('hx1-dshut');
+      }else if(!big&&shut&&dneed&&sh<=room(dfold||170))dneed=false;
+    }
+    if(big)st.classList.add('hx1-pop');else lastSmall=curCat()||lastSmall;
+    if(big){var b=form.querySelector('.efc[data-cat="'+curCat()+'"]'),t=$('hx1PopT');if(t)t.textContent=(b?b.textContent.trim():'Item')+' — fill in the details';}
+    if(big&&!was){var f=st.querySelector('.ef-grid input:not([type=hidden]),.ef-grid select');if(f&&!st.contains(document.activeElement))f.focus();}
+  }
+
+  /* ---------- right: the quotation fits the panel; Page 1 / 2 if it cannot ---------- */
+  var lp=$('livePreview'),lb=$('lpsBody'),qpg=pager('Pages of the quotation'),qp=0,qN=1,busy=false;
+  var head=document.querySelector('#lpSide .lps-head');
+  if(head){var lv=head.querySelector('.lps-live');head.insertBefore(qpg,lv||null);}
+  qpg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;qp+=(+b.dataset.pg);show();});
+  var Q=null;   // {f,r,breaks,hs}
+  function reset(){if(!lp)return;['transform','width','marginBottom','clipPath'].forEach(function(k){lp.style[k]='';});Q=null;qpg.hidden=true;}
+  function fitQ(){
+    if(!lp||!lb)return;
+    if(!on||lp.parentNode!==lb){reset();return;}
+    busy=true;
+    try{
+      reset();lb.scrollTop=0;
+      var B=lb.getBoundingClientRect(),cs=getComputedStyle(lb);
+      var pl=parseFloat(cs.paddingLeft)*(B.width/lb.offsetWidth||1),pt=parseFloat(cs.paddingTop)*(B.height/lb.offsetHeight||1);
+      var availW=B.width-2*pl,availH=B.height-2*pt;
+      lp.style.width='1000px';var r=lp.getBoundingClientRect().width/1000;   // screen px per CSS px of the quotation (page zoom × preview zoom)
+      var z=parseFloat(lp.style.zoom)||1,base=parseFloat(getComputedStyle(lp).fontSize)||13.5;
+      var fmin=Math.min(1,MINFONT/(base*r/z*1));   // smallest scale where the text stays readable (at 100%)
+      function at(f){lp.style.width=(availW/(r*f))+'px';lp.style.transform='scale('+f+')';return lp.getBoundingClientRect().height;}
+      var f=1,h=at(1);
+      if(h/z>availH){
+        var lo=fmin,hi=1;
+        if(at(lo)/z>availH){f=lo;}
+        else{for(var k=0;k<14;k++){var m=(lo+hi)/2;if(at(m)/z<=availH)lo=m;else hi=m;}f=lo;}
+      }
+      h=at(f);
+      /* page breaks: never in the middle of a line, a row or a block */
+      var top=lp.getBoundingClientRect().top,cand=[0];
+      [].forEach.call(lp.querySelectorAll(':scope>*,tr,.lp-sum>*,.lp-cats>*,.lp-client>*'),function(e){var y=e.getBoundingClientRect().top-top;if(y>0)cand.push(y);});
+      cand.push(h);cand=cand.sort(function(a,b){return a-b;});
+      var breaks=[0],s=0,guard=0;
+      while(s<h-1&&guard++<50){
+        var lim=s+availH,best=s;
+        cand.forEach(function(y){if(y>s+20&&y<=lim)best=y;});
+        if(h<=lim)best=h;
+        if(best<=s)best=Math.min(h,lim);
+        breaks.push(best);s=best;
+      }
+      Q={f:f,r:r,breaks:breaks,h:h,availH:availH};
+      qN=breaks.length-1;qp=Math.max(0,Math.min(qN-1,qp));
+      show();
+    }finally{busy=false;}
+  }
+  function show(){
+    if(!Q||!lp)return;
+    qp=Math.max(0,Math.min(qN-1,qp));
+    var u=Q.f*Q.r,s=Q.breaks[qp],e=Q.breaks[qp+1],H=Q.h;
+    lp.style.transform='scale('+Q.f+') translateY('+(-s/u)+'px)';
+    lp.style.clipPath=qN>1?'inset('+(s/u)+'px 0 '+((H-e)/u)+'px 0)':'';
+    /* the box takes only the room of one page, so the panel never needs a scrollbar */
+    var layoutH=H/Q.f,keep=Math.min(layoutH,Q.availH-14);
+    lp.style.marginBottom=((keep-layoutH)/Q.r)+'px';
+    setPg(qpg,qp,qN);
+  }
+  if(lb)lb.addEventListener('scroll',function(){if(on&&lb.scrollTop)lb.scrollTop=0;});
+  /* keyboard: a focused field of the quotation on another page opens that page */
+  if(lp)lp.addEventListener('focusin',function(e){
+    if(!on||!Q||qN<2)return;
+    var s=Q.breaks[qp],u=Q.f*Q.r,top=lp.getBoundingClientRect().top+s,y=e.target.getBoundingClientRect().top-top+s;   // y: from the top of the whole quotation (screen px)
+    for(var k=0;k<qN;k++){if(y>=Q.breaks[k]-1&&y<Q.breaks[k+1]){if(k!==qp){qp=k;show();}break;}}
+  });
+  /* nothing may slide the screen: a jump to a field (scrollIntoView) is undone at once */
+  addEventListener('scroll',function(){if(on&&(window.scrollY||window.scrollX))window.scrollTo(0,0);},{passive:true});
+  ['main'].forEach(function(id){var m=$(id);if(m)m.addEventListener('scroll',function(){if(on&&m.scrollTop)m.scrollTop=0;},{passive:true});});
+  if(main)main.addEventListener('scroll',function(){if(on&&main.scrollTop)main.scrollTop=0;},{passive:true});
+
+  /* ---------- size the workspace to the screen ---------- */
+  var lg=page.querySelector('.lr-grid');
+  function size(){
+    if(!lg)return;
+    if(!on){lg.style.removeProperty('--hx1H');return;}
+    var r=lg.getBoundingClientRect(),css=parseFloat(getComputedStyle(lg).height)||r.height||1,k=r.height/css||1;
+    var want=(innerHeight-r.top-8)/k;
+    lg.style.setProperty('--hx1H',Math.max(420,Math.floor(want))+'px');
+  }
+
+  /* ---------- switch on / off ---------- */
+  function all(){
+    var w=want();
+    if(w!==on){
+      on=w;root.classList.toggle('hx1',on);
+      if(on&&dc0)dc0.classList.remove('is-shut');
+      if(!on){root.style.removeProperty('--hx1FabR');drafts(false);fold();if(st)st.classList.remove('hx1-pop');reset();rows();setTimeout(function(){dispatchEvent(new Event('resize'));},0);}
+      if(on)window.scrollTo(0,0);
+    }
+    if(!on){draftsLabel();return;}
+    placeItems();size();check();rows();fold();rows();fitQ();draftsLabel();
+    var eb=$('easyBar');if(eb&&eb.offsetWidth){var kz=eb.getBoundingClientRect().width/eb.offsetWidth||1;root.style.setProperty('--hx1FabR',Math.round(eb.offsetWidth+10/kz)+'px');}
+    tight();
+  }
+  /* narrow top line: hide the brand name (logo stays) so the buttons and the chat button do not overlap */
+  function tight(){
+    var ph=document.querySelector('#dashboard>.page-header'),fab=$('chatbotFab');if(!ph)return;
+    var over=function(){var a=ph.getBoundingClientRect(),f=fab&&fab.offsetWidth?fab.getBoundingClientRect():null,e=$('easyBar');var lim=f?f.left:(e?e.getBoundingClientRect().left:innerWidth);
+      var r=0;[].forEach.call(ph.querySelectorAll('*'),function(x){var b=x.getBoundingClientRect();if(b.width&&b.right>r)r=b.right;});return r>lim-4;};
+    root.classList.remove('hx1-tight');
+    if(over())root.classList.add('hx1-tight');
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(all,70);}
+  addEventListener('resize',soon);
+  new MutationObserver(soon).observe(page,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(soon).observe(root,{attributes:true,attributeFilter:['class']});
+  /* the old layout moves the items into the right panel; on this layout they stay on the left */
+  if(lb)new MutationObserver(function(){if(on&&items&&items.parentNode===lb){placeItems();soon();}}).observe(lb,{childList:true});
+  var tb=$('stmtBody');if(tb)new MutationObserver(function(){if(on)soon();}).observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+  var qt=0;
+  var lastZ=lp?lp.style.zoom:'';
+  /* our own transform / width writes are not a reason to measure again; a new zoom or new content is */
+  if(lp)new MutationObserver(function(recs){
+    if(!on)return;
+    var real=recs.some(function(m){if(m.type==='attributes'&&m.target===lp&&m.attributeName==='style'){if(lp.style.zoom!==lastZ){lastZ=lp.style.zoom;return true;}return false;}return true;});
+    if(real){clearTimeout(qt);qt=setTimeout(fitQ,90);}
+  }).observe(lp,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['style','class']});
+  if(window.ResizeObserver){
+    var ro=new ResizeObserver(function(){if(on)soon();});
+    if(form)ro.observe(form);var dc=$('detailsCard');if(dc)ro.observe(dc);if(tot)ro.observe(tot);
+    var lrb=$('lrBody');if(lrb)new ResizeObserver(function(){if(on)rows();}).observe(lrb);
+  }
+  var sv=null;function watchSaved(){var s=$('sheetSaved');if(s&&s!==sv){sv=s;new MutationObserver(draftsLabel).observe(s,{childList:true,subtree:true});}draftsLabel();}
+  setInterval(watchSaved,1500);
+  all();setTimeout(all,500);setTimeout(all,1600);
+  window.hxOne={refresh:all,fit:fitQ,on:function(){return on;}};
+})();}catch(err){console.error('One-screen layout failed to start:',err);}
 </script>
 </body>
 </html>

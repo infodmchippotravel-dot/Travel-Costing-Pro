@@ -9,6 +9,9 @@ const D=await L.admin(b,{viewport:{width:W,height:H}});const p=D.p;const errs=[]
 await L.newCosting(p,'');await p.waitForTimeout(600);
 const T=W+': ';
 const big=W>=1000;
+const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));   /* one-screen layout: ✎ in the quotation edits in the form on the left */
+const noBox=()=>p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;});
+const onLeft=id=>p.evaluate(id=>document.activeElement&&document.activeElement.id===id,id);
 const open=async()=>{if(!big)await p.evaluate(()=>window.hxDayPlan&&hxDayPlan.open(null));await p.waitForTimeout(400);};
 const add=async()=>{const n0=await p.evaluate(()=>services.length);await p.click('#efAdd');await p.waitForTimeout(900);return (await p.evaluate(()=>services.length))-n0;};
 const pp2=async(c,name,a,ra,ch,rc)=>{await open();await p.click(`.efc[data-cat=${c}]`);await p.waitForTimeout(400);await p.fill('#efName',name);await p.dispatchEvent('#efName','input');
@@ -40,6 +43,23 @@ await p.click('#lpBar [data-mode="edit"]');await p.waitForTimeout(200);
 ok(await p.$$eval('#livePreview .lp-pen',a=>a.length>0&&a.every(x=>x.getClientRects().length)),T+'10. Edit mode: ✎ on every detail and item');
 
 /* 2. right → left (client name), Cancel puts it back, Save keeps it */
+if(one){
+  await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);
+  ok(await onLeft('personName')&&await noBox(),T+'2. ✎ Client goes to the name on the left (no box over the quotation)');
+  await p.fill('#personName','Sharma Family');await p.waitForTimeout(300);
+  ok(await prev('[data-lp-f="name"] b')==='Sharma Family',T+'2. the new name shows in the quotation at once');
+  await p.click('#livePreview [data-lp-ed="phone"]');await p.waitForTimeout(300);
+  ok(await onLeft('taglineNumber'),T+'2. ✎ Phone goes to the phone field on the left');
+  await p.fill('#taglineNumber','9829012345');await p.dispatchEvent('#taglineNumber','input');await p.waitForTimeout(300);
+  ok(/9829012345/.test(await prev('[data-lp-f="phone"] b')),T+'2. phone number shows in the quotation');
+  await p.click('#livePreview [data-lp-ed="dest"]');await p.waitForTimeout(300);
+  ok(await onLeft('sheetDestination')&&await noBox(),T+'2. ✎ Destination goes to the field on the left');
+  await p.fill('#sheetDestination','Krabi');await p.dispatchEvent('#sheetDestination','input');await p.waitForTimeout(300);
+  await p.click('#livePreview [data-lp-ed="margin"]');await p.waitForTimeout(300);
+  ok(await onLeft('sheetMargin'),T+'7. ✎ Margin goes to the margin field on the left');
+  await p.fill('#sheetMargin','98.75');await p.dispatchEvent('#sheetMargin','input');await p.waitForTimeout(400);
+  ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75: final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
+}else{
 await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);
 ok(await p.isVisible('#lpEd')&&await p.inputValue('#lpx_personName')==='Test Family',T+'2. ✎ Client opens a small editor with the current name');
 await p.fill('#lpx_personName','Changed Name');await p.waitForTimeout(250);
@@ -60,9 +80,32 @@ await p.click('#lpEdSave');await p.waitForTimeout(200);
 /* margin from the preview */
 await p.click('#livePreview [data-lp-ed="margin"]');await p.waitForTimeout(300);await p.fill('#lpx_sheetMargin','98.75');await p.click('#lpEdSave');await p.waitForTimeout(400);
 ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75 from the preview: final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
+}
 
 /* 4/5. edit an item from the preview: quantity and price */
-if(big){
+if(one){
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(600);
+  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item opens it in the form on the left (no box over the quotation)');
+  ok(await p.inputValue('#efA')==='2'&&n(await p.inputValue('#efRA'))===400,T+'4. the form holds its values (2 × 400)');
+  await p.fill('#efA','3');await p.fill('#efRA','450');await p.click('#efAdd');await p.waitForTimeout(900);
+  const t1=await p.evaluate(()=>services.reduce((a,s)=>a+(typeof lineTotal==='function'?lineTotal(s):s.price),0));
+  ok(Math.abs(t1-4551.25)<0.001&&n(await prev('.lp-sum div:first-child b'))===4551.25,T+'6. totals after the change: 3×450 + 1×200 + 3001.25 = 4551.25 ('+t1+')');
+  ok(n(await p.textContent('#sheetFinal'))===4650,T+'6. final price 4650 = 4551.25 + 98.75');
+  ok(n(await p.textContent('#ebTotal'))>0,T+'6. the total in the top line is filled in');
+  /* ✏️ Edit in Costing details (left, under the form) */
+  ok(await p.evaluate(()=>{const b=document.querySelector('.lr-main .lr-side [data-st-edit]');return !!b&&b.getClientRects().length>0;}),T+'Costing details with ✏️ ⧉ 🗑️ are on the left, under the form');
+  await p.click('.lr-main .lr-side [data-st-edit]');await p.waitForTimeout(600);
+  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the item in the form');
+  await p.click('#efCancel');await p.waitForTimeout(500);
+  ok(!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
+  /* a wrong edit is refused with the form's own message */
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(600);
+  await p.fill('#efA','0');await p.fill('#efC','0');await p.click('#efAdd');await p.waitForTimeout(600);
+  const er=await p.textContent('#efError');
+  ok(/at least 1/.test(er),T+'4. a wrong edit (0 people) is refused: "'+er+'"');
+  await p.click('#efCancel');await p.waitForTimeout(500);
+  ok(n(await p.textContent('#sheetFinal'))===4650&&!/Save change/.test(await p.textContent('#efAdd')),T+'4. Cancel: nothing changed, the form is back to Add');
+}else if(big){
   await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(500);
   ok(await p.isVisible('#lpEd')&&await p.isVisible('#lpx_efA')&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item opens it here and in the form on the left');
   ok(await p.inputValue('#lpx_efA')==='2'&&n(await p.inputValue('#lpx_efRA'))===400,T+'4. the item fields hold its values (2 × 400)');
@@ -108,7 +151,22 @@ ok(n(await prev('.lp-sum div:first-child b'))===1550&&n(await p.textContent('#sh
 await p.evaluate(()=>{for(let k=0;k<18;k++)services.push({name:'Extra transfer '+k,type:'Transfer',customKind:'transfer',perPerson:true,custom:true,adultPrice:10,adultQty:1,childPrice:0,childQty:0,price:10,date:'2027-03-02',sheet:true});calculate();});
 await p.waitForTimeout(700);
 ok(n(await p.textContent('#sheetFinal'))===1828.75,T+'6. 18 more items × 10: final 1828.75');
-if(big){
+if(one){
+  /* 9. long quotation: Page 1 / 2 buttons, nothing scrolls */
+  const pg=await p.evaluate(()=>{const g=document.querySelector('#lpSide .hx1-pg');return g&&!g.hidden?g.querySelector('span').textContent:'';});
+  ok(/Page 1 \/ [2-9]/.test(pg),T+'9. long quotation gets Page buttons ('+pg+')');
+  await p.click('#lpSide .hx1-pg [data-pg="1"]');await p.waitForTimeout(300);
+  ok(/Page 2/.test(await p.textContent('#lpSide .hx1-pg span')),T+'9. Page 2 opens');
+  const nos=await p.evaluate(()=>{const de=document.documentElement;de.style.setProperty('overflow','auto','important');scrollTo(0,99999);const y=scrollY;scrollTo(0,0);de.style.removeProperty('overflow');const m=document.querySelector('.lr-main'),b=document.getElementById('lpsBody');return {y,m:m.scrollHeight<=m.clientHeight+1,b:getComputedStyle(b).overflowY==='hidden'&&b.scrollTop===0};});
+  ok(nos.y===0&&nos.m&&nos.b,T+'8/9. no page, editor or quotation scrolling '+JSON.stringify(nos));
+  ok(await p.evaluate(()=>{const f=document.getElementById('sheetFinal').getBoundingClientRect(),g=document.querySelector('.lr-grid').getBoundingClientRect();return f.bottom<=innerHeight&&g.bottom<=innerHeight;}),T+'8. the whole workspace and the final price are on the screen');
+  await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(200);
+  /* zoom */
+  await p.click('#lpBar [data-z="1"]');await p.waitForTimeout(150);
+  ok(await p.textContent('#lpZoomV')==='110%'&&await p.evaluate(()=>document.getElementById('livePreview').style.zoom==='1.1'),T+'zoom in → 110%');
+  await p.click('#lpBar [data-z="-1"]');await p.waitForTimeout(150);
+  ok(await p.textContent('#lpZoomV')==='100%',T+'zoom back → 100%');
+}else if(big){
   const sc=await p.evaluate(()=>{const b=document.getElementById('lpsBody');const s=b.scrollHeight>b.clientHeight+20;b.scrollTop=b.scrollHeight;return {s,top:b.scrollTop>0};});
   ok(sc.s&&sc.top,T+'9. long quotation scrolls inside the preview');
   const ft=await p.evaluate(()=>{const f=document.getElementById('lpsFoot').getBoundingClientRect();return f.top>0&&f.bottom<=innerHeight;});

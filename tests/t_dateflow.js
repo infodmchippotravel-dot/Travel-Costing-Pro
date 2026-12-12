@@ -56,6 +56,18 @@ const h=s.find(x=>x.n==='Sea View');
 ok(h&&h.ci==='2027-03-05'&&h.co==='2027-03-09',T+'hotel stay moved too: '+(h&&h.ci)+' → '+(h&&h.co));
 ok(sorted(s),T+'still in date order');
 
+const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));
+if(one){
+/* one-screen: ✎ date in the quotation goes to the travel date on the left; changing it there moves everything */
+await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(300);
+ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='travelDate')&&await p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;}),T+'✎ date in the quotation goes to the travel date on the left');
+await p.keyboard.type('03102027',{delay:60});await p.waitForTimeout(1200);await p.keyboard.press('Tab');await p.waitForTimeout(800);
+s=await svc();
+const exp2={'Airport - Hotel':'2027-03-10','Sea View':'2027-03-10','City tour':'2027-03-11','Phi Phi tour':'2027-03-13'};
+ok(await p.inputValue('#travelDate')==='2027-03-10'&&s.every(x=>x.d===exp2[x.n]),T+'travel date changed via the quotation ✎: form says 10 Mar and every item moved 5 days ('+s.map(x=>x.n+' '+x.d.slice(5)).join(' · ')+')');
+const qd2=await p.evaluate(()=>[...document.querySelectorAll('#livePreview tr[data-lp-i]')].map(r=>r.children[2].textContent.trim()));
+ok(qd2.join(',')==='10 Mar,10 Mar,11 Mar,13 Mar',T+'quotation dates follow: '+qd2.join(', '));
+}else{
 /* travel date changed from the quotation ✎: 5 Mar → 10 Mar */
 if(!big){await p.click('#cwTabPv');await p.waitForTimeout(500);}
 await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(300);
@@ -70,6 +82,7 @@ await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(300);
 await p.fill('#lpx_travelDate','2027-03-20');await p.waitForTimeout(300);await p.click('#lpEdCancel');await p.waitForTimeout(1200);
 s=await svc();
 ok(await p.inputValue('#travelDate')==='2027-03-10'&&s.every(x=>x.d===exp2[x.n]),T+'Cancel in the quotation editor: travel date stays 10 Mar, no item moved');
+}
 if(!big){await p.click('#cwTabEd');await p.waitForTimeout(400);}
 
 /* one item's date changed in Costing details: Phi Phi 13 → 10 Mar → it moves up */
@@ -82,7 +95,10 @@ if(big){
   /* an item's date changed from the quotation ✎ (edit opens on the right) */
   const i=await p.evaluate(()=>services.findIndex(x=>/City tour/.test(x.name)));
   await p.click('#livePreview tr[data-lp-i="'+i+'"] [data-lp-item]');await p.waitForTimeout(600);
-  await p.fill('#lpx_efDate','2027-03-12');await p.click('#lpEdSave');await p.waitForTimeout(1000);
+  if(await p.evaluate(()=>document.documentElement.classList.contains('hx1'))){ /* one-screen: it opens in the form on the left */
+    ok(/Save change/.test(await p.textContent('#efAdd')),T+'item ✎ in the quotation opens it in the form on the left');
+    await p.fill('#efDate','2027-03-12');await p.dispatchEvent('#efDate','change');await p.click('#efAdd');await p.waitForTimeout(1000);
+  }else{await p.fill('#lpx_efDate','2027-03-12');await p.click('#lpEdSave');await p.waitForTimeout(1000);}
   s=await svc();
   ok(s.find(x=>x.n==='City tour').d==='2027-03-12'&&sorted(s)&&s[s.length-1].n==='City tour',T+'item date changed from the quotation: City tour 12 Mar, now last ('+s.map(x=>x.n+' '+x.d.slice(5)).join(' · ')+')');
   const po2=await prevOrder();ok(po2[po2.length-1]==='City tour',T+'quotation order follows: '+po2.join(' · '));
