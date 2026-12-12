@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-46';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-47';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11148,7 +11148,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (46)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (47)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23548,40 +23548,129 @@ html body #loginGate #loginPanel-signup .su-switch{margin-bottom:4px!important}
   window.addEventListener('load',run);
 })();
 </script>
-<style id="hxCompactCss">
-/* Costing Sheet: compact layout (less padding between sections, smaller service tiles, even field heights) */
-html.cx body #dashboard.sheet-page .lr-main>#detailsCard,html.cx body #dashboard.sheet-page .lr-main>#sheetStatement,html.cx body #dashboard.sheet-page .lr-main>.lr-side,html.cx body #dashboard.sheet-page .lr-main>#sheetTotals{padding:22px 26px!important}
-html.cx body #dashboard.sheet-page #detailsCard .cd-head{margin:0 0 14px!important}
-html.cx body #dashboard.sheet-page #detailsCard .dashboard-grid{gap:14px 16px!important}
-html.cx body #dashboard.sheet-page #detailsCard .dashboard-grid>.cx-gh{margin:4px 0 0!important;padding-top:16px!important}
-html.cx body #dashboard.sheet-page .lr-main label{margin-bottom:6px!important}
-html.cx body #dashboard.sheet-page #entryForm{margin-top:14px!important}
-html.cx body #dashboard.sheet-page #entryForm .ef-step{margin:2px 0 8px!important}
-html.cx body #dashboard.sheet-page #entryForm .ef-grid{padding:16px!important;margin-top:12px!important;row-gap:12px!important;column-gap:14px!important}
-/* service tiles: one slim row each, icon beside the name */
-html.cx body #dashboard.sheet-page #entryForm .efc-row.efc-main{gap:8px!important}
-html.cx body #dashboard.sheet-page #entryForm .efc{min-height:44px!important;padding:8px 10px!important;border-radius:10px!important;flex-direction:row!important;gap:8px!important;font-size:13.5px!important;line-height:1.2}
-html.cx body #dashboard.sheet-page #entryForm .efc::before{width:18px;height:18px}
-html.cx body #dashboard.sheet-page #entryForm .efc.efc-custom{min-height:40px!important;padding:6px 12px!important}
-html.cx body #dashboard.sheet-page #entryForm .efc.efc-custom::before{width:15px;height:15px}
-html.cx body #dashboard.sheet-page #entryForm .efc:hover{transform:none}
-html.cx body #dashboard.sheet-page .efc-own{margin-top:0!important;padding-top:8px!important}
-/* Costing details card on the right */
-html.cx body #dashboard.sheet-page #lpsBody>.lr-side{margin:16px auto 0!important;padding:20px 24px 18px!important}
-#dashboard.sheet-page #sheetSaved{margin-top:14px!important}
-/* laptop and bigger: fields and +/- buttons 40px high, same font everywhere */
-@media (min-width:821px){
-html.cx body #dashboard.sheet-page .lr-main :is(input[type=text],input[type=tel],input[type=number],input[type=date],input[type=email],input:not([type]),select){min-height:40px!important;height:40px!important;font-size:14.5px!important}
-html.cx body #dashboard.sheet-page .lr-main .step-btn{width:40px!important;min-width:40px!important;height:40px!important;min-height:40px!important}
-html.cx body #dashboard.sheet-page .lr-main .cd-fold{height:38px!important;min-height:38px!important}
-html.cx body #dashboard.sheet-page #efAdd,html.cx body #dashboard.sheet-page #efCancel{min-height:42px!important}
-html.cx body #dashboard.sheet-page #entryForm .ef-amt output,html.cx body #dashboard.sheet-page #entryForm .ef-amt #efAmt{min-height:40px!important}
-}
-/* phone: tiles stay easy to tap */
-@media (max-width:820px){
-html.cx body #dashboard.sheet-page .lr-main>#detailsCard,html.cx body #dashboard.sheet-page .lr-main>#sheetStatement,html.cx body #dashboard.sheet-page .lr-main>.lr-side,html.cx body #dashboard.sheet-page .lr-main>#sheetTotals{padding:18px 16px!important}
-html.cx body #dashboard.sheet-page #entryForm .efc{min-height:46px!important;padding:6px 8px!important;gap:6px!important}
+<style id="hxGuidedCss">
+/* Costing Sheet: guided steps. Each step is its own card, readable labels, clear selected states, one primary Add button,
+   a calm live preview with a strong final price bar. Only looks; ids and logic stay the same. */
+html.cx body #dashboard.sheet-page{--hx-ok:#15803D;--hx-ok-soft:#DCFCE7;--hx-sub:color-mix(in srgb,var(--cx-ink) 74%,transparent)}
+html.cx body.dark #dashboard.sheet-page{--hx-ok:#4ADE80;--hx-ok-soft:rgba(74,222,128,.14)}
+/* left panel: separate cards on the page ground */
+html.cx body #dashboard.sheet-page .lr-main{background:transparent!important;border:0!important;border-radius:0!important}
+html.cx body #dashboard.sheet-page .lr-main>#detailsCard{background:transparent!important;border:0!important;padding:0!important;border-radius:0!important}
+html.cx body #dashboard.sheet-page #detailsCard .dashboard-grid.hx-split{display:flex!important;flex-direction:column!important;gap:14px!important}
+html.cx body #dashboard.sheet-page .hx-step,html.cx body #dashboard.sheet-page .lr-main>#sheetStatement,html.cx body #dashboard.sheet-page .lr-main>#sheetTotals{background:var(--cx-surface)!important;border:1px solid var(--cx-line)!important;border-radius:14px!important;padding:20px 22px!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important;margin:0 0 14px!important}
+html.cx body #dashboard.sheet-page .lr-main>#sheetTotals{margin-bottom:2px!important}
+html.cx body #dashboard.sheet-page .hx-step{width:100%!important;max-width:none!important;grid-column:auto!important;order:0!important}
+html.cx body #dashboard.sheet-page .hx-step .cd-head{margin:0 0 16px!important}
+html.cx body #dashboard.sheet-page .hx-step .cx-gh{margin:0 0 16px!important;padding:0!important;border:0!important}
+html.cx body #dashboard.sheet-page #detailsCard.is-shut{background:var(--cx-surface)!important;border:1px solid var(--cx-line)!important;border-radius:14px!important;padding:12px 16px!important;margin-bottom:14px!important}
+html.cx body #dashboard.sheet-page .hx-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+html.cx body #dashboard.sheet-page .hx-step1 .hx-g{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+html.cx body #dashboard.sheet-page .hx-step3 .hx-g{grid-template-columns:minmax(0,1fr)}
+html.cx body #dashboard.sheet-page .hx-step .cd-fold{margin-top:14px!important}
+/* step numbers: a round badge, green with a tick once the step is filled in */
+html.cx body #dashboard.sheet-page .cx-sh{align-items:center!important}
+html.cx body #dashboard.sheet-page .cx-sh .cx-no{flex:0 0 28px;width:28px;height:28px;min-width:28px;border-radius:50%;display:inline-grid;place-items:center;font-size:12px!important;letter-spacing:0!important;background:var(--cx-acc-soft);color:var(--cx-acc);align-self:center}
+html.cx body #dashboard.sheet-page .is-done .cx-sh .cx-no,html.cx body #dashboard.sheet-page .cx-sh.is-done .cx-no{background:var(--hx-ok);color:transparent;position:relative}
+html.cx body #dashboard.sheet-page .is-done .cx-sh .cx-no::after,html.cx body #dashboard.sheet-page .cx-sh.is-done .cx-no::after{content:"";position:absolute;left:10px;top:7px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+html.cx body.dark #dashboard.sheet-page .is-done .cx-sh .cx-no::after,html.cx body.dark #dashboard.sheet-page .cx-sh.is-done .cx-no::after{border-color:#052E16}
+html.cx body #dashboard.sheet-page .cx-tt{font-size:18px!important}
+html.cx body #dashboard.sheet-page .cx-gh .cx-tt{font-size:18px!important}
+html.cx body #dashboard.sheet-page .cx-sub{font-size:13.5px!important;color:var(--hx-sub)!important;margin-top:3px!important}
+/* labels and fields */
+html.cx body #dashboard.sheet-page .lr-main label{font-size:14px!important;font-weight:650!important;color:var(--cx-ink)!important;margin-bottom:7px!important}
+html.cx body #dashboard.sheet-page .lr-main .opt-tag{font-size:13px!important;color:var(--hx-sub)!important}
+html.cx body #dashboard.sheet-page .lr-main :is(input[type=text],input[type=tel],input[type=number],input[type=date],input[type=email],input[type=search],input:not([type]),select){min-height:44px!important;height:44px!important;padding:0 14px!important;font-size:15px!important}
+html.cx body #dashboard.sheet-page .lr-main select{padding-right:30px!important;text-overflow:ellipsis}
+html.cx body #dashboard.sheet-page .lr-main .step-btn{width:44px!important;min-width:44px!important;height:44px!important;min-height:44px!important;font-size:18px!important}
+html.cx body #dashboard.sheet-page .lr-main .stepper input{width:52px!important;min-width:52px!important;text-align:center;padding:0 6px!important}
+html.cx body #dashboard.sheet-page .lr-main .cd-fold{min-height:44px!important;height:44px!important;padding:0 18px!important;white-space:nowrap}
+html.cx body #dashboard.sheet-page .lr-main .form-error,html.cx body #dashboard.sheet-page .lr-main .field-error{font-size:13.5px!important}
+/* 04: service tiles */
+html.cx body #dashboard.sheet-page #entryForm{margin-top:16px!important}
+html.cx body #dashboard.sheet-page #entryForm .ef-step{font-size:12.5px!important;color:var(--hx-sub)!important;margin:4px 0 10px!important}
+html.cx body #dashboard.sheet-page #entryForm .efc-row.efc-main{gap:10px!important}
+html.cx body #dashboard.sheet-page #entryForm .efc{position:relative;min-height:60px!important;padding:10px 12px!important;border-radius:12px!important;border:1.5px solid var(--cx-line)!important;flex-direction:row!important;gap:10px!important;font-size:15px!important;font-weight:650!important;white-space:nowrap;line-height:1.2}
+html.cx body #dashboard.sheet-page #entryForm .efc::before{width:22px;height:22px}
+html.cx body #dashboard.sheet-page #entryForm .efc:hover{transform:none;border-color:var(--cx-acc)!important;background:var(--cx-acc-soft)!important}
+html.cx body #dashboard.sheet-page #entryForm .efc.is-on{background:var(--cx-acc)!important;border-color:var(--cx-acc)!important;color:var(--cx-surface)!important;box-shadow:none!important}
+html.cx body #dashboard.sheet-page #entryForm .efc.is-on::before{color:var(--cx-surface)!important}
+html.cx body #dashboard.sheet-page #entryForm .efc.is-on::after{content:"";position:absolute;top:6px;right:8px;width:16px;height:16px;border-radius:50%;background:var(--cx-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.5L12 5.5' fill='none' stroke='%2315803D' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/12px no-repeat}
+html.cx body #dashboard.sheet-page #entryForm .efc.efc-custom{min-height:44px!important;padding:8px 14px!important;font-size:14px!important;border-style:dashed!important}
+html.cx body #dashboard.sheet-page #entryForm .efc.efc-custom::before{width:16px;height:16px}
+/* segmented choices (Route: Direct / Enroute, Type, Ticket, Transfer) */
+html.cx body #dashboard.sheet-page .svb-group{display:inline-flex!important;flex-wrap:wrap!important;align-items:center!important;gap:4px!important;padding:4px!important;max-width:100%}
+html.cx body #dashboard.sheet-page .svb-group .svb-lbl{padding:0 10px 0 8px!important;font-size:14px!important;font-weight:650!important;color:var(--cx-ink)!important;white-space:nowrap}
+html.cx body #dashboard.sheet-page .svb-group .svb-btn{min-height:42px!important;height:auto!important;padding:8px 16px!important;white-space:nowrap!important;font-size:14.5px!important;font-weight:600!important;line-height:1.2!important;overflow:visible!important;text-overflow:clip!important}
+html.cx body #dashboard.sheet-page .svb-group .svb-btn:is([aria-checked="true"],.is-on){background:var(--cx-acc)!important;color:var(--cx-surface)!important}
+/* the one primary action */
+html.cx body #dashboard.sheet-page #entryForm .ef-act{grid-column:1/-1!important;display:flex!important;gap:10px!important;width:100%}
+html.cx body #dashboard.sheet-page #efAdd{flex:1 1 auto!important;width:100%!important;min-height:52px!important;font-size:16px!important;font-weight:750!important;border-radius:12px!important;justify-content:center}
+html.cx body #dashboard.sheet-page #efCancel:not([hidden]){flex:0 0 auto!important;min-height:52px!important;padding:0 22px!important}
+/* right side: two clearly named parts and a strong price bar */
+html.cx body #dashboard.sheet-page .hx-rlbl{max-width:860px;margin:18px auto 8px;padding:0 4px;display:flex;align-items:baseline;gap:8px;font-family:var(--cx-ui);font-size:13px;font-weight:700;color:var(--cx-ink)}
+html.cx body #dashboard.sheet-page .hx-rlbl span{font-weight:500;color:var(--hx-sub)}
+html.cx body #dashboard.sheet-page #lpsBody>.lr-side{margin-top:0!important}
+html.cx body #dashboard.sheet-page #lpHint{background:transparent!important;border:0!important;border-bottom:1px solid var(--cx-line2)!important;color:var(--hx-sub)!important;font-size:13px!important}
+html.cx body #dashboard.sheet-page #livePreview .lp-state{background:transparent!important;border:0!important;padding:0 0 0 22px!important;margin:12px 0 0!important;position:relative;font-size:13px!important;font-weight:500!important;color:var(--hx-sub)!important;line-height:1.45}
+html.cx body #dashboard.sheet-page #livePreview .lp-state::before{content:"";position:absolute;left:4px;top:.45em;width:9px;height:9px;border-radius:50%;background:#D97706}
+html.cx body #dashboard.sheet-page #livePreview .lp-state:not(.is-draft)::before{background:var(--hx-ok)}
+html.cx body #dashboard.sheet-page #lpsFoot{background:#0B1F3A!important;color:#fff!important;border:0!important;padding:14px 84px 14px 20px!important;align-items:center!important}
+html.cx body #dashboard.sheet-page #lpsFoot span{color:#CBD5E1!important;font-size:12.5px!important;letter-spacing:.04em}
+html.cx body #dashboard.sheet-page #lpsFoot small{color:#E2E8F0!important;font-size:13px!important}
+html.cx body #dashboard.sheet-page #lpsFootTot{color:#fff!important;font-size:28px!important;font-weight:800!important;letter-spacing:-.01em;white-space:nowrap}
+html.cx body.dark #dashboard.sheet-page #lpsFoot{background:#C6A76B!important}
+html.cx body.dark #dashboard.sheet-page #lpsFoot :is(span,small,#lpsFootTot){color:#0B1F3A!important}
+/* every pill and short value stays on one line */
+html.cx body #dashboard.sheet-page :is(.lpb-seg button,.lpb-zoom button,.tt-t,.cd-no,#lpsFootPP){white-space:nowrap}
+@media (max-width:640px){
+html.cx body #dashboard.sheet-page .hx-g,html.cx body #dashboard.sheet-page .hx-step1 .hx-g{grid-template-columns:minmax(0,1fr)}
+html.cx body #dashboard.sheet-page .hx-step,html.cx body #dashboard.sheet-page .lr-main>#sheetStatement,html.cx body #dashboard.sheet-page .lr-main>#sheetTotals{padding:16px 14px!important}
+html.cx body #dashboard.sheet-page #entryForm .efc{min-height:52px!important;font-size:14px!important;padding:8px 10px!important;white-space:normal}
+html.cx body #dashboard.sheet-page #lpsFootTot{font-size:24px!important}
 }
 </style>
+<script id="hxGuidedJs">
+(function(){try{
+  var dc=document.getElementById('detailsCard');if(!dc)return;
+  var grid=dc.querySelector('.dashboard-grid'),head=dc.querySelector(':scope>.cd-head');
+  if(grid&&head&&!grid.querySelector('.hx-step')){
+    var f=function(k){return grid.querySelector(':scope>[data-f="'+k+'"]');};
+    var c={name:f('name'),phone:f('phone'),dest:f('dest'),date:f('date'),nights:f('nights'),cur:f('cur'),pax:f('pax'),gb:grid.querySelector(':scope>.cx-gh-b'),gc:grid.querySelector(':scope>.cx-gh-c'),fold:dc.querySelector(':scope>.cd-fold')};
+    var ok=Object.keys(c).every(function(k){return !!c[k];});
+    if(ok){
+      var mk=function(n,top,cells,end){var s=document.createElement('div');s.className='hx-step hx-step'+n;s.appendChild(top);var g=document.createElement('div');g.className='hx-g';cells.forEach(function(x){g.appendChild(x);});s.appendChild(g);if(end)s.appendChild(end);return s;};
+      var s1=mk(1,head,[c.name,c.phone]),s2=mk(2,c.gb,[c.dest,c.date,c.nights,c.cur]),s3=mk(3,c.gc,[c.pax],c.fold);
+      grid.insertBefore(s3,grid.firstChild);grid.insertBefore(s2,s3);grid.insertBefore(s1,s2);
+      grid.classList.add('hx-split');
+    }
+  }
+  /* right side: name the two parts */
+  var body=document.getElementById('lpsBody'),lp=document.getElementById('livePreview');
+  function lbl(t,sub){var d=document.createElement('div');d.className='hx-rlbl';d.innerHTML=t+' <span>'+sub+'</span>';return d;}
+  var L1=lbl('Items added','change, copy or delete them here'),L2=lbl('Quotation for the client','this is what the PDF shows');
+  /* the items table is moved in here by another script, so the names are put in place each time */
+  function place(){if(!body)return;
+    var side=body.querySelector(':scope>.lr-side');
+    if(side&&side.previousElementSibling!==L1)body.insertBefore(L1,side);
+    var paper=lp;while(paper&&paper.parentElement&&paper.parentElement!==body)paper=paper.parentElement;
+    if(paper&&paper.parentElement===body&&paper.previousElementSibling!==L2)body.insertBefore(L2,paper);}
+  place();
+  /* a tick on each step once it is filled in */
+  function v(id){var e=document.getElementById(id);return e?String(e.value||'').trim():'';}
+  function tog(el,on){if(el)el.classList.toggle('is-done',!!on);}
+  function upd(){
+    place();
+    var n=0;try{n=(window.services||[]).filter(function(s){return s&&!s.linked;}).length;}catch(e){}
+    tog(dc.querySelector('.hx-step1'),v('personName'));
+    tog(dc.querySelector('.hx-step2'),v('travelDate'));
+    tog(dc.querySelector('.hx-step3'),+v('dashAdults')>=1);
+    tog(document.getElementById('sheetStatement'),n>0);
+    tog(document.getElementById('sheetTotals'),n>0&&v('sheetMargin')!=='');
+  }
+  var t=0;function soon(){clearTimeout(t);t=setTimeout(upd,120);}
+  ['input','change','click','submit'].forEach(function(e){document.addEventListener(e,soon,true);});
+  setInterval(upd,1500);upd();
+}catch(err){console.error('Guided costing steps failed to start:',err);}})();
+</script>
 </body>
 </html>
