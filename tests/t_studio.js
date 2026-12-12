@@ -37,28 +37,34 @@ ok(rows===2,T+'3. preview lists both items ('+rows+')');
 ok(n(await prev('.lp-sum div:first-child b'))===4001.25,T+'6. preview total cost 4001.25 = 1000 + 3001.25 ('+await prev('.lp-sum div:first-child b')+')');
 
 /* 10. View / Edit */
+if(one){   /* one-screen: no View / Edit switch — the quotation is both */
+  ok(!await p.isVisible('#lpBar [data-mode="view"]')&&!await p.isVisible('#lpBar [data-mode="edit"]'),T+'10. one mode: no separate View / Edit buttons');
+}else{
 await p.click('#lpBar [data-mode="view"]');await p.waitForTimeout(200);
 ok(await p.$$eval('#livePreview .lp-pen',a=>a.every(x=>!x.getClientRects().length)),T+'10. View mode: no edit icons (clean quotation)');
 await p.click('#lpBar [data-mode="edit"]');await p.waitForTimeout(200);
+}
 ok(await p.$$eval('#livePreview .lp-pen',a=>a.length>0&&a.every(x=>x.getClientRects().length)),T+'10. Edit mode: ✎ on every detail and item');
 
 /* 2. right → left (client name), Cancel puts it back, Save keeps it */
-if(one){
-  await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);
-  ok(await onLeft('personName')&&await noBox(),T+'2. ✎ Client goes to the name on the left (no box over the quotation)');
-  await p.fill('#personName','Sharma Family');await p.waitForTimeout(300);
-  ok(await prev('[data-lp-f="name"] b')==='Sharma Family',T+'2. the new name shows in the quotation at once');
+if(one){   /* one-screen: the quotation is the view and the editor — a box opens right at the detail */
+  const ie=s=>'#livePreview .hx1-ie [data-src="'+s+'"]';
+  await p.click('#livePreview [data-lp-f="name"] b');await p.waitForTimeout(300);
+  ok(await p.isVisible(ie('personName'))&&await noBox()&&await p.inputValue(ie('personName'))==='Test Family',T+'2. click Client: a box with the current name opens right in the quotation');
+  await p.fill(ie('personName'),'Changed Name');await p.keyboard.press('Escape');await p.waitForTimeout(300);
+  ok(await p.inputValue('#personName')==='Test Family'&&!await p.isVisible('#livePreview .hx1-ie'),T+'2. Escape: the old name stays');
+  await p.click('#livePreview [data-lp-f="name"] b');await p.waitForTimeout(300);
+  await p.fill(ie('personName'),'Sharma Family');await p.keyboard.press('Enter');await p.waitForTimeout(400);
+  ok(await p.inputValue('#personName')==='Sharma Family'&&await prev('[data-lp-f="name"] b')==='Sharma Family',T+'2. Enter: new name in the form and the quotation');
   await p.click('#livePreview [data-lp-ed="phone"]');await p.waitForTimeout(300);
-  ok(await onLeft('taglineNumber'),T+'2. ✎ Phone goes to the phone field on the left');
-  await p.fill('#taglineNumber','9829012345');await p.dispatchEvent('#taglineNumber','input');await p.waitForTimeout(300);
-  ok(/9829012345/.test(await prev('[data-lp-f="phone"] b')),T+'2. phone number shows in the quotation');
+  await p.fill(ie('taglineNumber'),'9829012345');await p.keyboard.press('Enter');await p.waitForTimeout(400);
+  ok(await p.inputValue('#taglineNumber')==='9829012345'&&/9829012345/.test(await prev('[data-lp-f="phone"] b')),T+'2. phone changed in the quotation');
   await p.click('#livePreview [data-lp-ed="dest"]');await p.waitForTimeout(300);
-  ok(await onLeft('sheetDestination')&&await noBox(),T+'2. ✎ Destination goes to the field on the left');
-  await p.fill('#sheetDestination','Krabi');await p.dispatchEvent('#sheetDestination','input');await p.waitForTimeout(300);
+  await p.fill(ie('sheetDestination'),'Krabi');await p.click('#livePreview .hx1-ie-ok');await p.waitForTimeout(400);
+  ok(await p.inputValue('#sheetDestination')==='Krabi',T+'2. destination changed with OK');
   await p.click('#livePreview [data-lp-ed="margin"]');await p.waitForTimeout(300);
-  ok(await onLeft('sheetMargin'),T+'7. ✎ Margin goes to the margin field on the left');
-  await p.fill('#sheetMargin','98.75');await p.dispatchEvent('#sheetMargin','input');await p.waitForTimeout(400);
-  ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75: final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
+  await p.fill(ie('sheetMargin'),'98.75');await p.keyboard.press('Enter');await p.waitForTimeout(500);
+  ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75 in the quotation: final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
 }else{
 await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);
 ok(await p.isVisible('#lpEd')&&await p.inputValue('#lpx_personName')==='Test Family',T+'2. ✎ Client opens a small editor with the current name');
@@ -84,10 +90,12 @@ ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetF
 
 /* 4/5. edit an item from the preview: quantity and price */
 if(one){
-  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(600);
-  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item opens it in the form on the left (no box over the quotation)');
-  ok(await p.inputValue('#efA')==='2'&&n(await p.inputValue('#efRA'))===400,T+'4. the form holds its values (2 × 400)');
-  await p.fill('#efA','3');await p.fill('#efRA','450');await p.click('#efAdd');await p.waitForTimeout(900);
+  const ie=s=>'#livePreview tr.hx1-ier [data-src="'+s+'"]';
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
+  ok(await noBox()&&await p.isVisible('#livePreview tr.hx1-ier'),T+'4. click an item: its fields open right under it in the quotation');
+  ok(await p.inputValue(ie('efA'))==='2'&&n(await p.inputValue(ie('efRA')))===400,T+'4. it holds its values (2 × 400)');
+  await p.fill(ie('efA'),'3');await p.dispatchEvent(ie('efA'),'input');await p.fill(ie('efRA'),'450');await p.dispatchEvent(ie('efRA'),'input');
+  await p.click('#livePreview tr.hx1-ier .hx1-ie-ok');await p.waitForTimeout(900);
   const t1=await p.evaluate(()=>services.reduce((a,s)=>a+(typeof lineTotal==='function'?lineTotal(s):s.price),0));
   ok(Math.abs(t1-4551.25)<0.001&&n(await prev('.lp-sum div:first-child b'))===4551.25,T+'6. totals after the change: 3×450 + 1×200 + 3001.25 = 4551.25 ('+t1+')');
   ok(n(await p.textContent('#sheetFinal'))===4650,T+'6. final price 4650 = 4551.25 + 98.75');
@@ -98,13 +106,14 @@ if(one){
   ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the item in the form');
   await p.click('#efCancel');await p.waitForTimeout(500);
   ok(!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
-  /* a wrong edit is refused with the form's own message */
-  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(600);
-  await p.fill('#efA','0');await p.fill('#efC','0');await p.click('#efAdd');await p.waitForTimeout(600);
-  const er=await p.textContent('#efError');
-  ok(/at least 1/.test(er),T+'4. a wrong edit (0 people) is refused: "'+er+'"');
-  await p.click('#efCancel');await p.waitForTimeout(500);
-  ok(n(await p.textContent('#sheetFinal'))===4650&&!/Save change/.test(await p.textContent('#efAdd')),T+'4. Cancel: nothing changed, the form is back to Add');
+  /* a wrong change is refused with the form's own message */
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
+  await p.fill(ie('efA'),'0');await p.dispatchEvent(ie('efA'),'input');await p.fill(ie('efC'),'0');await p.dispatchEvent(ie('efC'),'input');
+  await p.click('#livePreview tr.hx1-ier .hx1-ie-ok');await p.waitForTimeout(600);
+  const er=await p.textContent('#livePreview tr.hx1-ier .hx1-ie-err');
+  ok(/at least 1/.test(er),T+'4. a wrong change (0 people) is refused right there: "'+er+'"');
+  await p.click('#livePreview tr.hx1-ier .hx1-ie-no');await p.waitForTimeout(500);
+  ok(n(await p.textContent('#sheetFinal'))===4650&&!/Save change/.test(await p.textContent('#efAdd'))&&!await p.isVisible('#livePreview tr.hx1-ier'),T+'4. Cancel: nothing changed, the form is back to Add');
 }else if(big){
   await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(500);
   ok(await p.isVisible('#lpEd')&&await p.isVisible('#lpx_efA')&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item opens it here and in the form on the left');

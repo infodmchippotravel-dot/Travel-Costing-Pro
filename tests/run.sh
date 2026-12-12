@@ -45,11 +45,11 @@ check_count offline-settings     t_offs.js  "5s: hidden" 8
 check_count dates-move-and-order t_dates.js "^OK " 10
 check_count help-center-desktop t_help.js "^PASS " 19
 W=390 check_count help-center-phone t_help.js "^PASS " 19
-check_count dates-flow-desktop t_dateflow.js "^PASS " 18
+check_count dates-flow-desktop t_dateflow.js "^PASS " 19
 W=1024 check_count dates-flow-1024 t_dateflow.js "^PASS " 18
 W=390 check_count dates-flow-phone t_dateflow.js "^PASS " 15
 check_count lists-one-line t_lists.js "^OK " 118
-check_count itinerary-same-as-costing t_same.js "^OK " 21
+check_count itinerary-same-as-costing t_same.js "^OK " 20
 check_count list-order-newest-on-top t_order.js "^OK " 6
 check_count old-vouchers-only-in-my-lists t_oldv.js "^OK " 12
 check_count my-lists-tabs t_tabs.js "^OK " 18
@@ -57,8 +57,13 @@ check_count item-duplicate t_dup.js "^PASS " 48
 check_count live-preview-and-totals t_preview.js "^PASS " 27
 check_count overview-newest-on-top t_homeorder.js "^PASS " 6
 check_count costing-workspace-layout t_workspace.js "^PASS " 174
-check_count costing-studio-desktop t_studio.js "^PASS " 42
+check_count costing-studio-desktop t_studio.js "^PASS " 36
 W=390 H=900 check_count costing-studio-phone t_studio.js "^PASS " 27
+W=1366 H=768 check_count one-screen-1366x768 t_onescreen.js " 0 failed" 1
+W=1366 H=657 check_count one-screen-1366x657 t_onescreen.js " 0 failed" 1
+W=1100 H=620 check_count one-screen-1100x620 t_onescreen.js " 0 failed" 1
+W=1366 H=657 check_count edit-in-quotation-1366x657 t_inline.js " 0 failed" 1
+W=1920 H=1080 check_count edit-in-quotation-1920 t_inline.js " 0 failed" 1
 node "$T/t_offall.js" > offall.txt 2>&1; grep "NONE" offall.txt | grep -v "itinerary=NONE" >/dev/null && bad "offline note on every page (see tests/out/offall.txt)" || ok "offline note on every page"
 node "$T/t_offlg.js" > offlg.txt 2>&1; [ "$(grep -c '"key":null' offlg.txt)" = "4" ] && ok "login needs the internet" || bad "login needs the internet (see tests/out/offlg.txt)"
 node "$T/t_flash2.js" > flash.txt 2>&1; [ "$(grep -v 'start home' flash.txt | grep -c 'HOME VISIBLE')" = "0" ] && ok "refresh: no overview flash" || bad "refresh: overview flashes (see tests/out/flash.txt)"

@@ -35,7 +35,8 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  want('costing page: nothing under it without drafts'+W,!cp.shown,JSON.stringify(cp));
  await p.fill('#personName','Draft Person');await p.dispatchEvent('#personName','input');await p.evaluate(()=>{services.push({type:'Transfer',name:'X',date:'2027-01-01',price:5,sheet:true});calculate();});await p.waitForTimeout(2500);
  await p.evaluate(()=>{if(window.renderCostingDrafts)renderCostingDrafts();});await p.waitForTimeout(300);
- const dr=await p.evaluate(()=>{const s=document.getElementById('sheetSaved');const rows=[...document.querySelectorAll('#dashboard #draftCostings .draft-row')];return {shown:!!(s&&s.offsetParent),n:rows.length,h:rows.map(r=>Math.round(r.getBoundingClientRect().height))};});
+ if(await p.evaluate(()=>document.documentElement.classList.contains('hx1'))){await p.click('#hx1Drafts');await p.waitForTimeout(300);}   /* one-screen: drafts open from the Drafts button */
+ const dr=await p.evaluate(()=>{const s=document.getElementById('sheetSaved');const rows=[...document.querySelectorAll('#dashboard #draftCostings .draft-row')];return {shown:!!(s&&(s.offsetParent||(getComputedStyle(s).position==='fixed'&&s.getClientRects().length))),n:rows.length,h:rows.map(r=>Math.round(r.getBoundingClientRect().height))};});
  want('costing page: drafts show, one line'+W,dr.shown&&dr.n>=1&&dr.h.every(h=>h<=80),JSON.stringify(dr));
  await p.evaluate(()=>showPage('mylists'));await p.waitForTimeout(600);
  want('My Costing & Itinerary: no drafts there'+W,await p.evaluate(()=>!document.querySelector('#mylists .is-draft')&&document.getElementById('mlCostDrafts').innerHTML===''&&document.getElementById('mlItinDraft').innerHTML===''));
