@@ -9,18 +9,18 @@ async function measure(p,tag){
     const fitsBox=(e,box)=>{const r=e.getBoundingClientRect(),b=box.getBoundingClientRect();return r.top>=b.top-1&&r.bottom<=b.bottom+1};
     const noScroll=e=>e&&e.scrollTop===0&&(e.scrollHeight<=e.clientHeight+1||getComputedStyle(e).overflowY==='hidden');
     const main=document.querySelector('#dashboard .lr-main'),lb=document.getElementById('lpsBody'),side=document.querySelector('.lr-main>.lr-side');
-    const rows=[...document.querySelectorAll('#stmtBody>tr[data-i]')].filter(r=>r.getClientRects().length);
+    const rows=[...document.querySelectorAll('#livePreview tr[data-lp-i]')];const lock=document.getElementById('sheetStatement').classList.contains('hx1-ielock');
     const st=document.getElementById('sheetStatement');const pop=st.classList.contains('hx1-pop');
     return {tag,hx1:de.classList.contains('hx1'),
       pageScroll:(()=>{const o=de.style.getPropertyValue('overflow');de.style.setProperty('overflow','auto','important');scrollTo(0,99999);const y=scrollY;scrollTo(0,0);if(o)de.style.setProperty('overflow',o);else de.style.removeProperty('overflow');return y===0})(),
       leftScroll:noScroll(main),rightScroll:noScroll(lb),
-      visibleRows:rows.length,allRows:document.querySelectorAll('#stmtBody>tr[data-i]').length,
-      rowsInside:pop?true:rows.every(r=>fitsBox(r,side)&&inV(r)),
-      editDel:pop?true:rows.every(r=>inV(r.querySelector('[data-st-edit]'))&&inV(r.querySelector('[data-st-del]'))),
+      visibleRows:rows.length,allRows:rows.length,
+      rowsInside:!side||!side.getClientRects().length,
+      editDel:rows.every(r=>r.querySelector('.lp-pen[data-lp-item]')&&r.querySelector('[data-hx1-dup]')&&r.querySelector('[data-hx1-del]')),
       grand:inV(document.getElementById('sheetFinal'))||pop,topTotal:inV(document.getElementById('ebTotal')),save:inV(document.getElementById('ebSave')),cancel:inV(document.getElementById('ebCancel')),print:inV(document.getElementById('sheetPreviewBtn')),pdf:inV(document.getElementById('lpPdfBtn')),
-      details:inV(document.getElementById('personName'))||pop||inV(document.querySelector('#detailsCard .hx1-dsum button')),pills:inV(document.querySelector('#entryForm .efc[data-cat=transfer]')),add:inV(document.getElementById('efAdd')),
+      details:inV(document.getElementById('personName'))||pop||inV(document.querySelector('#detailsCard .hx1-dsum button')),pills:inV(document.querySelector('#entryForm .efc[data-cat=transfer]')),add:inV(document.getElementById('efAdd'))||lock,
       preview:inV(document.getElementById('lpsBody')),
-      itemPager:(()=>{const g=document.querySelector('.lr-side .hx1-pg');return g&&!g.hidden?g.querySelector('span').textContent:''})(),
+      itemPager:(()=>{const g=document.querySelector('.lr-side .hx1-pg');return g&&!g.hidden&&g.getClientRects().length?g.querySelector('span').textContent:''})(),
       quotePager:(()=>{const g=document.querySelector('#lpSide .hx1-pg');return g&&!g.hidden?g.querySelector('span').textContent:''})(),
       pop};
   },tag);
@@ -29,7 +29,7 @@ function check(m,needRows){
   const tag=m.tag+' ';
   ok(m.hx1,tag+'one-screen layout is on');
   ok(m.pageScroll,tag+'no page scroll');ok(m.leftScroll,tag+'no left panel scroll');ok(m.rightScroll,tag+'no right panel scroll');
-  ok(m.rowsInside,tag+'every shown item row inside the screen');ok(m.editDel,tag+'Edit + Delete visible in every shown row');
+  ok(m.rowsInside,tag+'no separate items list on the left (the quotation is the list)');ok(m.editDel,tag+'every quotation line has ✎ edit, ⧉ copy and 🗑 delete');
   ok(m.grand&&m.topTotal,tag+'grand total visible');ok(m.save&&m.cancel&&m.print&&m.pdf,tag+'Save, Cancel, Print/PDF, Download PDF visible');
   ok(m.details&&m.pills&&m.add,tag+'client fields, services and Add visible');ok(m.preview,tag+'quotation panel inside the screen');
   if(needRows!=null)ok(m.pop||m.visibleRows>=Math.min(needRows,m.allRows),tag+`at least ${needRows} item rows on screen (got ${m.visibleRows}/${m.allRows})`);
@@ -60,11 +60,11 @@ function check(m,needRows){
   await p.click('#entryForm .efc[data-cat=hotel]');await p.waitForTimeout(500);
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_hotel.png`});
   await p.keyboard.press('Escape');await p.waitForTimeout(400);ok(!(await measure(p,'x')).pop,'Escape closes the hotel window');
-  await p.click('#stmtBody [data-st-edit="1"]');await p.waitForTimeout(700);
+  await p.click('#livePreview tr[data-lp-i="1"] .lp-pen[data-lp-item]');await p.waitForTimeout(800);
   const me=await measure(p,'editing item 2');check(me,null);
-  ok(await p.evaluate(()=>!document.getElementById('efCancel').hidden),'Edit opens the item in the form');
+  ok(await p.isVisible('#livePreview tr.hx1-ier')&&!await p.isVisible('#efA')&&await p.isVisible('#hx1IeLock'),'✎ opens item 2 in one line inside the quotation; the left form folds to a note');
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_edit.png`});
-  await p.click('#efCancel');await p.waitForTimeout(400);
+  await p.click('#livePreview tr.hx1-ier .hx1-ie-no');await p.waitForTimeout(400);ok(!await p.isVisible('#livePreview tr.hx1-ier')&&await p.evaluate(()=>document.getElementById('efCancel').hidden),'✕ closes it, nothing changed');
   ok(errs.length===0,'no page errors '+errs.join(' | '));
   console.log(`${BRN} ${W}x${H}: ${passes} passed, ${fails} failed`);
   await b.close();process.exit(fails?1:0);

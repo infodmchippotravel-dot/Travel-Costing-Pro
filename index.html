@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-51';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-52';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11152,7 +11152,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (51)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (52)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -24067,7 +24067,9 @@ html.hx1 body #dashboard #livePreview .hx1-ie-err{color:#B91C1C;font-weight:600}
 html.hx1 body.dark #livePreview .hx1-in{background:#0F172A!important;color:#F1F5F9!important}
 
 html.hx1 body #dashboard #hx1IeLock{display:none}
-html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-ielock #hx1IeLock{display:none;margin:4px 0 0;padding:10px 12px;border:1.5px dashed #2563EB;border-radius:10px;background:rgba(37,99,235,.06);color:#1E3A8A;font-weight:700;font-size:13px}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-ielock #entryForm>*:not(.ef-cats):not(.ef-head){display:none!important}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-ielock #entryForm .ef-cats{pointer-events:none;opacity:.55}
+html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-ielock #hx1IeLock{display:block;margin:4px 0 0;padding:10px 12px;border:1.5px dashed #2563EB;border-radius:10px;background:rgba(37,99,235,.06);color:#1E3A8A;font-weight:700;font-size:13px}
 
 html.hx1 body #dashboard #livePreview tr.hx1-ier,html.hx1 body #dashboard #livePreview tr.hx1-ier>td,html.hx1 body #dashboard #livePreview .hx1-ie-i{height:auto!important;min-height:0!important}
 html.hx1 body #dashboard #livePreview .hx1-ieg{align-content:start!important}
@@ -24097,6 +24099,15 @@ html.hx1 body #dashboard #livePreview tr.hx1-ier .hx1-ie-foot{flex:none;border:0
 html.hx1 body #dashboard #livePreview tr.hx1-ier .hx1-ie-amt{font-size:12px;white-space:nowrap;margin:0}
 html.hx1 body #dashboard #livePreview tr.hx1-ier .hx1-ie-err{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:220px}
 html.hx1 body #dashboard #livePreview tr.hx1-ier .hx1-ie-err:empty{display:none}
+
+/* ---- the quotation is the list: no second list of items on the left ---- */
+html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side{display:none!important}
+html.hx1 body #dashboard #livePreview .hx1-acts{float:right;display:inline-flex;gap:3px;margin:0 0 2px 4px}
+html.hx1 body #dashboard #livePreview .hx1-acts button{width:24px!important;height:24px!important;min-height:0!important;padding:0!important;border:1px solid #CBD5E1!important;border-radius:6px!important;background:#fff!important;color:#1E3A8A!important;font-size:13px!important;line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer}
+html.hx1 body #dashboard #livePreview .hx1-acts button:hover{border-color:#2563EB!important;background:#EFF6FF!important}
+html.hx1 body #dashboard #livePreview .hx1-acts button[data-hx1-del]:hover{border-color:#DC2626!important;background:#FEF2F2!important}
+html.hx1 body #dashboard #livePreview tr.hx1-lit td{background:rgba(16,185,129,.14)!important;transition:background .6s}
+@media print{.hx1-acts{display:none!important}}
 </style>
 <script id="hxOneJs">
 try{(function(){
@@ -24206,6 +24217,7 @@ try{(function(){
   }
   /* rows the items list can show now (compact rows) */
   function roomRows(){
+    if(LISTOFF)return 99;   // the list is not on the left any more (the quotation is the list)
     var body=$('lrBody'),tb=$('stmtBody');if(!body||!tb)return 99;
     var r=tb.querySelector('tr[data-i]:not(.hx1-off)');var h=r?r.getBoundingClientRect().height:24;h=Math.max(18,Math.min(h,40));
     var b=body.getBoundingClientRect(),th=body.querySelector('thead');var top=b.top+(th?th.getBoundingClientRect().height:0);
@@ -24230,7 +24242,7 @@ try{(function(){
   }
 
   /* ---------- the quotation's ✎ edits in the form on the left (no separate edit box over the quotation) ---------- */
-  var dneed=false;
+  var dneed=false,LISTOFF=true;
   var FMAP={name:'personName',phone:'taglineNumber',dest:'sheetDestination',date:'travelDate',nights:'sheetNights',pax:'dashAdults',cur:'currency',margin:'sheetMargin'},lastEdit=null;
   function flashEl(x){x.setAttribute('data-hx1-flash','');setTimeout(function(){x.removeAttribute('data-hx1-flash');},1400);}
   function editItem(i){
@@ -24341,7 +24353,7 @@ try{(function(){
       };
       foot.appendChild(btns(ok,no,'Save'));box.appendChild(foot);keys(box,ok,no);
       row.parentNode.insertBefore(tr,row.nextSibling);row.classList.add('hx1-ie-on');row.style.display='none';
-      if(st){st.classList.add('hx1-ielock');check();}   // the form on the left stays as it is (no window over it)
+      if(st){var ln=$('hx1IeLock');if(ln)ln.textContent='Item '+(i+1)+' is being changed in the quotation on the right. Press ✓ to save or ✕ to cancel.';st.classList.add('hx1-ielock');check();}   // the form on the left folds to the service row; the change happens only in the quotation
       ie={kind:'item',key:i,box:tr,maps:maps,row:row};amt();focusFirst(maps);
     },150);
   }
@@ -24357,9 +24369,33 @@ try{(function(){
     else{var pen=lpE.querySelector('[data-lp-ed="'+ie.key+'"]'),cell=pen&&pen.closest('[data-lp-f]');if(!cell){ieEnd();return;}var bb=cell.querySelector('b');cell.style.height=(ie.row&&ie.row.style.height)||'';if(bb){bb.style.display='none';bb.parentNode.insertBefore(ie.box,bb.nextSibling);}else cell.appendChild(ie.box);ie.hid=bb;ie.row=cell;cell.classList.add('hx1-ie-on');}
     if(keep)try{keep.focus({preventScroll:true});}catch(e){}
   }).observe(lpE,{childList:true});
+  /* every item line of the quotation gets ⧉ copy and 🗑 delete (✎ / a click on the line changes it) */
+  function lineActs(){
+    if(!lpE)return;
+    [].forEach.call(lpE.querySelectorAll('tr[data-lp-i]'),function(r){
+      if(r.querySelector('.hx1-acts'))return;var i=r.getAttribute('data-lp-i'),c=r.children[1];if(!c)return;
+      var nm=tx(r.querySelector('b'))||'item';
+      var s=document.createElement('span');s.className='hx1-acts no-print';
+      s.innerHTML='<button type="button" data-hx1-dup="'+i+'" title="Copy this item" aria-label="Copy '+nm.replace(/"/g,'')+'">⧉</button><button type="button" data-hx1-del="'+i+'" title="Delete this item" aria-label="Delete '+nm.replace(/"/g,'')+'">🗑</button>';
+      var pen=c.querySelector('.lp-pen');c.insertBefore(s,pen?pen.nextSibling:c.firstChild);
+    });
+  }
+  /* open the quotation page that has item j (and light it up) */
+  function lpShow(j,lit){
+    if(!lpE)return;var r=lpE.querySelector('tr[data-lp-i="'+j+'"]');if(!r)return;
+    if(Q&&qN>1){var s=Q.breaks[qp],top=lpE.getBoundingClientRect().top+s,y=r.getBoundingClientRect().top-top+s;
+      for(var k=0;k<qN;k++){if(y>=Q.breaks[k]-1&&y<Q.breaks[k+1]){if(k!==qp){qp=k;show();}break;}}}
+    if(lit){r.classList.remove('hx1-lit');void r.offsetWidth;r.classList.add('hx1-lit');setTimeout(function(){r.classList.remove('hx1-lit');},1800);}
+  }
+  if(lpE)new MutationObserver(function(){if(on)lineActs();}).observe(lpE,{childList:true});
   if(lpE)lpE.addEventListener('click',function(e){
     if(!on)return;
     var t=e.target;if(!t.closest)return;
+    var ab=t.closest('[data-hx1-dup],[data-hx1-del]');
+    if(ab){e.preventDefault();e.stopPropagation();ieClose();
+      var dup=ab.hasAttribute('data-hx1-dup'),i=ab.getAttribute(dup?'data-hx1-dup':'data-hx1-del');
+      var src=document.querySelector('#stmtBody [data-st-'+(dup?'dup':'del')+'="'+i+'"]');if(src)src.click();
+      return;}
     if(t.closest('.hx1-ie'))return;
     var p=t.closest('[data-lp-ed],[data-lp-item]');
     if(!p){var f=t.closest('[data-lp-f],tr[data-lp-i]');if(f)p=f.querySelector('[data-lp-ed],[data-lp-item]');}
@@ -24392,6 +24428,7 @@ try{(function(){
         for(var k=0;k<iN;k++){ip=k;rows();if(!r.classList.contains('hx1-off'))break;}
       }
       r.classList.remove('is-new');void r.offsetWidth;r.classList.add('is-new');
+      setTimeout(function(){lpShow(j,true);},200);
     },120);
   };
   /* ---------- left: big forms open as a window ---------- */
@@ -24422,7 +24459,7 @@ try{(function(){
     var mh=main.getBoundingClientRect().height,dh=($('detailsCard')||{getBoundingClientRect:function(){return{height:0}}}).getBoundingClientRect().height,
         th=tot?tot.getBoundingClientRect().height:0,sh=st.getBoundingClientRect().height;
     var nIt=document.querySelectorAll('#stmtBody>tr[data-i]').length;
-    var room=function(d){return mh-d-th-16-(nIt?130:40);};   // keep room for at least ~3 item rows (just the empty note when there are none)
+    var room=function(d){return mh-d-th-16-(LISTOFF?0:(nIt?130:40));};   // keep room for at least ~3 item rows (just the empty note when there are none)
     var big=sh>room(dh);
     /* not enough room: first fold the client card into one line, pop the form out only if that is still not enough */
     if(dc0&&!dc0.classList.contains('hx1-dpop')){
@@ -24528,7 +24565,7 @@ try{(function(){
       if(on)window.scrollTo(0,0);
     }
     if(!on){draftsLabel();return;}
-    placeItems();size();check();rows();fold();rows();fitQ();draftsLabel();oneMode();
+    placeItems();size();check();rows();fold();rows();lineActs();fitQ();draftsLabel();oneMode();
     var eb=$('easyBar');if(eb&&eb.offsetWidth){var kz=eb.getBoundingClientRect().width/eb.offsetWidth||1;root.style.setProperty('--hx1FabR',Math.round(eb.offsetWidth+10/kz)+'px');}
     tight();
   }

@@ -12,7 +12,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   services.push({name:'Airport - Hotel',type:'Transfer',customKind:'transfer',perPerson:true,custom:true,adultPrice:400,adultQty:1,childPrice:0,childQty:0,price:400,date:'2027-03-01',sheet:true});calculate();});
  await p.evaluate(()=>document.querySelectorAll('[class*=sfx]').forEach(e=>e.classList.add('sfx-in')));await p.waitForTimeout(1500);
  const r=await p.evaluate(()=>{const g=e=>{const x=typeof e==='string'?document.querySelector(e):e;if(!x)return null;const b=x.getBoundingClientRect();return b.width>0&&b.height>0&&getComputedStyle(x).visibility!=='hidden'?{l:b.left,r:b.right,t:b.top,w:b.width}:null;};
-  return {main:g('.lr-main'),side:g('#lpSide'),card:g('#lpCard'),lp:g('#livePreview'),dup:g('#stmtBody [data-st-dup]')||g('#dpDays [data-st-dup]'),hx1:document.documentElement.classList.contains('hx1'),
+  return {main:g('.lr-main'),side:g('#lpSide'),card:g('#lpCard'),lp:g('#livePreview'),dup:(document.documentElement.classList.contains('hx1')?g('#livePreview [data-hx1-dup]'):null)||g('#stmtBody [data-st-dup]')||g('#dpDays [data-st-dup]'),hx1:document.documentElement.classList.contains('hx1'),
    lpIn:(document.getElementById('livePreview')||{}).parentElement&&document.getElementById('livePreview').parentElement.id,
    no:(document.getElementById('cwNo')||{}).textContent,st:(document.getElementById('cwState')||{}).textContent,sv:(document.getElementById('cwSave')||{}).textContent,
    prev:g('#cwPrevBtn'),print:g('#sheetPreviewBtn'),tabs:g('.lr-tabs'),over:document.documentElement.scrollWidth>innerWidth+1,
@@ -23,7 +23,7 @@ for(const [w,hh] of [[1920,1080],[1536,864],[1366,768],[1280,800],[1024,768],[76
   ok(r.lp&&r.lpIn==='lpsBody',T+'live preview shown in the right column without pressing anything');
   ok(!r.tabs&&!r.card,T+'no Items/Preview tabs and no second preview card');
   const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));
-  if(one)ok(r.dup&&r.main&&r.dup.l>=r.main.l-1&&r.dup.r<=r.main.r+1,T+'one-screen: Costing details (✏️ ⧉ 🗑️) are on the left, under the form');
+  if(one)ok(r.dup&&r.side&&r.dup.l>=r.side.l-1,T+'one-screen: ✎ ⧉ 🗑 sit on the quotation lines on the right');
   else ok(r.dup&&r.side&&r.dup.l>=r.side.l-1,T+'Costing details (✏️ ⧉ 🗑️) are on the right, above the quotation');
   await p.evaluate(()=>document.getElementById('sheetTotals').scrollIntoView({block:'end'}));await p.waitForTimeout(500);
   const sticky=await p.evaluate(()=>{const b=document.getElementById('lpSide').getBoundingClientRect();return b.top>=0&&b.top<innerHeight&&b.bottom>0;});

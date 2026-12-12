@@ -1,4 +1,4 @@
-/* One-screen costing: the quotation is the view and the editor. Adds a hotel, a transfer and an Entry Ticket with Transfer through the form, then changes details and items right in the quotation (Enter / OK / Save, Escape / Cancel). Prints FAIL lines and a summary. */
+/* One-screen costing: the quotation is the view and the editor. Adds a hotel, a transfer and an Entry Ticket with Transfer through the form, then changes details and items right in the quotation (Enter / OK / Save, Escape / Cancel). Also: no list on the left, copy and delete on the quotation lines. Prints FAIL lines and a summary. */
 const L=require('./lib');
 const W=+(process.env.W||1366),H=+(process.env.H||768);
 let F=0,P=0;const ok=(c,m)=>{if(c)P++;else{F++;console.log('FAIL',m);}};
@@ -31,7 +31,7 @@ const added=await add('ticket '+tk+' with transfer '+tt);ok(added===2,'ticket + 
 const LP='#livePreview';
 const toRow=async i=>{const pg='#lpSide .hx1-pg';
   while(await p.isEnabled(pg+' [data-pg="-1"]').catch(()=>false)){await p.click(pg+' [data-pg="-1"]');await p.waitForTimeout(200);}
-  for(let k=0;k<6;k++){const vis=await p.evaluate(i=>{const r=document.querySelector('#livePreview tr[data-lp-i="'+i+'"]');const b=document.getElementById('lpsBody').getBoundingClientRect();if(!r)return true;const x=r.getBoundingClientRect();return x.top>=b.top-1&&x.bottom<=b.bottom+1;},i);
+  for(let k=0;k<8;k++){const vis=await p.locator('#livePreview tr[data-lp-i="'+i+'"] [data-lp-item]').click({trial:true,timeout:400}).then(()=>true,()=>false);
     if(vis)return;if(!await p.isEnabled(pg+' [data-pg="1"]').catch(()=>false))return;await p.click(pg+' [data-pg="1"]');await p.waitForTimeout(200);}};
 
 const st=()=>p.evaluate(()=>services.map(s=>({n:s.name,d:s.date,a:s.adults,q:s.qty,t:typeof lineTotal==='function'?lineTotal(s):s.total,l:!!s.linked})));
@@ -93,6 +93,18 @@ ok(/Save change/.test(await p.textContent('#efAdd'))&&await p.inputValue('#efNam
 ok(await p.evaluate(i=>document.querySelector('#livePreview tr[data-lp-i="'+i+'"]').classList.contains('hx1-ie-on'),hi),'the hotel row is lit up in the quotation');
 await p.fill('#efName','Changed Name');await p.click('#efCancel');await p.waitForTimeout(700);
 const s3=await st();ok(s3.some(x=>x.n.includes('Hilton Phuket Test'))&&!s3.some(x=>x.n.includes('Changed')),'Cancel: hotel name not changed');
+/* 9. no second list on the left; copy and delete right in the quotation */
+ok(await p.evaluate(()=>{const l=document.querySelector('.lr-main>.lr-side');return !l||!l.getClientRects().length;}),'no Costing details list on the left (the quotation is the list)');
+const nA=(await st()).length;
+const tr9=await p.evaluate(()=>services.findIndex(s=>!s.linked&&!s.groupId&&s.category!=='hotel'&&!/Big Buddha|Hilton/.test(s.name)));
+await toRow(tr9);
+ok(await p.isVisible(LP+' tr[data-lp-i="'+tr9+'"] [data-hx1-dup]')&&await p.isVisible(LP+' tr[data-lp-i="'+tr9+'"] [data-hx1-del]'),'⧉ copy and 🗑 delete on the item line in the quotation');
+await p.click(LP+' tr[data-lp-i="'+tr9+'"] [data-hx1-dup]');await p.waitForTimeout(900);
+const nB=(await st()).length;ok(nB===nA+1,'⧉ copy: one more line ('+nA+' → '+nB+')');
+const last=await p.evaluate(()=>{let k=-1;services.forEach((s,i)=>{if(!s.linked&&s.category!=='hotel'&&!/Big Buddha|Hilton/.test(s.name))k=i;});return k;});
+await toRow(last);await p.click(LP+' tr[data-lp-i="'+last+'"] [data-hx1-del]');await p.waitForTimeout(900);
+const nC=(await st()).length;ok(nC===nA,'🗑 delete: back to '+nA+' lines (got '+nC+')');
+ok(!(await p.isVisible('#lpEd')),'no extra edit window anywhere');
 ok(await noScroll(),'nothing scrolls at the end');
 ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,200));
 console.log(`inline ${W}x${H}: ${P} passed, ${F} failed`);await b.close();})();

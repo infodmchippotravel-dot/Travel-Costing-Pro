@@ -100,12 +100,12 @@ if(one){
   ok(Math.abs(t1-4551.25)<0.001&&n(await prev('.lp-sum div:first-child b'))===4551.25,T+'6. totals after the change: 3×450 + 1×200 + 3001.25 = 4551.25 ('+t1+')');
   ok(n(await p.textContent('#sheetFinal'))===4650,T+'6. final price 4650 = 4551.25 + 98.75');
   ok(n(await p.textContent('#ebTotal'))>0,T+'6. the total in the top line is filled in');
-  /* ✏️ Edit in Costing details (left, under the form) */
-  ok(await p.evaluate(()=>{const b=document.querySelector('.lr-main .lr-side [data-st-edit]');return !!b&&b.getClientRects().length>0;}),T+'Costing details with ✏️ ⧉ 🗑️ are on the left, under the form');
-  await p.click('.lr-main .lr-side [data-st-edit]');await p.waitForTimeout(600);
-  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the item in the form');
-  await p.click('#efCancel');await p.waitForTimeout(500);
-  ok(!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
+  /* no separate list on the left: the quotation lines carry ✎ ⧉ 🗑 */
+  ok(await p.evaluate(()=>{const s=document.querySelector('.lr-main>.lr-side');return (!s||!s.getClientRects().length)&&!!document.querySelector('#livePreview tr[data-lp-i] [data-hx1-dup]')&&!!document.querySelector('#livePreview tr[data-lp-i] [data-hx1-del]');}),T+'no Costing details list on the left; ⧉ 🗑 sit on the quotation lines');
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
+  ok(await p.isVisible('#livePreview tr.hx1-ier')&&!await p.isVisible('#efA')&&await p.isVisible('#hx1IeLock'),T+'while an item is changed, the left form folds to a short note');
+  await p.click('#livePreview tr.hx1-ier .hx1-ie-no');await p.waitForTimeout(500);
+  ok(!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650&&await p.isVisible('#efA'),T+'Cancel there: nothing changed, the form is back');
   /* a wrong change is refused with the form's own message */
   await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
   await p.fill(ie('efA'),'0');await p.dispatchEvent(ie('efA'),'input');await p.fill(ie('efC'),'0');await p.dispatchEvent(ie('efC'),'input');
