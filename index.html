@@ -23558,8 +23558,10 @@ html.cx body.on-sheet:not(.dark) main{background:#F1F5F9}
 html.cx body.on-sheet:not(.dark){background:#F1F5F9}
 /* slim page header */
 html.cx body #dashboard.sheet-page>.page-header{padding:12px 20px!important;margin:0 0 12px!important;border-radius:14px!important;min-height:0!important}
-html.cx body #main #dashboard#dashboard.sheet-page>.page-header .ph-title{font-size:22px!important;line-height:1.2!important}
-html.cx body #main #dashboard#dashboard.sheet-page>.page-header{padding:10px 18px!important;min-height:0!important}
+/* Costing Sheet and Create Itinerary keep the same slim header */
+html.cx body #main #dashboard#dashboard.sheet-page>.page-header .ph-title,html body #main #itinerary#itinerary>.page-header .ph-title{font-size:22px!important;line-height:1.2!important}
+html.cx body #main #dashboard#dashboard.sheet-page>.page-header,html body #main #itinerary#itinerary>.page-header{padding:10px 18px!important;min-height:0!important;margin-bottom:12px!important;border-radius:14px!important}
+html body #main #itinerary#itinerary>.page-header :is(button,a.btn){min-height:36px!important;height:36px!important;padding:0 14px!important;font-size:13.5px!important}
 html.cx body #dashboard.sheet-page>.page-header :is(button,a.btn){min-height:36px!important;height:36px!important;padding:0 14px!important;font-size:13.5px!important}
 html.cx body #dashboard.dp-on.lr-on .lr-grid{gap:16px!important}
 /* left panel: cards on the slate ground */
@@ -23657,11 +23659,10 @@ html.cx body #dashboard.sheet-page #sheetTotals .pay-final b{color:var(--d-ok)!i
 html.cx body #dashboard.sheet-page #sheetTotals .pay-pp{margin-left:auto!important}
 /* right panel */
 html.cx body #dashboard.sheet-page #lpSide{border:1px solid var(--d-line)!important;border-radius:12px!important;background:var(--d-card)!important;box-shadow:none!important}
-html.cx body #dashboard.sheet-page #lpSide .lps-head{padding:8px 12px!important;min-height:0!important}
 html.cx body #dashboard.sheet-page #lpSide .lps-head h2{font-size:14px!important;color:var(--d-ink)!important}
-html.cx body #dashboard.sheet-page #lpSide .lps-head :is(button,a){min-height:30px!important;height:30px!important;font-size:12.5px!important;white-space:nowrap}
+html.cx body #dashboard.sheet-page #lpSide .lps-head :is(button,a){white-space:nowrap}
 html.cx body #dashboard.sheet-page #lpSide .lpb-seg button[aria-pressed="true"]{background:var(--d-pri)!important;color:#fff!important}
-html.cx body #dashboard.sheet-page #lpHint{background:transparent!important;border:0!important;border-bottom:1px solid var(--d-line)!important;color:var(--d-sub)!important;font-size:12px!important;padding:4px 12px!important}
+html.cx body #dashboard.sheet-page #lpHint{background:transparent!important;border:0!important;border-bottom:1px solid var(--d-line)!important;color:var(--d-sub)!important}
 html.cx body:not(.dark) #dashboard.sheet-page #lpsBody{background:#F1F5F9!important}
 html.cx body #dashboard.sheet-page #lpsBody>.lr-side{margin:10px auto 0!important;padding:12px 16px 10px!important;border-radius:10px!important;border-color:var(--d-line)!important}
 html.cx body #dashboard.sheet-page #lpsBody>.lr-side .lr-head{padding:0 0 6px!important}
