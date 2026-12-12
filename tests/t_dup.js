@@ -8,8 +8,8 @@ for(const vp of [{width:1536,height:864},{width:1366,height:768},{width:1024,hei
    {type:'Other',name:'Safari World',date:'2027-03-02',price:500,groupId:'gT1',sheet:true},{type:'Ticket',name:'Safari ticket',date:'2027-03-02',perPerson:true,adultPrice:50,adultQty:2,childPrice:0,childQty:0,groupId:'gT1',linked:true,sheet:true});calculate();});
  await p.waitForTimeout(2500);
  const before=await p.evaluate(()=>({n:services.length,t:services.reduce((a,s)=>a+lineTotal(s),0),chips:document.querySelectorAll('#stmtBody tr[data-i]:not(.is-linked)').length}));
- const btn=p.locator('[data-st-dup="1"]:visible').first();
- ok(await btn.isVisible(),vp.width+': Duplicate button visible on each item ('+await p.locator('[data-st-dup]:visible').count()+'/'+before.chips+')'+' view: '+(await p.locator('#stmtBody [data-st-dup]:visible').count()?'Items table':'day plan'));
+ const btn=p.locator('[data-st-dup="1"]:visible').or(p.locator('#livePreview [data-hx1-dup="1"]:visible')).first();
+ ok(await btn.isVisible(),vp.width+': Duplicate button visible on each item ('+(await p.locator('[data-st-dup]:visible').count()+await p.locator('#livePreview [data-hx1-dup]:visible').count())+'/'+before.chips+')'+' view: '+(await p.locator('#stmtBody [data-st-dup]:visible').count()?'Items table':await p.locator('#livePreview [data-hx1-dup]:visible').count()?'quotation lines':'day plan'));
  const bb=await btn.boundingBox();const row=await btn.locator('xpath=ancestor::*[self::tr or contains(@class,"dp-it")][1]').boundingBox();
  ok(bb&&row&&bb.x+bb.width<=row.x+row.width+1,vp.width+': button inside the item row');
  await btn.click();await p.waitForTimeout(700);
@@ -26,10 +26,10 @@ for(const vp of [{width:1536,height:864},{width:1366,height:768},{width:1024,hei
  const undo=await p.evaluate(()=>({n:services.length,t:services.reduce((a,s)=>a+lineTotal(s),0)}));
  ok(undo.n===before.n&&Math.abs(undo.t-before.t)<0.01,vp.width+': Undo removes the copy');
  /* edit and delete still work */
- if(await p.locator('[data-st-edit="0"]:visible').count())await p.locator('[data-st-edit="0"]:visible').first().click();else await p.locator('#dpDays .dp-it[data-dp-i="0"] .dp-nm').click();await p.waitForTimeout(600);
+ if(await p.locator('[data-st-edit="0"]:visible').count())await p.locator('[data-st-edit="0"]:visible').first().click();else if(await p.locator('#livePreview tr[data-lp-i="0"] [data-lp-item]:visible').count())await p.locator('#livePreview tr[data-lp-i="0"] [data-lp-item]').first().click();else await p.locator('#dpDays .dp-it[data-dp-i="0"] .dp-nm').click();await p.waitForTimeout(600);
  ok(await p.evaluate(()=>document.getElementById('entryForm').classList.contains('is-editing')),vp.width+': Edit still works');
  await p.evaluate(()=>{const c=document.getElementById('efCancel');if(c&&!c.hidden)c.click();if(window.hxDayPlan)hxDayPlan.close();});await p.waitForTimeout(400);
- await p.locator('[data-st-del="0"]:visible').first().click();await p.waitForTimeout(500);
+ await p.locator('[data-st-del="0"]:visible').or(p.locator('#livePreview [data-hx1-del="0"]:visible')).first().click();await p.waitForTimeout(500);
  ok(await p.evaluate(()=>services.length)===before.n-1,vp.width+': Delete still works');
  await p.screenshot({path:'dup_'+vp.width+'.png'});
  ok(D.errs.length===0,vp.width+': no page errors '+D.errs.join(' | '));

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-52';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-53';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11152,7 +11152,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (52)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (53)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -24422,7 +24422,7 @@ try{(function(){
       var j=(typeof services!=='undefined'?services:[]).indexOf(line),tb=$('stmtBody'),r=j>=0&&tb&&tb.querySelector('tr[data-i="'+j+'"]');if(!r)return;
       lastEdit=j;var ec=$('efCancel');
       /* added / changed from the big window (hotel): close it so the list with the new line is seen */
-      if(st&&st.classList.contains('hx1-pop')&&(!ec||ec.hidden))closePop();
+      if(st&&(st.classList.contains('hx1-pop')||(dneed&&dc0&&dc0.classList.contains('hx1-dshut')))&&(!ec||ec.hidden))closePop();   // also when the client card was folded only to fit that form
       rows();
       if(r.classList.contains('hx1-off')){   // find its page
         for(var k=0;k<iN;k++){ip=k;rows();if(!r.classList.contains('hx1-off'))break;}
@@ -24467,9 +24467,9 @@ try{(function(){
       if(big&&!shut&&!dc0.contains(document.activeElement)){
         dc0.classList.add('hx1-dshut');dText();var d2=dc0.getBoundingClientRect().height;
         if(sh<=room(d2)){big=false;dneed=true;dfold=dh;}else dc0.classList.remove('hx1-dshut');
-      }else if(!big&&shut&&dneed&&sh<=room(dfold||170))dneed=false;
+      }else if(!big&&shut&&dneed&&sh<=room(dfold||170)){dneed=false;dc0.classList.remove('hx1-dshut');}   // the form is small again: open the client card again
     }
-    if(big)st.classList.add('hx1-pop');else lastSmall=curCat()||lastSmall;
+    if(big)st.classList.add('hx1-pop');else if(!dneed)lastSmall=curCat()||lastSmall;   // a form that only fits with the client card folded counts as big
     if(big){var b=form.querySelector('.efc[data-cat="'+curCat()+'"]'),t=$('hx1PopT');if(t)t.textContent=(b?b.textContent.trim():'Item')+' — fill in the details';}
     if(big&&!was){var f=st.querySelector('.ef-grid input:not([type=hidden]),.ef-grid select');if(f&&!st.contains(document.activeElement))f.focus();}
   }
