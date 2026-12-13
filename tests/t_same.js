@@ -9,8 +9,8 @@ for(const vp of [[1366,900],[768,1024],[390,844]]){const W=' @'+vp[0];
  await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);const hi=await box('#itinerary>.page-header');
  /* the costing header also carries number · Draft/Saved · auto-save and a Preview button (premium workspace), so it may be wider/taller; it must start at the same height and, on laptops, stay about as slim */
  {const c=hc.split(',').map(Number),i=hi.split(',').map(Number);
-  if(one){ /* one-screen costing: its header sits inside the top line (no separate bar), the itinerary keeps its own */
-   want('one-screen costing: header sits in the top line'+W,c[0]<=2&&c[3]<=+tb.split(',')[3]+2,hc+' vs '+tb);
+  if(one){ /* one-screen costing: the site menu stays in the top line; the costing line sits right under it, full width and slim; the itinerary keeps its own */
+   {const m=tb.split(',').map(Number);want('one-screen costing: costing line sits right under the site menu'+W,Math.abs(c[0]-(m[0]+m[3]))<=2&&c[2]>=m[2]-2&&c[3]<=60,hc+' vs '+tb);}
   }else{
   want('header bar starts at the same place'+W,c[0]===i[0],hc+' vs '+hi);
   if(vp[0]>=1000)want('header about the same height on laptops'+W,Math.abs(c[3]-i[3])<=8,hc+' vs '+hi);}}
