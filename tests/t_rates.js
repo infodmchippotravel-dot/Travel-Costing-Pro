@@ -1,7 +1,7 @@
 /* Saved Rates are the only source of prices for a new costing.
    Admin adds a SIC transfer, an entry ticket and a meal on the Saved Rates page, then:
    1. each category in the costing form takes exactly the saved price (boxes locked),
-   2. transfers: 1-2 people = Car, 3-4 = SUV, 5+ = Van, priced from the saved vehicle rate,
+   2. transfers: the person chooses the vehicle (nothing is chosen by itself); the saved price of that vehicle is used,
    3. adult / child prices are not divided by the number of people,
    4. the Use button on Saved Rates opens the costing with that item chosen,
    5. a saved costing keeps its prices when the admin changes the rate later; a new costing gets the new rate,
@@ -32,43 +32,37 @@ await setv('dashAdults',2);await p.dispatchEvent('#dashAdults','change');await s
 if(await p.isVisible('.hx1-dpop-x'))await p.click('.hx1-dpop-x');
 const cat=async c=>{await p.click(`#dashboard .efc[data-cat=${c}]`);await p.waitForTimeout(400);};
 const pick=async(id,t)=>p.evaluate(([id,t])=>{const s=document.getElementById(id);const o=[...s.options].find(o=>o.text.includes(t));if(!o)return null;s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return o.text;},[id,t]);
-const add=async()=>{const n0=await p.evaluate(()=>services.length);await p.click('#efAdd');await p.waitForTimeout(700);return p.evaluate(n0=>({n:services.length-n0,err:(document.getElementById('efError')||{}).textContent||'',s:services[services.length-1]}),n0);};
+/* the new line: lines are kept in date order, so it is found by comparing before / after (not taken from the end) */
+const add=async()=>{await p.evaluate(()=>{window.__before=services.slice();});await p.click('#efAdd');await p.waitForTimeout(700);return p.evaluate(()=>{const nw=services.filter(s=>!window.__before.includes(s));return {n:nw.length,err:(document.getElementById('efError')||{}).textContent||'',s:nw[0]||services[services.length-1]};});};
 const boxes=()=>p.evaluate(()=>({a:document.getElementById('efRA').value,c:document.getElementById('efRC').value,ra:document.getElementById('efRA').readOnly,rc:document.getElementById('efRC').readOnly}));
 
 await cat('sic');ok(!!await pick('efPick','Test SIC Tour'),'SIC: saved item in the list');
 let bx=await boxes();ok(bx.a==='500'&&bx.c==='300'&&bx.ra&&bx.rc,'SIC: adult 500 / child 300 filled from Saved Rates and locked '+JSON.stringify(bx));
 await p.fill('#efDate','2027-02-11');let r=await add();
 ok(r.n===1&&r.s.adultPrice===500&&r.s.childPrice===300&&r.s.adultQty===2&&r.s.childQty===1,'SIC: line 2×500 + 1×300 '+JSON.stringify({a:r.s&&r.s.adultPrice,c:r.s&&r.s.childPrice,q:[r.s&&r.s.adultQty,r.s&&r.s.childQty],err:r.err}));
-ok(await p.evaluate(()=>lineTotal(services[services.length-1]))===1300,'SIC: total 1300 (not divided by people)');
+ok(await p.evaluate(()=>lineTotal(services.find(s=>/Test SIC Tour/.test(s.name))))===1300,'SIC: total 1300 (not divided by people)');
 
 await cat('ticket');ok(!!await pick('efPick','Test Ticket'),'Ticket: saved item in the list');
 bx=await boxes();ok(bx.a==='800'&&bx.c==='400'&&bx.ra&&bx.rc,'Ticket: adult 800 / child 400 filled and locked '+JSON.stringify(bx));
 await p.fill('#efDate','2027-02-12');r=await add();
-ok(r.n===1&&await p.evaluate(()=>lineTotal(services[services.length-1]))===2000,'Ticket: 2×800 + 1×400 = 2000 '+JSON.stringify({err:r.err}));
+ok(r.n===1&&await p.evaluate(()=>lineTotal(services.find(s=>/Test Ticket/.test(s.name))))===2000,'Ticket: 2×800 + 1×400 = 2000 '+JSON.stringify({err:r.err}));
 
 await cat('meal');ok(!!await pick('efPick','Test Lunch'),'Meal: saved item in the list');
 bx=await boxes();ok(bx.a==='250'&&bx.c==='150'&&bx.ra&&bx.rc,'Meal: adult 250 / child 150 filled and locked '+JSON.stringify(bx));
 await p.fill('#efDate','2027-02-12');r=await add();
-ok(r.n===1&&await p.evaluate(()=>lineTotal(services[services.length-1]))===650,'Meal: 2×250 + 1×150 = 650 '+JSON.stringify({err:r.err}));
+ok(r.n===1&&await p.evaluate(()=>lineTotal(services.find(s=>/Test Lunch/.test(s.name))))===650,'Meal: 2×250 + 1×150 = 650 '+JSON.stringify({err:r.err}));
 
-/* transfer vehicle rule (3 people here = SUV) */
+/* transfer: the person chooses the vehicle */
 await cat('transfer');const tn=await pick('efPick','Phuket Airport - Krabi Hotel');ok(!!tn,'Transfer: saved item in the list');
-const veh=await p.evaluate(()=>['car','suv','van'].map(k=>{const e=document.getElementById('efV_'+k);return e&&e.offsetParent?k+'='+e.value:k+'=-';}).join(' '));
-ok(/suv=1/.test(veh)&&/car=0|car=-|car=$/.test(veh.split(' ')[0]+'')&&!/van=[1-9]/.test(veh),'Transfer: 3 people → 1 SUV chosen by itself ('+veh+')');
+const veh=await p.evaluate(()=>['car','suv','van'].map(k=>k+'='+(document.getElementById('efV_'+k).value||'0')).join(' '));
+ok(veh==='car=0 suv=0 van=0','Transfer: no vehicle is chosen by itself ('+veh+')');
 await p.fill('#efDate','2027-02-13');r=await add();
-ok(r.n===1&&r.s.price===2000,'Transfer: SUV saved price 2000 used ('+(r.s&&r.s.price)+' '+(r.s&&r.s.vehicle)+')');
+ok(r.n===0&&/choose the vehicle/i.test(r.err),'Transfer: without a vehicle it asks to choose one ('+r.err.trim().slice(0,60)+')');
+await p.click('#efV_suv');await p.keyboard.type('1');r=await add();
+ok(r.n===1&&r.s.price===2000,'Transfer: 1 SUV typed → saved SUV price 2000 used ('+(r.s&&r.s.price)+' '+(r.s&&r.s.vehicle)+')');
 const rule=await p.evaluate(()=>[1,2,3,4,5,8].map(n=>n+':'+vehicleForPax(n)).join(' '));
 ok(rule==='1:car 2:car 3:suv 4:suv 5:van 8:van','vehicle rule 1-2 Car, 3-4 SUV, 5+ Van ('+rule+')');
 
-/* vehicle rule follows the people; a vehicle chosen by hand stays */
-await cat('transfer');await pick('efPick','Phuket Airport - Krabi Hotel');
-const vv=()=>p.evaluate(()=>['car','suv','van'].map(k=>document.getElementById('efV_'+k).value||'0').join('/'));
-const setp=async(a,c)=>{await p.fill('#efA',String(a));await p.dispatchEvent('#efA','input');await p.fill('#efC',String(c));await p.dispatchEvent('#efC','input');await p.waitForTimeout(150);};
-await setp(1,0);const v1=await vv();await setp(2,0);const v2=await vv();await setp(5,1);const v6=await vv();await setp(10,0);const v10=await vv();
-ok(v1==='1/0/0'&&v2==='1/0/0'&&v6==='0/0/1'&&v10==='0/0/2','Transfer: 1→Car, 2→Car, 6→Van, 10→2 Vans ('+[v1,v2,v6,v10].join(' ')+')');
-await p.fill('#efV_van','0');await p.dispatchEvent('#efV_van','input');await p.fill('#efV_suv','3');await p.dispatchEvent('#efV_suv','input');await setp(2,0);
-ok(await vv()==='0/3/0','Transfer: vehicles chosen by hand are not changed when people change ('+await vv()+')');
-await setp(2,1);
 /* a rate with no adult price */
 if(noPriceSaved){await cat('ticket');await pick('efPick','Test No Price');await p.fill('#efDate','2027-02-12');r=await add();
   ok(r.n===0&&/no adult price|not available/i.test(r.err),'Ticket with no price: not added, message shown ('+r.err.trim().slice(0,90)+')');}
