@@ -11378,12 +11378,14 @@ try{(function(){
   wrap.innerHTML='<button type="button" class="acct-btn" id="acctBtn" aria-haspopup="true" aria-expanded="false" aria-controls="acctPanel">'
     +'<span class="acct-avatar" id="acctAvatar" aria-hidden="true">U</span><span class="acct-name"><b id="acctName">User</b><small id="acctRole">User</small></span><span class="acct-caret" aria-hidden="true">▾</span></button>'
     +'<div class="acct-panel" id="acctPanel" role="menu" hidden>'
-    +'<button type="button" role="menuitem" data-acct="home">🏠 Overview</button>'
-    +'<button type="button" role="menuitem" data-acct="settings">⚙️ Settings</button>'
-    +'<button type="button" role="menuitem" data-acct="theme" id="acctTheme">🌙 Dark mode</button>'
-    +'<button type="button" role="menuitem" data-acct="pdf">🖨️ Print / PDF</button>'
-    +'<button type="button" role="menuitem" data-acct="about">ℹ️ About</button>'
-    +'<button type="button" role="menuitem" data-acct="logout" class="acct-logout">↪ Logout</button>'
+    +'<div class="acct-head" role="presentation"><span class="acct-av2" aria-hidden="true"><span id="acctAv2">U</span><i class="acct-dot" id="acctDot"></i></span><span class="acct-who"><b id="acctHName">User</b><small id="acctHSub"></small></span></div>'
+    +'<button type="button" role="menuitem" data-acct="home"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Overview</span></button>'
+    +'<button type="button" role="menuitem" data-acct="settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>'
+    +'<button type="button" role="menuitemcheckbox" aria-checked="false" data-acct="theme" id="acctTheme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.5 14.2A8.5 8.5 0 1 1 9.8 3.5a6.8 6.8 0 0 0 10.7 10.7z"/></svg><span>Dark mode</span><span class="acct-sw" aria-hidden="true"><i></i></span></button>'
+    +'<button type="button" role="menuitem" data-acct="pdf" id="acctPdf"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14h10v6.5H7z"/></svg><span>Print / PDF</span></button>'
+    +'<button type="button" role="menuitem" data-acct="about"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5M12 7.6v.1"/></svg><span>About</span></button>'
+    +'<div class="acct-sep" role="separator"></div>'
+    +'<button type="button" role="menuitem" data-acct="logout" class="acct-logout"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 4.5h3.5a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H14"/><path d="M10 16l-4-4 4-4M6 12h9.5"/></svg><span>Logout</span></button>'
     +'</div>';
   // The main action is always one tap away
   var newBtn=document.createElement('button');
@@ -11393,9 +11395,9 @@ try{(function(){
   if(actions)actions.appendChild(wrap);
   /* Language picker: inside the account menu on big screens, in the phone menu on small ones */
   var lang=document.getElementById('google_translate_element');
-  var langRow=document.createElement('div');langRow.className='acct-lang';langRow.innerHTML='<span aria-hidden="true">🌐</span><span>Language</span>';
+  var langRow=document.createElement('div');langRow.className='acct-lang';langRow.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 5h8M8 3v2M5.5 5c.6 3.2 2.8 5.8 5.5 7M10.5 5c-.7 3.6-3 6.6-6.5 8"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/></svg><span>Language</span>';
   var panelEl=wrap.querySelector('#acctPanel');
-  panelEl.insertBefore(langRow,panelEl.querySelector('.acct-logout'));
+  panelEl.insertBefore(langRow,panelEl.querySelector('#acctPdf'));
   var big=window.matchMedia('(min-width:1024px)');
   function placeLang(){
     if(!lang)return;
@@ -11407,14 +11409,15 @@ try{(function(){
   langRow.addEventListener('click',function(e){e.stopPropagation();});
   var btn=el('acctBtn'),panel=el('acctPanel');
   function closeAcct(){if(panel&&!panel.hidden){panel.hidden=true;btn.setAttribute('aria-expanded','false');}}
-  function openAcct(){panel.hidden=false;btn.setAttribute('aria-expanded','true');var f=panel.querySelector('button');if(f)f.focus();}
+  function openAcct(){syncAcct();var ap=document.querySelector('.page.active'),cur=ap?ap.id:'';[].forEach.call(panel.querySelectorAll('[data-acct]'),function(b){var on=b.dataset.acct===cur;b.classList.toggle('is-cur',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});panel.hidden=false;btn.setAttribute('aria-expanded','true');var f=panel.querySelector('button');if(f)f.focus();}
   btn.addEventListener('click',function(e){e.stopPropagation();panel.hidden?openAcct():closeAcct();});
   document.addEventListener('click',function(e){if(!wrap.contains(e.target))closeAcct();});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!panel.hidden){closeAcct();btn.focus();}});
   panel.addEventListener('click',function(e){
     var b=e.target.closest('[data-acct]');if(!b)return;
-    var a=b.dataset.acct;closeAcct();
-    if(a==='theme'){toggleTheme();syncAcct();return;}
+    var a=b.dataset.acct;
+    if(a==='theme'){toggleTheme();syncAcct();return;}   // the switch stays in view: the menu stays open
+    closeAcct();
     if(a==='logout'){logoutUser();return;}
     goToPage(a);
   });
@@ -11428,13 +11431,19 @@ try{(function(){
     wrap.hidden=!(s&&s.key);
     newBtn.hidden=!(s&&s.key);
     var dark=document.body.classList.contains('dark');
-    el('acctTheme').textContent=dark?'☀️ Light mode':'🌙 Dark mode';
+    el('acctTheme').setAttribute('aria-checked',dark?'true':'false');
+    el('acctAv2').textContent=(name.trim()[0]||'U').toUpperCase();
+    el('acctHName').textContent=name;
+    var lu={};try{lu=(s&&s.key&&window.getLoginUsers&&getLoginUsers()[s.key])||{};}catch(e){}
+    el('acctHSub').textContent=admin?(lu.email||'Admin'):(lu.phone?'User · '+lu.phone:'User');
+    var dt=el('acctDot'),onl=navigator.onLine!==false;dt.classList.toggle('off',!onl);dt.title=onl?'Online':'Offline — saved on this computer';
   }
   ['finishLogin','logoutUser','toggleTheme','applyRoleRestrictions'].forEach(function(fn){
     var prev=window[fn];if(typeof prev!=='function')return;
     window[fn]=function(){var r=prev.apply(this,arguments);try{syncAcct();}catch(e){}return r;};
   });
   syncAcct();
+  window.addEventListener('online',syncAcct);window.addEventListener('offline',syncAcct);
 
   /* ---- Login screen can always come back ----
      • Not logged in → no ✕ (login is needed to use the website)
@@ -24690,6 +24699,51 @@ html body #dashboard.sheet-page #detailsCard .pax-pair .pax-pair-row .stepper{fl
 html body #dashboard.sheet-page #sheetStatement>#stmtTitle{min-height:24px!important;height:auto!important;line-height:1.25!important}
 html body #dashboard.sheet-page #sheetStatement #dpPlan>.dp-top{margin-top:10px!important}
 }
+</style>
+<style id="hxAcctMenu">
+/* account menu: a clean list with line icons, like a modern app menu */
+#acctPanel.acct-panel{min-width:276px;padding:8px;border-radius:16px;gap:2px;background:var(--card);border:1px solid #E2E8F0;box-shadow:0 20px 48px rgba(11,31,58,.20),0 2px 6px rgba(11,31,58,.06)}
+#acctPanel .acct-head{display:flex;align-items:center;gap:12px;padding:8px 10px 14px;margin:0 0 6px;border-bottom:1px solid #E2E8F0}
+#acctPanel .acct-av2{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:50%;background:#E3ECF5;color:#123D67;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px}
+#acctPanel .acct-dot{position:absolute;right:-1px;bottom:-1px;width:13px;height:13px;border-radius:50%;background:#16A34A;border:2.5px solid var(--card)}
+#acctPanel .acct-dot.off{background:#94A3B8}
+#acctPanel .acct-who{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+#acctPanel .acct-who b{font-size:16px;font-weight:700;color:var(--text);max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acctPanel .acct-who small{font-size:13px;color:#64748B;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#acctPanel.acct-panel>button{gap:12px!important;min-height:44px!important;padding:0 10px!important;border-radius:10px!important;font-weight:500!important;font-size:15px!important;color:#1E293B!important;transition:background-color .12s}
+#acctPanel.acct-panel>button svg{flex:0 0 20px;color:#475569}
+#acctPanel.acct-panel>button:hover{background:#F1F5F9!important}
+#acctPanel.acct-panel>button.is-cur{background:#EEF2F6!important;font-weight:600!important}
+#acctPanel.acct-panel>button:focus-visible{outline:2px solid #087F83!important;outline-offset:-2px;background:#F1F5F9!important}
+#acctPanel .acct-sw{margin-left:auto;position:relative;flex:0 0 42px;width:42px;height:24px;border-radius:999px;background:#CBD5E1;transition:background-color .18s}
+#acctPanel .acct-sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .18s}
+#acctPanel #acctTheme[aria-checked="true"] .acct-sw{background:#087F83}
+#acctPanel #acctTheme[aria-checked="true"] .acct-sw i{transform:translateX(18px)}
+#acctPanel .acct-lang{display:flex;align-items:center;gap:12px;min-height:44px;margin:0;padding:0 4px 0 10px;border:0;border-radius:10px;font-size:15px;font-weight:500;color:#1E293B}
+#acctPanel .acct-lang>svg{flex:0 0 20px;color:#475569}
+#acctPanel .acct-lang #google_translate_element{margin-left:auto}
+#acctPanel .acct-lang select{width:auto!important;min-width:0!important;max-width:116px!important;height:34px!important;min-height:34px!important;padding:0 26px 0 10px!important;border:1px solid #E2E8F0!important;border-radius:8px!important;background-color:#F8FAFC!important;font-size:14px!important;font-weight:500!important}
+#acctPanel .acct-sep{height:1px;background:#E2E8F0;margin:6px 4px}
+#acctPanel.acct-panel>button.acct-logout{border-top:0!important;margin-top:0!important;border-radius:10px!important;color:#DC2626!important}
+#acctPanel.acct-panel>button.acct-logout svg{color:#DC2626}
+#acctPanel.acct-panel>button.acct-logout:hover{background:#FEF2F2!important}
+@media (prefers-reduced-motion:reduce){#acctPanel .acct-sw,#acctPanel .acct-sw i{transition:none}}
+/* dark */
+body.dark #acctPanel.acct-panel{background:#0F1B2D;border-color:#22324A;box-shadow:0 20px 48px rgba(0,0,0,.5)}
+body.dark #acctPanel .acct-head,body.dark #acctPanel .acct-sep{border-color:#22324A}
+body.dark #acctPanel .acct-sep{background:#22324A}
+body.dark #acctPanel .acct-av2{background:#1D3350;color:#CFE0F2}
+body.dark #acctPanel .acct-dot{border-color:#0F1B2D}
+body.dark #acctPanel .acct-who b{color:#F1F5F9}
+body.dark #acctPanel .acct-who small{color:#94A3B8}
+body.dark #acctPanel.acct-panel>button,body.dark #acctPanel .acct-lang{color:#E2E8F0!important}
+body.dark #acctPanel.acct-panel>button svg,body.dark #acctPanel .acct-lang>svg{color:#A8B6C8}
+body.dark #acctPanel.acct-panel>button:hover,body.dark #acctPanel.acct-panel>button:focus-visible{background:#18283E!important}
+body.dark #acctPanel.acct-panel>button.is-cur{background:#1B2D45!important}
+body.dark #acctPanel .acct-sw{background:#3A4A60}
+body.dark #acctPanel .acct-lang select{background-color:#16253A!important;border-color:#2A3B54!important;color:#E2E8F0!important}
+body.dark #acctPanel.acct-panel>button.acct-logout,body.dark #acctPanel.acct-panel>button.acct-logout svg{color:#F87171!important}
+body.dark #acctPanel.acct-panel>button.acct-logout:hover{background:#2A1A22!important}
 </style>
 </body>
 </html>
