@@ -17782,12 +17782,12 @@ html.cx body #dashboard #livePreview .lp-state.is-draft{background:var(--cx-cham
 html.cx body #dashboard #livePreview .lp-state.is-ready{background:var(--cx-acc-soft)!important;border:1px solid var(--cx-acc)!important;color:var(--cx-ink)!important}
 html.cx body #dashboard #livePreview .lp-client{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:28px 0 12px!important;gap:22px 32px!important}
 html.cx body #dashboard #livePreview .lp-client>div{border-top:1px solid var(--cx-line);padding-top:8px!important}
-html.cx body #dashboard #livePreview .lp-client span{color:var(--cx-mute)!important;font-size:10.5px!important;letter-spacing:.14em!important;font-weight:700}
-html.cx body #dashboard #livePreview .lp-client b{font-size:14px!important;font-weight:600!important;color:var(--cx-ink)!important;margin-top:3px}
+html.cx body #dashboard #livePreview .lp-client span{color:var(--cx-mute)!important;font-size:12px!important;letter-spacing:.14em!important;font-weight:700}
+html.cx body #dashboard #livePreview .lp-client b{font-size:16px!important;font-weight:600!important;color:var(--cx-ink)!important;margin-top:3px}
 html.cx body #dashboard #livePreview .lp-client b.is-miss{color:var(--cx-danger)!important;font-weight:500!important;font-style:italic}
 html.cx body #dashboard #livePreview .lp-h{font-family:var(--cx-doc)!important;font-size:17px!important;letter-spacing:.01em!important;text-transform:none!important;color:var(--cx-ink)!important;font-weight:600!important;margin:38px 0 14px!important}
 html.cx body #dashboard #livePreview .lp-h::after{background:var(--cx-line)!important}
-html.cx body #dashboard #livePreview .lp-tbl thead th{background:transparent!important;color:var(--cx-mute)!important;font-size:10.5px!important;letter-spacing:.14em!important;border-bottom:1px solid var(--cx-ink)!important;border-radius:0!important;padding:8px 8px!important}
+html.cx body #dashboard #livePreview .lp-tbl thead th{background:transparent!important;color:var(--cx-mute)!important;font-size:11.5px!important;letter-spacing:.14em!important;border-bottom:1px solid var(--cx-ink)!important;border-radius:0!important;padding:8px 8px!important}
 html.cx body #dashboard #livePreview .lp-tbl td{padding:14px 10px!important;font-variant-numeric:tabular-nums}
 html.cx body #dashboard #livePreview .lp-tbl tbody tr:not(.is-sub) td{border-top:1px solid var(--cx-line2)!important}
 html.cx body #dashboard #livePreview .lp-tbl td b{font-weight:600;color:var(--cx-ink)}
@@ -23963,6 +23963,14 @@ html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(1){flex:1.35 1
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(3){flex:1 1 0!important}
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(4){flex:.8 1 0!important}
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-pp{flex:1.25 1 0!important}
+/* two lines, so nothing is cut: the two boxes to type in, then Left to pay · Per person · Final price */
+html.hx1 body #dashboard #sheetTotals .pay-box{flex-wrap:wrap!important;row-gap:10px!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row:has(>input){flex:1 1 40%!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row.pay-row:not(:has(>input)){flex:1 1 25%!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row{align-items:stretch!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row>input{align-self:stretch!important;width:100%!important;max-width:none!important;margin:0!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row:not(.pay-final)>b{align-self:flex-start!important;text-align:left!important}
+html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-row.pay-final>b{align-self:flex-end!important}
 
 /* tighter rhythm so more item rows fit */
 html.hx1 body #main{padding-top:60px!important}   /* room for the costing line under the site menu */
@@ -24138,7 +24146,12 @@ html.hx1 body #dashboard #livePreview tr.hx1-ier .hx1-ie-err:empty{display:none}
 
 /* ---- the quotation is the list: no second list of items on the left ---- */
 html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side{display:none!important}
-html.hx1 body #dashboard #livePreview .hx1-acts{float:right;display:inline-flex;gap:3px;margin:0 0 2px 4px}
+html.hx1 body #dashboard #livePreview .hx1-acts{float:none;display:flex;gap:4px;margin:6px 0 0}
+html.hx1 body #dashboard #livePreview .hx1-acts .lp-pen{float:none!important;margin:0!important}
+html.hx1 body #dashboard #livePreview .lp-tbl{table-layout:auto!important}
+@media (max-width:1500px){html.hx1 body #dashboard #lpSide #lpsBody>#livePreview.lp{padding:36px 28px 30px!important}}   /* less empty paper at the sides: item names stay on one line */
+html.hx1 body #dashboard #livePreview .lp-tbl col{width:auto!important}
+html.hx1 body #dashboard #livePreview .lp-tbl td:nth-child(n+3),html.hx1 body #dashboard #livePreview .lp-tbl th:nth-child(n+3){white-space:nowrap;width:1%;padding-left:14px!important}
 html.hx1 body #dashboard #livePreview .hx1-acts button{width:24px!important;height:24px!important;min-height:0!important;padding:0!important;border:1px solid #CBD5E1!important;border-radius:6px!important;background:#fff!important;color:#1E3A8A!important;font-size:13px!important;line-height:1!important;display:inline-flex!important;align-items:center;justify-content:center;cursor:pointer}
 html.hx1 body #dashboard #livePreview .hx1-acts button:hover{border-color:#2563EB!important;background:#EFF6FF!important}
 html.hx1 body #dashboard #livePreview .hx1-acts button[data-hx1-del]:hover{border-color:#DC2626!important;background:#FEF2F2!important}
@@ -24413,7 +24426,7 @@ try{(function(){
       var nm=tx(r.querySelector('b'))||'item';
       var s=document.createElement('span');s.className='hx1-acts no-print';
       s.innerHTML='<button type="button" data-hx1-dup="'+i+'" title="Copy this item" aria-label="Copy '+nm.replace(/"/g,'')+'">⧉</button><button type="button" data-hx1-del="'+i+'" title="Delete this item" aria-label="Delete '+nm.replace(/"/g,'')+'">🗑</button>';
-      var pen=c.querySelector('.lp-pen');c.insertBefore(s,pen?pen.nextSibling:c.firstChild);
+      var pen=c.querySelector('.lp-pen');if(pen)s.appendChild(pen);c.appendChild(s);   /* the buttons sit under the name, so the name keeps the whole width (one line) */
     });
   }
   /* open the quotation page that has item j (and light it up) */
