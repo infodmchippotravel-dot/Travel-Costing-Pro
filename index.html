@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-56';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-57';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4908,8 +4908,10 @@ function editTransfer(i){
 }
 function deleteTransfer(i){
   if(!requireAdmin())return;
-  if(!confirm('Delete this transfer?'))return;
+  var dn=(transfers[i]&&transfers[i].name)||'this transfer';
+  if(!confirm('Delete the transfer "'+dn+'"?\n\nIt is removed from Saved Rates for everyone. Costings already saved keep their prices.'))return;
   transfers.splice(i,1);saveTransfers();loadTransfers();renderTransferManager();
+  if(typeof showToast==='function')showToast('🗑 Transfer deleted: '+dn);
 }
 function clearTransferForm(){newTransferName.value='';newTransferRateCar.value='';newTransferRateSuv.value='';newTransferRateVan.value='';}
 function cancelTransferEdit(){editingTransferIndex=null;clearTransferForm();}
@@ -4948,10 +4950,11 @@ function editTicket2(name){
 }
 function deleteTicket(name){
   if(!requireAdmin())return;
-  if(!confirm('Delete this ticket from saved list?'))return;
+  if(!confirm('Delete the entry ticket "'+name+'"?\n\nIt is removed from Saved Rates for everyone. Costings already saved keep their prices.'))return;
   let t=getTickets();delete t[name];saveJSON('travelTickets',t);
   if(editingTicketName===name)cancelTicketEdit();
   renderTicketManager();fillLists();
+  if(typeof showToast==='function')showToast('🗑 Entry ticket deleted: '+name);
 }
 function cancelTicketEdit(){
   editingTicketName=null;
@@ -4989,10 +4992,11 @@ function editService2(name){
 }
 function deleteService(name){
   if(!requireAdmin())return;
-  if(!confirm('Delete this saved other transfer/service?'))return;
+  if(!confirm('Delete "'+name+'"?\n\nIt is removed from Saved Rates for everyone. Costings already saved keep their prices.'))return;
   let s=getOther();delete s[name];saveJSON('travelOtherTransfers',s);
   if(editingServiceName===name)cancelOtherEdit();
   renderServiceManager();fillLists();
+  if(typeof showToast==='function')showToast('🗑 Deleted: '+name);
 }
 function cancelOtherEdit(){
   editingServiceName=null;
@@ -10285,6 +10289,18 @@ try{(function(){
   function vehText(c){return VEHS.filter(function(v){return c[v]>0;}).map(function(v){return c[v]+' '+vehicleName(v);}).join(' + ');}
   function vehPrice(c,r){return VEHS.reduce(function(t,v){return t+c[v]*num(r[v]);},0);}
   function vehSet(pfx,c){VEHS.forEach(function(v){el(pfx+v).value=c&&c[v]?c[v]:'';});}
+  /* the vehicle rule: 1-2 people = Car, 3-4 = SUV, 5 or more = Van (one van for every 9 people).
+     Filled in only while nobody has chosen a vehicle by hand, and only when the saved rate has a price for it
+     (no price for that vehicle: nothing is filled in and the person chooses). */
+  var vehAuto={};
+  function vehRule(r,pfx){
+    if(!r||r.perPerson)return;
+    var cur=vehRead(pfx);if(vehCount(cur)&&!vehAuto[pfx])return;
+    var p=int(el('efA').value)+int(el('efC').value);if(p<1)return;
+    var v=p<=2?'car':p<=4?'suv':'van',n=v==='van'?Math.max(1,Math.ceil(p/9)):1;
+    if(!(num(r[v])>0)){if(vehAuto[pfx])vehSet(pfx,null);vehAuto[pfx]=false;return;}
+    var c={car:0,suv:0,van:0};c[v]=n;vehSet(pfx,c);vehAuto[pfx]=true;
+  }
   function vehFromLine(s){
     if(s.vehicles)return s.vehicles;
     var o={car:0,suv:0,van:0},m={Car:'car',SUV:'suv',Van:'van'};
@@ -10653,7 +10669,7 @@ try{(function(){
     return null;
   }
   el('efCat').addEventListener('change',function(){onCat(true);});
-  el('efPick').addEventListener('change',function(){clearErr();vehSet('efV_',null);syncItem();});
+  el('efPick').addEventListener('change',function(){clearErr();vehSet('efV_',null);vehAuto.efV_=true;syncItem();var c=el('efCat').value;if(CATS[c]&&CATS[c].saved&&this.value&&this.value!==CUSTOM){vehRule(savedRate(c,this.value),'efV_');updateAmount();}});
   el('efTkPick').addEventListener('change',function(){clearErr();syncTicket();updateAmount();if(this.value===CUSTOM)el('efTkName').focus({preventScroll:true});});
   el('efTkAdd').addEventListener('click',function(){
     var r=addTicketRow();updateAmount();r.querySelector('.tkx-pick').focus({preventScroll:true});
@@ -10727,7 +10743,7 @@ try{(function(){
     if(r&&r.perPerson)el('efMtTxt').textContent=hideRates()?'Per person':money(r.adult)+' / person';
     if(r&&!r.perPerson)vehSync('efMV_',r);
   }
-  el('efMtPick').addEventListener('change',function(){clearErr();vehSet('efMV_',null);syncMealTransfer();updateAmount();if(this.value===CUSTOM)el('efMtName').focus({preventScroll:true});});
+  el('efMtPick').addEventListener('change',function(){clearErr();vehSet('efMV_',null);vehAuto.efMV_=true;syncMealTransfer();var mk=this.value;if(mk&&mk!==CUSTOM){var tt=(typeof transfers!=='undefined'?transfers:[])[+mk];vehRule(tt&&rateInfo(tt),'efMV_');}updateAmount();if(this.value===CUSTOM)el('efMtName').focus({preventScroll:true});});
   ['efA','efC'].forEach(function(id){el(id).addEventListener('input',syncMealTransfer);});
   el('efMealBar').addEventListener('click',function(e){
     var b=e.target.closest('[data-mealopt]');if(!b)return;
@@ -10743,6 +10759,14 @@ try{(function(){
     if(b.dataset.tkopt==='with'&&el('efTkName'))el('efTkName').focus({preventScroll:true});
   });
   ['efA','efC'].forEach(function(id){el(id).addEventListener('input',function(){var c=el('efCat').value;if(CATS[c]&&CATS[c].saved)syncItem();});});
+  /* a vehicle typed by hand stays; while it was filled in by the rule, a change of people fills it in again */
+  ['efV_','efMV_'].forEach(function(pfx){VEHS.forEach(function(v){var i=el(pfx+v);if(i)i.addEventListener('input',function(){vehAuto[pfx]=false;});});});
+  ['efA','efC'].forEach(function(id){el(id).addEventListener('input',function(){
+    var c=el('efCat').value,k=el('efPick').value;
+    if(vehAuto.efV_&&CATS[c]&&CATS[c].saved&&k&&k!==CUSTOM){vehRule(savedRate(c,k),'efV_');}
+    var mk=el('efMtPick').value;if(vehAuto.efMV_&&mk&&mk!==CUSTOM){var tt=(typeof transfers!=='undefined'?transfers:[])[+mk];vehRule(tt&&rateInfo(tt),'efMV_');}
+    updateAmount();
+  });});
   el('entryForm').addEventListener('input',function(e){
     if(e.target.classList.contains('v-invalid')){e.target.classList.remove('v-invalid');e.target.removeAttribute('aria-invalid');el('efError').textContent='';}
     updateAmount();
@@ -10818,7 +10842,7 @@ try{(function(){
         var mkey=mtk.savedKey!=null?mtk.savedKey:CUSTOM;
         el('efMtPick').value=mkey;if(el('efMtPick').value!==mkey)el('efMtPick').value=CUSTOM;
         if(el('efMtPick').value===CUSTOM){el('efMtName').value=baseName(mtk.name);el('efMtPrice').value=num(mtk.price);}
-        else if(!mtk.perPerson)vehSet('efMV_',vehFromLine(mtk));
+        else if(!mtk.perPerson){vehSet('efMV_',vehFromLine(mtk));vehAuto.efMV_=false;}
         syncMealTransfer();
       }
     }
@@ -10859,7 +10883,7 @@ try{(function(){
       }
       el('efPick').value=key;
       if(el('efPick').value!==key)el('efPick').value='';
-      if(!s.perPerson&&s.type!=='Ticket')vehSet('efV_',vehFromLine(s));
+      if(!s.perPerson&&s.type!=='Ticket'){vehSet('efV_',vehFromLine(s));vehAuto.efV_=false;}
       syncItem();
       if(key===CUSTOM){el('efName').value=baseName(s.name);}
     }else{
@@ -11152,7 +11176,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (56)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (57)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -11627,6 +11651,7 @@ try{(function(){
       var o=getOther();delete o[dn];saveJSON('travelOtherTransfers',o);
       if(mlEditing===dn)mlClear();
       renderMeals();
+      if(typeof showToast==='function')showToast('🗑 Meal deleted: '+dn);
     }
   });
 
@@ -23719,6 +23744,17 @@ html.cx body #dashboard.sheet-page #entryForm .ef-amt :is(output,#efAmt){min-hei
   var t=dc.querySelector('.cd-head .cx-tt');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Client & trip';
 }catch(err){console.error('Costing dashboard layout failed to start:',err);}})();
 </script>
+<style id="hxRatesCss">
+/* Saved Rates: price and buttons take only the room they need, the name gets the rest (one line when it fits) */
+@media (min-width:900px){
+  #rates .rate-table th.num,#rates .rate-table td.num{white-space:nowrap;width:1%}
+  #rates .rate-table th:last-child,#rates .rate-table td:last-child{width:1%;white-space:nowrap}
+  #rates .rate-table .row-actions{flex-wrap:nowrap}
+  #rates .rate-table .veh-list{gap:4px 10px}
+  #rates .rate-table td.cell-name{line-height:1.35}
+}
+@media (min-width:1100px){#rates .rates-panel{grid-template-columns:minmax(360px,.72fr) 1.6fr}}
+</style>
 <style id="hxSpacing">
 /* ===== One spacing rule for every page (inside the website, after log in) =====
    sides: 16px on phones, 24px from tablets up, content at most 1272px wide and centred;
