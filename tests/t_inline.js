@@ -32,14 +32,15 @@ await p.evaluate(()=>{['car','suv','van'].forEach(k=>{const e=document.getElemen
 const added=await add('ticket '+tk+' with transfer '+tt);ok(added===2,'ticket + its transfer = 2 lines (got '+added+')');
 const LP='#livePreview';
 const toRow=async i=>{const pg='#lpSide .hx1-pg';
-  while(await p.isEnabled(pg+' [data-pg="-1"]').catch(()=>false)){await p.click(pg+' [data-pg="-1"]');await p.waitForTimeout(200);}
+  await p.evaluate(i=>{const r=document.querySelector('#livePreview tr[data-lp-i="'+i+'"]'),b=document.getElementById('lpsBody');if(r&&b){const a=r.getBoundingClientRect(),c=b.getBoundingClientRect();b.scrollTop+=a.top-c.top-20;}},i);await p.waitForTimeout(150);
+  while(await p.isVisible(pg).catch(()=>false)&&await p.isEnabled(pg+' [data-pg="-1"]').catch(()=>false)){await p.click(pg+' [data-pg="-1"]');await p.waitForTimeout(200);}
   await p.evaluate(()=>document.querySelectorAll('#toastRegion .toast').forEach(x=>x.remove()));   // a short message could sit over the line
   for(let k=0;k<8;k++){const vis=await p.evaluate(i=>{const r=document.querySelector('#livePreview tr[data-lp-i="'+i+'"]');if(!r)return true;const a=r.getBoundingClientRect(),b=document.getElementById('lpsBody').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1;},i)&&await p.locator('#livePreview tr[data-lp-i="'+i+'"] [data-lp-item]').click({trial:true,timeout:400}).then(()=>true,()=>false);
-    if(vis)return;if(!await p.isEnabled(pg+' [data-pg="1"]').catch(()=>false))return;await p.click(pg+' [data-pg="1"]');await p.waitForTimeout(200);}};
+    if(vis)return;if(!await p.isVisible(pg).catch(()=>false)||!await p.isEnabled(pg+' [data-pg="1"]').catch(()=>false))return;await p.click(pg+' [data-pg="1"]');await p.waitForTimeout(200);}};
 
 const st=()=>p.evaluate(()=>services.map(s=>({n:s.name,d:s.date,a:s.adults,q:s.qty,t:typeof lineTotal==='function'?lineTotal(s):s.total,l:!!s.linked})));
 const noBox=()=>p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;});
-const noScroll=()=>p.evaluate(()=>(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()&&document.querySelector('.lr-main').scrollTop===0&&document.getElementById('lpsBody').scrollTop===0);   // the work fits the first screen and nothing jumped
+const noScroll=()=>p.evaluate(()=>(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()&&document.querySelector('.lr-main').scrollTop===0);   // the work fits the first screen and nothing jumped (the quotation panel may scroll)
 ok(!(await p.isVisible('#lpBar [data-mode="view"]'))&&!(await p.isVisible('#lpBar [data-mode="edit"]')),'no separate View / Edit buttons');
 /* 1. client name right in the quotation */
 for(let k=0;k<6&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isEnabled().catch(()=>false)&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isVisible();k++){await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(250);}   // the details are on page 1 of the quotation
@@ -90,7 +91,7 @@ await toRow(tri);await p.click(LP+' tr[data-lp-i="'+tri+'"] td:nth-child(3)');aw
 await p.fill(LP+' tr.hx1-ier [data-src="efDate"]','2027-01-19');await p.dispatchEvent(LP+' tr.hx1-ier [data-src="efDate"]','change');await p.click(LP+' tr.hx1-ier .hx1-ie-ok');await p.waitForTimeout(1000);
 const s4=await st();ok(s4.length===n0&&s4.some(x=>x.d==='2027-01-19'),'Save: transfer date now 19 Jan, no duplicate ('+s4.map(x=>x.d).join(',')+')');
 /* 8. hotel: big form, opens over the left side */
-while(await p.isEnabled('#lpSide .hx1-pg [data-pg="-1"]').catch(()=>false)){await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(250);}
+await p.evaluate(()=>{document.getElementById('lpsBody').scrollTop=0;});while(await p.isVisible('#lpSide .hx1-pg').catch(()=>false)&&await p.isEnabled('#lpSide .hx1-pg [data-pg="-1"]').catch(()=>false)){await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(250);}
 const hi=await p.evaluate(()=>services.findIndex(s=>/Hilton/.test(s.name)));
 await toRow(hi);await p.click(LP+' tr[data-lp-i="'+hi+'"] td:nth-child(3)');await p.waitForTimeout(800);
 ok(/Save change/.test(await p.textContent('#efAdd'))&&await p.inputValue('#efName')==='Hilton Phuket Test'&&await noBox(),'hotel opens in the form on the left with its name');

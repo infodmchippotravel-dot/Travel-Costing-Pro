@@ -13,7 +13,7 @@ async function measure(p,tag){
     const st=document.getElementById('sheetStatement');const pop=st.classList.contains('hx1-pop');
     return {tag,hx1:de.classList.contains('hx1'),
       pageScroll:(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})(),
-      leftScroll:noScroll(main),rightScroll:noScroll(lb),
+      leftScroll:noScroll(main),rightScroll:(()=>{const s=document.querySelector('#livePreview .lp-client b')||document.querySelector('#livePreview .lp-co');if(!s)return true;const fs=parseFloat(getComputedStyle(s).fontSize)*(s.getBoundingClientRect().height/s.offsetHeight||1);return fs>=12&&!lb.style.transform&&(document.getElementById('livePreview').style.transform||'')==='';})(),
       visibleRows:rows.length,allRows:rows.length,
       rowsInside:!side||!side.getClientRects().length,
       editDel:rows.every(r=>r.querySelector('.lp-pen[data-lp-item]')&&r.querySelector('[data-hx1-dup]')&&r.querySelector('[data-hx1-del]')),
@@ -28,7 +28,7 @@ async function measure(p,tag){
 function check(m,needRows){
   const tag=m.tag+' ';
   ok(m.hx1,tag+'one-screen layout is on');
-  ok(m.pageScroll,tag+'everything fits the first screen; the page goes down only to show the footer');ok(m.leftScroll,tag+'no left panel scroll');ok(m.rightScroll,tag+'no right panel scroll');
+  ok(m.pageScroll,tag+'everything fits the first screen; the page goes down only to show the footer');ok(m.leftScroll,tag+'no left panel scroll');ok(m.rightScroll,tag+'quotation text is full size (not shrunk to fit); the quotation panel may scroll');
   ok(m.rowsInside,tag+'no separate items list on the left (the quotation is the list)');ok(m.editDel,tag+'every quotation line has ✎ edit, ⧉ copy and 🗑 delete');
   ok(m.grand&&m.topTotal,tag+'grand total visible');ok(m.save&&m.cancel&&m.print&&m.pdf,tag+'Save, Cancel, Print/PDF, Download PDF visible');
   ok(m.details&&m.pills&&m.add,tag+'client fields, services and Add visible');ok(m.preview,tag+'quotation panel inside the screen');
@@ -55,7 +55,7 @@ function check(m,needRows){
     await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_${n}.png`});
   }
   for(const sel of ['#lpsBody','.lr-main','#detailsCard']){const bx=await (await p.$(sel)).boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.wheel(0,800);await p.waitForTimeout(300);
-    const s=await p.evaluate(()=>({y:scrollY,lb:document.getElementById('lpsBody').scrollTop,lm:document.querySelector('.lr-main').scrollTop,m:document.getElementById('main').scrollTop,foot:document.querySelector('footer.sitefooter').getBoundingClientRect().bottom<=innerHeight+30}));ok(!s.lb&&!s.lm&&!s.m&&s.foot,'mouse wheel over '+sel+': no panel scrolls, the page goes down to the footer '+JSON.stringify(s));await p.mouse.wheel(0,-3000);await p.waitForTimeout(900);ok(await p.evaluate(()=>scrollY===0),'wheel up: back at the top');}
+    const s=await p.evaluate(()=>({y:scrollY,lb:document.getElementById('lpsBody').scrollTop,lm:document.querySelector('.lr-main').scrollTop,m:document.getElementById('main').scrollTop,foot:document.querySelector('footer.sitefooter').getBoundingClientRect().bottom<=innerHeight+30}));ok(sel==='#lpsBody'?(s.lb>0||s.foot)&&!s.lm&&!s.m:(!s.lb&&!s.lm&&!s.m&&s.foot),'mouse wheel over '+sel+(sel==='#lpsBody'?': the quotation scrolls':': no panel scrolls, the page goes down to the footer')+' '+JSON.stringify(s));if(sel==='#lpsBody')await p.evaluate(()=>{document.getElementById('lpsBody').scrollTop=0;});await p.mouse.wheel(0,-3000);await p.waitForTimeout(900);ok(await p.evaluate(()=>scrollY===0),'wheel up: back at the top');}
   for(const c of ['sic','ticket','other','meal','hotel','transfer']){await p.click(`#entryForm .efc[data-cat=${c}]`);await p.waitForTimeout(500);check(await measure(p,'form '+c),null);}
   await p.click('#entryForm .efc[data-cat=hotel]');await p.waitForTimeout(500);
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_hotel.png`});

@@ -10973,10 +10973,10 @@ try{(function(){
   }
   function renderStatement(){
     var body=el('stmtBody');if(!body)return;
-    var rows=[],n=0;rowNo={};
+    var rows=[],n=0,ln=0;rowNo={};
     services.forEach(function(s,i){
       var linked=!!(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));
-      if(!linked){n++;rowNo[i]=n;}
+      ln++;rowNo[i]=ln;if(!linked)n++;   /* every line shows its number (also the ticket / transfer that goes with an item); n still counts the items */
       var g=groupOf(s),hidden=amountHidden(s);
       var note=s.vehicle&&s.detail?s.detail:(s.customKind?(s.description||''):(s.type==='Meal'?(s.withTransfer||s.mealOption==='with'?'With transfer'+(s.vehicle?' · '+s.vehicle:''):'Without transfer'):s.type==='Hotel'?[s.roomCategory,s.mealPlan,s.checkIn?shortDate(s.checkIn)+' → '+shortDate(s.checkOut)+' ('+plural(int(s.nights),'night','nights')+')':''].filter(Boolean).join(' · '):''));
       if(linked){var p=services.find(function(x){return x.groupId===s.groupId&&x!==s;});note=(s.type==='Ticket'?'Ticket for ':'Transfer for ')+(p?baseName(p.name):'the item above');}
@@ -10985,16 +10985,16 @@ try{(function(){
       else if(s.groupId&&s.withTicket===false)note='Ticket not included';
       var cat=catOfLine(s);
       rows.push('<tr class="'+(linked?'is-linked':'')+'" data-i="'+i+'">'
-        +'<td class="c-no" data-label="No.">'+(linked?'↳':n)+'</td>'
+        +'<td class="c-no" data-label="No.">'+ln+'</td>'
         +'<td class="c-det" data-label="Details"><b>'+esc(baseName(s.name))+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>'
         +'<td class="c-cat" data-label="Category"><span class="cat-tag cat-'+g+'">'+esc(groupLabel(g))+'</span>'+(g==='services'||CATS[cat].custom?'<small>'+esc(linked?(s.type==='Ticket'?'Ticket':'Transfer'):(CATS[cat].custom?'Own':CATS[cat].label)+(s.svcType&&CATS[s.svcType]?' · '+CATS[s.svcType].label:'')+(CATS[cat].custom&&!s.svcType?' '+CATS[cat].label.replace('Custom ','').toLowerCase():''))+((s.svcType||(s.customKind==='transfer'&&s.withTicket!=null))&&!linked?' · '+(s.withTicket?'with ticket':'no ticket'):'')+'</small>':'')+(g==='transfer'&&!CATS[cat].custom&&!linked&&s.withTicket?'<small>with ticket</small>':'')+(CATS[cat].custom?'<span class="custom-tag">Only this costing</span>':'')+'</td>'
         +'<td class="c-date" data-label="Date">'+(s.date?esc(fmtDate(s.date)):'<span class="muted">—</span>')+'</td>'
         +'<td class="num c-qty" data-label="Quantity">'+esc(qtyText(s))+'</td>'
         +'<td class="num c-rate'+(hidden?' is-na':'')+'" data-label="Rate">'+(hidden?'<span class="muted">—</span>':esc(rateText(s)))+'</td>'
         +'<td class="num c-amt" data-label="Amount"><b>'+money(lineTotal(s))+'</b></td>'   // everyone sees the line total (the unit price stays hidden)
-        +'<td class="c-act" data-label="">'+(linked?'':'<button type="button" class="btn-ghost st-edit" data-st-edit="'+i+'" aria-label="Edit entry '+n+'">Edit</button>'
-          +'<button type="button" class="btn-ghost st-dup" data-st-dup="'+i+'" aria-label="Duplicate entry '+n+'" title="Duplicate (make a copy)">Duplicate</button>'
-          +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
+        +'<td class="c-act" data-label="">'+(linked?'':'<button type="button" class="btn-ghost st-edit" data-st-edit="'+i+'" aria-label="Edit entry '+ln+'">Edit</button>'
+          +'<button type="button" class="btn-ghost st-dup" data-st-dup="'+i+'" aria-label="Duplicate entry '+ln+'" title="Duplicate (make a copy)">Duplicate</button>'
+          +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+ln+'">Delete</button>')+'</td>'
         +'</tr>');
     });
     body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
@@ -17171,7 +17171,7 @@ try{(function(){
       var sub=r.classList.contains('is-linked');if(!sub)items++;
       var det=r.querySelector('.c-det'),nm=txt(det&&det.querySelector('b')),note=txt(det&&det.querySelector('small'));
       var di=r.querySelector('.c-date input'),d=di?dmy(di.value):txt(r.querySelector('.c-date'));if(d==='—')d='';
-      return '<tr'+(sub?' class="is-sub"':' data-lp-i="'+esc(r.dataset.i)+'"')+'><td>'+(sub?'↳':esc(txt(r.querySelector('.c-no'))))+'</td><td>'+(sub?'':'<button type="button" class="lp-pen" data-lp-item="'+esc(r.dataset.i)+'" aria-label="Edit item '+esc(nm)+'" title="Edit this item"></button>')+'<b>'+esc(nm)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>'
+      return '<tr'+(sub?' class="is-sub"':' data-lp-i="'+esc(r.dataset.i)+'"')+'><td>'+esc(txt(r.querySelector('.c-no')))+'</td><td>'+(sub?'':'<button type="button" class="lp-pen" data-lp-item="'+esc(r.dataset.i)+'" aria-label="Edit item '+esc(nm)+'" title="Edit this item"></button>')+'<b>'+esc(nm)+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>'
         +'<td>'+esc(d.replace(/ \d{4}$/,'').replace(/^0/,''))+'</td><td class="n c-q">'+esc(txt(r.querySelector('.c-qty')))+'</td><td class="n c-r">'+esc(txt(r.querySelector('.c-rate')))+'</td><td class="n">'+esc(txt(r.querySelector('.c-amt b')||r.querySelector('.c-amt')))+'</td></tr>';
     }).join('');
     var cats=[].slice.call(($('totBody')||document.createElement('tbody')).querySelectorAll('tr:not(.tot-grand):not(.is-zero)')).map(function(r){
@@ -23761,7 +23761,7 @@ html:not(.gate-open):not(.boot-out) body>footer.sitefooter,html.hx-wide:not(.gat
 /* ===== One-screen costing workspace (big screens only: html.hx1 is set by hxOneJs)
    Everything fits the screen: one slim top line, the editor on the left (45%),
    the live quotation on the right (55%). No page scroll, no panel scrollbars:
-   long item lists and long quotations get Page 1 / 2 buttons instead. ===== */
+   long item lists get Page 1 / 2 buttons; a long quotation scrolls in its panel. ===== */
 html.hx1{overflow-x:hidden!important}
 /* the panels do not scroll themselves, so the mouse wheel over them goes on to the page (down to the footer) */
 html.hx1 body #dashboard .lr-grid>.lr-main,html.hx1 body #lpSide .lps-body,html.hx1 body #dashboard .lr-body{overscroll-behavior:auto!important}
@@ -23878,7 +23878,7 @@ html.hx1 body #dashboard #sheetTotals.card{padding:8px 14px!important}
 html.hx1 body #dashboard #lpSide{height:100%!important;max-height:none!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
 html.hx1 body #dashboard #lpSide>#lpHint,html.hx1 body #dashboard #lpSide>#lpsFoot{display:none!important}
 html.hx1 body #dashboard #lpSide>.lps-head{flex:0 0 auto}
-html.hx1 body #dashboard #lpSide>#lpsBody{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;height:auto!important;max-height:none!important;padding:10px!important}
+html.hx1 body #dashboard #lpSide>#lpsBody{flex:1 1 auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:auto!important;height:auto!important;max-height:none!important;padding:10px!important}
 html.hx1 body #dashboard #lpsBody>#livePreview{transform-origin:0 0!important;margin:0!important;max-width:none!important}
 html.hx1 body #dashboard #lpSide .hx1-pg{margin-left:6px}
 
@@ -24510,7 +24510,7 @@ try{(function(){
     if(big&&!was){var f=st.querySelector('.ef-grid input:not([type=hidden]),.ef-grid select');if(f&&!st.contains(document.activeElement))f.focus();}
   }
 
-  /* ---------- right: the quotation fits the panel; Page 1 / 2 if it cannot ---------- */
+  /* ---------- right: the quotation at full size; the panel scrolls when it is long ---------- */
   var lp=$('livePreview'),lb=$('lpsBody'),qpg=pager('Pages of the quotation'),qp=0,qN=1,busy=false;
   var head=document.querySelector('#lpSide .lps-head');
   if(head){var lv=head.querySelector('.lps-live');head.insertBefore(qpg,lv||null);}
@@ -24522,40 +24522,16 @@ try{(function(){
     if(!on||lp.parentNode!==lb){reset();return;}
     busy=true;
     try{
-      reset();lb.scrollTop=0;
+      /* full-size text: the quotation fills the panel width and the panel scrolls (no shrinking, no pages) */
+      var keepTop=lb.scrollTop;reset();
       var B=lb.getBoundingClientRect(),cs=getComputedStyle(lb);
-      var pl=parseFloat(cs.paddingLeft)*(B.width/lb.offsetWidth||1),pt=parseFloat(cs.paddingTop)*(B.height/lb.offsetHeight||1);
-      var availW=B.width-2*pl,availH=B.height-2*pt;
-      lp.style.width='1000px';var r=lp.getBoundingClientRect().width/1000;   // screen px per CSS px of the quotation (page zoom × preview zoom)
-      var z=parseFloat(lp.style.zoom)||1,base=parseFloat(getComputedStyle(lp).fontSize)||13.5;
-      var fmin=Math.min(1,MINFONT/(base*r/z*1));   // smallest scale where the text stays readable (at 100%)
-      function at(f){lp.style.width=(availW/(r*f))+'px';lp.style.transform='scale('+f+')';return lp.getBoundingClientRect().height;}
-      var f=1,h=at(1);
-      if(h/z>availH){
-        var lo=fmin,hi=1;
-        if(at(lo)/z>availH){f=lo;}
-        else{for(var k=0;k<14;k++){var m=(lo+hi)/2;if(at(m)/z<=availH)lo=m;else hi=m;}f=lo;}
-      }
-      h=at(f);
-      /* page breaks: never in the middle of a line, a row or a block */
-      var top=lp.getBoundingClientRect().top,cand=[0];
-      [].forEach.call(lp.querySelectorAll(':scope>*,tr,.lp-sum>*,.lp-cats>*,.lp-client>*'),function(e){var y=e.getBoundingClientRect().top-top;if(y>0)cand.push(y);});
-      /* an item open for change: keep it and its row together, and show that page */
-      var yBox=(ie&&ie.box&&lp.contains(ie.box))?ie.box.getBoundingClientRect().top-top:null;
-      if(yBox!==null){cand=cand.filter(function(y){return Math.abs(y-yBox)>1;})}
-      cand.push(h);cand=cand.sort(function(a,b){return a-b;});
-      var breaks=[0],s=0,guard=0;
-      while(s<h-1&&guard++<50){
-        var lim=s+availH,best=s;
-        cand.forEach(function(y){if(y>s+20&&y<=lim)best=y;});
-        if(h<=lim)best=h;
-        if(best<=s)best=Math.min(h,lim);
-        breaks.push(best);s=best;
-      }
-      Q={f:f,r:r,breaks:breaks,h:h,availH:availH};
-      qN=breaks.length-1;qp=Math.max(0,Math.min(qN-1,qp));
-      if(yBox!==null)for(var pk=0;pk<qN;pk++){if(yBox>=breaks[pk]-1&&yBox<breaks[pk+1]){qp=pk;break;}}
-      show();
+      var pl=parseFloat(cs.paddingLeft)*(B.width/lb.offsetWidth||1);
+      var availW=B.width-2*pl-(lb.offsetWidth-lb.clientWidth)*(B.width/lb.offsetWidth||1);
+      lp.style.width='1000px';var r=lp.getBoundingClientRect().width/1000;
+      lp.style.width=Math.max(320,availW/r)+'px';
+      lb.scrollTop=keepTop;
+      /* an item open for change: bring it into view inside the panel */
+      if(ie&&ie.box&&lp.contains(ie.box)){var bt=ie.box.getBoundingClientRect(),lt=lb.getBoundingClientRect();if(bt.top<lt.top||bt.bottom>lt.bottom)lb.scrollTop+=bt.top-lt.top-12;}
     }finally{busy=false;}
   }
   function show(){
@@ -24569,7 +24545,6 @@ try{(function(){
     lp.style.marginBottom=((keep-layoutH)/Q.r)+'px';
     setPg(qpg,qp,qN);
   }
-  if(lb)lb.addEventListener('scroll',function(){if(on&&lb.scrollTop)lb.scrollTop=0;});
   /* keyboard: a focused field of the quotation on another page opens that page */
   if(lp)lp.addEventListener('focusin',function(e){
     if(!on||!Q||qN<2)return;

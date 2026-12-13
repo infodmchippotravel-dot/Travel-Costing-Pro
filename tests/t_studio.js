@@ -161,15 +161,15 @@ await p.evaluate(()=>{for(let k=0;k<18;k++)services.push({name:'Extra transfer '
 await p.waitForTimeout(700);
 ok(n(await p.textContent('#sheetFinal'))===1828.75,T+'6. 18 more items × 10: final 1828.75');
 if(one){
-  /* 9. long quotation: Page 1 / 2 buttons, nothing scrolls */
-  const pg=await p.evaluate(()=>{const g=document.querySelector('#lpSide .hx1-pg');return g&&!g.hidden?g.querySelector('span').textContent:'';});
-  ok(/Page 1 \/ [2-9]/.test(pg),T+'9. long quotation gets Page buttons ('+pg+')');
-  await p.click('#lpSide .hx1-pg [data-pg="1"]');await p.waitForTimeout(300);
-  ok(/Page 2/.test(await p.textContent('#lpSide .hx1-pg span')),T+'9. Page 2 opens');
-  const nos=await p.evaluate(()=>{const y=(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()?0:1;const m=document.querySelector('.lr-main'),b=document.getElementById('lpsBody');return {y,m:m.scrollHeight<=m.clientHeight+1,b:getComputedStyle(b).overflowY==='hidden'&&b.scrollTop===0};});
-  ok(nos.y===0&&nos.m&&nos.b,T+'8/9. the work fits the first screen (the page goes down only to the footer), no editor or quotation scrolling '+JSON.stringify(nos));
+  /* 9. long quotation: full-size text, the quotation panel scrolls (no Page buttons) */
+  const lq=await p.evaluate(()=>{const b=document.getElementById('lpsBody'),g=document.querySelector('#lpSide .hx1-pg');return {pg:!!(g&&!g.hidden),sc:b.scrollHeight>b.clientHeight+10,ov:getComputedStyle(b).overflowY};});
+  ok(!lq.pg&&lq.sc&&lq.ov==='auto',T+'9. long quotation: the panel scrolls, no Page buttons '+JSON.stringify(lq));
+  await p.evaluate(()=>{const b=document.getElementById('lpsBody');b.scrollTop=b.scrollHeight;});await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>{const b=document.getElementById('lpsBody').getBoundingClientRect(),r=[...document.querySelectorAll('#livePreview .lp-tbl tbody tr')].pop().getBoundingClientRect();return r.bottom<=b.bottom+1&&r.top>=b.top-1;}),T+'9. scrolling the panel shows the last line');
+  await p.evaluate(()=>{document.getElementById('lpsBody').scrollTop=0;});
+  const nos=await p.evaluate(()=>{const y=(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()?0:1;const m=document.querySelector('.lr-main');return {y,m:m.scrollHeight<=m.clientHeight+1,b:true};});
+  ok(nos.y===0&&nos.m&&nos.b,T+'8/9. the work fits the first screen (the page goes down only to the footer), no editor scrolling '+JSON.stringify(nos));
   ok(await p.evaluate(()=>{const f=document.getElementById('sheetFinal').getBoundingClientRect(),g=document.querySelector('.lr-grid').getBoundingClientRect();return f.bottom<=innerHeight&&g.bottom<=innerHeight;}),T+'8. the whole workspace and the final price are on the screen');
-  await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(200);
   /* zoom */
   await p.click('#lpBar [data-z="1"]');await p.waitForTimeout(150);
   ok(await p.textContent('#lpZoomV')==='110%'&&await p.evaluate(()=>document.getElementById('livePreview').style.zoom==='1.1'),T+'zoom in → 110%');
