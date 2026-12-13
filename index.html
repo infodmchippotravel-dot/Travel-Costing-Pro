@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-53';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-54';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11152,7 +11152,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (53)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (54)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23731,21 +23731,12 @@ html.hx1 body #main{padding:8px 12px 0!important;z-index:auto!important;min-heig
 html.hx1 body #dashboard.sheet-page{margin:0!important;padding:0!important}
 
 /* --- the one top line: site bar (left) + costing bar (middle) + save bar (right) --- */
-html.hx1 body header.topbar{height:52px!important;min-height:52px!important;padding:0 12px!important;gap:10px!important;justify-content:flex-start!important}
-html.hx1 body header.topbar .brand{transform:scale(.72);transform-origin:left center;margin-right:-56px!important}
-html.hx1 body header.topbar .brand-text .tag-pill,html.hx1 body header.topbar .header-clock-wrap{display:none!important}
-html.hx1 body header.topbar .menu-toggle{display:inline-flex!important;width:40px;height:36px;align-items:center;justify-content:center}
-html.hx1 body header.topbar .header-menu{display:none!important;position:absolute!important;top:100%!important;left:8px!important;right:auto!important;width:340px!important;
-  flex-direction:column!important;align-items:stretch!important;gap:10px!important;padding:12px!important;background:#fff!important;border:1px solid #E2E8F0!important;border-radius:14px!important;
-  box-shadow:0 18px 40px -16px rgba(15,23,42,.35)!important;max-height:calc(100vh - 70px)!important;overflow-y:auto!important;z-index:2600!important}
-html.hx1 body header.topbar.menu-open .header-menu{display:flex!important}
-html.hx1 body header.topbar .header-menu .nav,html.hx1 body header.topbar .header-menu .header-actions{flex-direction:column!important;align-items:stretch!important;margin:0!important;border-radius:12px!important;flex-wrap:nowrap!important}
-html.hx1 body header.topbar .header-menu .nav button,html.hx1 body header.topbar .header-menu .header-actions .pill-btn{width:100%!important;justify-content:flex-start!important;text-align:left!important;border-radius:10px!important;padding:9px 12px!important}
-html.hx1 body.dark header.topbar .header-menu{background:#0d2740!important;border-color:#ffffff22!important}
+/* the site menu stays as it is on every page; the costing line sits under it */
+html.hx1 body header.topbar{z-index:2700!important}   /* its Admin menu opens over the costing line */
 
 /* middle: title, costing no., state, Drafts, Print / PDF, New */
-html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header{position:fixed!important;top:0!important;left:190px!important;right:auto!important;height:52px!important;margin:0!important;padding:0 8px!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;z-index:30!important;display:flex!important;align-items:center!important;gap:10px!important;overflow:visible!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header{position:fixed!important;top:var(--hx1T,74px)!important;left:0!important;right:0!important;height:52px!important;margin:0!important;padding:0 16px!important;
+  background:#fff!important;border:0!important;border-bottom:1px solid #E2E8F0!important;box-shadow:0 1px 2px rgba(15,23,42,.04)!important;border-radius:0!important;z-index:30!important;display:flex!important;align-items:center!important;gap:10px!important;overflow:visible!important}
 html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header::before,html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header::after{display:none!important}
 html.hx1 body #dashboard>.page-header .dash-head-text{display:flex!important;align-items:center!important;gap:8px!important;min-width:0!important;flex:0 1 auto!important}
 html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .ph-title{font-size:17px!important;line-height:1!important;white-space:nowrap!important;margin:0!important}
@@ -23753,14 +23744,25 @@ html.hx1 body #dashboard>.page-header .ph-icon,html.hx1 body #dashboard>.page-he
 html.hx1 body #dashboard>.page-header .cw-meta{flex-wrap:nowrap!important;gap:6px!important;margin:0!important}
 html.hx1 body #dashboard>.page-header .cw-chip{white-space:nowrap!important}
 html.hx1 body #dashboard>.page-header .sheet-head-actions{display:flex!important;flex-wrap:nowrap!important;gap:6px!important;margin:0!important}
-html.hx1.hx1-tight body header.topbar .brand-text{display:none!important}
-html.hx1.hx1-tight body #main #dashboard#dashboard.sheet-page>.page-header{left:64px!important}
+html.hx1.hx1-tight body #main #dashboard#dashboard.sheet-page>.page-header .ph-title{display:none!important}
 html.hx1 body #dashboard>.page-header .sheet-head-actions button{height:34px!important;min-height:0!important;padding:0 12px!important;white-space:nowrap!important;font-size:13px!important}
 html.hx1 body #dashboard>.page-header #hx1Drafts[hidden]{display:none!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .ph-title{color:#0F172A!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost{color:#0F172A!important;background:#fff!important;border:1px solid #CBD5E1!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost:hover{background:#F1F5F9!important;border-color:#94A3B8!important}
+html.hx1 body #main #dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost:focus-visible{outline:3px solid #2563EB!important;outline-offset:2px}
+html.hx1 body.dark #main #dashboard#dashboard.sheet-page>.page-header{background:#0F172A!important;border-bottom-color:#1E293B!important}
+html.hx1 body.dark #main #dashboard#dashboard.sheet-page>.page-header .ph-title{color:#F1F5F9!important}
+html.hx1 body.dark #main #dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost{color:#E2E8F0!important;background:transparent!important;border-color:#475569!important}
+html.hx1 body.dark #main #dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost:hover{background:#1E293B!important}
+html.hx1 body.dark #easyBar .eb-info .eb-label{color:#94A3B8!important}
+html.hx1 body.dark #easyBar .eb-info strong{color:#F8FAFC!important}
+/* the help chat is in the site menu (🤖 Help chat): the round button would sit over the quotation */
+html.hx1 body:has(header.topbar .assist-desk) #chatbotFab.chatbot-fab{display:none!important}
 
 /* right: total, Cancel, Save (the bottom bar moves up into the line) */
-html.hx1 body #easyBar.easy-bar{top:0!important;bottom:auto!important;left:auto!important;right:0!important;width:auto!important;height:52px!important;min-height:0!important;padding:0 14px 0 8px!important;
-  background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;gap:12px!important;transform:none!important;z-index:30!important}
+html.hx1 body #easyBar.easy-bar{top:var(--hx1T,74px)!important;bottom:auto!important;left:auto!important;right:0!important;width:auto!important;height:52px!important;min-height:0!important;padding:0 14px 0 8px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;align-items:center!important;gap:12px!important;transform:none!important;z-index:31!important}
 html.hx1 body #easyBar .eb-info{display:flex!important;align-items:baseline!important;gap:6px!important;padding:0!important;white-space:nowrap!important}
 html.hx1 body #easyBar .eb-info .eb-label{font-size:12px!important}
 html.hx1 body #easyBar .eb-info strong{font-size:19px!important;line-height:1!important}
@@ -23770,7 +23772,7 @@ html.hx1 body #easyBar .eb-actions button{height:36px!important;min-height:0!imp
 
 /* Drafts: a small window under the top line (opened with the Drafts button) */
 html.hx1 body #sheetSaved{display:none!important}
-html.hx1.hx1-drafts body #sheetSaved{display:block!important;position:fixed!important;top:56px!important;left:190px!important;width:min(720px,calc(100vw - 220px))!important;max-height:calc(100vh - 80px)!important;overflow:auto!important;
+html.hx1.hx1-drafts body #sheetSaved{display:block!important;position:fixed!important;top:calc(var(--hx1T,74px) + 56px)!important;left:16px!important;width:min(720px,calc(100vw - 40px))!important;max-height:calc(100vh - var(--hx1T,74px) - 80px)!important;overflow:auto!important;
   z-index:2500!important;margin:0!important;padding:0!important;border-radius:14px!important;box-shadow:0 22px 50px -18px rgba(15,23,42,.45)!important}
 html.hx1.hx1-drafts body #sheetSaved>.card{margin:0!important}
 
@@ -23878,9 +23880,9 @@ html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(4){order:3}
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(5){order:4}
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-final{order:5}
 
-/* top line: readable on the dark bar */
-html.hx1 body #easyBar .eb-info .eb-label{color:#CBD5E1!important}
-html.hx1 body #easyBar .eb-info strong{color:#fff!important}
+/* costing line: on the white bar under the site menu */
+html.hx1 body #easyBar .eb-info .eb-label{color:#64748B!important}
+html.hx1 body #easyBar .eb-info strong{color:#0F172A!important}
 html.hx1 body #easyBar #ebSave{background:#047857!important;border-color:#047857!important;color:#fff!important}
 html.hx1 body #easyBar #ebSave:hover{background:#065F46!important}
 
@@ -23923,7 +23925,7 @@ html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row:nth-child(4){flex:.8 1 0
 html.hx1 body #dashboard #sheetTotals .pay-box>.pay-row.pay-pp{flex:1.25 1 0!important}
 
 /* tighter rhythm so more item rows fit */
-html.hx1 body #main{padding-top:6px!important}
+html.hx1 body #main{padding-top:60px!important}   /* room for the costing line under the site menu */
 html.hx1 body #dashboard .lr-grid>.lr-main{gap:6px!important}
 html.hx1 body #dashboard #sheetStatement.card,html.hx1 body #dashboard #detailsCard.card{padding:7px 12px 9px!important}
 html.hx1 body #dashboard #sheetTotals.card{padding:6px 12px 8px!important}
@@ -23951,17 +23953,11 @@ html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table
 html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table .c-act button{height:21px!important;width:24px!important;padding:0!important;font-size:0!important;overflow:hidden}
 html.hx1 body #main #dashboard#dashboard .lr-main>.lr-side.hx1-dense .stmt-table .c-mdate{font-size:10.5px!important}
 /* the help chat button waits in the top line, so it never covers the quotation */
-html.hx1 body #chatbotFab.chatbot-fab{top:6px!important;bottom:auto!important;right:var(--hx1FabR,540px)!important;width:40px!important;height:40px!important;min-width:0!important;min-height:0!important}
-html.hx1 body #chatbotFab.chatbot-fab svg{width:18px!important;height:20px!important}
 
 /* in the window: Close sits top right, the custom links move down to the "Select services" line */
 html.hx1 body #main #dashboard#dashboard #sheetStatement.hx1-pop #entryForm .efc-own{top:44px!important}
 html.hx1 body #main #dashboard#dashboard #sheetStatement:not(.hx1-pop) #entryForm .efc-own{top:7px!important}
 
-html.hx1 body #chatbotFab.chatbot-fab{background:rgba(255,255,255,.12)!important;border:1px solid rgba(255,255,255,.35)!important;box-shadow:none!important;color:#fff!important;animation:none!important}
-html.hx1 body #chatbotFab.chatbot-fab::before,html.hx1 body #chatbotFab.chatbot-fab::after{display:none!important}
-html.hx1 body #chatbotFab.chatbot-fab svg{color:#fff!important;stroke:currentColor}
-html.hx1 body #chatbotFab.chatbot-fab:focus-visible{outline:3px solid #fff!important;outline-offset:2px}
 html.hx1 body #dashboard #livePreview .lp-tbl td:first-child,html.hx1 body #dashboard #livePreview .lp-tbl th:first-child{white-space:nowrap!important}
 
 /* short screens: Client & trip folds into one line; "Change" opens it as a window */
@@ -24548,6 +24544,7 @@ try{(function(){
   /* ---------- size the workspace to the screen ---------- */
   var lg=page.querySelector('.lr-grid');
   function size(){
+    var tb=document.querySelector('header.topbar');root.style.setProperty('--hx1T',(on&&tb?tb.offsetHeight:0)+'px');
     if(!lg)return;
     if(!on){lg.style.removeProperty('--hx1H');return;}
     var r=lg.getBoundingClientRect(),css=parseFloat(getComputedStyle(lg).height)||r.height||1,k=r.height/css||1;

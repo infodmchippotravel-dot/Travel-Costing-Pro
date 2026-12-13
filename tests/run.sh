@@ -64,6 +64,7 @@ W=1366 H=657 check_count one-screen-1366x657 t_onescreen.js " 0 failed" 1
 W=1100 H=620 check_count one-screen-1100x620 t_onescreen.js " 0 failed" 1
 W=1366 H=657 check_count edit-in-quotation-1366x657 t_inline.js " 0 failed" 1
 W=1920 H=1080 check_count edit-in-quotation-1920 t_inline.js " 0 failed" 1
+W=1366 H=768 check_count site-menu-on-costing-sheet t_topmenu.js "^topmenu: 0 failed" 1
 node "$T/t_offall.js" > offall.txt 2>&1; grep "NONE" offall.txt | grep -v "itinerary=NONE" >/dev/null && bad "offline note on every page (see tests/out/offall.txt)" || ok "offline note on every page"
 node "$T/t_offlg.js" > offlg.txt 2>&1; [ "$(grep -c '"key":null' offlg.txt)" = "4" ] && ok "login needs the internet" || bad "login needs the internet (see tests/out/offlg.txt)"
 node "$T/t_flash2.js" > flash.txt 2>&1; [ "$(grep -v 'start home' flash.txt | grep -c 'HOME VISIBLE')" = "0" ] && ok "refresh: no overview flash" || bad "refresh: overview flashes (see tests/out/flash.txt)"

@@ -5,9 +5,11 @@ let F=0,P=0;const ok=(c,m)=>{if(c)P++;else{F++;console.log('FAIL',m);}};
 (async()=>{const b=await L.chromium.launch();const D=await L.admin(b,{viewport:{width:W,height:H}});const p=D.p;
 const errs=[];p.on('pageerror',e=>errs.push(e.message));
 await L.newCosting(p,'Flow Test');await p.waitForTimeout(600);
+if(!await p.isVisible('#personName'))await p.click('.hx1-dsum button');   // short screens: Client & trip is one line, Change opens it
 await p.fill('#personName','Flow Test');await p.dispatchEvent('#personName','input');
 await p.fill('#travelDate','2027-01-10');await p.dispatchEvent('#travelDate','change');
 await p.fill('#dashAdults','2');await p.dispatchEvent('#dashAdults','input');await p.dispatchEvent('#dashAdults','change');await p.waitForTimeout(300);
+if(await p.isVisible('.hx1-dpop-x'))await p.click('.hx1-dpop-x');
 const cat=async c=>{await p.click(`#dashboard .efc[data-cat=${c}]`);await p.waitForTimeout(400);};
 const pick=async(id,t)=>p.evaluate(([id,t])=>{const s=document.getElementById(id);const o=[...s.options].find(o=>t&&o.text.includes(t))||[...s.options].find(o=>o.value&&!/Type my own/.test(o.text));s.value=o.value;s.dispatchEvent(new Event('change',{bubbles:true}));return o.text;},[id,t]);
 const add=async l=>{const n0=await p.evaluate(()=>services.length);await p.click('#efAdd');await p.waitForTimeout(800);const n1=await p.evaluate(()=>services.length);ok(n1>n0,l+' added'+(n1>n0?'':' — msg: '+await p.evaluate(()=>document.getElementById('efError').textContent)));return n1-n0;};
@@ -39,6 +41,7 @@ const noBox=()=>p.evaluate(()=>{const e=document.getElementById('lpEd');return !
 const noScroll=()=>p.evaluate(()=>{const de=document.documentElement;de.style.setProperty('overflow','auto','important');scrollTo(0,99999);const y=scrollY;scrollTo(0,0);de.style.removeProperty('overflow');return y===0;});
 ok(!(await p.isVisible('#lpBar [data-mode="view"]'))&&!(await p.isVisible('#lpBar [data-mode="edit"]')),'no separate View / Edit buttons');
 /* 1. client name right in the quotation */
+for(let k=0;k<6&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isEnabled().catch(()=>false)&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isVisible();k++){await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(250);}   // the details are on page 1 of the quotation
 await p.click(LP+' [data-lp-f="name"] b');await p.waitForTimeout(300);
 ok(await p.isVisible(LP+' .hx1-ie [data-src="personName"]')&&await noBox(),'click client name: a box opens right there in the quotation');
 await p.fill(LP+' [data-src="personName"]','Sharma Family');await p.keyboard.press('Enter');await p.waitForTimeout(500);

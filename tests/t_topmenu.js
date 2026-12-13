@@ -1,0 +1,20 @@
+/* Site menu on the Costing Sheet: the menu links, + New Costing, Help chat and the Admin menu stay in the top bar; the costing line sits under it; other pages are not changed. Prints PASS/FAIL lines. */
+const L=require('./lib');
+let f=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);if(!c)f++;};
+(async()=>{const b=await L.chromium.launch();const D=await L.admin(b,{viewport:{width:1366,height:768}});const p=D.p;
+await L.newCosting(p,'');await p.waitForTimeout(1200);
+for(const t of ['Costing Sheet','Create Itinerary','My Costing & Itinerary','Saved Rates','Help'])ok(await p.locator('#primaryNav>button:visible',{hasText:t}).count()>0,'menu shows '+t);
+ok(await p.isVisible('.topbar .assist-desk'),'Help chat button in menu');
+ok(await p.locator('header.topbar').getByText('New Costing').isVisible(),'+ New Costing in menu');
+await p.click('#acctMenu');await p.waitForTimeout(500);await p.screenshot({path:__dirname+'/out/topmenu_acct.png'});
+ok(await p.locator('#acctMenu').getByText(/Settings$/).first().click({trial:true,timeout:1500}).then(()=>true,()=>false)&&await p.locator('#acctMenu').getByText(/Overview$/).first().click({trial:true,timeout:1500}).then(()=>true,()=>false),'Admin menu opens above the costing line');
+await p.keyboard.press('Escape');await p.mouse.click(700,400);await p.waitForTimeout(300);
+await p.locator('#primaryNav>button',{hasText:'My Costing & Itinerary'}).click();await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>!document.documentElement.classList.contains('hx1')),'leaving the Costing Sheet turns the one-screen layout off');
+ok(await p.evaluate(()=>!document.querySelector('#dashboard>.page-header').getClientRects().length||getComputedStyle(document.querySelector('#dashboard>.page-header')).position!=='fixed'),'costing line not left over on other pages');
+await p.screenshot({path:__dirname+'/out/topmenu_list.png'});
+await p.locator('#primaryNav>button',{hasText:'Costing Sheet'}).click();await p.waitForTimeout(1500);
+ok(await p.evaluate(()=>document.documentElement.classList.contains('hx1')&&scrollY===0),'back on Costing Sheet: one-screen again');
+await p.evaluate(()=>document.body.classList.add('dark'));await p.waitForTimeout(400);await p.screenshot({path:__dirname+'/out/topmenu_dark.png'});
+ok(D.errs.length===0,'no page errors '+D.errs.join('|'));
+console.log('topmenu: '+f+' failed');await b.close();process.exit(f?1:0);})();
