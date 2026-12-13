@@ -13437,6 +13437,7 @@ try{(function(){
   function placeTop(){
     var bar=document.getElementById('easyBar'),bh=0;
     if(bar&&!bar.hidden){var cs=getComputedStyle(bar);if(cs.display!=='none'&&cs.visibility!=='hidden'){var r=bar.getBoundingClientRect();if(r.height>0&&r.top<innerHeight&&r.bottom>innerHeight-6)bh=innerHeight-r.top;}}
+    var ib=document.getElementById('itinEasyBar');if(!bh&&ib&&!ib.hidden&&ib.getClientRects().length){var r3=ib.getBoundingClientRect();if(r3.height>0&&r3.top<innerHeight&&r3.bottom>innerHeight-6)bh=innerHeight-r3.top;}   /* the itinerary's Save bar too */
     var base=innerWidth<=600?16:24;
     var fabUp=0;try{fabUp=window.__fabSpace?window.__fabSpace():0;}catch(e){}   /* the round Help chat button is under it */
     btn.style.bottom=(bh?Math.round(bh+12):base)+fabUp+'px';
@@ -20241,12 +20242,24 @@ try{(function(){
       var p=$('chatbotPanel');if(p&&p.classList.contains('show'))return false;
       return true;
     }
+    /* the itinerary maker runs in a frame: its boxes and buttons count too */
+    function frameHit(T,pad){
+      try{var pg=document.querySelector('.page.active'),f=pg&&pg.querySelector('iframe');if(!f||!f.contentDocument)return false;
+        var F=f.getBoundingClientRect();if(F.bottom<T.top||F.top>T.bottom||F.right<T.left||F.left>T.right)return false;
+        var els=f.contentDocument.querySelectorAll('button,a[href],input,select,textarea,[role="button"],[contenteditable="true"]');
+        for(var i=0;i<els.length;i++){var r=els[i].getBoundingClientRect();if(r.width<2||r.height<2)continue;
+          var L=F.left+r.left,Tp=F.top+r.top,R=F.left+r.right,B=F.top+r.bottom;
+          if(B<T.top-pad||Tp>T.bottom+pad||R<T.left-pad||L>T.right+pad)continue;
+          if(Tp>F.bottom||B<F.top)continue;return true;}
+      }catch(e){}
+      return false;
+    }
     function place(){
       var on=appOpen();fab.classList.toggle('fab-on',on);
       if(!on)return;
       var bar=$('easyBar'),bh=0;
       if(bar&&!bar.hidden){var cs=getComputedStyle(bar);if(cs.display!=='none'&&cs.visibility!=='hidden'){var r=bar.getBoundingClientRect();if(r.height>0&&r.top<innerHeight&&r.bottom>innerHeight-6)bh=innerHeight-r.top;}}
-      var ib=document.querySelector('.itin-bar,#itinBar');if(!bh&&ib&&ib.getClientRects().length){var r2=ib.getBoundingClientRect();if(r2.height>0&&r2.top<innerHeight&&r2.bottom>innerHeight-6)bh=innerHeight-r2.top;}
+      var ib=document.querySelector('#itinEasyBar:not([hidden]),.itin-bar,#itinBar');if(!bh&&ib&&ib.getClientRects().length){var r2=ib.getBoundingClientRect();if(r2.height>0&&r2.top<innerHeight&&r2.bottom>innerHeight-6)bh=innerHeight-r2.top;}
       var base=innerWidth<=600?14:22;
       fab.style.setProperty('bottom',(bh?Math.round(bh+12):base)+'px','important');
       /* something to press under it: tuck it to the edge */
@@ -20257,6 +20270,7 @@ try{(function(){
         for(var i=0;i<cand.length&&!over;i++){var e=cand[i];if(e===fab||fab.contains(e))continue;var r=e.getBoundingClientRect();
           if(r.width<2||r.height<2||r.bottom<T.top-pad||r.top>T.bottom+pad||r.right<T.left-pad||r.left>T.right+pad)continue;
           if(!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')continue;over=true;}
+        if(!over)over=frameHit(T,pad);
         fab.classList.toggle('fab-tuck',over);
       }else{
         /* tucked: come back when the spot is empty again */
@@ -20264,6 +20278,7 @@ try{(function(){
         var scope2=document.querySelector('.page.active')||document.body,free=true;
         [].slice.call(scope2.querySelectorAll('button,a[href],input,select,textarea,[role="button"]')).concat([].slice.call(document.querySelectorAll('.sitefooter a[href],.sitefooter .foot-version,.sitefooter b'))).some(function(e){if(e===fab)return false;var r=e.getBoundingClientRect();
           if(r.width<2||r.height<2||r.bottom<T2.top-pad||r.top>T2.bottom+pad||r.right<T2.left-pad||r.left>T2.right+pad)return false;if(!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return false;free=false;return true;});
+        if(free&&frameHit(T2,pad))free=false;
         if(free)fab.classList.remove('fab-tuck');
       }
     }
@@ -24662,5 +24677,19 @@ try{(function(){
   window.hxOne={refresh:all,fit:fitQ,on:function(){return on;}};
 })();}catch(err){console.error('One-screen layout failed to start:',err);}
 </script>
+<style id="hxPhoneFix">
+/* the one-screen (computer) parts are made on every screen; outside that mode they stay hidden */
+html:not(.hx1) #dashboard #sheetStatement>.hx1-pop-h,html:not(.hx1) #dashboard #detailsCard>.hx1-dpop-x,html:not(.hx1) #dashboard #detailsCard>.hx1-dsum{display:none!important}
+/* phone: Adults and Children go under each other when they do not fit side by side */
+@media (max-width:600px){
+html body #dashboard.sheet-page #detailsCard .pax-pair .pax-pair-row{flex-wrap:wrap!important;gap:10px!important}
+html body #dashboard.sheet-page #detailsCard .pax-pair .pax-pair-row .stepper-field{flex:1 1 100%!important;max-width:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important}
+html body #dashboard.sheet-page #detailsCard .pax-pair .pax-pair-row .stepper-field>label{flex:0 0 auto!important;width:auto!important;margin:0!important}
+html body #dashboard.sheet-page #detailsCard .pax-pair .pax-pair-row .stepper{flex:0 0 160px!important;width:160px!important}
+/* "Select services" title: keep it clear of the Add item row */
+html body #dashboard.sheet-page #sheetStatement>#stmtTitle{min-height:24px!important;height:auto!important;line-height:1.25!important}
+html body #dashboard.sheet-page #sheetStatement #dpPlan>.dp-top{margin-top:10px!important}
+}
+</style>
 </body>
 </html>
