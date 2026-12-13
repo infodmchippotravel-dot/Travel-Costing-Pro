@@ -55,7 +55,7 @@ function check(m,needRows){
     await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_${n}.png`});
   }
   for(const sel of ['#lpsBody','.lr-main','#detailsCard']){const bx=await (await p.$(sel)).boundingBox();await p.mouse.move(bx.x+bx.width/2,bx.y+bx.height/2);await p.mouse.wheel(0,800);await p.waitForTimeout(300);
-    const s=await p.evaluate(()=>({y:scrollY,lb:document.getElementById('lpsBody').scrollTop,lm:document.querySelector('.lr-main').scrollTop,m:document.getElementById('main').scrollTop,foot:document.querySelector('footer.sitefooter').getBoundingClientRect().bottom<=innerHeight+30}));ok(!s.lb&&!s.lm&&!s.m&&s.foot,'mouse wheel over '+sel+': no panel scrolls, the page goes down to the footer '+JSON.stringify(s));await p.mouse.wheel(0,-3000);await p.waitForTimeout(300);ok(await p.evaluate(()=>scrollY===0),'wheel up: back at the top');}
+    const s=await p.evaluate(()=>({y:scrollY,lb:document.getElementById('lpsBody').scrollTop,lm:document.querySelector('.lr-main').scrollTop,m:document.getElementById('main').scrollTop,foot:document.querySelector('footer.sitefooter').getBoundingClientRect().bottom<=innerHeight+30}));ok(!s.lb&&!s.lm&&!s.m&&s.foot,'mouse wheel over '+sel+': no panel scrolls, the page goes down to the footer '+JSON.stringify(s));await p.mouse.wheel(0,-3000);await p.waitForTimeout(900);ok(await p.evaluate(()=>scrollY===0),'wheel up: back at the top');}
   for(const c of ['sic','ticket','other','meal','hotel','transfer']){await p.click(`#entryForm .efc[data-cat=${c}]`);await p.waitForTimeout(500);check(await measure(p,'form '+c),null);}
   await p.click('#entryForm .efc[data-cat=hotel]');await p.waitForTimeout(500);
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_hotel.png`});

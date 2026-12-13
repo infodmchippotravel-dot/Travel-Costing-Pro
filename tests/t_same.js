@@ -5,7 +5,7 @@ const want=(l,ok,info)=>console.log((ok?'OK  ':'BAD ')+l+(ok?'':'  '+(info||''))
 for(const vp of [[1366,900],[768,1024],[390,844]]){const W=' @'+vp[0];
  const D=await L.admin(b,{viewport:{width:vp[0],height:vp[1]}});const p=D.p;
  const box=s=>p.evaluate(s=>{const r=document.querySelector(s).getBoundingClientRect();return [r.top,r.left,r.width,r.height].map(Math.round).join();},s);
- await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(800);const hc=await box('#dashboard>.page-header');const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));const tb=await box('header.topbar');
+ await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(1600);const hc=await box('#dashboard>.page-header');const one=await p.evaluate(()=>document.documentElement.classList.contains('hx1'));const tb=await box('header.topbar');
  await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);const hi=await box('#itinerary>.page-header');
  /* the costing header also carries number · Draft/Saved · auto-save and a Preview button (premium workspace), so it may be wider/taller; it must start at the same height and, on laptops, stay about as slim */
  {const c=hc.split(',').map(Number),i=hi.split(',').map(Number);

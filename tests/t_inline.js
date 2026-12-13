@@ -33,7 +33,8 @@ const added=await add('ticket '+tk+' with transfer '+tt);ok(added===2,'ticket + 
 const LP='#livePreview';
 const toRow=async i=>{const pg='#lpSide .hx1-pg';
   while(await p.isEnabled(pg+' [data-pg="-1"]').catch(()=>false)){await p.click(pg+' [data-pg="-1"]');await p.waitForTimeout(200);}
-  for(let k=0;k<8;k++){const vis=await p.locator('#livePreview tr[data-lp-i="'+i+'"] [data-lp-item]').click({trial:true,timeout:400}).then(()=>true,()=>false);
+  await p.evaluate(()=>document.querySelectorAll('#toastRegion .toast').forEach(x=>x.remove()));   // a short message could sit over the line
+  for(let k=0;k<8;k++){const vis=await p.evaluate(i=>{const r=document.querySelector('#livePreview tr[data-lp-i="'+i+'"]');if(!r)return true;const a=r.getBoundingClientRect(),b=document.getElementById('lpsBody').getBoundingClientRect();return a.top>=b.top-1&&a.bottom<=b.bottom+1;},i)&&await p.locator('#livePreview tr[data-lp-i="'+i+'"] [data-lp-item]').click({trial:true,timeout:400}).then(()=>true,()=>false);
     if(vis)return;if(!await p.isEnabled(pg+' [data-pg="1"]').catch(()=>false))return;await p.click(pg+' [data-pg="1"]');await p.waitForTimeout(200);}};
 
 const st=()=>p.evaluate(()=>services.map(s=>({n:s.name,d:s.date,a:s.adults,q:s.qty,t:typeof lineTotal==='function'?lineTotal(s):s.total,l:!!s.linked})));

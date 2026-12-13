@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-10-55';   /* change with every new version */
+window.SITE_BUILD='2026-12-10-56';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -11152,7 +11152,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (55)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 10 Dec 2026 (56)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23719,6 +23719,44 @@ html.cx body #dashboard.sheet-page #entryForm .ef-amt :is(output,#efAmt){min-hei
   var t=dc.querySelector('.cd-head .cx-tt');if(t&&t.firstChild&&t.firstChild.nodeType===3)t.firstChild.nodeValue='Client & trip';
 }catch(err){console.error('Costing dashboard layout failed to start:',err);}})();
 </script>
+<style id="hxSpacing">
+/* ===== One spacing rule for every page (inside the website, after log in) =====
+   sides: 16px on phones, 24px from tablets up, content at most 1272px wide and centred;
+   bottom: the same gap between the last box of a page and the footer on every page;
+   footer: same width and place on every page, the page colour under it (no dark band),
+   and on short pages it sits at the bottom of the screen. */
+html:not(.gate-open):not(.boot-out){background:#F8FAFC}
+html:not(.gate-open):not(.boot-out):has(>body.dark){background:#081426}
+html:not(.gate-open):not(.boot-out) body{display:flex;flex-direction:column;min-height:100vh}
+html:not(.gate-open):not(.boot-out) body>#main{flex:1 0 auto;width:100%;box-sizing:border-box}
+html:not(.gate-open):not(.boot-out) body>footer.sitefooter,html.hx-wide:not(.gate-open) body>footer.sitefooter{flex:0 0 auto;align-self:center;width:calc(100% - 48px);max-width:1272px!important;box-sizing:border-box;margin:16px auto 24px!important}
+#main>section.page>.hx-last.hx-last.hx-last,#main>section.page>.hx-last.hx-last.hx-last>:last-child{margin-bottom:0!important}
+#help.hc-on{max-width:none}
+@media screen and (min-width:900px){html:not(.gate-open):not(.boot-out) body{min-height:calc(100vh / 0.9)}}
+@media (max-width:600px){
+  html body #main{padding-left:16px!important;padding-right:16px!important}
+  html:not(.gate-open):not(.boot-out) body>footer.sitefooter{width:calc(100% - 32px);margin:16px auto!important}
+}
+</style>
+<script id="hxSpacingJs">
+/* marks the last box that shows on the open page, so its own bottom margin does not change the gap above the footer */
+(function(){
+  var t=0;
+  function mark(){t=0;
+    var old=document.querySelectorAll('#main>section.page>.hx-last'),s=null,secs=document.querySelectorAll('#main>section.page');
+    for(var i=0;i<secs.length;i++){if(secs[i].getClientRects().length){s=secs[i];break;}}
+    var last=null;
+    if(s){for(var k=s.children.length-1;k>=0;k--){var e=s.children[k],c=getComputedStyle(e);if(e.getClientRects().length&&c.position!=='fixed'&&c.position!=='absolute'){last=e;break;}}}
+    for(var j=0;j<old.length;j++)if(old[j]!==last)old[j].classList.remove('hx-last');
+    if(last&&!last.classList.contains('hx-last'))last.classList.add('hx-last');
+  }
+  function soon(){if(!t)t=requestAnimationFrame(mark);}
+  function start(){var m=document.getElementById('main');if(!m)return;mark();
+    new MutationObserver(function(list){for(var i=0;i<list.length;i++){var n=list[i].target;if(n===m||(n.parentNode&&(n.parentNode===m||n.parentNode.parentNode===m))){soon();return;}}}).observe(m,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','style']});
+    addEventListener('resize',soon);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
+})();
+</script>
 <style id="hxOneCss">
 /* ===== One-screen costing workspace (big screens only: html.hx1 is set by hxOneJs)
    Everything fits the screen: one slim top line, the editor on the left (45%),
@@ -23729,7 +23767,7 @@ html.hx1{overflow-x:hidden!important}
 html.hx1 body #dashboard .lr-grid>.lr-main,html.hx1 body #lpSide .lps-body,html.hx1 body #dashboard .lr-body{overscroll-behavior:auto!important}
 html.hx1 body{overflow:visible!important;padding-bottom:0!important}   /* the Total / Save bar sits at the top here, no room kept for it at the bottom */
 html.hx1 body .sfx-top,html.hx1 body #scrollProgress,html.hx1 body #cwPrevBtn{display:none!important}
-html.hx1 body #main{padding:8px 12px 0!important;z-index:auto!important;min-height:0!important}
+html.hx1 body #main{padding:8px 12px 32px!important;z-index:auto!important;min-height:0!important}
 html.hx1 body #dashboard.sheet-page{margin:0!important;padding:0!important}
 
 /* --- the one top line: site bar (left) + costing bar (middle) + save bar (right) --- */
