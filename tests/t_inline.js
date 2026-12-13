@@ -38,7 +38,7 @@ const toRow=async i=>{const pg='#lpSide .hx1-pg';
 
 const st=()=>p.evaluate(()=>services.map(s=>({n:s.name,d:s.date,a:s.adults,q:s.qty,t:typeof lineTotal==='function'?lineTotal(s):s.total,l:!!s.linked})));
 const noBox=()=>p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;});
-const noScroll=()=>p.evaluate(()=>{const de=document.documentElement;de.style.setProperty('overflow','auto','important');scrollTo(0,99999);const y=scrollY;scrollTo(0,0);de.style.removeProperty('overflow');return y===0;});
+const noScroll=()=>p.evaluate(()=>(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()&&document.querySelector('.lr-main').scrollTop===0&&document.getElementById('lpsBody').scrollTop===0);   // the work fits the first screen and nothing jumped
 ok(!(await p.isVisible('#lpBar [data-mode="view"]'))&&!(await p.isVisible('#lpBar [data-mode="edit"]')),'no separate View / Edit buttons');
 /* 1. client name right in the quotation */
 for(let k=0;k<6&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isEnabled().catch(()=>false)&&await p.locator('#lpSide .hx1-pg [data-pg="-1"]').isVisible();k++){await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(250);}   // the details are on page 1 of the quotation

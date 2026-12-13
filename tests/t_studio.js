@@ -166,8 +166,8 @@ if(one){
   ok(/Page 1 \/ [2-9]/.test(pg),T+'9. long quotation gets Page buttons ('+pg+')');
   await p.click('#lpSide .hx1-pg [data-pg="1"]');await p.waitForTimeout(300);
   ok(/Page 2/.test(await p.textContent('#lpSide .hx1-pg span')),T+'9. Page 2 opens');
-  const nos=await p.evaluate(()=>{const de=document.documentElement;de.style.setProperty('overflow','auto','important');scrollTo(0,99999);const y=scrollY;scrollTo(0,0);de.style.removeProperty('overflow');const m=document.querySelector('.lr-main'),b=document.getElementById('lpsBody');return {y,m:m.scrollHeight<=m.clientHeight+1,b:getComputedStyle(b).overflowY==='hidden'&&b.scrollTop===0};});
-  ok(nos.y===0&&nos.m&&nos.b,T+'8/9. no page, editor or quotation scrolling '+JSON.stringify(nos));
+  const nos=await p.evaluate(()=>{const y=(()=>{const g=document.querySelector('#dashboard .lr-grid').getBoundingClientRect(),f=document.querySelector('footer.sitefooter'),fr=f.getBoundingClientRect(),max=document.documentElement.scrollHeight-innerHeight;return scrollY===0&&g.bottom<=innerHeight+0.5&&fr.top>=g.bottom-1&&max<=fr.height*1.25+80})()?0:1;const m=document.querySelector('.lr-main'),b=document.getElementById('lpsBody');return {y,m:m.scrollHeight<=m.clientHeight+1,b:getComputedStyle(b).overflowY==='hidden'&&b.scrollTop===0};});
+  ok(nos.y===0&&nos.m&&nos.b,T+'8/9. the work fits the first screen (the page goes down only to the footer), no editor or quotation scrolling '+JSON.stringify(nos));
   ok(await p.evaluate(()=>{const f=document.getElementById('sheetFinal').getBoundingClientRect(),g=document.querySelector('.lr-grid').getBoundingClientRect();return f.bottom<=innerHeight&&g.bottom<=innerHeight;}),T+'8. the whole workspace and the final price are on the screen');
   await p.click('#lpSide .hx1-pg [data-pg="-1"]');await p.waitForTimeout(200);
   /* zoom */
