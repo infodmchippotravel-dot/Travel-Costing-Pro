@@ -6693,7 +6693,7 @@ try{(function(){
         if(s.linked)return;                       // shown under its SIC / Private transfer
         if(!s.groupId&&mergeLoose)return;         // old rule for costings saved long ago
         var ttr=s.groupId&&services.find(function(x){return x.groupId===s.groupId&&x.linked&&x.mealTransfer;});   /* an entry ticket with its own transfer */
-        n++;html+=pdfRow(n,name+(ttr?' (with Transfer)':''),[withDate('Entry Ticket',s),ttr?'Includes transfer: '+escapeHtml(baseName(ttr.name))+(ttr.vehicle?' ('+escapeHtml(ttr.vehicle)+')':''):'',partyText(s)]);return;
+        n++;html+=pdfRow(n,name+(ttr?' (with Transfer)':''),[withDate('Entry Ticket',s),ttr?'↳ Transfer: '+escapeHtml(baseName(ttr.name))+(ttr.vehicle?' ('+escapeHtml(ttr.vehicle)+')':''):'',partyText(s)]);return;
       }
       if(s.linked&&s.mealTransfer)return;        // shown under its meal
       n++;
@@ -6707,7 +6707,7 @@ try{(function(){
       if(s.groupId&&s.withTicket){
         var tkl=services.filter(function(x){return x.groupId===s.groupId&&x.type==='Ticket';});
         html+=pdfRow(n,name+' (with Ticket'+(tkl.length>1?'s':'')+')',[withDate(kind+(descTxt?' · '+descTxt:''),s),
-          tkl.length?(tkl.length>1?'Includes entry tickets: ':'Includes entry ticket: ')+tkl.map(function(t){return escapeHtml(t.name);}).join(', '):'',partyText(s)]);return;
+          tkl.length?'↳ '+(tkl.length>1?'Entry tickets: ':'Entry ticket: ')+tkl.map(function(t){return escapeHtml(t.name);}).join(', '):'',partyText(s)]);return;
       }
       if(mergeLoose&&i===privIdx){html+=pdfRow(n,name+' (with Ticket)',[]);return;}
       if(s.type==='Hotel'&&s.checkIn){
@@ -10985,10 +10985,10 @@ try{(function(){
   }
   function renderStatement(){
     var body=el('stmtBody');if(!body)return;
-    var rows=[],n=0,ln=0;rowNo={};
+    var rows=[],n=0;rowNo={};
     services.forEach(function(s,i){
       var linked=!!(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));
-      ln++;rowNo[i]=ln;if(!linked)n++;   /* every line shows its number (also the ticket / transfer that goes with an item); n still counts the items */
+      if(!linked){n++;rowNo[i]=n;}   /* a ticket (or transfer) taken with an item shows ↳ under that item instead of its own number; a ticket on its own keeps a number */
       var g=groupOf(s),hidden=amountHidden(s);
       var note=s.vehicle&&s.detail?s.detail:(s.customKind?(s.description||''):(s.type==='Meal'?(s.withTransfer||s.mealOption==='with'?'With transfer'+(s.vehicle?' · '+s.vehicle:''):'Without transfer'):s.type==='Hotel'?[s.roomCategory,s.mealPlan,s.checkIn?shortDate(s.checkIn)+' → '+shortDate(s.checkOut)+' ('+plural(int(s.nights),'night','nights')+')':''].filter(Boolean).join(' · '):''));
       if(linked){var p=services.find(function(x){return x.groupId===s.groupId&&x!==s;});note=(s.type==='Ticket'?'Ticket for ':'Transfer for ')+(p?baseName(p.name):'the item above');}
@@ -10997,16 +10997,16 @@ try{(function(){
       else if(s.groupId&&s.withTicket===false)note='Ticket not included';
       var cat=catOfLine(s);
       rows.push('<tr class="'+(linked?'is-linked':'')+'" data-i="'+i+'">'
-        +'<td class="c-no" data-label="No.">'+ln+'</td>'
+        +'<td class="c-no" data-label="No.">'+(linked?'<span aria-label="goes with the item above">↳</span>':n)+'</td>'
         +'<td class="c-det" data-label="Details"><b>'+esc(baseName(s.name))+'</b>'+(note?'<small>'+esc(note)+'</small>':'')+'</td>'
         +'<td class="c-cat" data-label="Category"><span class="cat-tag cat-'+g+'">'+esc(groupLabel(g))+'</span>'+(g==='services'||CATS[cat].custom?'<small>'+esc(linked?(s.type==='Ticket'?'Ticket':'Transfer'):(CATS[cat].custom?'Own':CATS[cat].label)+(s.svcType&&CATS[s.svcType]?' · '+CATS[s.svcType].label:'')+(CATS[cat].custom&&!s.svcType?' '+CATS[cat].label.replace('Custom ','').toLowerCase():''))+((s.svcType||(s.customKind==='transfer'&&s.withTicket!=null))&&!linked?' · '+(s.withTicket?'with ticket':'no ticket'):'')+'</small>':'')+(g==='transfer'&&!CATS[cat].custom&&!linked&&s.withTicket?'<small>with ticket</small>':'')+(CATS[cat].custom?'<span class="custom-tag">Only this costing</span>':'')+'</td>'
         +'<td class="c-date" data-label="Date">'+(s.date?esc(fmtDate(s.date)):'<span class="muted">—</span>')+'</td>'
         +'<td class="num c-qty" data-label="Quantity">'+esc(qtyText(s))+'</td>'
         +'<td class="num c-rate'+(hidden?' is-na':'')+'" data-label="Rate">'+(hidden?'<span class="muted">—</span>':esc(rateText(s)))+'</td>'
         +'<td class="num c-amt" data-label="Amount"><b>'+money(lineTotal(s))+'</b></td>'   // everyone sees the line total (the unit price stays hidden)
-        +'<td class="c-act" data-label="">'+(linked?'':'<button type="button" class="btn-ghost st-edit" data-st-edit="'+i+'" aria-label="Edit entry '+ln+'">Edit</button>'
-          +'<button type="button" class="btn-ghost st-dup" data-st-dup="'+i+'" aria-label="Duplicate entry '+ln+'" title="Duplicate (make a copy)">Duplicate</button>'
-          +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+ln+'">Delete</button>')+'</td>'
+        +'<td class="c-act" data-label="">'+(linked?'':'<button type="button" class="btn-ghost st-edit" data-st-edit="'+i+'" aria-label="Edit entry '+n+'">Edit</button>'
+          +'<button type="button" class="btn-ghost st-dup" data-st-dup="'+i+'" aria-label="Duplicate entry '+n+'" title="Duplicate (make a copy)">Duplicate</button>'
+          +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
         +'</tr>');
     });
     body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
