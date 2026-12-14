@@ -482,6 +482,9 @@ html:root{--serif:"Playfair Display",Georgia,"Times New Roman",serif;--hx-head:"
 html:root body{font-variant-numeric:tabular-nums}
 /* form boxes keep normal numbers: a date box with wider digits put the typed date in the wrong part (dd/yyyy) */
 html:root body :is(input,select,textarea){font-variant-numeric:normal}
+/* gold next to the forest green: the lighter champagne gold reads clearly (4.26:1 -> 5.5:1); not on the quotation sheet */
+html:root body #main .page:not(#pdf) .cost-no,html:root body #svTotalLabel{color:#D8C49A!important}
+html:root body .rates-tab.is-on .rt-n,html:root body #mylists .ml-line .ml-fresh{background:#D8C49A!important}
 html:root #pdf .pdf-page{--serif:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--hx-head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:normal}
 /* thin branded scrollbars (page and inner panels) */
 html:root *{scrollbar-width:thin}
