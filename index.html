@@ -443,7 +443,7 @@ body.dark .login-card .su-link{color:#c6a76b}
 <style id="normalSizeCss">
 /* Normal text size everywhere: on laptops / big screens the whole website is shown a little smaller
    (like the browser's zoom at 90%), so text, boxes and buttons keep their sizes to each other */
-@media screen and (min-width:900px){html{zoom:.9}}
+/* (the 90% page zoom was removed in step 2: sizes are now real sizes) */
 </style>
 <script id="reopenEarly">
 /* After a refresh the page that was open comes back (see "Keep my work"). Until it does, the Home overview is
@@ -23849,7 +23849,7 @@ html:not(.gate-open):not(.boot-out) body>#main{flex:1 0 auto;width:100%;box-sizi
 html:not(.gate-open):not(.boot-out) body>footer.sitefooter,html.hx-wide:not(.gate-open) body>footer.sitefooter{flex:0 0 auto;align-self:center;width:calc(100% - 48px);max-width:1272px!important;box-sizing:border-box;margin:16px auto 24px!important}
 #main>section.page>.hx-last.hx-last.hx-last,#main>section.page>.hx-last.hx-last.hx-last>:last-child{margin-bottom:0!important}
 #help.hc-on{max-width:none}
-@media screen and (min-width:900px){html:not(.gate-open):not(.boot-out) body{min-height:calc(100vh / 0.9)}}
+
 @media (max-width:600px){
   html body #main{padding-left:16px!important;padding-right:16px!important}
   html:not(.gate-open):not(.boot-out) body>footer.sitefooter{width:calc(100% - 32px);margin:16px auto!important}
@@ -24860,10 +24860,10 @@ body.dark .hx-dest p,body.dark .hx-credits,body.dark .hx-credits summary,body.da
 body.dark .hx-credits a,body.dark .hx-credits-list a{color:#46DAAD}
 </style>
 <style id="hxItinBarP3">
-/* Phase 3: the itinerary Save bar is solid and its buttons line up with the right edge of the itinerary cards (the page has zoom .9 from 900px, so the gap is divided by .9) */
+/* Phase 3: the itinerary Save bar is solid and its buttons line up with the right edge of the itinerary cards (the itinerary frame is at most 1272px wide with a 24px edge) */
 html body #itinEasyBar.easy-bar.easy-bar{background:#fff!important}
 html body.dark #itinEasyBar.easy-bar.easy-bar{background:#0B1512!important}
-@media (min-width:901px){html body #itinEasyBar.easy-bar{padding-left:max(24.4px,calc(55.5556vw - 635.556px))!important;padding-right:max(24.4px,calc(55.5556vw - 635.556px))!important}}
+@media (min-width:901px){html body #itinEasyBar.easy-bar{padding-left:max(24px,calc(50vw - 636px))!important;padding-right:max(24px,calc(50vw - 636px))!important}}
 </style>
 <style id="hxLoginP4">
 /* Phase 4: Log in / Sign up / Admin — a calm Thailand photo behind a navy veil instead of planes flying over the text,
@@ -25089,6 +25089,74 @@ html body .page.active{animation:hippoPageEnter .28s cubic-bezier(.22,1,.36,1)}
   .hx-dest .th-card,.hx-dest .th-card img{transition:none!important}
 }
 @media print{html body .page.active{animation:none!important}}
+</style>
+<style id="hxHeaderK2">
+/* Step 2: the header at real size (the 90% page zoom is gone). 68px tall, one row on every desktop width,
+   pills in the green/gold palette, a gold New Costing button and a calmer account menu. */
+@media screen and (min-width:1024px){
+  html body header.topbar{height:68px!important;min-height:68px!important;padding:0 28px!important;gap:20px!important;box-sizing:border-box}
+  html body header.topbar .brand{flex:0 0 auto}
+  html body header.topbar #primaryNav>button{flex:0 0 auto}
+  html body header.topbar .brand-logo{height:44px!important;width:auto}
+  html body header.topbar .brand-logo img{height:44px!important;width:auto}
+  html body header.topbar .header-menu{gap:12px!important;min-width:0}
+  html body header.topbar #primaryNav{gap:4px!important;min-width:0}
+  html body header.topbar #primaryNav>button{height:40px!important;min-height:40px!important;padding:0 14px!important;border-radius:999px!important;
+    font-size:14.5px!important;font-weight:600!important;color:rgba(255,255,255,.82)!important;background:transparent!important;
+    box-shadow:none!important;white-space:nowrap;transition:background-color .18s ease,color .18s ease}
+  html body header.topbar #primaryNav>button:hover{background:rgba(255,255,255,.10)!important;color:#fff!important}
+  html body header.topbar #primaryNav>button.active,html body header.topbar #primaryNav>button[aria-current="page"]{
+    background:#16866A!important;color:#fff!important;box-shadow:inset 0 -2px 0 #D8C49A!important}
+  html body header.topbar #primaryNav>button:focus-visible{outline:2px solid #D8C49A!important;outline-offset:2px}
+  html body header.topbar .header-actions{gap:8px!important;padding:0!important}
+  html body header.topbar .hdr-new{height:40px!important;min-height:40px!important;padding:0 16px!important;border-radius:999px!important;
+    background:#D8C49A!important;color:#174C3C!important;border:0!important;font-weight:700!important;font-size:14.5px!important;
+    transition:background-color .18s ease,transform .12s ease}
+  html body header.topbar .hdr-new:hover{background:#E2D1AD!important}
+  html body header.topbar .hdr-new:active{transform:scale(.97)}
+  html body header.topbar .assist-desk{height:40px!important;min-height:40px!important;border-radius:999px!important;padding:0 14px!important;
+    background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.18)!important;color:#fff!important;transition:background-color .18s ease}
+  html body header.topbar .assist-desk:hover{background:rgba(255,255,255,.12)!important}
+  html body header.topbar .acct-btn{min-height:40px!important;height:40px!important;padding:3px 12px 3px 3px!important;transition:background-color .18s ease}
+  html body header.topbar .acct-btn:hover{background:rgba(255,255,255,.12)!important}
+  html body header.topbar .acct-avatar{width:34px;height:34px}
+}
+/* narrower desktops: icons and long labels step back so everything stays on one row */
+@media screen and (min-width:1024px) and (max-width:1499px){
+  html body header.topbar .assist-desk .ab-text,html body header.topbar .assist-desk .lux-emo{display:none!important}
+  html body header.topbar .assist-desk{width:40px!important;padding:0!important;justify-content:center}
+}
+@media screen and (min-width:1024px) and (max-width:1365px){
+  html body header.topbar #primaryNav>button .lux-ico{display:none!important}
+  html body header.topbar #primaryNav>button{padding:0 11px!important;font-size:14px!important}
+  html body header.topbar .acct-name,html body header.topbar .acct-caret{display:none!important}
+  html body header.topbar .acct-btn{padding:3px!important}
+}
+@media screen and (min-width:1024px) and (max-width:1180px){
+  html body header.topbar{padding:0 20px!important;gap:14px!important}
+  html body header.topbar #primaryNav>button{padding:0 9px!important;font-size:13.5px!important}
+  html body header.topbar .hdr-new{padding:0 12px!important;font-size:14px!important}
+  html body header.topbar .brand-text{display:none!important}  /* the logo already carries the name */
+}
+@media screen and (max-width:1023px){
+  html body header.topbar{padding-left:16px!important;padding-right:16px!important}
+}
+@media screen and (min-width:601px) and (max-width:1023px){
+  html body header.topbar{min-height:68px!important;padding-top:6px!important;padding-bottom:6px!important}
+  html body header.topbar .brand-logo,html body header.topbar .brand-logo img{height:52px!important;width:auto}
+}
+/* account menu */
+html body #acctPanel.acct-panel{background:var(--bg-surface,#fff)!important;min-width:230px!important;border-radius:14px!important;padding:8px!important;
+  transform-origin:top right;animation:hxAcctIn .18s ease-out}
+@keyframes hxAcctIn{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+html body #acctPanel .acct-logout{color:#DC2626!important}
+html body.dark #acctPanel .acct-logout{color:#F87171!important}
+/* form focus ring in the brand green */
+html body :is(input,select,textarea):focus-visible{outline:none!important;border-color:#16866A!important;box-shadow:0 0 0 3px rgba(22,134,106,.20)!important}
+@media (prefers-reduced-motion:reduce){html body #acctPanel.acct-panel{animation:none}}
+/* date boxes in the costing sheet: 13px keeps the typed date short enough that a click in the middle of the box
+   starts at the month, as it did before (at 14px the middle landed on the year and a typed date came out wrong) */
+html body #main #dashboard input[type=date]{font-size:13px!important}
 </style>
 </body>
 </html>
