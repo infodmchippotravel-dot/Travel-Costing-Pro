@@ -453,6 +453,13 @@ try{(function(){var o=JSON.parse(localStorage.getItem('hxKeepWork')||'null'),u=l
     var h=document.documentElement;h.classList.add('hx-reopen');setTimeout(function(){h.classList.remove('hx-reopen');},4000);}})();}catch(e){}
 </script>
 <style id="reopenEarlyCss">html.hx-reopen #home{visibility:hidden!important}</style>
+<style id="hxNoOldFlash">
+/* step 2: the first page and the login screen stay hidden until the last styles of this file are read
+   (the browser starts drawing before the end of this long file, so for a moment the older first-page design showed) */
+html:not(.hx-ready) #loginGate{background:#F7F6F0!important}
+html:not(.hx-ready) #loginGate>*{visibility:hidden!important}
+</style>
+<script>/* safety: show it anyway after 20 s, even if the end of the page never arrives */setTimeout(function(){document.documentElement.classList.add('hx-ready')},20000);</script>
 <style id="hippo-master-theme">
 /* Hippo Travel master theme (step 1): forest green + champagne gold tokens.
    Loaded in <head> so the first paint already has the right colours.
@@ -3041,7 +3048,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 </div>
 
 <div class="welcome-screen no-print" id="welcomeScreen" role="status" aria-live="polite">
-<div class="wl-logo-wrap"><svg class="wl-orbit" aria-hidden="true" focusable="false" viewBox="0 0 160 160"><circle cx="80" cy="80" r="74" fill="none" stroke="#e2c48a" stroke-opacity=".35" stroke-width="1.2" stroke-dasharray="2 7" stroke-linecap="round"/><path id="wlOrbitPath" d="M142 80 A62 62 0 1 1 18 80 A62 62 0 1 1 142 80" fill="none" stroke="#7fd3f5" stroke-opacity=".28" stroke-width="1"/><g class="wl-orbit-plane"><g transform="translate(-9 -9) scale(.75)"><path transform="rotate(90 12 12)" fill="#ecd29b" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g><animateMotion dur="5s" repeatCount="indefinite" rotate="auto"><mpath href="#wlOrbitPath"/></animateMotion></g></svg>
+<div class="wl-logo-wrap">
 <img class="welcome-brand-logo" data-same-logo alt=""></div>
 <div class="welcome-icon" aria-hidden="true">🎉</div>
 <div class="welcome-title" id="welcomeTitle">Welcome!</div>
@@ -3060,17 +3067,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
       </nav>
     </header>
     <section class="ld-hero" aria-labelledby="landTitle">
-      <div class="ld-sky" aria-hidden="true">
-        <span class="ld-stars"></span><span class="ld-cloud k1"></span><span class="ld-cloud k2"></span><span class="ld-cloud k3"></span><span class="ld-horizon"></span>
-        <svg class="ld-arc" viewBox="0 0 1200 400" preserveAspectRatio="none" focusable="false"><path d="M-40 360 C 300 250, 700 230, 1240 40" fill="none" stroke="#e2c48a" stroke-width="1.6" stroke-dasharray="2 12" stroke-linecap="round"/></svg>
-        <span class="ld-plane a"><svg viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span class="ld-plane b"><svg viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span><span class="ld-plane c"><svg viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></span>
-      </div>
-      <script>/* the stars of the first page are made at once here (the same stars as before), not after the whole page has loaded */
-      (function(){try{var box=document.querySelector('#landing .ld-sky');if(!box||box.querySelector(':scope>.tw-sky'))return;
-        var seed=7,rnd=function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;},n=window.innerWidth<=720?26:46,h='';
-        for(var i=0;i<n;i++){var big=rnd()<0.16,gold=rnd()<0.3,s=big?(3+rnd()*1.6):(1.4+rnd()*1.8);
-          h+='<i class="tw-star'+(big?' big':'')+(gold?' g':'')+'" style="left:'+(rnd()*100).toFixed(2)+'%;top:'+(rnd()*100).toFixed(2)+'%;--s:'+s.toFixed(1)+'px;--t:'+(2.2+rnd()*3.2).toFixed(2)+'s;--d:-'+(rnd()*5).toFixed(2)+'s"></i>';}
-        var sky=document.createElement('div');sky.className='tw-sky';sky.setAttribute('aria-hidden','true');sky.innerHTML=h;box.appendChild(sky);window.__ldStarsDraws=n*7;}catch(e){}})();</script>
+      <div class="ld-sky" aria-hidden="true"></div>
       <div class="ld-wrap">
         <div>
           <p class="ld-eyebrow"><span class="ld-brand-name">Hippo Travel</span> Group · Kota, Rajasthan</p>
@@ -3081,21 +3078,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
             <button type="button" class="ld-btn line" data-ld-open="login">Log in</button>
           </div>
         </div>
-        <svg class="ld-orbit" aria-hidden="true" viewBox="0 0 440 440" focusable="false"><circle cx="220" cy="220" r="205" fill="none" stroke="#e2c48a" stroke-opacity=".28" stroke-width="1.2" stroke-dasharray="2 9" stroke-linecap="round"/><circle cx="220" cy="220" r="168" fill="none" stroke="#7fd3f5" stroke-opacity=".22" stroke-width="1"/><g transform="rotate(-24 220 220)"><path id="ldOrbitPath" d="M425 220 A205 78 0 1 1 15 220 A205 78 0 1 1 425 220" fill="none" stroke="#e2c48a" stroke-opacity=".35" stroke-width="1.2"/><g class="ld-orbit-plane" opacity="0"><set attributeName="opacity" to="1" begin="0s" fill="freeze"/><g transform="translate(-12 -12)"><path transform="rotate(90 12 12)" fill="#ecd29b" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></g><animateMotion dur="22s" begin="-8s" repeatCount="indefinite" rotate="auto"><mpath href="#ldOrbitPath"/></animateMotion></g></g><circle class="ld-orbit-dot" cx="52" cy="128" r="3.2" fill="#ecd29b"/><circle class="ld-orbit-dot d2" cx="392" cy="318" r="2.6" fill="#7fd3f5"/></svg><script>/* the plane round the logo flies from the first moment: CSS moves it at once (the SVG way waited for the whole page to load,
-           and until then the plane stood next to the title). If this browser cannot move it by CSS, the SVG way stays. */
-        (function(){try{
-          var g=document.querySelector('#landing .ld-orbit-plane');if(!g||!window.CSS||!CSS.supports||!CSS.supports('offset-path',"path('M0 0 L1 1')"))return;
-          var mo=g.querySelector('animateMotion'),st=g.querySelector('set');if(!mo)return;
-          var keepMo=mo.cloneNode(true),keepSt=st&&st.cloneNode(true);
-          mo.parentNode.removeChild(mo);if(st)st.parentNode.removeChild(st);g.setAttribute('opacity','1');g.classList.add('css-orbit');
-          /* check that it really moves; if not, give the SVG way back */
-          var p0=null;setTimeout(function(){var r=g.getBoundingClientRect();p0=[r.left,r.top];},400);
-          setTimeout(function(){var r=g.getBoundingClientRect();if(!r.width||!p0)return;
-            if(Math.abs(r.left-p0[0])+Math.abs(r.top-p0[1])<1&&!document.hidden&&g.getClientRects().length){
-              g.classList.remove('css-orbit');if(keepSt){g.setAttribute('opacity','0');g.insertBefore(keepSt,g.firstChild);}g.appendChild(keepMo);}
-          },1600);
-        }catch(e){}})();</script>
-        <img class="ld-logo-big" alt="Hippo Travel logo" data-same-logo>
+        
       </div>
     </section>
     <div class="ld-lock" role="note"><span class="ic" aria-hidden="true">🔒</span><div><b>Please log in or sign up first</b><p>Without logging in, nothing can be made or saved on this website — no costing, no itinerary and no PDF. New here? Sign up once. Already have an account? Log in with your name and phone number.</p></div></div>
@@ -3141,16 +3124,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
       <footer class="ld-foot">© <span id="ldYear"></span> <span class="ld-brand-name">Hippo Travel</span> Group · Kota, Rajasthan<span class="ld-credit">Created by <span class="notranslate" translate="no">Rishab Jha</span></span></footer>
     </div></section>
   </div>
-  <div aria-hidden="true" class="login-plane p1"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <div aria-hidden="true" class="login-plane p2"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <div aria-hidden="true" class="login-plane p3"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <div aria-hidden="true" class="login-plane p4"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <div aria-hidden="true" class="login-plane p5"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <div aria-hidden="true" class="login-plane p6"><svg class="pl-ico" viewBox="0 0 24 24" focusable="false"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
-  <svg class="login-route" aria-hidden="true" focusable="false" viewBox="0 0 800 600" preserveAspectRatio="xMidYMid slice"><path id="loginFlightPath" d="M -50 520 C 180 420, 480 380, 850 90" stroke="#7bd4f0" stroke-width="2" stroke-dasharray="3 16" stroke-linecap="round" fill="none"/><circle class="route-dot dot1" cx="-50" cy="520" r="5" fill="#7bd4f0"/><circle class="route-dot dot2" cx="850" cy="90" r="5" fill="#ff9d4d"/>
-    <defs><linearGradient id="loginTrail" gradientUnits="userSpaceOnUse" x1="-70" y1="0" x2="-8" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff" stop-opacity=".7"/></linearGradient></defs><g class="route-plane"><animateMotion dur="14s" repeatCount="indefinite" rotate="auto" begin="0s"><mpath href="#loginFlightPath"/></animateMotion><line x1="-70" y1="0" x2="-8" y2="0" stroke="url(#loginTrail)" stroke-width="2.4" stroke-linecap="round"/><g transform="scale(1.25) translate(-12 -12)"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff"/></g></g>
-    <g class="route-plane" opacity=".55" visibility="hidden"><set attributeName="visibility" to="visible" begin="7s"/><animateMotion dur="14s" repeatCount="indefinite" rotate="auto" begin="7s"><mpath href="#loginFlightPath"/></animateMotion><line x1="-70" y1="0" x2="-8" y2="0" stroke="url(#loginTrail)" stroke-width="2.4" stroke-linecap="round"/><g transform="scale(0.9) translate(-12 -12)"><path transform="rotate(90 12 12)" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" fill="#fff"/></g></g>
-  </svg>
+  <!-- (the old flying planes and route of the login screen were removed in step 2) -->
   <aside class="lg-side" aria-label="About Hippo Travel">
     <div class="lg-side-brand"><img alt="" class="lg-side-logo"><span><b>Hippo Travel</b><small>Hippo Travel Group · Kota, Rajasthan</small></span></div>
     <h2 class="lg-side-title">Travel costing &amp; itinerary maker</h2>
@@ -21860,8 +21834,6 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
     var n=small();
     /* the first-page stars were made already at the top of the page: the same random numbers are used up, so the other stars stay as they were */
     if(window.__ldStarsDraws&&document.querySelector('#landing .ld-sky>.tw-sky'))for(var q=0;q<window.__ldStarsDraws;q++)rnd();
-    addSky(document.querySelector('#landing .ld-sky'),n?26:46,false);
-    addSky(document.getElementById('loginGate'),n?30:60,true);
     addSky(document.getElementById('welcomeScreen'),n?30:52,true);
     addSky(document.getElementById('idleLock'),n?34:64,true);
   }
@@ -21907,7 +21879,7 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
       touching[key]=near;
     }
   }
-  setInterval(check,40);
+  /* (step 2: the old planes are gone, so nothing checks for planes meeting any more) */
   /* a plane that was hit is gone after the burst; a plane that flies in a loop comes back on its next trip */
   function gone(e){
     if(!e||e.getAnimations===undefined||e.closest('svg'))return;          /* planes on a line (logo orbit, route) keep flying their line */
@@ -21996,8 +21968,6 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
       an.oncancel=an.onfinish;
     });
   }
-  setInterval(function(){if(rnd()<0.8)flyPair();},1800);
-  setTimeout(flyPair,700);   /* the first pair comes at once when the page opens (not only after a few seconds) */
 
   var ROCKET='<svg viewBox="0 0 20 44" focusable="false"><path d="M10 1C5 7 4 14 4 22v12h12V22c0-8-1-15-6-21z" fill="#f4f1ea"/><path d="M10 1C7.6 4 6.3 7 5.6 10h8.8C13.7 7 12.4 4 10 1z" fill="#e2574c"/><circle cx="10" cy="17" r="3.2" fill="#2f6db5" stroke="#c6a76b" stroke-width="1.2"/><path d="M4 26 0 34v4l4-2zM16 26l4 8v4l-4-2z" fill="#e2574c"/><path d="M7 34h6l-1 4H8z" fill="#9aa3ad"/></svg><span class="fl"></span>';
   var rocketBusy={};
@@ -22015,7 +21985,6 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
     var dist=Math.hypot(x1-x0,y1-y0),an=e.animate(frames,{duration:Math.max(2600,dist/(small()?260:360)*1000),easing:'linear',fill:'forwards'});
     an.onfinish=an.oncancel=function(){if(e.parentNode)e.parentNode.removeChild(e);setTimeout(function(){rocketBusy[w.k]=false;},6000);};
   }
-  setInterval(function(){if(rnd()<0.3)flyRocket();},5000);
   window.hippoRocket=flyRocket;
 
   /* --- the old first-page planes get hit too: a plane comes from the right, straight at one of them, and both meet in a burst --- */
@@ -22063,7 +22032,7 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
       })(t0);
     },250);
   }
-  setInterval(function(){if(rnd()<0.6)hitOld();},1800);
+  /* (step 2: no planes, rockets or bursts fly over the first page or the login screen any more) */
 
   /* --- a gold light sweeps over the top each time another page of the website opens --- */
   (function(){
@@ -25158,5 +25127,6 @@ html body :is(input,select,textarea):focus-visible{outline:none!important;border
    starts at the month, as it did before (at 14px the middle landed on the year and a typed date came out wrong) */
 html body #main #dashboard input[type=date]{font-size:13px!important}
 </style>
+<script>/* step 2: every style of this page is read now, so the first page can be shown */document.documentElement.classList.add('hx-ready');</script>
 </body>
 </html>
