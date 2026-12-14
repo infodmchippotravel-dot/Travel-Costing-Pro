@@ -2215,7 +2215,7 @@ function siteContact() {
     const tel = [...f.querySelectorAll('a[href^="tel:"]')].map(t).filter(Boolean); if (tel.length) o.phone = tel.join(' · ');
     const em = f.querySelector('a[href^="mailto:"]'); if (em && t(em)) o.email = t(em);
     const links = [...f.querySelectorAll('a[href^="http"]')];
-    const ig = links.find(x => /instagram\.com/i.test(x.href)), web = links.find(x => !/instagram\.com/i.test(x.href));
+    const ig = links.find(x => /instagram\.com/i.test(x.href)), web = links.find(x => !/instagram\.com|google\.[a-z.]+\/maps|maps\.google\.|maps\.app\.goo\.gl|goo\.gl\/maps/i.test(x.href));   /* the map link is the address, not the website */
     if (web && t(web)) o.web = t(web); if (ig && t(ig)) o.insta = t(ig);
   } catch (e) {}
   return o;
