@@ -480,6 +480,8 @@ html:root body.dark #pdf .pdf-page{--line:#22385C}
 /* headings: Playfair Display; numbers line up (tabular). The quotation sheet keeps its own fonts. */
 html:root{--serif:"Playfair Display",Georgia,"Times New Roman",serif;--hx-head:"Playfair Display",Georgia,"Times New Roman",serif}
 html:root body{font-variant-numeric:tabular-nums}
+/* form boxes keep normal numbers: a date box with wider digits put the typed date in the wrong part (dd/yyyy) */
+html:root body :is(input,select,textarea){font-variant-numeric:normal}
 html:root #pdf .pdf-page{--serif:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;--hx-head:"Space Grotesk",Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-variant-numeric:normal}
 /* thin branded scrollbars (page and inner panels) */
 html:root *{scrollbar-width:thin}
