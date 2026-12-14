@@ -24797,5 +24797,60 @@ html body #itinEasyBar.easy-bar.easy-bar{background:#fff!important}
 html body.dark #itinEasyBar.easy-bar.easy-bar{background:#0a1830!important}
 @media (min-width:901px){html body #itinEasyBar.easy-bar{padding-left:max(24.4px,calc(55.5556vw - 635.556px))!important;padding-right:max(24.4px,calc(55.5556vw - 635.556px))!important}}
 </style>
+<style id="hxLoginP4">
+/* Phase 4: Log in / Sign up / Admin — a calm Thailand photo behind a navy veil instead of planes flying over the text,
+   line icons in the boxes (the same style as the rest of the site), and the admin boxes get their own title */
+html body #loginGate:not(.lg-landing) :is(.tw-sky,.x-plane,.login-plane,.login-route){display:none!important}
+html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(11,31,58,.94) 0%,rgba(18,48,90,.86) 50%,rgba(14,94,115,.80) 100%),url(assets/img/hero-thailand-1400.webp) center/cover no-repeat #0B1F3A!important}
+@media (min-width:1500px){html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(11,31,58,.94) 0%,rgba(18,48,90,.86) 50%,rgba(14,94,115,.80) 100%),url(assets/img/hero-thailand-2400.webp) center/cover no-repeat #0B1F3A!important}}
+html body.dark #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(6,16,32,.95) 0%,rgba(13,36,70,.89) 50%,rgba(9,62,78,.84) 100%),url(assets/img/hero-thailand-1400.webp) center/cover no-repeat #081629!important}
+html body #loginGate .login-card .field-icon>span:has(.hx-fi){opacity:1!important;color:#7a8699;font-size:0!important;line-height:0!important}
+html body.dark #loginGate .login-card .field-icon>span:has(.hx-fi){color:#93a3ba}
+html body #loginGate .login-card .field-icon:focus-within>span:has(.hx-fi){color:#163A6B}
+html body.dark #loginGate .login-card .field-icon:focus-within>span:has(.hx-fi){color:#E2C48A}
+html body #loginGate .hx-fi{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+body:has(#loginPanel-forgot.active) #loginGate #loginSub{display:none!important}
+html body #loginGate #fbReset>.login-field-hint{margin:2px 0 14px!important;text-align:center;font-size:13.5px!important;line-height:1.5!important}
+html body #loginGate #loginPanel-admin>.login-panel-title,html body #loginGate #loginPanel-forgot>.login-panel-title{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;white-space:nowrap!important;border:0!important}
+</style>
+<script id="hxLoginP4Js">
+(function(){
+  'use strict';
+  var P={
+    person:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
+    phone:'<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/>',
+    mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/>',
+    lock:'<rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7a4 4 0 0 1 8 0v3.5"/>',
+    cal:'<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+    who:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18.5c1.4-2.2 3.3-3.3 5.5-3.3s4.1 1.1 5.5 3.3"/>',
+    globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 3.8 5.5 3.8 9s-1.3 6.5-3.8 9c-2.5-2.5-3.8-5.5-3.8-9S9.5 5.5 12 3z"/>',
+    hash:'<path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/>'
+  };
+  var MAP={loginUserName:'person',suName:'person',adminFullName:'person',loginUserPhone:'phone',suPhone:'phone',extraPhone:'phone',
+    adminLoginId:'mail',fbResetEmail:'mail',adminLoginPassword:'lock',fpNew:'lock',fpNew2:'lock',suDob:'cal',extraDob:'cal',
+    suGender:'who',extraGender:'who',extraCountry:'globe',fpCode:'hash'};
+  function icons(){
+    Object.keys(MAP).forEach(function(id){
+      var f=document.getElementById(id),w=f&&f.closest?f.closest('.field-icon'):null,s=w?w.querySelector(':scope>span[aria-hidden="true"]'):null;
+      if(s&&!s.querySelector('.hx-fi'))s.innerHTML='<svg class="hx-fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+P[MAP[id]]+'</svg>';
+    });
+  }
+  /* the big title says what the open box is for (it said "Log in to your account" on the admin box too) */
+  var mine=false;
+  function title(){
+    var lt=document.getElementById('loginTitle'),gate=document.getElementById('loginGate');if(!lt||!gate)return;
+    var a=document.querySelector('#loginPanel-admin.active'),f=document.querySelector('#loginPanel-forgot.active');
+    if(a||f){var t=a?'Admin login':'Reset admin password';if(lt.textContent!==t)lt.textContent=t;mine=true;}
+    else if(mine){mine=false;lt.textContent=gate.classList.contains('lg-signup')?'Sign up — make your account':'Log in to your account';}
+  }
+  function run(){
+    icons();title();
+    if(!run.o&&window.MutationObserver){run.o=new MutationObserver(title);
+      document.querySelectorAll('#loginGate .login-panel').forEach(function(p){run.o.observe(p,{attributes:true,attributeFilter:['class']});});}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',run);else run();
+  window.addEventListener('load',run);
+})();
+</script>
 </body>
 </html>
