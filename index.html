@@ -25123,6 +25123,9 @@ html body.dark #acctPanel .acct-logout{color:#F87171!important}
 /* form focus ring in the brand green */
 html body :is(input,select,textarea):focus-visible{outline:none!important;border-color:#16866A!important;box-shadow:0 0 0 3px rgba(22,134,106,.20)!important}
 @media (prefers-reduced-motion:reduce){html body #acctPanel.acct-panel{animation:none}}
+/* step 2: on short laptop screens (under 900px tall) the one-screen Costing Sheet keeps the size it was built and tested at (90%),
+   so client details, the form and its Add button still fit on one screen. The header and every other page stay at real size. */
+@media screen and (min-width:1100px) and (max-height:899px){html.hx1 body #main #dashboard.sheet-page{zoom:.9}}
 /* date boxes in the costing sheet: 13px keeps the typed date short enough that a click in the middle of the box
    starts at the month, as it did before (at 14px the middle landed on the year and a typed date came out wrong) */
 html body #main #dashboard input[type=date]{font-size:13px!important}
