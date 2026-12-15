@@ -12497,7 +12497,7 @@ try{(function(){
 .pdf-plain-switch input{position:absolute;opacity:0;width:1px;height:1px}
 .pdf-plain-switch .pps-track{position:relative;flex-shrink:0;width:44px;height:24px;border-radius:12px;background:#cbd5e1;transition:background .2s}
 .pdf-plain-switch .pps-dot{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
-.pdf-plain-switch input:checked + .pps-track{background:#0b1f3a}
+.pdf-plain-switch input:checked + .pps-track{background:#174C3C}
 .pdf-plain-switch input:checked + .pps-track .pps-dot{transform:translateX(20px)}
 .pdf-plain-switch input:focus-visible + .pps-track{outline:3px solid #c6a76b;outline-offset:2px}
 .pdf-plain-switch .pps-text{display:flex;flex-direction:column;line-height:1.25}
@@ -17995,7 +17995,7 @@ try{(function(){
     var top=r.top+(window.scrollY||0);
     /* measured from the top of the page: with the page at the top, the workspace fills the screen */
     var want=(innerHeight-ebh-14-top)/k;
-    lg.style.setProperty('--cxH',Math.max(520,Math.round(want))+'px');
+    var v=Math.max(520,Math.round(want))+'px';if(lg.style.getPropertyValue('--cxH')!==v)lg.style.setProperty('--cxH',v);   // same value: no write, so no restyle of the whole page
   }
   var ft=0;function fitSoon(){clearTimeout(ft);ft=setTimeout(function(){placeItems();fit();},60);}
   addEventListener('resize',fitSoon);
@@ -23486,11 +23486,11 @@ html body .page:not(#home):not(#pdf)>.page-header :focus-visible{outline:3px sol
   html body .page:not(#home):not(#pdf)>.page-header::before{background:radial-gradient(300px 160px at 100% 0%,rgba(198,167,107,.22),transparent 70%)!important}
 }
 /* Print & Download page: its title bar joins the same family */
-html body #pdf.page>.pdf-toolbar{background:linear-gradient(118deg,#0B1F3A 0%,#12305A 52%,#0E5E73 100%)!important;border-radius:20px!important;padding:22px 26px!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html body #pdf.page>.pdf-toolbar{background:linear-gradient(118deg,#174C3C 0%,#0E372B 52%,#11624A 100%)!important;border-radius:20px!important;padding:22px 26px!important;color:#fff!important;border:0!important;box-shadow:none!important}
 html body #pdf.page>.pdf-toolbar .ph-title{color:#fff!important;font-size:clamp(24px,2.4vw,32px)!important;font-weight:600!important;letter-spacing:-.02em!important}
 html body #pdf.page>.pdf-toolbar .ph-sub,html body #pdf.page>.pdf-toolbar small{color:rgba(255,255,255,.80)!important}
 html body #pdf.page>.pdf-toolbar .btn-ghost,html body #pdf.page>.pdf-toolbar button:not(.green):not(.blue){background:transparent!important;background-image:none!important;color:#fff!important;border:1px solid rgba(255,255,255,.42)!important;box-shadow:none!important}
-html body #pdf.page>.pdf-toolbar button.green,html body #pdf.page>.pdf-toolbar button.blue{background:#C6A76B!important;background-image:none!important;color:#0B1F3A!important;border:0!important;box-shadow:none!important}
+html body #pdf.page>.pdf-toolbar button.green,html body #pdf.page>.pdf-toolbar button.blue{background:#C6A76B!important;background-image:none!important;color:#123F31!important;border:0!important;box-shadow:none!important}
 html body #pdf.page>.pdf-toolbar :focus-visible{outline:3px solid #EBD9B2!important;outline-offset:2px}
 /* Help: its own hero uses the same gradient */
 html body #help .hc-hero{background:linear-gradient(118deg,#174C3C 0%,#0E372B 52%,#11624A 100%)!important}
@@ -24682,15 +24682,16 @@ try{(function(){
 
   /* ---------- size the workspace to the screen ---------- */
   var lg=page.querySelector('.lr-grid');
+  function setVarIf(el,n,v){if(el.style.getPropertyValue(n)!==v)el.style.setProperty(n,v);}   // write a CSS variable only when it changes (each write restyles the whole page)
   function size(){
     if(on&&window.scrollY>0)return;   // measured with the page at the top only (scrolled down to the footer: keep it)
-    var tb=document.querySelector('header.topbar');root.style.setProperty('--hx1T',(on&&tb?tb.offsetHeight:0)+'px');
+    var tb=document.querySelector('header.topbar');setVarIf(root,'--hx1T',(on&&tb?tb.offsetHeight:0)+'px');
     if(!lg)return;
     if(!on){lg.style.removeProperty('--hx1H');return;}
     var r=lg.getBoundingClientRect(),css=parseFloat(getComputedStyle(lg).height)||r.height||1,k=r.height/css||1;
     var want=(innerHeight-r.top-8)/k;
-    lg.style.setProperty('--hx1H',Math.max(420,Math.floor(want))+'px');
-    var mn=document.getElementById('main');if(mn){var mr=mn.getBoundingClientRect();root.style.setProperty('--hx1PL',(-mr.left/k).toFixed(2)+'px');root.style.setProperty('--hx1PW',(root.clientWidth/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
+    setVarIf(lg,'--hx1H',Math.max(420,Math.floor(want))+'px');
+    var mn=document.getElementById('main');if(mn){var mr=mn.getBoundingClientRect();setVarIf(root,'--hx1PL',(-mr.left/k).toFixed(2)+'px');setVarIf(root,'--hx1PW',(root.clientWidth/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
   }
 
   /* ---------- switch on / off ---------- */
@@ -24707,12 +24708,14 @@ try{(function(){
     }
     if(!on){draftsLabel();return;}
     placeItems();size();check();rows();fold();rows();lineActs();fitQ();draftsLabel();oneMode();
-    var eb=$('easyBar');if(eb&&eb.offsetWidth){var kz=eb.getBoundingClientRect().width/eb.offsetWidth||1;root.style.setProperty('--hx1FabR',Math.round(eb.offsetWidth+10/kz)+'px');}
+    var eb=$('easyBar');if(eb&&eb.offsetWidth){var kz=eb.getBoundingClientRect().width/eb.offsetWidth||1;setVarIf(root,'--hx1FabR',Math.round(eb.offsetWidth+10/kz)+'px');}
     tight();
   }
   /* narrow top line: hide the brand name (logo stays) so the buttons and the chat button do not overlap */
+  var tKey='';if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){tKey='';});
   function tight(){
     var ph=document.querySelector('#dashboard>.page-header'),fab=$('chatbotFab');if(!ph)return;
+    var key=innerWidth+'|'+innerHeight+'|'+ph.textContent.length+'|'+(fab&&fab.offsetWidth?fab.offsetWidth:0)+'|'+devicePixelRatio;if(key===tKey)return;tKey=key;   // nothing changed since the last check: keep the result (the check restyles the whole page twice)
     var over=function(){var a=ph.getBoundingClientRect(),f=fab&&fab.offsetWidth?fab.getBoundingClientRect():null,e=$('easyBar');var lim=f?f.left:(e?e.getBoundingClientRect().left:innerWidth);
       var r=0;[].forEach.call(ph.querySelectorAll('*'),function(x){var b=x.getBoundingClientRect();if(b.width&&b.right>r)r=b.right;});return r>lim-4;};
     root.classList.remove('hx1-tight');
@@ -24720,8 +24723,10 @@ try{(function(){
   }
   var t=0;function soon(){clearTimeout(t);t=setTimeout(all,70);}
   addEventListener('resize',soon);
-  var moPage=new MutationObserver(soon);moPage.observe(page,{attributes:true,attributeFilter:['class']});
-  var moRoot=new MutationObserver(soon);moRoot.observe(root,{attributes:true,attributeFilter:['class']});
+  /* the sheet just opened or closed: switch the layout before the screen is drawn (not 70 ms later), so it is laid out once and does not jump */
+  function swap(){if(want()!==on)all();soon();}
+  var moPage=new MutationObserver(swap);moPage.observe(page,{attributes:true,attributeFilter:['class']});
+  var moRoot=new MutationObserver(swap);moRoot.observe(root,{attributes:true,attributeFilter:['class']});
   /* the old layout moves the items into the right panel; on this layout they stay on the left */
   if(lb)new MutationObserver(function(){if(on&&items&&items.parentNode===lb){placeItems();soon();}}).observe(lb,{childList:true});
   var tb=$('stmtBody'),moRows=null;if(tb){moRows=new MutationObserver(function(){if(on)soon();});moRows.observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
@@ -25347,7 +25352,6 @@ html body #dashboard#dashboard#dashboard .svb-group[hidden]{display:none!importa
 }
 /* headings and lines of text that sit right on the doodles get a soft halo of the page colour */
 html body:not(.dark) #landing .ld-sec>.ld-wrap>:is(h2,p),
-html body:not(.dark) main .page-header :is(h1,h2,p),
 html body:not(.dark) main .page>:is(h1,h2)>*{text-shadow:0 0 2px #F6FBF9,0 0 6px #F6FBF9,0 0 10px #F6FBF9,0 0 16px #F6FBF9}
 /* cards rise quicker and never look washed out for long */
 #landing .ld-sec .ldx{opacity:.25;transform:translateY(18px);transition:opacity .45s ease,transform .5s cubic-bezier(.16,.84,.3,1)!important;transition-delay:calc(var(--ldx-d,0ms) * .5)!important}
@@ -25489,6 +25493,8 @@ html body #landing .hx-dest .th-card-krabi>img{object-position:50% 40%}
   html body #loginGate .th-login-photo::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:30%;pointer-events:none;
     background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5) 50%,rgba(255,255,255,0));
     transform:translateX(-130%) skewX(-18deg);animation:hxGlint69b 6s ease-in-out 1.2s infinite}
+  /* the login screen is only hidden (visibility) after login: stop its moving parts so they cost nothing */
+  html body #loginGate.hide *,html body #loginGate.hide *::before,html body #loginGate.hide *::after{animation-play-state:paused!important}
   @keyframes hxGlint69b{0%{transform:translateX(-130%) skewX(-18deg)}30%,100%{transform:translateX(420%) skewX(-18deg)}}
 
   /* Dashboard header photo (Krabi): a soft light band passes over it */
@@ -25513,5 +25519,20 @@ html body #landing .hx-dest .th-card-krabi>img{object-position:50% 40%}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
 </script>
+<style id="hxDoodleEdges69">
+/* Inside pages: the doodles stay only at the far left and right edges; behind the text and cards the page is plain, so everything reads easily */
+@media screen{
+  html body:not(.dark){
+    background-image:linear-gradient(90deg,rgba(246,251,249,0) 0,rgba(246,251,249,0) 2%,rgba(246,251,249,.95) 5.5%,rgba(246,251,249,.95) 94.5%,rgba(246,251,249,0) 98%),var(--hx-doodle)!important;
+    background-size:100% 100%,480px 352px!important;background-repeat:no-repeat,repeat!important;background-attachment:fixed,fixed!important}
+  html.cx body.on-sheet:not(.dark) main{
+    background-image:linear-gradient(90deg,rgba(246,251,249,0) 0,rgba(246,251,249,0) 2%,rgba(246,251,249,.95) 5.5%,rgba(246,251,249,.95) 94.5%,rgba(246,251,249,0) 98%),var(--hx-doodle)!important;
+    background-size:100% 100%,480px 352px!important;background-repeat:no-repeat,repeat!important}
+  @media (max-width:720px){
+    html body:not(.dark),html.cx body.on-sheet:not(.dark) main{
+      background-image:linear-gradient(rgba(246,251,249,.9),rgba(246,251,249,.9)),var(--hx-doodle)!important;background-size:100% 100%,330px 242px!important}
+  }
+}
+</style>
 </body>
 </html>
