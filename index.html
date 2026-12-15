@@ -25469,5 +25469,49 @@ html body #landing .hx-dest .th-card-krabi>img{object-position:50% 40%}
 }
 @media print{#landing .ld-btn.gold::after,#landing .ld-cta::after,#landing .ld-card::after,#loginGate .login-main-btn::after{display:none!important}}
 </style>
+<style id="hxPhotoAll69">
+/* Visible photo effects on the photos that had none: home hero, login photo, dashboard header.
+   Light bands pass over the photo; nothing is printed; reduced motion turns it all off. */
+@media screen{
+  /* Home hero (Wat Arun): a clearer slow zoom and a warm sun glint passing over the photo */
+  html body #landing .ld-hero .ld-sky{animation-name:hxKenBurns69!important;animation-duration:16s!important}
+  @keyframes hxKenBurns69{from{transform:scale(1)}to{transform:scale(1.12) translate(-1.5%,-1%)}}
+  #landing .ld-hero .ld-sky::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:30%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,226,160,0),rgba(255,226,160,.34) 50%,rgba(255,226,160,0));
+    transform:translateX(-120%) skewX(-16deg);animation:hxGlint69 9s ease-in-out .8s infinite}
+  @keyframes hxGlint69{0%{transform:translateX(-120%) skewX(-16deg)}26%,100%{transform:translateX(380%) skewX(-16deg)}}
+
+  /* Login photo: opens with a zoom, light band passes now and then, bigger zoom on hover */
+  html body #loginGate .th-login-photo{position:relative}
+  html body #loginGate:not(.lg-landing) .th-login-photo img{animation:hxZoomIn69 1.6s cubic-bezier(.22,1,.36,1) both}
+  @keyframes hxZoomIn69{from{transform:scale(1.18);opacity:.4}to{transform:scale(1);opacity:1}}
+  html body #loginGate .th-login-photo:hover img{transform:scale(1.08)!important;animation:none}
+  html body #loginGate .th-login-photo::after{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:30%;pointer-events:none;
+    background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.5) 50%,rgba(255,255,255,0));
+    transform:translateX(-130%) skewX(-18deg);animation:hxGlint69b 6s ease-in-out 1.2s infinite}
+  @keyframes hxGlint69b{0%{transform:translateX(-130%) skewX(-18deg)}30%,100%{transform:translateX(420%) skewX(-18deg)}}
+
+  /* Dashboard header photo (Krabi): a soft light band passes over it */
+  .page-header.home-header>.hx-hsweep{position:absolute;top:-10%;bottom:-10%;left:0;width:26%;pointer-events:none;z-index:0;
+    background:linear-gradient(100deg,rgba(255,236,190,0),rgba(255,236,190,.34) 50%,rgba(255,236,190,0));
+    transform:translateX(-130%) skewX(-16deg);animation:hxGlint69c 10s ease-in-out 1s infinite}
+  @keyframes hxGlint69c{0%{transform:translateX(-130%) skewX(-16deg)}24%,100%{transform:translateX(480%) skewX(-16deg)}}
+  body.dark .page-header.home-header>.hx-hsweep{opacity:.5}
+}
+@media (prefers-reduced-motion:reduce){
+  html body #landing .ld-hero .ld-sky{animation:none!important}
+  #landing .ld-hero .ld-sky::after,html body #loginGate .th-login-photo::after,.page-header.home-header>.hx-hsweep{display:none!important}
+  html body #loginGate .th-login-photo img{animation:none!important}
+}
+@media print{#landing .ld-hero .ld-sky::after,#loginGate .th-login-photo::after,.page-header.home-header>.hx-hsweep{display:none!important}}
+</style>
+<script id="hxHeaderSweep69">
+(function(){
+  /* adds one decorative light band to each dashboard header photo; aria-hidden, no layout change */
+  function add(){document.querySelectorAll('.page-header.home-header').forEach(function(h){
+    if(h.querySelector(':scope>.hx-hsweep'))return;var s=document.createElement('span');s.className='hx-hsweep';s.setAttribute('aria-hidden','true');h.insertBefore(s,h.firstChild);});}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
+})();
+</script>
 </body>
 </html>
