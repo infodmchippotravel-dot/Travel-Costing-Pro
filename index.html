@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-14-66';   /* change with every new version */
+window.SITE_BUILD='2026-12-15-67';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3071,24 +3071,36 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
       <div class="ld-wrap">
         <div>
           <p class="ld-eyebrow"><span class="ld-brand-name">Hippo Travel</span> Group · Kota, Rajasthan</p>
-          <h1 id="landTitle">Travel costing &amp; itinerary maker</h1>
+          <h1 id="landTitle">Thailand Travel Costing &amp; Itinerary Maker</h1>
           <p class="ld-lead">Hippo Travel Group is a travel costing and quotation platform that helps travel agents create fast, professional PDF quotations — covering transfers, tickets, hotels and services — and day-by-day tour vouchers for their clients.</p>
           <div class="ld-hero-acts">
-            <button type="button" class="ld-btn gold" data-ld-open="signup">Sign up</button>
+            <button type="button" class="ld-btn gold" data-ld-open="signup">Sign up — It's Free</button>
             <button type="button" class="ld-btn line" data-ld-open="login">Log in</button>
           </div>
         </div>
-        
+        <div class="hx-qcard" role="group" aria-label="Example quotation — not a real price">
+          <div class="hx-qc-head"><span class="hx-qc-tag">Example</span><span class="hx-qc-live">Live Thailand Quotation</span></div>
+          <h2 class="hx-qc-title">Bangkok &amp; Phuket</h2>
+          <p class="hx-qc-sub">5N/6D • THB • 2 adults</p>
+          <ul class="hx-qc-list">
+            <li><span>Hotels · 5 nights</span><b>18,500</b></li>
+            <li><span>Airport &amp; city transfers</span><b>4,200</b></li>
+            <li><span>Phi Phi island tour</span><b>3,600</b></li>
+            <li><span>Safari World ticket</span><b>2,400</b></li>
+          </ul>
+          <div class="hx-qc-total"><span>Total</span><b>28,700 THB</b></div>
+          <p class="hx-qc-note">Example only — not a real price.</p>
+        </div>
       </div>
     </section>
     <div class="ld-lock" role="note"><span class="ic" aria-hidden="true">🔒</span><div><b>Please log in or sign up first</b><p>Without logging in, nothing can be made or saved on this website — no costing, no itinerary and no PDF. New here? Sign up once. Already have an account? Log in with your name and phone number.</p></div></div>
-    <section class="ld-sec hx-dest" aria-labelledby="hxDestT"><div class="ld-wrap"><h2 id="hxDestT">Popular in Thailand</h2><p>Places your clients ask for most.</p>
+    <section class="ld-sec hx-dest" aria-labelledby="hxDestT"><div class="ld-wrap"><h2 id="hxDestT">Thailand Destinations We Cover</h2><p>Places your clients ask for most.</p>
      <div class="hx-dest-grid">
-      <figure class="th-card th-card-bangkok"><img src="assets/img/th-wat-arun-800.webp" alt="Wat Arun temple lit up at night, Bangkok" loading="lazy"><figcaption>Bangkok<small>Wat Arun</small></figcaption></figure>
-      <figure class="th-card th-card-palace"><img src="assets/img/th-grand-palace-800.webp" alt="The Grand Palace in Bangkok under a blue sky" loading="lazy"><figcaption>Bangkok<small>Grand Palace</small></figcaption></figure>
-      <figure class="th-card th-card-phiphi"><img src="assets/img/th-maya-bay-800.webp" alt="Turquoise water of Maya Bay between limestone cliffs" loading="lazy"><figcaption>Phi Phi<small>Maya Bay</small></figcaption></figure>
-      <figure class="th-card th-card-krabi"><img src="assets/img/th-railay-boat-800.webp" alt="Long-tail boat on Railay beach, Krabi" loading="lazy"><figcaption>Krabi<small>Railay Beach</small></figcaption></figure>
-     </div><details class="hx-credits"><summary>Photo credits</summary><p>Photos from Wikimedia Commons. Cropped, colour-corrected and resized by Hippo Travel; the top pictures are made from several of these photos. Pictures made from a CC BY-SA photo are shared under the same licence.</p><ul><li>Wat Arun (night) — <a href="https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_37.jpg" target="_blank" rel="noopener">Diego Delso</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li><li>Grand Palace (Wat Phra Kaew) — <a href="https://commons.wikimedia.org/wiki/File:Wat_Phra_Kaew,_Grand_Palace,_Bangkok,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Maya Bay — <a href="https://commons.wikimedia.org/wiki/File:Maya_Bay,_Koh_Phi_Phi,_Krabi,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Railay Beach boat — <a href="https://commons.wikimedia.org/wiki/File:Railay,_Krabi,_Boat,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Wat Arun (day, in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Bangkok_along_the_Chao_Phraya_and_Wat_Arun_(14881617299).jpg" target="_blank" rel="noopener">Clay Gilliland</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Flying_to_LAX_(6989408237).jpg" target="_blank" rel="noopener">Daniel Ramirez</a>, <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg" target="_blank" rel="noopener">Harry Knight</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li></ul></details></div></section>
+      <figure class="th-card th-card-bangkok"><img src="assets/img/th-grand-palace-800.webp" alt="The Grand Palace in Bangkok under a blue sky" loading="lazy"><figcaption>Bangkok<small>Grand Palace &amp; City</small></figcaption></figure>
+      <figure class="th-card th-card-phuket"><img src="assets/img/th-phuket-800.webp" alt="Banana Beach in Phuket, with a villa above the trees" loading="lazy"><figcaption>Phuket<small>Island &amp; Beach Resorts</small></figcaption></figure>
+      <figure class="th-card th-card-pattaya"><img src="assets/img/th-pattaya-800.webp" alt="Speedboats at a beach on Ko Lan (Coral Island) near Pattaya" loading="lazy"><figcaption>Pattaya<small>Coral Island &amp; Shows</small></figcaption></figure>
+      <figure class="th-card th-card-krabi"><img src="assets/img/th-maya-bay-800.webp" alt="Turquoise water of Maya Bay between limestone cliffs, Phi Phi, Krabi" loading="lazy"><figcaption>Krabi<small>Phi Phi &amp; 4-Island Tours</small></figcaption></figure>
+     </div><details class="hx-credits"><summary>Photo credits</summary><p>Photos from Wikimedia Commons. Cropped, colour-corrected and resized by Hippo Travel; the top pictures are made from several of these photos. Pictures made from a CC BY-SA photo are shared under the same licence.</p><ul><li>Wat Arun (night) — <a href="https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_37.jpg" target="_blank" rel="noopener">Diego Delso</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li><li>Grand Palace (Wat Phra Kaew) — <a href="https://commons.wikimedia.org/wiki/File:Wat_Phra_Kaew,_Grand_Palace,_Bangkok,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Maya Bay — <a href="https://commons.wikimedia.org/wiki/File:Maya_Bay,_Koh_Phi_Phi,_Krabi,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Railay Beach boat — <a href="https://commons.wikimedia.org/wiki/File:Railay,_Krabi,_Boat,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Banana Beach, Phuket — Photo: <a href="https://commons.wikimedia.org/wiki/File:Banana_beach_Phuket_2017_-_01.jpg" target="_blank" rel="noopener">Anton Zelenov</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li><li>Ko Lan (Coral Island), Pattaya — <a href="https://commons.wikimedia.org/wiki/File:2016111805_Koh_Lan.jpg" target="_blank" rel="noopener">Joachim Lutz</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li><li>Infinity pool, Klong Prao Beach, Ko Chang (log-in page) — <a href="https://commons.wikimedia.org/wiki/File:Infinity_pools_at_Klong_Prao_Beach,_Ko_Chang,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Wat Arun (day, in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Bangkok_along_the_Chao_Phraya_and_Wat_Arun_(14881617299).jpg" target="_blank" rel="noopener">Clay Gilliland</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Flying_to_LAX_(6989408237).jpg" target="_blank" rel="noopener">Daniel Ramirez</a>, <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg" target="_blank" rel="noopener">Harry Knight</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li></ul></details></div></section>
 
     <section class="ld-sec" aria-labelledby="ldAboutHead"><div class="ld-wrap">
       <h2 id="ldAboutHead">About the company</h2>
@@ -3126,14 +3138,15 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
   </div>
   <!-- (the old flying planes and route of the login screen were removed in step 2) -->
   <aside class="lg-side" aria-label="About Hippo Travel">
-    <div class="lg-side-brand"><img alt="" class="lg-side-logo"><span><b>Hippo Travel</b><small>Hippo Travel Group · Kota, Rajasthan</small></span></div>
-    <h2 class="lg-side-title">Travel costing &amp; itinerary maker</h2>
+    <div class="lg-side-brand"><img alt="" class="lg-side-logo"><span><b>Hippo Travel</b><small>Hippo Travel Group • Thailand Tour Specialists</small></span></div>
+    <h2 class="lg-side-title">Thailand costing &amp; itinerary maker</h2>
     <p class="lg-side-text">Make clear quotations and day-by-day tour vouchers for your clients in minutes.</p>
     <ul class="lg-side-points">
       <li><span aria-hidden="true">💰</span><span><b>Prices from your rate list</b>Transfers, tickets, tours and hotels are added from your saved rates.</span></li>
       <li><span aria-hidden="true">🗺️</span><span><b>Itinerary in one click</b>The day-by-day itinerary is made from the costing.</span></li>
       <li><span aria-hidden="true">📱</span><span><b>Your work on every device</b>Log in with your name and phone number on any laptop or phone.</span></li>
     </ul>
+    <figure class="th-login-photo"><img src="assets/img/th-login-resort-1000.webp" alt="Infinity pool by the sea at Klong Prao Beach, Ko Chang, Thailand" width="1000" height="303" decoding="async"></figure>
   </aside>
   <div class="login-card">
     <button class="login-close" onclick="closeLoginGateManually()" type="button" aria-label="Close login"><span aria-hidden="true">✕</span></button>
@@ -4122,7 +4135,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 🌐 <a href="https://hippotravel.in/" target="_blank" rel="noopener" style="color:inherit">hippotravel.in</a> &nbsp;|&nbsp; 📷 <a href="https://instagram.com/hippotravels_" target="_blank" rel="noopener" style="color:inherit">@hippotravels_</a>
 </p>
 </div>
-<div class="card hx-credits-card"><h3>📷 Photo credits</h3><p>Photos from Wikimedia Commons. Cropped, colour-corrected and resized by Hippo Travel; the top pictures are made from several of these photos. Pictures made from a CC BY-SA photo are shared under the same licence.</p><ul class="hx-credits-list"><li>Wat Arun (night) — <a href="https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_37.jpg" target="_blank" rel="noopener">Diego Delso</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li><li>Grand Palace (Wat Phra Kaew) — <a href="https://commons.wikimedia.org/wiki/File:Wat_Phra_Kaew,_Grand_Palace,_Bangkok,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Maya Bay — <a href="https://commons.wikimedia.org/wiki/File:Maya_Bay,_Koh_Phi_Phi,_Krabi,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Railay Beach boat — <a href="https://commons.wikimedia.org/wiki/File:Railay,_Krabi,_Boat,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Wat Arun (day, in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Bangkok_along_the_Chao_Phraya_and_Wat_Arun_(14881617299).jpg" target="_blank" rel="noopener">Clay Gilliland</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Flying_to_LAX_(6989408237).jpg" target="_blank" rel="noopener">Daniel Ramirez</a>, <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg" target="_blank" rel="noopener">Harry Knight</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li></ul></div>
+<div class="card hx-credits-card"><h3>📷 Photo credits</h3><p>Photos from Wikimedia Commons. Cropped, colour-corrected and resized by Hippo Travel; the top pictures are made from several of these photos. Pictures made from a CC BY-SA photo are shared under the same licence.</p><ul class="hx-credits-list"><li>Wat Arun (night) — <a href="https://commons.wikimedia.org/wiki/File:Templo_Wat_Arun,_Bangkok,_Tailandia,_2013-08-22,_DD_37.jpg" target="_blank" rel="noopener">Diego Delso</a>, <a href="https://creativecommons.org/licenses/by-sa/3.0" target="_blank" rel="noopener">CC BY-SA 3.0</a></li><li>Grand Palace (Wat Phra Kaew) — <a href="https://commons.wikimedia.org/wiki/File:Wat_Phra_Kaew,_Grand_Palace,_Bangkok,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Maya Bay — <a href="https://commons.wikimedia.org/wiki/File:Maya_Bay,_Koh_Phi_Phi,_Krabi,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Railay Beach boat — <a href="https://commons.wikimedia.org/wiki/File:Railay,_Krabi,_Boat,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Banana Beach, Phuket — Photo: <a href="https://commons.wikimedia.org/wiki/File:Banana_beach_Phuket_2017_-_01.jpg" target="_blank" rel="noopener">Anton Zelenov</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li><li>Ko Lan (Coral Island), Pattaya — <a href="https://commons.wikimedia.org/wiki/File:2016111805_Koh_Lan.jpg" target="_blank" rel="noopener">Joachim Lutz</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0" target="_blank" rel="noopener">CC BY-SA 4.0</a></li><li>Infinity pool, Klong Prao Beach, Ko Chang (log-in page) — <a href="https://commons.wikimedia.org/wiki/File:Infinity_pools_at_Klong_Prao_Beach,_Ko_Chang,_Thailand.jpg" target="_blank" rel="noopener">Vyacheslav Argenberg</a>, <a href="https://creativecommons.org/licenses/by/4.0" target="_blank" rel="noopener">CC BY 4.0</a></li><li>Wat Arun (day, in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Bangkok_along_the_Chao_Phraya_and_Wat_Arun_(14881617299).jpg" target="_blank" rel="noopener">Clay Gilliland</a>, <a href="https://creativecommons.org/licenses/by-sa/2.0" target="_blank" rel="noopener">CC BY-SA 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:Flying_to_LAX_(6989408237).jpg" target="_blank" rel="noopener">Daniel Ramirez</a>, <a href="https://creativecommons.org/licenses/by/2.0" target="_blank" rel="noopener">CC BY 2.0</a></li><li>Clouds (in the top picture) — <a href="https://commons.wikimedia.org/wiki/File:In_flight_above_scattered_clouds_(Unsplash).jpg" target="_blank" rel="noopener">Harry Knight</a>, <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a></li></ul></div>
 </div>
 
 <div id="aboutAdminView" style="display:none">
@@ -11178,7 +11191,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 14 Dec 2026 (66)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 15 Dec 2026 (67)</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -23629,10 +23642,10 @@ html body #loginGate #loginPanel-signup .su-switch{margin-bottom:4px!important}
 </script>
 <style id="hxDashCss">
 /* Costing Sheet as a one-screen dashboard: one compact trip card, pill tabs for services, a slim price bar,
-   slate ground, white cards, royal blue for what is selected, emerald for Add and the final price.
+   slate ground, white cards, brand green with a gold ring for what is selected, emerald for Add and the final price.
    Only looks and placement; ids, calculations and saving stay the same. */
-html.cx body #dashboard.sheet-page{--d-bg:#F1F5F9;--d-card:#FFFFFF;--d-line:#E2E8F0;--d-ink:#0F172A;--d-sub:#475569;--d-pri:#1E3A8A;--d-pri-soft:#E0E7FF;--d-ok:#047857;--d-ok-btn:#047857;--d-ok-soft:#ECFDF5;--d-ok-line:#A7F3D0}
-html.cx body.dark #dashboard.sheet-page{--d-bg:transparent;--d-card:var(--cx-surface);--d-line:var(--cx-line);--d-ink:var(--cx-ink);--d-sub:color-mix(in srgb,var(--cx-ink) 72%,transparent);--d-pri:#93B4FF;--d-pri-soft:rgba(147,180,255,.16);--d-ok:#34D399;--d-ok-btn:#10B981;--d-ok-soft:rgba(16,185,129,.12);--d-ok-line:rgba(52,211,153,.35)}
+html.cx body #dashboard.sheet-page{--d-bg:#F1F5F9;--d-card:#FFFFFF;--d-line:#E2E8F0;--d-ink:#0F172A;--d-sub:#475569;--d-pri:#174C3C;--d-pri-soft:#E6EFE9;--d-ok:#047857;--d-ok-btn:#047857;--d-ok-soft:#ECFDF5;--d-ok-line:#A7F3D0}
+html.cx body.dark #dashboard.sheet-page{--d-bg:transparent;--d-card:var(--cx-surface);--d-line:var(--cx-line);--d-ink:var(--cx-ink);--d-sub:color-mix(in srgb,var(--cx-ink) 72%,transparent);--d-pri:#10B981;--d-pri-soft:rgba(16,185,129,.14);--d-ok:#34D399;--d-ok-btn:#10B981;--d-ok-soft:rgba(16,185,129,.12);--d-ok-line:rgba(52,211,153,.35)}
 html.cx body.on-sheet:not(.dark) main{background:#EDF7F4}
 html.cx body.on-sheet:not(.dark){background:#EDF7F4}
 /* slim page header */
@@ -25131,5 +25144,127 @@ html body :is(input,select,textarea):focus-visible{outline:none!important;border
 html body #main #dashboard input[type=date]{font-size:13px!important}
 </style>
 <script>/* step 2: every style of this page is read now, so the first page can be shown */document.documentElement.classList.add('hx-ready');</script>
+<style id="hxPillsK3">
+/* Service pills (brief section 2): hover shows a gold border; the selected one is brand green with a thin gold ring.
+   Dark mode keeps dark text on the emerald fill so it stays readable. Looks only; ids and logic unchanged. */
+html.cx body #dashboard.sheet-page #entryForm .efc:not(.efc-custom):hover,html.cx body #dashboard.sheet-page .svb-group .svb-btn:hover{border-color:#D8C49A!important}
+html.cx body #dashboard.sheet-page #entryForm .efc.is-on:not(.efc-custom),html.cx body #dashboard.sheet-page .svb-group .svb-btn:is([aria-checked="true"],.is-on),html.cx body #dashboard.sheet-page #lpSide .lpb-seg button[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px #D8C49A!important}
+html.cx body.dark #dashboard.sheet-page #entryForm .efc.is-on:not(.efc-custom),html.cx body.dark #dashboard.sheet-page .svb-group .svb-btn:is([aria-checked="true"],.is-on),html.cx body.dark #dashboard.sheet-page #lpSide .lpb-seg button[aria-pressed="true"]{color:#0B1512!important}
+</style>
+<style id="hxLandK3">
+/* Step 3 (brief 8A/8B): public home and login. Looks only — every id, panel and data-ld-open button is unchanged.
+   No planes, arcs or flight lines. */
+:root{--hx-green:#174C3C;--hx-emerald:#16866A;--hx-emerald-h:#12715A;--hx-gold:#D8C49A}
+/* --- public navbar --- */
+html body #landing .ld-top{height:68px!important;min-height:68px!important;padding:0 32px!important;background:#174C3C!important;box-shadow:0 1px 0 rgba(216,196,154,.22)!important}
+html body #landing .ld-top .ld-btn{height:40px!important;min-height:40px!important;padding:0 18px!important}
+/* Sign up = emerald everywhere on the public home */
+html body #landing .ld-btn[data-ld-open="signup"]{background:#16866A!important;background-image:none!important;color:#fff!important;border:1px solid #16866A!important;box-shadow:0 6px 16px -8px rgba(22,134,106,.7)!important;text-shadow:none!important}
+html body #landing .ld-btn[data-ld-open="signup"]:hover{background:#12715A!important;border-color:#12715A!important}
+html body #landing .ld-btn[data-ld-open="login"]{background:transparent!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important}
+html body #landing .ld-btn[data-ld-open="login"]:hover{background:rgba(255,255,255,.10)!important;border-color:#D8C49A!important}
+html body #landing .ld-btn:focus-visible{outline:2px solid #D8C49A!important;outline-offset:2px}
+html body.dark #landing .ld-btn[data-ld-open="signup"]{background:#10B981!important;border-color:#10B981!important;color:#0B1512!important}
+html body.dark #landing .ld-btn[data-ld-open="signup"]:hover{background:#059669!important;border-color:#059669!important}
+/* --- container --- */
+html body #landing .ld-wrap{max-width:1200px!important;padding-left:32px!important;padding-right:32px!important;box-sizing:border-box}
+html body #landing .ld-lock{max-width:1136px!important}
+/* --- hero: green, photo on the right with a slow Ken Burns move --- */
+html body #landing .ld-hero.ld-hero{padding:64px 0 76px!important;min-height:0!important}
+@media (min-width:721px){
+  html body #landing .ld-hero.ld-hero{background:#174C3C!important;background-image:none!important;overflow:hidden}
+  html body #landing .ld-hero .ld-sky{display:block!important;background:#174C3C url(assets/img/hero-thailand-1400.webp) right bottom/cover no-repeat!important;background-image:-webkit-image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;background-image:image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;transform-origin:80% 70%;animation:hxKenBurns 18s ease-in-out infinite alternate;will-change:transform}
+  html body #landing .ld-hero.ld-hero::after{z-index:1!important;background:linear-gradient(95deg,#174C3C 22%,rgba(23,76,60,.45) 65%,transparent 100%)!important}
+  html body #landing .ld-hero>.ld-wrap{display:grid!important;grid-template-columns:minmax(0,1fr) 340px;gap:48px;align-items:center}
+}
+@keyframes hxKenBurns{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
+@media (prefers-reduced-motion:reduce){html body #landing .ld-hero .ld-sky{animation:none!important}}
+html body #landing .ld-hero h1{font-family:"Playfair Display",Georgia,serif!important;font-weight:700!important;letter-spacing:-.01em;line-height:1.12!important;font-size:clamp(32px,3.6vw,46px)!important;max-width:22ch!important}
+html body #landing .ld-hero .ld-lead{max-width:56ch}
+/* example quotation card */
+.hx-qcard{background:#fff;color:#1B2B26;border-radius:18px;padding:20px 22px;box-shadow:0 24px 48px -20px rgba(6,30,23,.55),0 0 0 1px rgba(216,196,154,.45);border-top:4px solid #D8C49A;position:relative;z-index:2}
+.hx-qc-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.hx-qc-tag{font:700 11.5px/1 Inter,"Segoe UI",Arial,sans-serif;color:#6B5320;background:#F4ECDA;border:1px solid #E5D4AE;border-radius:999px;padding:5px 9px}
+.hx-qc-live{font:600 12.5px/1.2 Inter,"Segoe UI",Arial,sans-serif;color:#16866A;display:inline-flex;align-items:center;gap:6px}
+.hx-qc-live::before{content:"";width:7px;height:7px;border-radius:50%;background:#16866A}
+html body #landing .hx-qc-title{font:700 21px/1.2 "Playfair Display",Georgia,serif!important;color:#174C3C!important;margin:0!important;text-shadow:none!important}
+.hx-qc-sub{margin:4px 0 12px;font-size:13px;color:#5A7970}
+.hx-qc-list{list-style:none;margin:0;padding:0;border-top:1px solid #E7EAE3}
+.hx-qc-list li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #EEF1EB;font-size:13.5px;color:#33463F}
+.hx-qc-list b{font-weight:600;font-variant-numeric:tabular-nums;color:#1B2B26}
+.hx-qc-total{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#E6EFE9;color:#174C3C;font-weight:600}
+.hx-qc-total b{font-size:18px;font-variant-numeric:tabular-nums}
+.hx-qc-note{margin:10px 0 0;font-size:12px;color:#6E7F79}
+@media (max-width:900px){.hx-qcard{display:none!important}}
+/* --- notice: champagne card overlapping the hero by 28px --- */
+html body #landing .ld-lock{margin-top:-28px!important;background:#FBF6EA!important;border:1px solid #E6D6B2!important;z-index:3}
+html body.dark #landing .ld-lock{background:#1E2A22!important;border-color:rgba(216,196,154,.35)!important}
+/* --- destinations: four cards, each with its own hover --- */
+html body #landing .hx-dest .th-card{aspect-ratio:auto!important;height:auto}
+html body #landing .hx-dest .th-card>img{height:200px;width:100%;object-fit:cover;transition:transform .5s cubic-bezier(.22,1,.36,1),filter .5s ease}
+html body #landing .hx-dest .th-card{transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+html body #landing .hx-dest .th-card-bangkok::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;pointer-events:none;z-index:1;background:linear-gradient(120deg,transparent,rgba(216,196,154,.38),transparent);opacity:0}
+html body #landing .hx-dest .th-card-bangkok:hover{transform:translateY(-4px);outline:0!important;box-shadow:0 0 0 1.5px #D8C49A,0 16px 30px -16px rgba(23,76,60,.55)!important}
+html body #landing .hx-dest .th-card-bangkok:hover::after{animation:hxShimmerK3 .9s ease}
+@keyframes hxShimmerK3{0%{left:-60%;opacity:1}100%{left:120%;opacity:1}}
+html body #landing .hx-dest .th-card-phuket:hover>img{transform:scale(1.06) rotate(.8deg);filter:saturate(1.12) contrast(1.04)}
+html body #landing .hx-dest .th-card-pattaya::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(180deg,rgba(23,76,60,.28) 0%,rgba(11,21,18,.72) 100%);transition:opacity .45s ease}
+html body #landing .hx-dest .th-card-pattaya:hover::before{opacity:.35}
+html body #landing .hx-dest .th-card-pattaya:hover>img{transform:scale(1.07)}
+html body #landing .hx-dest .th-card-krabi{padding:8px!important;border-radius:18px!important;background:var(--bg-surface,#fff)!important;border:1px solid #E4E8E2!important}
+html body #landing .hx-dest .th-card-krabi>img{height:190px;border-radius:12px}
+html body #landing .hx-dest .th-card-krabi figcaption{left:8px;right:8px;bottom:8px;border-radius:0 0 12px 12px}
+html body #landing .hx-dest .th-card-krabi:hover{box-shadow:0 0 0 1px #D8C49A,0 14px 34px -12px rgba(216,196,154,.75)!important}
+html body #landing .hx-dest .th-card-krabi:hover>img{transform:scale(1.05)}
+html body.dark #landing .hx-dest .th-card-krabi{background:#13211C!important;border-color:rgba(216,196,154,.25)!important}
+html body #landing .hx-dest .th-card figcaption{z-index:2}
+@media (prefers-reduced-motion:reduce){html body #landing .hx-dest .th-card,html body #landing .hx-dest .th-card>img{transition:none!important}html body #landing .hx-dest .th-card:hover,html body #landing .hx-dest .th-card:hover>img{transform:none!important}html body #landing .hx-dest .th-card-bangkok:hover::after{animation:none!important}}
+/* --- "About this website" icon badges --- */
+html body:not(.dark) #landing .ld-feat>.hx-li{background:#E6EFE9!important;color:#174C3C!important}
+@media (max-width:767px){
+  html body #landing .ld-top{padding:0 16px!important}
+  html body #landing .ld-wrap{padding-left:16px!important;padding-right:16px!important}
+  html body #landing .ld-hero.ld-hero{padding-top:40px!important}
+}
+@media (max-width:720px){html body #landing .ld-hero.ld-hero{padding-bottom:calc(57vw + 56px)!important}}
+
+/* --- login (8B): two halves on a computer --- */
+html body #loginGate .th-login-photo{display:none}
+@media (min-width:900px){
+  html body #loginGate:not(.lg-landing){display:grid!important;grid-template-columns:1fr 1fr;padding:0!important;align-items:center;justify-items:center;background:#F7F6F0!important;min-height:100dvh}
+  html body.dark #loginGate:not(.lg-landing){background:#0B1512!important}
+  html body #loginGate:not(.lg-landing)>.lg-side{grid-column:1;grid-row:1;align-self:stretch;justify-self:stretch;max-width:none!important;width:auto!important;margin:0!important;padding:48px!important;display:flex!important;flex-direction:column;justify-content:center;gap:0;overflow-y:auto;box-sizing:border-box;height:100dvh;
+    background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600' viewBox='0 0 600 600' fill='none' stroke='%23D8C49A' stroke-opacity='.10' stroke-width='1.2'%3E%3Cpath d='M-20 120c80-40 160 30 240 0s150-70 240-30 120 40 160 10'/%3E%3Cpath d='M-20 170c80-40 160 30 240 0s150-70 240-30 120 40 160 10'/%3E%3Cpath d='M-20 220c80-40 160 30 240 0s150-70 240-30 120 40 160 10'/%3E%3Cpath d='M-20 380c90 30 170-40 250-10s140 60 230 20 110-30 140-10'/%3E%3Cpath d='M-20 430c90 30 170-40 250-10s140 60 230 20 110-30 140-10'/%3E%3Cpath d='M-20 480c90 30 170-40 250-10s140 60 230 20 110-30 140-10'/%3E%3C/svg%3E") 0 0/600px 600px repeat,#174C3C!important}
+  html body.dark #loginGate:not(.lg-landing)>.lg-side{background-color:#0F2A21!important}
+  html body #loginGate:not(.lg-landing)>.lg-side>*{max-width:520px;width:100%;margin-left:auto;margin-right:auto}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-title{font-family:"Playfair Display",Georgia,serif!important}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-points li{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.14)!important;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  html body #loginGate:not(.lg-landing) .th-login-photo{display:block;margin:22px auto 0;height:170px;border-radius:16px;overflow:hidden;border:1px solid rgba(216,196,154,.32);flex:0 0 auto}
+  html body #loginGate .th-login-photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.22,1,.36,1)}
+  html body #loginGate .th-login-photo:hover img{transform:scale(1.04)}
+  html body #loginGate:not(.lg-landing)>.login-card{grid-column:2;grid-row:1;width:min(440px,calc(100% - 64px))!important;max-width:440px!important;margin:0!important;padding:32px!important;max-height:calc(100dvh - 64px)}
+}
+@media (min-width:900px) and (max-height:780px){html body #loginGate:not(.lg-landing) .th-login-photo{display:none}}
+html body #loginGate:not(.lg-landing)>.login-card::before{height:4px!important;border-radius:20px 20px 0 0}
+html body.dark #loginGate .login-card .login-main-btn.login-main-btn,html body.dark #loginGate .login-card #suBtn#suBtn{background:#10B981!important;background-image:none!important;border-color:#10B981!important;color:#0B1512!important}
+html body.dark #loginGate .login-card .login-main-btn.login-main-btn:hover,html body.dark #loginGate .login-card #suBtn#suBtn:hover{filter:none!important;background:#059669!important;border-color:#059669!important}
+@media (prefers-reduced-motion:reduce){html body #loginGate .th-login-photo img{transition:none!important}}
+/* phone and tablet: a short green header with the resort photo, the card below it */
+@media (max-width:899px){
+  html body #loginGate:not(.lg-landing){display:block!important;padding:0!important;overflow-y:auto!important;background:#F7F6F0!important}
+  html body.dark #loginGate:not(.lg-landing){background:#0B1512!important}
+  html body #loginGate:not(.lg-landing)>.lg-side{display:block!important;position:relative;max-width:none!important;width:auto!important;margin:0!important;padding:22px 16px 46px!important;
+    background:linear-gradient(180deg,rgba(23,76,60,.80),rgba(23,76,60,.95)),url(assets/img/th-login-resort-1000.webp) center 60%/cover no-repeat,#174C3C!important}
+  html body #loginGate:not(.lg-landing)>.lg-side :is(.lg-side-text,.lg-side-points,.th-login-photo){display:none!important}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-title{font:700 22px/1.2 "Playfair Display",Georgia,serif!important;margin:12px 0 0!important;color:#fff!important}
+  html body #loginGate:not(.lg-landing)>.login-card{margin:-28px 16px 24px!important;width:auto!important;max-width:none!important;padding:22px!important;max-height:none!important;overflow:visible!important}
+  @media (min-width:600px){html body #loginGate:not(.lg-landing)>.login-card{max-width:520px!important;margin:-28px auto 24px!important}}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-brand{display:flex!important;align-items:center;gap:12px;margin:0!important}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-logo{width:44px!important;height:44px!important;flex:0 0 44px;border-radius:50%;margin:0!important}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-brand>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-brand b{font:700 18px/1.2 "Playfair Display",Georgia,serif;color:#fff!important}
+  html body #loginGate:not(.lg-landing)>.lg-side .lg-side-brand small{font:600 12.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:#D8C49A!important}
+}
+</style>
 </body>
 </html>
