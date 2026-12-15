@@ -25290,5 +25290,23 @@ body.dark .hx-exp p{color:#9ABCB2}
 @media (max-width:720px){.hx-exp-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.hx-exp-card img{height:170px}.hx-exp h2{font-size:24px}}
 @media (prefers-reduced-motion:reduce){.hx-exp-card,.hx-exp-card img{transition:none!important}.hx-exp-card:hover,.hx-exp-card:hover img{transform:none!important}}
 </style>
+<style id="hxPhotoFxK3">
+/* Photo hover effect, same style as hippotravel.in: white flash sweep, slow zoom, small lift */
+html body #landing .hx-dest .th-card,html body #landing .hx-exp-card{overflow:hidden!important;transition:transform .5s ease,box-shadow .5s ease!important}
+html body #landing .hx-dest .th-card-krabi{padding:0!important;background:#0F4434!important;border:0!important;border-radius:16px!important}
+html body #landing .hx-dest .th-card-krabi>img{height:200px;border-radius:0}
+html body #landing .hx-dest .th-card-krabi figcaption{left:0;right:0;bottom:0;border-radius:0}
+html body #landing .hx-dest .th-card>img,html body #landing .hx-exp-card img{transition:transform 1.3s ease!important;filter:none!important}
+html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::after{content:""!important;position:absolute!important;left:0!important;top:0!important;bottom:auto!important;width:100%!important;height:0;opacity:1;background:rgba(255,255,255,.5)!important;transform:none!important;pointer-events:none;z-index:3;animation:none!important}
+html body #landing .hx-dest .th-card:hover::after,html body #landing .hx-exp-card:hover::after{height:100%;opacity:0;transition:all .4s linear}
+html body #landing .hx-dest .th-card:hover,html body #landing .hx-exp-card:hover{transform:translateY(-5px)!important;box-shadow:0 18px 32px -18px rgba(23,76,60,.6)!important}
+html body #landing .hx-dest .th-card:hover>img,html body #landing .hx-exp-card:hover img{transform:scale(1.2)!important}
+@media (prefers-reduced-motion:reduce){
+html body #landing .hx-dest .th-card,html body #landing .hx-exp-card,html body #landing .hx-dest .th-card>img,html body #landing .hx-exp-card img{transition:none!important}
+html body #landing .hx-dest .th-card:hover,html body #landing .hx-exp-card:hover,html body #landing .hx-dest .th-card:hover>img,html body #landing .hx-exp-card:hover img{transform:none!important}
+html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::after{display:none!important}
+}
+@media print{html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::after{display:none!important}}
+</style>
 </body>
 </html>
