@@ -25325,5 +25325,12 @@ html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::aft
   place();
 })();
 </script>
+<style id="hxHiddenGroups">
+/* Costing form: a choice group the form has switched off stays hidden.
+   (Later layout rules set display on .svb-group with !important and showed it again:
+   "Ticket" on a Direct transfer, "Route" on a custom service — clicks there did nothing.) */
+html body #main#main #dashboard#dashboard #entryForm .svb-group[hidden],
+html body #dashboard#dashboard#dashboard .svb-group[hidden]{display:none!important}
+</style>
 </body>
 </html>
