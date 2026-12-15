@@ -25519,6 +25519,20 @@ html body #landing .hx-dest .th-card-krabi>img{object-position:50% 40%}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',add);else add();
 })();
 </script>
+<style id="hxSettingsGap69">
+/* Settings on a computer: the side menu spans 40 grid rows, so the empty rows each added an 18px gap (~600px of blank page above the footer).
+   The grid gap is now 0; the same space between the cards comes from their own margin, so every card stays where it was. */
+@media (min-width:1100px){
+  html body #settings.page.active{row-gap:0!important}
+  html body #settings#settings#settings.page.active>.page-header{margin-bottom:40px!important}   /* 22px as before + the 18px the grid gap gave */
+  html body #settings.page.active>.card{margin:0 0 36px!important}
+  html body #settings.page.active>.card.hx-last{margin-bottom:0!important}
+}
+</style>
+<style id="hxTopEven69">
+/* Help and Print / PDF start 4px higher than every other page: same top space everywhere */
+html body #help#help.page>.hc-hero,html body #pdf#pdf.page>.pdf-toolbar{margin-top:4px!important}
+</style>
 <style id="hxBackArrow69">
 /* phones: the "Back to Costing" text already starts with an arrow; the extra arrow from the old icon-only style is dropped */
 @media (max-width:600px){html body #ebBack::before{content:none!important}}
