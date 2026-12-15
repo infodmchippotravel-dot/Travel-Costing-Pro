@@ -25533,6 +25533,12 @@ html body #landing .hx-dest .th-card-krabi>img{object-position:50% 40%}
 /* Help and Print / PDF start 4px higher than every other page: same top space everywhere */
 html body #help#help.page>.hc-hero,html body #pdf#pdf.page>.pdf-toolbar{margin-top:4px!important}
 </style>
+<style id="hxItinHead69">
+/* Phone: the Create Itinerary header buttons fill the bar (like the Costing Sheet), not pushed to the right with empty space on the left */
+@media (max-width:720px){
+  html body #itinerary>.page-header #itinHeadActs{flex:1 1 100%!important;width:100%!important;margin:0!important}
+}
+</style>
 <style id="hxBackArrow69">
 /* phones: the "Back to Costing" text already starts with an arrow; the extra arrow from the old icon-only style is dropped */
 @media (max-width:600px){html body #ebBack::before{content:none!important}}
