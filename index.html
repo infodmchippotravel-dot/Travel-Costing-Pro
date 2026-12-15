@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-15-68';   /* change with every new version */
+window.SITE_BUILD='2026-12-15-69';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -8329,7 +8329,7 @@ try{(function(){
 
   function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
   function recordTotal(r){
-    return (r.services||[]).reduce(function(a,s){return a+(typeof lineTotal==='function'?lineTotal(s):(s.type==='Ticket'?ticketTotal(s):(+s.price||0)));},0);
+    return (r.services||[]).reduce(function(a,s){return a+(typeof lineTotal==='function'?lineTotal(s):(s.type==='Ticket'?ticketTotal(s):(+s.price||0)));},0)+(+r.margin||0);   /* + Extra (margin): the price the client pays, same as the PDF */
   }
   function seqNo(r){var m=/(\d+)$/.exec(r.costingNumber||'');return m?+m[1]:0;}
   function updatedTime(r){var t=Date.parse(r.updatedAt||'');return isFinite(t)?t:0;}
@@ -8746,12 +8746,17 @@ try{(function(){
     +'<div class="eb-actions"><button type="button" class="btn-ghost" id="ebBack">← Back to Costing</button>'
     +'<button type="button" class="green" id="ebSave">💾 Save Costing</button></div>';
   document.body.appendChild(bar);
+  /* the price the client pays = costing total + Extra (margin); the same number the PDF shows */
+  window.hxFinalText=function(){
+    var t=parseFloat((($('total')||{}).textContent||'0').replace(/[^0-9.\-]/g,''))||0,m=parseFloat(($('marginAmount')||{}).value)||0;
+    return (Math.round((t+m)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+  };
   function updateBar(){
     var page=activePage(),show=loggedIn()&&!!BAR_PAGES[page];
     bar.hidden=!show;
     document.body.classList.toggle('has-easy-bar',show);
     if(!show)return;
-    $('ebTotal').textContent=($('total')?$('total').textContent:'0')+' '+(($('currency')&&$('currency').value)||'');
+    $('ebTotal').textContent=hxFinalText()+' '+(($('currency')&&$('currency').value)||'');
     var n=itemCount();
     $('ebItems').textContent=n?(n+(n===1?' item':' items')+' added'):'Nothing added yet';
     $('ebBack').hidden=page==='dashboard';
@@ -8759,6 +8764,7 @@ try{(function(){
     $('ebSave').textContent=editing?'💾 Save Changes':'💾 Save Costing';
   }
   window.updateEasyBar=updateBar;
+  document.addEventListener('hx:totals',function(){if(!bar.hidden)$('ebTotal').textContent=hxFinalText()+' '+(($('currency')&&$('currency').value)||'');});   /* only the amount: the Save button keeps its own name */
   $('ebBack').addEventListener('click',function(){goToPage('dashboard');});
   $('ebSave').addEventListener('click',function(){saveCurrentCosting();});
 
@@ -11075,6 +11081,7 @@ try{(function(){
     var counts_=counts();
     el('sheetPerPerson').textContent='Adult '+money2(b.adult+m/b.pax)+(counts_.c?' · Child '+money2(b.child+m/b.pax):'')+' '+c;
     if(document.activeElement!==el('sheetMargin'))el('sheetMargin').value=el('marginAmount')&&(el('marginAmount').value!=='0'||window.__hxMarginSet)?el('marginAmount').value:'';
+    try{document.dispatchEvent(new Event('hx:totals'));}catch(e){}
   }
   function renderSheet(){
     try{renderStatement();renderTotals();updatePdfExtras();renderSteps();}catch(e){console.error(e);}
@@ -13094,7 +13101,7 @@ try{(function(){
   }
   function totalHtml(){
     var h=hi(),n=0;try{n=(typeof services!=='undefined'&&Array.isArray(services))?services.length:0;}catch(e){}
-    var tot=($('total')&&$('total').textContent||'0').trim(),cur=($('cur')&&$('cur').textContent||'').trim();
+    var tot=(window.hxFinalText?hxFinalText():($('total')&&$('total').textContent||'0')).trim(),cur=($('cur')&&$('cur').textContent||'').trim();
     var name=($('personName')&&$('personName').value||'').trim();
     if(!n)return h?'इस कॉस्टिंग में अभी कोई आइटम नहीं है। <b>Costing Sheet</b> में आइटम जोड़ें — टोटल अपने आप बनता है।':'This costing has no items yet. Add items in the <b>Costing Sheet</b> — the total is made by itself.';
     return '<span class="chat-live">'+(h
@@ -16866,11 +16873,12 @@ try{(function(){
   if(tot){
     tt=document.createElement('button');tt.type='button';tt.className='tt-toggle';tt.setAttribute('aria-expanded','false');
     tot.insertBefore(tt,tot.firstChild);
-    var ttText=function(){var t=(($('total')||{}).textContent||'0')+' '+(v('currency')||'');tt.innerHTML='💰 Price details <span class="tt-t">Total '+esc(t)+'</span><span class="tt-arr" aria-hidden="true">▾</span>';};
+    var ttText=function(){var t=(window.hxFinalText?hxFinalText():(($('total')||{}).textContent||'0'))+' '+(v('currency')||'');tt.innerHTML='💰 Price details <span class="tt-t">Total '+esc(t)+'</span><span class="tt-arr" aria-hidden="true">▾</span>';};
     var ttSet=function(on){tot.classList.toggle('is-shut',!on);tt.setAttribute('aria-expanded',on?'true':'false');ttText();};
     ttSet(false);
     tt.addEventListener('click',function(){ttSet(tot.classList.contains('is-shut'));});
     var te=$('total');if(te)new MutationObserver(ttText).observe(te,{childList:true,characterData:true,subtree:true});
+    document.addEventListener('hx:totals',ttText);
     window.hxPriceFold={open:function(){ttSet(true);}};
   }
   var oF2=HTMLElement.prototype.focus;HTMLElement.prototype.focus=function(){try{if(tot&&tot.classList.contains('is-shut')&&tot.contains(this)&&this!==tt)hxPriceFold.open();}catch(e){}return oF2.apply(this,arguments);};
@@ -16962,7 +16970,7 @@ try{(function(){
   function sums(){
     var n=0;try{n=services.filter(function(s){return !(s.linked&&s.groupId&&(s.type==='Ticket'||s.mealTransfer));}).length;}catch(e){}
     $('lrN').textContent=n+(n===1?' item':' items');
-    $('lrTot').textContent=((($('total')||{}).textContent)||'0')+' '+(((($('currency')||{}).value))||'');
+    $('lrTot').textContent=(window.hxFinalText?hxFinalText():((($('total')||{}).textContent)||'0'))+' '+(((($('currency')||{}).value))||'');
   }
   function layout(){
     var on=big.matches;
@@ -16984,6 +16992,7 @@ try{(function(){
   if(big.addEventListener)big.addEventListener('change',layout);else if(big.addListener)big.addListener(layout);
   new MutationObserver(sums).observe(body,{childList:true});
   var te=$('total');if(te)new MutationObserver(sums).observe(te,{childList:true,characterData:true,subtree:true});
+  document.addEventListener('hx:totals',sums);
   layout();
 })();}catch(err){console.error('List on the right failed to start:',err);}
 </script>
@@ -18310,7 +18319,7 @@ try{(function(){
     var l=(typeof savedCostings!=='undefined'&&Array.isArray(savedCostings))?savedCostings:[];
     return l.filter(function(r){return r&&(window.canSeeCosting?canSeeCosting(r):true);});
   }
-  function total(r){return (r.services||[]).reduce(function(a,s){return a+(typeof lineTotal==='function'?lineTotal(s):(+s.price||0));},0);}
+  function total(r){return (r.services||[]).reduce(function(a,s){return a+(typeof lineTotal==='function'?lineTotal(s):(+s.price||0));},0)+(+r.margin||0);}
   function rates(){
     var out=[];
     try{(typeof transfers!=='undefined'&&Array.isArray(transfers)?transfers:[]).forEach(function(t){if(t&&t.name)out.push({kind:'transfer',name:t.name,car:t.car,suv:t.suv,van:t.van});});}catch(e){}
@@ -22667,7 +22676,7 @@ try{(function(){
     return l.filter(function(r){return r&&r.id&&(window.canSeeCosting?canSeeCosting(r):false);});
   }
   function total(r){
-    return (r.services||[]).reduce(function(a,s){try{return a+(typeof lineTotal==='function'?(+lineTotal(s)||0):(+s.price||0));}catch(e){return a+(+s.price||0);}},0);
+    return (r.services||[]).reduce(function(a,s){try{return a+(typeof lineTotal==='function'?(+lineTotal(s)||0):(+s.price||0));}catch(e){return a+(+s.price||0);}},0)+(+r.margin||0);   /* + Extra (margin), same as the PDF */
   }
   function byWho(c){if(userKey()!=='admin:main'||!c||c.role==='admin')return '';return '👤 Created by <b>'+esc(c.name||'—')+'</b> (User)';}
   function isNew(t){t=Date.parse(t||'');return isFinite(t)&&Date.now()-t<5*86400000;}
