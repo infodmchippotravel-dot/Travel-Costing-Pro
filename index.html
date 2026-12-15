@@ -25308,5 +25308,22 @@ html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::aft
 }
 @media print{html body #landing .hx-dest .th-card::after,html body #landing .hx-exp-card::after{display:none!important}}
 </style>
+<script id="hxToastAboveSaved">
+/* The "Saved!" note floats at the bottom of the screen; the green message (toast) also sits at the bottom
+   and used to cover the note's title and costing number. While the note is open, the messages sit just above it. */
+(function(){
+  var box=document.getElementById('savedBox'),tr=document.getElementById('toastRegion');
+  if(!box||!tr)return;
+  function place(){
+    var r=box.getBoundingClientRect(),cs=getComputedStyle(box);
+    var open=!box.hidden&&r.height>0&&cs.position==='fixed'&&r.bottom>window.innerHeight*0.5;
+    if(open)tr.style.setProperty('bottom',Math.max(24,Math.round(window.innerHeight-r.top+12))+'px','important');
+    else tr.style.removeProperty('bottom');
+  }
+  new MutationObserver(function(){requestAnimationFrame(place);}).observe(box,{attributes:true,attributeFilter:['hidden','data-id'],childList:true});
+  window.addEventListener('resize',place);
+  place();
+})();
+</script>
 </body>
 </html>
