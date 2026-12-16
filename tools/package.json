@@ -1,0 +1,9 @@
+{
+  "name": "hippo-travel-build",
+  "private": true,
+  "description": "Builds the small index.html from src/index.html (run: node tools/build-index.js)",
+  "devDependencies": {
+    "clean-css": "5.3.3",
+    "terser": "5.36.0"
+  }
+}
