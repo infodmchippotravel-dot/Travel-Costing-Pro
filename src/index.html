@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-16-74';   /* change with every new version */
+window.SITE_BUILD='2026-12-16-75';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -17936,7 +17936,7 @@ try{(function(){
   function $(id){return document.getElementById(id);}
   var page=$('dashboard'),root=document.documentElement;if(!page)return;
   var big=matchMedia('(min-width:1000px)');
-  function on(){root.classList.toggle('cx',page.classList.contains('active'));if(typeof placeItems==='function')placeItems();fit();}
+  function on(){root.classList.toggle('cx',page.classList.contains('active'));if(typeof placeItems==='function')placeItems();Promise.resolve().then(fit);}   // fit after the other layout switches of this page change: one restyle, not two
   new MutationObserver(on).observe(page,{attributes:true,attributeFilter:['class']});
 
   function sh(no,title,sub){return '<span class="cx-sh"><span class="cx-no">'+no+'</span><span class="cx-tt">'+title+(sub?'<span class="cx-sub">'+sub+'</span>':'')+'</span></span>';}
@@ -18005,7 +18005,8 @@ try{(function(){
   var lg=page.querySelector('.lr-grid'),eb=$('easyBar');
   function fit(){
     if(!lg)return;
-    if(!root.classList.contains('cx')||!big.matches||!page.classList.contains('lr-on')){lg.style.removeProperty('--cxH');return;}
+    if(!root.classList.contains('cx'))return;   // sheet closed: it is hidden, keep the last height (taking it off and back restyled the whole page)
+    if(!big.matches||!page.classList.contains('lr-on')){lg.style.removeProperty('--cxH');return;}
     var r=lg.getBoundingClientRect(),css=parseFloat(getComputedStyle(lg).height)||r.height||1,k=r.height/css||1;
     var ebh=eb&&eb.getClientRects().length&&getComputedStyle(eb).position==='fixed'?eb.getBoundingClientRect().height:0;
     var top=r.top+(window.scrollY||0);
@@ -22064,6 +22065,8 @@ body.dark #blockedPeopleBox{background:#2a1414;border-color:#6b2a2a}body.dark #b
     if(!window.MutationObserver)return;var lastId=null;
     function sweep(){
       var a=document.querySelector('main .page.active');if(!a||a.id===lastId)return;var first=lastId===null;lastId=a.id;if(first)return;
+      requestAnimationFrame(draw);}   // measured in the next frame, together with the page that just opened
+    function draw(){
       var old=document.querySelector('.pg-sweep');if(old)old.parentNode.removeChild(old);
       var top=0,tb=document.querySelector('.topbar');if(tb){var r=tb.getBoundingClientRect();if(r.bottom>0)top=r.bottom;}
       var d=document.createElement('div');d.className='pg-sweep';d.setAttribute('aria-hidden','true');d.style.top=top+'px';document.body.appendChild(d);
@@ -24716,8 +24719,9 @@ try{(function(){
     if(!on){lg.style.removeProperty('--hx1H');return;}
     var r=lg.getBoundingClientRect(),css=parseFloat(getComputedStyle(lg).height)||r.height||1,k=r.height/css||1;
     var want=(innerHeight-r.top-8)/k;
+    var mn=document.getElementById('main'),mr=mn?mn.getBoundingClientRect():null,cw=root.clientWidth;   // all measured first, then written together: one restyle instead of two
     setVarIf(lg,'--hx1H',Math.max(420,Math.floor(want))+'px');
-    var mn=document.getElementById('main');if(mn){var mr=mn.getBoundingClientRect();setVarIf(root,'--hx1PL',(-mr.left/k).toFixed(2)+'px');setVarIf(root,'--hx1PW',(root.clientWidth/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
+    if(mr){setVarIf(root,'--hx1PL',(-mr.left/k).toFixed(2)+'px');setVarIf(root,'--hx1PW',(cw/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
   }
 
   /* ---------- switch on / off ---------- */
@@ -24729,12 +24733,11 @@ try{(function(){
     if(w!==on){
       on=w;root.classList.toggle('hx1',on);
       if(on&&dc0)dc0.classList.remove('is-shut');
-      if(!on){root.style.removeProperty('--hx1FabR');drafts(false);fold();if(st)st.classList.remove('hx1-pop');reset();rows();setTimeout(function(){dispatchEvent(new Event('resize'));},0);}
+      if(!on){drafts(false);fold();if(st)st.classList.remove('hx1-pop');reset();rows();setTimeout(function(){dispatchEvent(new Event('resize'));},0);}
       if(on){window.scrollTo({left:0,top:0,behavior:'instant'});keepY=0;}
     }
     if(!on){draftsLabel();return;}
     placeItems();size();check();rows();fold();rows();lineActs();fitQ();draftsLabel();oneMode();
-    var eb=$('easyBar');if(eb&&eb.offsetWidth){var kz=eb.getBoundingClientRect().width/eb.offsetWidth||1;setVarIf(root,'--hx1FabR',Math.round(eb.offsetWidth+10/kz)+'px');}
     tight();
   }
   /* narrow top line: hide the brand name (logo stays) so the buttons and the chat button do not overlap */
