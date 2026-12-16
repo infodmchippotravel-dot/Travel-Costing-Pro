@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-16-73';   /* change with every new version */
+window.SITE_BUILD='2026-12-16-74';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4817,7 +4817,7 @@ function resetNewEntry(){
 }
 function saveBeforeLeave(){saveAppState();}
 function showPage(id,btn){
-  saveAppState();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='pdf')updatePDF();if(id==='saved')renderSavedCostings();if(id==='about')renderAboutPage();window.scrollTo(0,0);if(typeof onScrollEffect==='function')onScrollEffect();
+  saveAppState();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='pdf')updatePDF();if(id==='saved')renderSavedCostings();if(id==='about')renderAboutPage();window.scrollTo(0,0);if(typeof onScrollEffect==='function')requestAnimationFrame(function(){onScrollEffect();});
 }
 function renderAboutPage(){
   let admin=isAdminSession();
@@ -11043,8 +11043,9 @@ try{(function(){
           +'<button type="button" class="red st-del" data-st-del="'+i+'" aria-label="Delete entry '+n+'">Delete</button>')+'</td>'
         +'</tr>');
     });
-    body.innerHTML=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
-    el('stmtCount').textContent=plural(n,'item','items');
+    var html=rows.length?rows.join(''):'<tr class="is-empty"><td colspan="8">No items yet. Add one above.</td></tr>';
+    if(body.innerHTML!==html)body.innerHTML=html;   // same rows as on screen: leave them (re-writing them made the whole layout measure again on every key typed)
+    var cnt=plural(n,'item','items');if(el('stmtCount').textContent!==cnt)el('stmtCount').textContent=cnt;
   }
   function flashRow(i){
     if(i==null)return;
@@ -11077,10 +11078,11 @@ try{(function(){
     var sums={transfer:0,services:0,hotel:0,activity:0,meal:0,other:0},has={},hiddenG={};
     services.forEach(function(s){var g=groupOf(s);sums[g]+=lineTotal(s);has[g]=true;if(amountHidden(s))hiddenG[g]=true;});
     var b=costBreakdown(),c=cur(),m=margin(),fin=b.total+m;
-    el('totBody').innerHTML=GROUPS.map(function(g){
+    var totHtml=GROUPS.map(function(g){
       var v=money(sums[g[0]])+' <small>'+esc(c)+'</small>';
       return '<tr class="'+(has[g[0]]?'':'is-zero')+'"><th scope="row">'+g[1]+'</th><td class="num">'+v+'</td></tr>';
     }).join('')+'<tr class="tot-grand"><th scope="row">Total</th><td class="num">'+money(b.total)+' <small>'+esc(c)+'</small></td></tr>';
+    if(el('totBody').innerHTML!==totHtml)el('totBody').innerHTML=totHtml;   // unchanged: no re-write
     el('sheetFinal').textContent=money(fin)+' '+c;
     el('sheetBalance').textContent=money(Math.max(0,fin-advance()))+' '+c;
     var counts_=counts();
@@ -25575,6 +25577,21 @@ html body .topbar.menu-open #primaryMenu>*{flex-shrink:0!important}
 html.hx1 body #dashboard .lr-grid>.lr-main{overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin}
 html.hx1 body #dashboard .lr-grid>.lr-main>#sheetTotals{position:sticky!important;bottom:0!important;z-index:5;box-shadow:0 -12px 18px -12px rgba(11,26,22,.22)!important}   /* the soft shadow tells there is more above it to scroll */
 </style>
+<script id="hxFitOnce73">
+/* The PDF preview used to be fitted to the A4 page 3 times for one update (each layer of updatePDF fitted it again).
+   Now, while updatePDF runs, the fit is noted and done once when updatePDF has finished, still in the same step,
+   so printing and saving see the same, finished result as before. */
+(function(){
+  function install(){
+    if(typeof window.updatePDF!=='function'||typeof window.fitPdfPage!=='function'||window.updatePDF.__fitOnce)return;
+    var upd=window.updatePDF,fit=window.fitPdfPage,depth=0,want=false;
+    window.fitPdfPage=function(){if(depth>0){want=true;return;}return fit.apply(this,arguments);};
+    var w=function(){depth++;var r;try{r=upd.apply(this,arguments);}finally{depth--;if(depth===0&&want){want=false;try{fit();}catch(e){}}}return r;};
+    w.__fitOnce=true;window.updatePDF=w;
+  }
+  install();addEventListener('load',function(){if(!window.updatePDF.__fitOnce)install();});
+})();
+</script>
 <style id="hxPhotos70">
 /* shared section heads */
 html body #landing .hp-cat h2,html body #landing .hp-gal h2,html body #landing .hp-pk h2{font:700 28px/1.2 "Playfair Display",Georgia,serif;color:#174C3C;margin:0 0 6px}
