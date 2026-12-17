@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-17-79';   /* change with every new version */
+window.SITE_BUILD='2026-12-17-80';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4816,6 +4816,9 @@ function resetNewEntry(){
   calculate();
 }
 function saveBeforeLeave(){saveAppState();}
+/* Writes a button name like "💾 Save" with its emoji already hidden (the page hides emoji in buttons a moment later;
+   writing it plain first made the button wider for one frame and it jumped). Nothing is written when the name is the same. */
+function hxLabel(e,t){if(!e||e.textContent===t)return;var m=/^(\S+) (.*)$/.exec(t);if(m&&/[\u2190-\u2BFF\uD83C-\uDBFF]/.test(m[1])){e.innerHTML='<span class="lux-emo" aria-hidden="true">'+m[1]+' </span>';e.appendChild(document.createTextNode(m[2]));}else e.textContent=t;}
 function showPage(id,btn){
   saveAppState();document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');if(id==='pdf')updatePDF();if(id==='saved')renderSavedCostings();if(id==='about')renderAboutPage();window.scrollTo(0,0);if(typeof onScrollEffect==='function')requestAnimationFrame(function(){onScrollEffect();});
 }
@@ -8764,7 +8767,7 @@ try{(function(){
     $('ebItems').textContent=n?(n+(n===1?' item':' items')+' added'):'Nothing added yet';
     $('ebBack').hidden=page==='dashboard';
     var editing=currentCostingId&&savedCostings.some(function(x){return x.id===currentCostingId;});
-    $('ebSave').textContent=editing?'💾 Save Changes':'💾 Save Costing';
+    var ebl=editing?'💾 Save Changes':(page==='dashboard'?'💾 Save Complete Costing':'💾 Save Costing');   /* the costing page uses the same name as its own Save button; two different names made the button change width on every key press */hxLabel($('ebSave'),ebl);   /* the emoji is written already hidden (as the page does it later): the button has its final width at once */
   }
   window.updateEasyBar=updateBar;
   document.addEventListener('hx:totals',function(){if(!bar.hidden)$('ebTotal').textContent=hxFinalText()+' '+(($('currency')&&$('currency').value)||'');});   /* only the amount: the Save button keeps its own name */
@@ -11095,10 +11098,10 @@ try{(function(){
     var bar=el('ebSave');
     if(bar&&el('dashboard').classList.contains('active')){
       var editing=currentCostingId&&savedCostings.some(function(x){return x.id===currentCostingId;});
-      bar.textContent=editing?'💾 Save Changes':'💾 Save Complete Costing';
+      var bl=editing?'💾 Save Changes':'💾 Save Complete Costing';hxLabel(bar,bl);   /* same words: do not re-write (re-writing made the button jump on every key press) */
     }
     var main=el('sheetSaveBtn');
-    if(main){var ed=currentCostingId&&savedCostings.some(function(x){return x.id===currentCostingId;});main.textContent=ed?'💾 SAVE CHANGES':'💾 SAVE COMPLETE COSTING';}
+    if(main){var ed=currentCostingId&&savedCostings.some(function(x){return x.id===currentCostingId;});var ml=ed?'💾 SAVE CHANGES':'💾 SAVE COMPLETE COSTING';hxLabel(main,ml);}
   }
   window.renderCostingSheet=renderSheet;
 
@@ -16487,6 +16490,7 @@ body.dark .dp-it.is-new{animation-name:dpFlashD}
 body.dp-open{overflow:hidden}
 body.dp-open #dashboard,body.dp-open main{transform:none!important;animation:none!important;filter:none!important;will-change:auto!important;contain:none!important;z-index:auto!important}
 body.dp-open #chatbotFab,body.dp-open #easyBar,body.dp-open .sfx-top{visibility:hidden}
+body.dp-just-closed #chatbotFab,body.dp-just-closed .sfx-top,body.dp-just-closed #easyBar{transition:none!important}
 .dp-add-b{display:none}
 @media (max-width:720px){
   .dp-sheet{padding:0;align-items:flex-end}
@@ -20312,7 +20316,10 @@ try{(function(){
       return false;
     }
     function place(){
-      var on=appOpen();fab.classList.toggle('fab-on',on);
+      var was=fab.classList.contains('fab-on'),on=appOpen();
+      /* coming back after being hidden (for example after the "Add an item" window): appear in place, do not slide in */
+      if(on&&(!was||performance.now()-(window.__dpClosedAt||-1e9)<700||performance.now()-pageAt<800)){fab.style.setProperty('transition','none','important');requestAnimationFrame(function(){requestAnimationFrame(function(){fab.style.removeProperty('transition');});});}
+      fab.classList.toggle('fab-on',on);
       if(!on)return;
       var bar=$('easyBar'),bh=0;
       if(bar&&!bar.hidden){var cs=getComputedStyle(bar);if(cs.display!=='none'&&cs.visibility!=='hidden'){var r=bar.getBoundingClientRect();if(r.height>0&&r.top<innerHeight&&r.bottom>innerHeight-6)bh=innerHeight-r.top;}}
@@ -20331,7 +20338,10 @@ try{(function(){
         fab.classList.toggle('fab-tuck',over);
       }else{
         /* tucked: come back when the spot is empty again */
-        fab.classList.remove('fab-tuck');var T2=fab.getBoundingClientRect();fab.classList.add('fab-tuck');
+        /* measure the untucked place without letting it slide out and back (that made it twitch every 1.5 s) */
+        var tv=fab.style.getPropertyValue('transition'),tp=fab.style.getPropertyPriority('transition');fab.style.setProperty('transition','none','important');
+        fab.classList.remove('fab-tuck');var T2=fab.getBoundingClientRect();fab.classList.add('fab-tuck');void fab.offsetWidth;
+        if(tv)fab.style.setProperty('transition',tv,tp);else fab.style.removeProperty('transition');
         var scope2=document.querySelector('.page.active')||document.body,free=true;
         [].slice.call(scope2.querySelectorAll('button,a[href],input,select,textarea,[role="button"]')).concat([].slice.call(document.querySelectorAll('.sitefooter a[href],.sitefooter .foot-version,.sitefooter b'))).some(function(e){if(e===fab)return false;var r=e.getBoundingClientRect();
           if(r.width<2||r.height<2||r.bottom<T2.top-pad||r.top>T2.bottom+pad||r.right<T2.left-pad||r.left>T2.right+pad)return false;if(!e.getClientRects().length||getComputedStyle(e).visibility==='hidden')return false;free=false;return true;});
@@ -20343,7 +20353,11 @@ try{(function(){
     var pt=0;function soon(){clearTimeout(pt);pt=setTimeout(place,120);}
     window.addEventListener('scroll',soon,{passive:true});window.addEventListener('resize',soon,{passive:true});
     document.addEventListener('click',function(){setTimeout(place,380);},true);
-    ['showPage','finishLogin','logoutUser','toggleChatbot'].forEach(function(fn){var p=window[fn];if(typeof p==='function')window[fn]=function(){var r=p.apply(this,arguments);setTimeout(place,60);setTimeout(place,700);return r;};});
+    /* another page: the button waits (hidden) for its new place and then shows there, it does not slide across the screen */
+    var pageAt=-1e9;
+    ['showPage','finishLogin','logoutUser','toggleChatbot'].forEach(function(fn){var p=window[fn];if(typeof p==='function')window[fn]=function(){
+      if(fn==='showPage'){pageAt=performance.now();fab.style.setProperty('visibility','hidden');}
+      var r=p.apply(this,arguments);setTimeout(function(){place();fab.style.removeProperty('visibility');},60);setTimeout(place,700);return r;};});
     [$('loginGate'),$('chatbotPanel'),$('idleLock'),$('welcomeScreen')].forEach(function(n){if(n)new MutationObserver(soon).observe(n,{attributes:true,attributeFilter:['class','style']});});
     fab.addEventListener('click',function(){seenProblems=(window.__siteProblems||[]).length;var had=fab.classList.contains('has-alert');setTimeout(function(){if(had&&$('chatbotPanel').classList.contains('show')){if(!chatbotLang)return;checkWebsite();}badge();},400);});
     fab.addEventListener('focus',function(){fab.classList.remove('fab-tuck');});
@@ -20500,7 +20514,7 @@ try{(function(){
     document.getElementById('ieBack').hidden=!s.pp;
     var cw=null;try{cw=document.getElementById('itinFrame').contentWindow;}catch(e){}
     document.getElementById('ieCancel').hidden=!!s.pp||!(cw&&typeof cw.hxItinHasWork==='function'&&cw.hxItinHasWork());
-    document.getElementById('ieSave').textContent=s.saved?'💾 Save Changes':'💾 Save Complete Itinerary';
+    hxLabel(document.getElementById('ieSave'),s.saved?'💾 Save Changes':'💾 Save Complete Itinerary');
   }
   /* the 3 steps on top, like the Costing Sheet's */
   var steps=document.createElement('ol');steps.className='sheet-steps';steps.id='itinSteps';steps.setAttribute('aria-label','Your progress');
@@ -20562,6 +20576,7 @@ try{(function(){
   function fit(){
     try{
       var d=f.contentDocument;if(!d||!d.body)return;
+      if(!page.classList.contains('active')||!f.offsetWidth)return;   /* hidden page: nothing can be measured (it gave a wrong height, and on opening the page jumped) */
       d.documentElement.classList.add('autoh');f.classList.add('autoh');
       var m=d.querySelector('main'),h=0;
       if(m){var r=m.getBoundingClientRect();h=Math.ceil(r.bottom+(d.defaultView.pageYOffset||0)+8);}
@@ -20611,7 +20626,7 @@ try{(function(){
   f.addEventListener('load',function(){setTimeout(watch,50);});
   if(f.contentDocument&&f.contentDocument.readyState==='complete')watch();
   addEventListener('scroll',view,{passive:true});addEventListener('resize',function(){fit();});
-  var prev=window.showPage;if(typeof prev==='function')window.showPage=function(id){var r=prev.apply(this,arguments);if(id==='itinerary')setTimeout(fit,30);return r;};
+  var prev=window.showPage;if(typeof prev==='function')window.showPage=function(id){var r=prev.apply(this,arguments);if(id==='itinerary'){fit();setTimeout(fit,30);}return r;};   /* the right height before the page is drawn: the footer no longer flashes in the middle */
   setInterval(function(){if(page.classList.contains('active'))fit();},1500);
 })();}catch(e){console.error('Itinerary layout could not start:',e);}
 </script>
@@ -23920,7 +23935,12 @@ html.hx1 body #easyBar.easy-bar{position:absolute!important;top:var(--hx1T,74px)
 html.hx1 body #easyBar .eb-info{display:flex!important;align-items:baseline!important;gap:6px!important;padding:0!important;white-space:nowrap!important}
 html.hx1 body #easyBar .eb-info .eb-label{font-size:12px!important}
 html.hx1 body #easyBar .eb-info strong{font-size:19px!important;line-height:1!important}
+/* the total keeps its room: while a price is typed the number grows to the right and "Total" does not move */
+html body #easyBar #ebTotal{font-variant-numeric:tabular-nums}
+html.hx1 body #easyBar #ebTotal{display:inline-block;min-width:10ch;text-align:left}
 html.hx1 body #easyBar .eb-items{display:none!important}
+/* Cancel keeps its room while it is not needed: when it shows up (after the first typing) the total does not jump to the left */
+html.hx1 body #easyBar #ebCancel[hidden]{display:inline-flex!important;visibility:hidden!important;pointer-events:none!important}
 html.hx1 body #easyBar .eb-actions{display:flex!important;gap:6px!important;padding:0!important;flex-wrap:nowrap!important}
 html.hx1 body #easyBar .eb-actions button{height:36px!important;min-height:0!important;padding:0 14px!important;white-space:nowrap!important;font-size:13.5px!important}
 
@@ -24759,6 +24779,10 @@ try{(function(){
   /* the old layout moves the items into the right panel; on this layout they stay on the left */
   if(lb)new MutationObserver(function(){if(on&&items&&items.parentNode===lb){placeItems();soon();}}).observe(lb,{childList:true});
   var tb=$('stmtBody'),moRows=null;if(tb){moRows=new MutationObserver(function(){if(on)soon();});moRows.observe(tb,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});}
+  /* another kind of item was chosen (its fields are shown or hidden): lay the page out again before the screen is drawn.
+     Before, this waited 70 ms, so for a moment the form showed in the old layout and then jumped ("the page shakes").
+     Typing does not change these attributes, so typing never runs this. */
+  var frF=0;if(form)new MutationObserver(function(){if(!on||frF)return;frF=requestAnimationFrame(function(){frF=0;if(on)all();});}).observe(form,{subtree:true,attributes:true,attributeFilter:['hidden','aria-checked']});
   var qt=0;
   var lastZ=lp?lp.style.zoom:'';
   /* our own transform / width writes are not a reason to measure again; a new zoom or new content is */
@@ -25883,5 +25907,23 @@ html body #landing .ld-feats>.ld-feat>p{margin-top:8px!important;margin-bottom:0
   }
 }
 </style>
+<style id="pgInOnce80">
+/* a page's opening animation plays once when the page is opened, not again while it stays open */
+.page.pg-in-done{animation:none!important}
+</style>
+<script>
+/* The opening animation of a page (the Costing sheet sliding in) played AGAIN whenever page animations were
+   switched off and on for a moment, for example when the "Add an item" window closed on a phone: the whole page
+   vanished and slid in again ("the page shakes"). Now a page that has played its opening animation is marked done;
+   the mark goes when the page is left, so the next visit animates as before.
+   Also: when that window closes, the chat and "to top" buttons appear in place instead of sliding in. */
+try{(function(){
+  document.addEventListener('animationend',function(e){var t=e.target;if(t&&t.classList&&t.classList.contains('page')&&t.classList.contains('active'))t.classList.add('pg-in-done');},true);
+  var mo=new MutationObserver(function(rs){rs.forEach(function(r){var t=r.target;if(t.classList.contains('pg-in-done')&&!t.classList.contains('active'))t.classList.remove('pg-in-done');});});
+  [].forEach.call(document.querySelectorAll('.page'),function(pg){mo.observe(pg,{attributes:true,attributeFilter:['class']});});
+  var b=document.body,wasOpen=b.classList.contains('dp-open');
+  new MutationObserver(function(){var o=b.classList.contains('dp-open');if(wasOpen&&!o){window.__dpClosedAt=performance.now();b.classList.add('dp-just-closed');setTimeout(function(){b.classList.remove('dp-just-closed');},450);}wasOpen=o;}).observe(b,{attributes:true,attributeFilter:['class']});
+})();}catch(e){}
+</script>
 </body>
 </html>

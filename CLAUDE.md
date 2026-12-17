@@ -55,11 +55,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] Owner's standing rules above: nothing else changed, no data touched, no retired photo back.
 - [ ] Screenshots at 1366, 1920, 1024 and phone looked at (photos sharp, no separate boxes, text readable).
 - [ ] Refresh tested on a slow phone network (first frames): no old design, no old photo.
+- [ ] Nothing shakes: `tests/t_noshake.js` 18 PASS (typing, choosing a service, closing windows, opening pages).
 - [ ] Quick tests + full regression ALL CHECKS PASSED, screenshot differences explained.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- (nothing open) Last done: build 79 LIVE on 17 Dec 2026, refresh shows the final design at once + sharper Home photo, checked on the live site.
+- IN PROGRESS (17 Dec 2026, build 80): Costing page shakes/jumps ("screen hilne lagta hai"). Root causes found and fixed:
+  choosing a service laid the page out 70 ms late (second jump); two scripts wrote two different names on the Save button
+  on every key press; the Save button name was written with a visible emoji first; "Cancel" pushed the total left; closing the
+  phone "Add an item" window replayed the page slide-in; the chat button slid on every page change and twitched every 1.5 s;
+  Create Itinerary measured its height while hidden (footer flashed mid-screen). Test: `tests/t_noshake.js` (18 PASS).
+- Last done: build 79 LIVE on 17 Dec 2026, refresh shows the final design at once + sharper Home photo, checked on the live site.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
@@ -68,3 +74,7 @@ Read this before every change. The owner should not have to repeat these.
 - A 742 px photo stretched to full width → not "fresh". Upscale with AI first and check at 1920 width.
 - Only the final screen was checked → the owner saw problems while the page was loading. Check loading too.
 - An old photo file left in the CSS rules → it still downloaded. Remove old photo rules, do not only cover them.
+- The page shook: layout fixed with a timer (setTimeout) after the change, the same label written by two scripts, entrance
+  animations replayed when a window closed, a button sliding into place on every page. Fix the layout in the same frame
+  (MutationObserver + requestAnimationFrame), write a text only when it changes, and run `tests/t_noshake.js`.
+  Use `hxLabel(button, '💾 Name')` to change a button name that starts with an emoji.
