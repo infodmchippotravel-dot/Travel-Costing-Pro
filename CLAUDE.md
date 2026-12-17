@@ -42,3 +42,29 @@ Read this before every change. The owner should not have to repeat these.
   copy and do not stretch it far beyond its size. Always look at screenshots at 1366, 1920, 1024 and phone width.
 - After any photo or design change, also test a REFRESH on a slow phone network (first frames), not only the
   final screen.
+
+## How not to forget anything
+- This file is the memory. Read it at the start of every session, and UPDATE it in the same commit whenever
+  the owner gives a new rule, a task is started or finished, or a mistake is found.
+- Every owner request goes into "Kaam ki list" below at once, and leaves it only after it is LIVE and checked.
+- Before saying "done": check every point of the owner's message, one by one, against "Kaam ki list".
+- Before every deploy, go through the checklist below.
+
+### Deploy checklist
+- [ ] Every point of the owner's last messages is done (not only the first one).
+- [ ] Owner's standing rules above: nothing else changed, no data touched, no retired photo back.
+- [ ] Screenshots at 1366, 1920, 1024 and phone looked at (photos sharp, no separate boxes, text readable).
+- [ ] Refresh tested on a slow phone network (first frames): no old design, no old photo.
+- [ ] Quick tests + full regression ALL CHECKS PASSED, screenshot differences explained.
+- [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
+
+## Kaam ki list (pending work)
+- Build 79 (refresh shows final design at once, sharper Home photo): regression running → deploy → live check → tell owner.
+- Not tested yet: a real iPhone (only an iPhone-sized browser).
+
+## Galtiyan jo dobara nahi karni (mistakes already made)
+- Styles spread through the page → old photos/old design flashed on refresh (fixed in build 79 by the build step).
+- Photo put next to a green panel → looked like "two separate boxes". A top photo must fill the whole area.
+- A 742 px photo stretched to full width → not "fresh". Upscale with AI first and check at 1920 width.
+- Only the final screen was checked → the owner saw problems while the page was loading. Check loading too.
+- An old photo file left in the CSS rules → it still downloaded. Remove old photo rules, do not only cover them.
