@@ -59,7 +59,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 79 (refresh shows final design at once, sharper Home photo): regression running → deploy → live check → tell owner.
+- (nothing open) Last done: build 79 LIVE on 17 Dec 2026, refresh shows the final design at once + sharper Home photo, checked on the live site.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
