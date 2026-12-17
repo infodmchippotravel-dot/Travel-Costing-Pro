@@ -60,12 +60,11 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (17 Dec 2026, build 80): Costing page shakes/jumps ("screen hilne lagta hai"). Root causes found and fixed:
-  choosing a service laid the page out 70 ms late (second jump); two scripts wrote two different names on the Save button
-  on every key press; the Save button name was written with a visible emoji first; "Cancel" pushed the total left; closing the
-  phone "Add an item" window replayed the page slide-in; the chat button slid on every page change and twitched every 1.5 s;
-  Create Itinerary measured its height while hidden (footer flashed mid-screen). Test: `tests/t_noshake.js` (18 PASS).
-- Last done: build 79 LIVE on 17 Dec 2026, refresh shows the final design at once + sharper Home photo, checked on the live site.
+- Nothing open right now.
+- Last done: build 80 LIVE on 17 Dec 2026: costing page and other pages no longer shake (one-step layout when a service is
+  chosen, one Save-button name, Cancel room kept so the total stays still, no replayed slide-in after closing a phone window,
+  chat button still, Create Itinerary footer no flash). `tests/t_noshake.js` 18 PASS locally and on the live site.
+  Visible change: on desktop costing the Total sits a little left from the start (room kept for Cancel).
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
