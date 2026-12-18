@@ -67,8 +67,9 @@ Read this before every change. The owner should not have to repeat these.
   3) PDF / Word named Client + Travel date and saved on the website under the same name.
   Done: print hides `.sitefooter` (style `printClean84`), `@page` margin 0 (Chrome prints its date/URL in the margin;
   space now inside the page) → long quotations lose "Page X of Y"; itinerary frame no longer renames the costing PDF;
-  `hxHtmlToDocx` makes a real .docx (own zip writer, no library); My Lists shows "📄 Client - date - Costing" and
-  search finds it. Test: `tests/t_print.js` 12 PASS (old build fails 8). Not tested: real MS Word, real Chrome print
+  `hxHtmlToDocx` makes a real .docx (own zip writer, no library); My Lists row stays ONE line (client + travel date already
+  in it); the Print/PDF and Word buttons show "Saves as: Client - date - Costing.pdf/.docx" on hover, search finds the name.
+  (A visible extra 📄 line made rows two lines tall → `t_lists` "one row per costing" failed; do not add lines to list rows.) Test: `tests/t_print.js` 12 PASS (old build fails 8). Not tested: real MS Word, real Chrome print
   window, real iPhone.
 - Build 83 LIVE (18 Dec 2026): Saved Rates → Entry Ticket Save button green like all tabs (`t_rates` checks it).
   Owner: child price stays brown.

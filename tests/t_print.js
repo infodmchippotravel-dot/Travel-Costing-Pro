@@ -58,7 +58,7 @@ async function costing(p,n){
     }else{ok('word-file-name',false,'no download');ok('word-is-real-docx',false);ok('word-has-content',false);}
     // ---- saved list: the same name is shown and found
     await p.evaluate(()=>showPage('mylists',document.getElementById('navMyCostings')));await p.waitForTimeout(800);
-    const shown=await p.evaluate(()=>[].some.call(document.querySelectorAll('#mlCostList .c-file'),x=>x.textContent.indexOf('Ravi Kumar - 20 Dec 2026 - Costing')>=0&&x.getClientRects().length>0));
+    const shown=await p.evaluate(()=>[].some.call(document.querySelectorAll('#mlCostList li.ml-row'),r=>{const pb=r.querySelector('[data-ml-cost="print"]'),wb=r.querySelector('[data-ml-cost="word"]');return /Ravi Kumar/.test(r.textContent)&&/20 Dec 2026/.test(r.textContent)&&pb&&pb.title==='Saves as: Ravi Kumar - 20 Dec 2026 - Costing.pdf'&&wb&&wb.title==='Saves as: Ravi Kumar - 20 Dec 2026 - Costing.docx';}));   /* client + travel date in the row, file name on the Print / Word buttons */
     ok('saved-list-shows-file-name',shown);
     await p.fill('#mlCostSearch','20 Dec 2026 - Costing');await p.dispatchEvent('#mlCostSearch','input');await p.waitForTimeout(500);
     ok('saved-search-by-file-name',await p.evaluate(()=>[].some.call(document.querySelectorAll('#mlCostList li.ml-row'),r=>/Ravi Kumar/.test(r.textContent)&&r.getClientRects().length>0)));

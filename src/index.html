@@ -22888,13 +22888,13 @@ try{(function(){
       var dd=dt(r.date);
       var by=byWho(r.createdBy),nw=isNew(r.createdAt);
       return '<li class="ml-row ml-line'+(nw?' is-new':'')+'"><span class="c-no"><span class="cost-no">'+esc(r.costingNumber||'')+'</span></span>'
-        +'<span class="c-nm"><b class="ml-nm">'+name+'</b>'+(nw?'<span class="ml-fresh">NEW</span>':'')+'<small class="c-sub">🕒 Created '+madeOn(r.createdAt)+' · 👥 '+esc(String(r.pax||0))+' pax · '+items+(items===1?' item':' items')+(by?' · '+by:'')+'</small>'+(fileOf(r)?'<small class="c-sub c-file" title="PDF / Word file name">📄 '+esc(fileOf(r))+'</small>':'')+'</span>'
+        +'<span class="c-nm"><b class="ml-nm">'+name+'</b>'+(nw?'<span class="ml-fresh">NEW</span>':'')+'<small class="c-sub">🕒 Created '+madeOn(r.createdAt)+' · 👥 '+esc(String(r.pax||0))+' pax · '+items+(items===1?' item':' items')+(by?' · '+by:'')+'</small></span>'
         +'<span class="c-dt"><small class="c-lbl">Travel</small>'+(dd?esc(fd(dd,1)):'—')+'</span>'
         +'<span class="c-tot">'+money(total(r))+' <small>'+esc(r.currency||'')+'</small></span>'
         +'<span class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open / Edit</button>'
-        +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'" aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'"'+(fileOf(r)?' title="Saves as: '+esc(fileOf(r))+'.pdf"':'')+' aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
         +'<button type="button" class="itin-make" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'">🗺️ Create Itinerary</button>'
-        +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'" aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'"'+(fileOf(r)?' title="Saves as: '+esc(fileOf(r))+'.docx"':'')+' aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
         +'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></span></li>';+'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></div></li>';
     }).join('');
     var more=$('mlCostMore');
@@ -26077,7 +26077,6 @@ html body #landing .ld-feats>.ld-feat>p{margin-top:8px!important;margin-bottom:0
    2) a long quotation keeps 12 mm free at the top and bottom of every page INSIDE the page (the page itself has no margin,
       so Chrome has no room for its own header / footer with the website address) */
 .saved-card .cell-sub.cell-file{overflow-wrap:anywhere;font-size:12px}
-#mylists .ml-line .c-sub.c-file{overflow-wrap:anywhere;margin-top:1px}
 @media print{
   html body .sitefooter.sitefooter,html body footer.sitefooter{display:none!important}
   html.q-multi-doc #pdf .pdf-page.q-multi{padding-top:12mm!important;padding-bottom:12mm!important;margin-top:-12mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
