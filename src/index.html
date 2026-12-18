@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-18-81';   /* change with every new version */
+window.SITE_BUILD='2026-12-18-82';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -2667,6 +2667,7 @@ body.dark .ef-tkadd{color:var(--gold)!important}
 body.dark .cb-clear{background:#233832;color:#C5DAD4}
 .cb-list{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:80;margin:0;padding:4px;list-style:none;max-height:280px;overflow:auto;background:var(--card,#fff);border:1px solid var(--line,#E3DCCB);border-radius:10px;box-shadow:0 14px 34px rgba(23,76,60,.18);min-width:220px}
 .cb-list[hidden]{display:none!important}
+.cb-list.cb-up{top:auto;bottom:calc(100% + 4px)}
 .cb-opt{padding:10px 12px;border-radius:8px;cursor:pointer;font-size:14.5px;line-height:1.3;color:var(--text)}
 .cb-opt:hover,.cb-opt.is-act{background:var(--cream,#F7F2E7)}
 .cb-opt.is-sel{font-weight:700}
@@ -11254,12 +11255,17 @@ try{(function(){
     }
     function raise(on){var c=wrap.closest('.card')||wrap.closest('.entry-form');if(c)c.classList.toggle('cb-raise',on);}
     function open(){if(sel.disabled)return;list.hidden=false;input.setAttribute('aria-expanded','true');wrap.classList.add('is-open');raise(true);
-      // keep the list above the sticky total bar at the bottom of the screen
-      requestAnimationFrame(function(){
-        var bar=document.getElementById('easyBar'),bh=bar&&!bar.hidden&&bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().height:0;
-        var over=list.getBoundingClientRect().bottom-(window.innerHeight-bh-8);
-        if(over>0)window.scrollBy({top:over,behavior:'smooth'});
-      });}
+      fit();}
+    /* the list fits in the screen by itself: it gets shorter, or opens upwards when there is more room above.
+       It never scrolls the page (that made the costing page jump up and back on every key, owner Dec 2026: "screen hilne lgta hai") */
+    function fit(){
+      var bar=document.getElementById('easyBar'),bh=bar&&!bar.hidden&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect().height:0;
+      var vh=window.visualViewport?window.visualViewport.height:window.innerHeight,r=input.getBoundingClientRect();
+      var below=vh-bh-8-r.bottom-4,above=r.top-8,up=below<170&&above>below+40;
+      var h=Math.max(120,Math.min(280,Math.floor(up?above:below))),v=h+'px';
+      if(list.classList.contains('cb-up')!==up)list.classList.toggle('cb-up',up);
+      if(list.style.maxHeight!==v)list.style.maxHeight=v;
+    }
     function close(){
       list.hidden=true;input.setAttribute('aria-expanded','false');wrap.classList.remove('is-open');raise(false);input.removeAttribute('aria-activedescendant');
       /* the name was rubbed out (Backspace / Delete): nothing is chosen any more, so another one can be picked */
@@ -11276,7 +11282,8 @@ try{(function(){
       var items=list.querySelectorAll('.cb-opt');if(!items.length)return;
       cb.active=(cb.active+d+items.length)%items.length;
       items.forEach(function(it,i){it.classList.toggle('is-act',i===cb.active);});
-      var a=items[cb.active];input.setAttribute('aria-activedescendant',a.id);a.scrollIntoView({block:'nearest'});
+      var a=items[cb.active];input.setAttribute('aria-activedescendant',a.id);
+      var t=a.offsetTop,b=t+a.offsetHeight;if(t<list.scrollTop)list.scrollTop=t;else if(b>list.scrollTop+list.clientHeight)list.scrollTop=b-list.clientHeight;   // scroll the list only, never the page
     }
     input.addEventListener('focus',function(){if(cb.quiet)return;render('');open();try{input.select();}catch(e){}});
     input.addEventListener('click',function(){if(list.hidden){render('');open();}});
@@ -24782,7 +24789,7 @@ try{(function(){
   /* another kind of item was chosen (its fields are shown or hidden): lay the page out again before the screen is drawn.
      Before, this waited 70 ms, so for a moment the form showed in the old layout and then jumped ("the page shakes").
      Typing does not change these attributes, so typing never runs this. */
-  var frF=0;if(form)new MutationObserver(function(){if(!on||frF)return;frF=requestAnimationFrame(function(){frF=0;if(on)all();});}).observe(form,{subtree:true,attributes:true,attributeFilter:['hidden','aria-checked']});
+  var frF=0,frN=0,frT=0;if(form)new MutationObserver(function(){if(!on)return;var now=performance.now();if(now-frT>50){frT=now;frN=0;}if(frN<3){frN++;all();return;}if(frF)return;frF=requestAnimationFrame(function(){frF=0;if(on)all();});}).observe(form,{subtree:true,attributes:true,attributeFilter:['hidden','aria-checked','class']});
   var qt=0;
   var lastZ=lp?lp.style.zoom:'';
   /* our own transform / width writes are not a reason to measure again; a new zoom or new content is */

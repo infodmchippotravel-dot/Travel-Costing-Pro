@@ -56,12 +56,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] Owner's standing rules above: nothing else changed, no data touched, no retired photo back.
 - [ ] Screenshots at 1366, 1920, 1024 and phone looked at (photos sharp, no separate boxes, text readable).
 - [ ] Refresh tested on a slow phone network (first frames): no old design, no old photo.
-- [ ] Nothing shakes: `tests/t_noshake.js` 18 PASS (typing, choosing a service, closing windows, opening pages).
+- [ ] Nothing shakes: `tests/t_noshake.js` 23 PASS (typing, choosing a service, closing windows, opening pages,
+      Entry Ticket + With Transfer search boxes).
 - [ ] Quick tests + full regression ALL CHECKS PASSED, screenshot differences explained.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Nothing open right now.
+- IN PROGRESS (18 Dec 2026, build 82): costing page shook on Chrome with Entry Ticket + "With Transfer". Cause: the search
+  boxes (ticket / transfer list) scrolled the whole page to show the list and the one-screen lock pulled it back, on EVERY
+  key; and on a short screen choosing Entry Ticket changed the layout twice. Fixed in the shared search box (all pages).
 - Last done: build 81 LIVE on 18 Dec 2026: Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,
   old blurry EDSR copy removed), green shade behind the words a little lighter. Checked on the live site at 1366, 1920, phone.
 - Build 80 (17 Dec 2026): costing page and other pages no longer shake, `tests/t_noshake.js` 18 PASS.
@@ -79,5 +82,8 @@ Read this before every change. The owner should not have to repeat these.
   animations replayed when a window closed, a button sliding into place on every page. Fix the layout in the same frame
   (MutationObserver + requestAnimationFrame), write a text only when it changes, and run `tests/t_noshake.js`.
   Use `hxLabel(button, '💾 Name')` to change a button name that starts with an emoji.
+- A dropdown / search list scrolled the PAGE to show itself (window.scrollBy, option.scrollIntoView) while the costing page
+  locks its scroll → the page bounced on every key. A list must fit itself (shorter or opening upwards) and scroll only
+  inside itself. Never scroll the page from a field's own code.
 - A new page, window or button that moves the layout must get its own check in `tests/t_noshake.js` in the same
   change (and the count in `tests/run.sh` raised), or the shaking test will not see it.

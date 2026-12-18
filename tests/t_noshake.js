@@ -5,6 +5,9 @@
 // 3) choosing a service: the costing page changes its layout once, not twice (it waited 70 ms and jumped again)
 // 4) phone: closing the "Add an item" window does not slide the whole page in again, the chat button does not slide
 // 5) opening a page: nothing moves by itself after the page is shown, the chat button does not slide
+// 6) Entry Ticket + With Transfer (owner, 18 Dec 2026, Chrome): typing in the ticket / transfer search box does not move the
+//    page (the list scrolled the page and a lock pulled it back on every key), and choosing Entry Ticket on a short screen
+//    changes the layout once
 // Prints "PASS ..." lines; run.sh counts them.
 const L=require('./lib');
 const FRAMES=()=>{window.__fr=[];window.__an=[];window.__tr=[];window.__ls=[];window.__la=[];window.__t0=performance.now();
@@ -49,5 +52,28 @@ const say=(ok,msg)=>console.log((ok?'PASS':'FAIL')+' '+msg);
    r=await p.evaluate(()=>({tr:window.__tr,late:window.__ls.filter(x=>x.t>40)}));
    const late=r.late.reduce((a,x)=>a+x.v,0);
    say(late<0.01&&!r.tr.length,name+' opening '+pg+': nothing moves by itself after it is shown (late shift '+late.toFixed(3)+(r.late.length?' by '+[...new Set(r.late.map(x=>x.src))].slice(0,3).join(' | '):'')+', chat button slides '+r.tr.length+')');}
+  await p.context().close();}
+  // Entry Ticket with a transfer: the search boxes must not move the page
+ const POS=()=>{window.__fr=[];const q=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return '-';const r=e.getBoundingClientRect();return Math.round(r.left)+','+Math.round(r.top)+','+Math.round(r.height)};
+  let n=0;const mc=new MessageChannel();mc.port1.onmessage=()=>window.__fr.push([document.scrollingElement.scrollTop,q('#entryForm'),q('#sheetStatement'),q('#easyBar'),q('.dp-panel')].join(' '));
+  (function t(){if(n++<150){mc.port2.postMessage(0);requestAnimationFrame(t)}})();};
+ for(const [name,vp] of [['1366x768',{viewport:{width:1366,height:768}}],['1366x657',{viewport:{width:1366,height:657}}],['phone',{...L.devices['iPhone 13']}]]){
+  const A=await L.admin(b,vp);const p=A.p;
+  await p.evaluate(()=>showPage('rates'));await p.waitForTimeout(500);await p.click('#ratesTab-tk');await p.waitForTimeout(400);
+  for(const [id,v] of [['ticketName2','Phi Phi Island Entry'],['ticketPrice2',800],['ticketChildRate2',400]]){await p.fill('#'+id,String(v));await p.dispatchEvent('#'+id,'input');}
+  await p.click('#saveTicket2Btn');await p.waitForTimeout(600);
+  await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(1500);await p.keyboard.press('Escape');
+  if(name==='phone'){await p.locator('#dpAddAny').filter({visible:true}).first().click();await p.waitForTimeout(900);}
+  await p.evaluate(POS);await p.locator('.efc[data-cat="ticket"]').filter({visible:true}).first().click();await p.waitForTimeout(1200);
+  let r=await p.evaluate(()=>window.__fr);
+  if(name==='1366x657')say(changes(r)<=1,name+' choosing Entry Ticket: the page changes its layout once (changes '+changes(r)+')');
+  await p.locator('[data-mealopt="with"]').filter({visible:true}).first().click();await p.waitForTimeout(900);
+  for(const [box,txt] of [['Search entry ticket','Phi'],['Search transfer','Phuket Air']]){
+   const inp=p.locator('#entryForm input[placeholder*="'+box+'"]').filter({visible:true}).first();
+   await inp.scrollIntoViewIfNeeded();await p.waitForTimeout(500);
+   await p.evaluate(POS);await inp.click();await p.keyboard.type(txt,{delay:90});await p.keyboard.press('ArrowDown');await p.waitForTimeout(700);
+   r=await p.evaluate(()=>window.__fr);
+   if(name!=='1366x657')say(changes(r)===0,name+' typing in "'+box+'": the page does not move (changes '+changes(r)+')');
+   await p.keyboard.press('Enter');await p.waitForTimeout(600);}
   await p.context().close();}
  await b.close();})();
