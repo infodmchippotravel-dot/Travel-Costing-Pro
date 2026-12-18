@@ -61,12 +61,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (18 Dec 2026, build 81): Home top photo "fresh nahi dikh raha". Old 2200 px copy was made with EDSR and
-  looked blurry/painted. New sharp Real-ESRGAN copies (1200/1600/2200), green shade behind the words a little lighter.
-- Last done: build 80 LIVE on 17 Dec 2026: costing page and other pages no longer shake (one-step layout when a service is
-  chosen, one Save-button name, Cancel room kept so the total stays still, no replayed slide-in after closing a phone window,
-  chat button still, Create Itinerary footer no flash). `tests/t_noshake.js` 18 PASS locally and on the live site.
-  Visible change: on desktop costing the Total sits a little left from the start (room kept for Cancel).
+- Nothing open right now.
+- Last done: build 81 LIVE on 18 Dec 2026: Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,
+  old blurry EDSR copy removed), green shade behind the words a little lighter. Checked on the live site at 1366, 1920, phone.
+- Build 80 (17 Dec 2026): costing page and other pages no longer shake, `tests/t_noshake.js` 18 PASS.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
