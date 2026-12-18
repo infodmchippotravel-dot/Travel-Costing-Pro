@@ -62,7 +62,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (18 Dec 2026, build 84, in full regression): owner: 1) downloaded PDF must NOT contain the website footer;
+- Build 84 LIVE (18 Dec 2026, live t_print 12, t_noshake 23, t_lists 118, t_firstpaint OK): owner: 1) downloaded PDF must NOT contain the website footer;
   2) the Word download must be a real Word file (was a web page named .doc → Word said "Web Page");
   3) PDF / Word named Client + Travel date and saved on the website under the same name.
   Done: print hides `.sitefooter` (style `printClean84`), `@page` margin 0 (Chrome prints its date/URL in the margin;
@@ -81,6 +81,11 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- PDF showed the website footer (a later `!important` rule forced it visible) → hide it in print with a stronger rule
+  (`printClean84`) and test the printed page, not only the screen.
+- The itinerary frame's `beforeprint` renamed the costing PDF → a hidden frame must never change the parent title.
+- Word download was a web page saved as `.doc` (Word said "Web Page") → make a real `.docx` (`hxHtmlToDocx`).
+- An extra line in My Lists rows made them two lines tall → never add lines to list rows; use a tooltip.
 - Styles spread through the page → old photos/old design flashed on refresh (fixed in build 79 by the build step).
 - Photo put next to a green panel → looked like "two separate boxes". A top photo must fill the whole area.
 - A 742 px photo stretched to full width → not "fresh". Upscale with AI first and check at 1920 width.
