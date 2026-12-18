@@ -62,7 +62,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Nothing open right now.
+- IN PROGRESS (18 Dec 2026, build 83): Saved Rates → Entry Ticket had a GOLD Save button (class "orange"), all other tabs
+  green ("blue"). Made it the same. `tests/t_rates.js` checks that every tab's Save button has the same colour.
+  Not changed: adult price green / child price brown in the lists (the same on every tab, by design).
 - Last done: build 82 LIVE on 18 Dec 2026: Entry Ticket + "With Transfer" no longer shakes the costing page (search lists
   fit themselves and never scroll the page; choosing Entry Ticket lays out once). `tests/t_noshake.js` 23 PASS on the live site.
 - Build 81 (18 Dec 2026): Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,

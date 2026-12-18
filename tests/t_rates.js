@@ -23,6 +23,9 @@ await tab('tk');await setv('ticketName2','Test No Price');await setv('ticketChil
 const noPriceSaved=await p.evaluate(()=>{const t=JSON.parse(localStorage.getItem('travelTickets')||'{}');return Object.keys(t).includes('Test No Price');});
 const cnt=await p.evaluate(()=>['sc','tk','ml'].map(t=>(document.querySelector('#ratesTab-'+t+' .rt-n')||{}).textContent).join(','));
 ok(/^1,[12],1$/.test(cnt),'admin added 1 SIC, ticket(s), 1 meal ('+cnt+')');
+/* every tab's Save button looks the same (owner, 18 Dec 2026: Entry Ticket had a gold Save, the others green) */
+const looks=[];for(const [t,id] of [['tr','saveTransferBtn'],['sc','scAdminSave'],['tk','saveTicket2Btn'],['ml','mlSave']]){await tab(t);looks.push(await p.evaluate(id=>{const e=document.getElementById(id);if(!e)return id+':none';const c=getComputedStyle(e);return c.backgroundImage+'|'+c.backgroundColor+'|'+c.color;},id));}
+ok(new Set(looks).size===1,'every Saved Rates tab has the same Save button colour (colours found: '+new Set(looks).size+')');
 
 /* ---- costing: each category takes the saved price ---- */
 await p.evaluate(()=>{showPage('dashboard');if(window.resetNewEntry)resetNewEntry();});await p.waitForTimeout(600);

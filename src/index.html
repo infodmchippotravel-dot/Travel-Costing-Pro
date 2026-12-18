@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-18-82';   /* change with every new version */
+window.SITE_BUILD='2026-12-18-83';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3920,7 +3920,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
         <div><label for="ticketChildRate2">Child ticket rate</label><input id="ticketChildRate2" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></div>
       </div>
       <div class="builder-actions">
-        <button class="orange" id="saveTicket2Btn" style="flex:1" onclick="addTicket2()" type="button">💾 Save Ticket</button>
+        <button class="blue" id="saveTicket2Btn" style="flex:1" onclick="addTicket2()" type="button">💾 Save Ticket</button>
         <button class="btn-ghost" onclick="cancelTicketEdit()" type="button">Cancel</button>
       </div>
     </div>
