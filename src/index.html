@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-18-83';   /* change with every new version */
+window.SITE_BUILD='2026-12-18-84';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -5480,11 +5480,13 @@ function saveWORD(){
   if(!node)return alert('Quotation preview not found.');
   /* Word-friendly copy of the quotation (tables + inline styles), built from what the PDF shows */
   if(typeof window.buildWordQuotation==='function'){
-    let html=window.buildWordQuotation(node);
-    let blobW=new Blob(['\ufeff',html],{type:'application/msword'});
+    let html=window.buildWordQuotation(node),blobW=null,extW='.doc';
+    /* real Word file (.docx); the old web-page .doc only if the maker fails */
+    try{if(typeof window.hxHtmlToDocx==='function'){blobW=window.hxHtmlToDocx(html,(window.hxFileName&&hxFileName('Costing'))||'Quotation');extW='.docx';}}catch(eD){console.error('docx failed',eD);blobW=null;}
+    if(!blobW)blobW=new Blob(['\ufeff',html],{type:'application/msword'});
     let aW=document.createElement('a');aW.href=URL.createObjectURL(blobW);
     let fnW=(costingNumberField&&costingNumberField.value.trim())||costingNumber();
-    aW.download=((window.hxFileName&&hxFileName('Costing'))||('Quotation_'+fnW+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())))+'.doc';document.body.appendChild(aW);aW.click();aW.remove();
+    aW.download=((window.hxFileName&&hxFileName('Costing'))||('Quotation_'+fnW+((function(){var n=(document.getElementById('personName')||{}).value||'';n=n.replace(/[\\/:*?"<>|]+/g,'').trim().replace(/\s+/g,'_');return n?'_'+n:'';})())))+extW;document.body.appendChild(aW);aW.click();aW.remove();
     setTimeout(function(){URL.revokeObjectURL(aW.href);},2000);
     return;
   }
@@ -8340,6 +8342,8 @@ try{(function(){
   }
   function seqNo(r){var m=/(\d+)$/.exec(r.costingNumber||'');return m?+m[1]:0;}
   function updatedTime(r){var t=Date.parse(r.updatedAt||'');return isFinite(t)?t:0;}
+  /* the PDF / Word file of a saved costing is named "Client - 20 Dec 2026 - Costing": shown on the list and found by search (owner, 18 Dec 2026) */
+  function fileNameOf(r){try{return (window.hxFileName&&r&&(r.name||r.date))?hxFileName('Costing',r.name||'',r.date||''):'';}catch(e){return '';}}
   function visibleRecords(){return savedCostings.filter(function(r){return window.canSeeCosting?canSeeCosting(r):false;});}
   function fmtDate(d){
     if(!d)return '—';
@@ -8393,7 +8397,7 @@ try{(function(){
     var cur=$('savedCurrency')?$('savedCurrency').value:'';
     var who=$('savedCreator')?$('savedCreator').value:'';
     return visibleRecords().filter(function(r){
-      if(q&&!((r.name||'').toLowerCase().indexOf(q)!==-1||(r.taglineNumber||'').toLowerCase().indexOf(q)!==-1||(r.costingNumber||'').toLowerCase().indexOf(q)!==-1))return false;
+      if(q&&!((r.name||'').toLowerCase().indexOf(q)!==-1||(r.taglineNumber||'').toLowerCase().indexOf(q)!==-1||(r.costingNumber||'').toLowerCase().indexOf(q)!==-1||fileNameOf(r).toLowerCase().indexOf(q)!==-1))return false;
       if(!periodOk(r,period))return false;
       if(cur&&String(r.currency||'').toUpperCase()!==cur)return false;
       if(who==='admin'&&!(r.createdBy&&r.createdBy.role==='admin'))return false;
@@ -8484,7 +8488,7 @@ try{(function(){
       var items=(r.services||[]).filter(function(s){return !(s.type==='Ticket'&&s.linked);}).length;
       return '<tr class="saved-card">'
         +'<td data-label="Costing No."><span class="cost-no">'+escapeHtml(r.costingNumber||'')+'</span></td>'
-        +'<td class="cell-name" data-label="Client"><b>'+name+'</b>'+(phone?'<div class="cell-sub">'+phone+'</div>':'')+'<div class="cell-sub">'+plural(items,'item','items')+'</div>'+(admin?'':editedBadge(r))+'</td>'
+        +'<td class="cell-name" data-label="Client"><b>'+name+'</b>'+(phone?'<div class="cell-sub">'+phone+'</div>':'')+'<div class="cell-sub">'+plural(items,'item','items')+'</div>'+(fileNameOf(r)?'<div class="cell-sub cell-file" title="PDF / Word file name">📄 '+escapeHtml(fileNameOf(r))+'</div>':'')+(admin?'':editedBadge(r))+'</td>'
         +'<td data-label="Travel date">'+fmtDate(r.date)+'</td>'
         +'<td class="num" data-label="People">'+escapeHtml(String(r.pax||0))+'</td>'
         +'<td class="num" data-label="Total"><span class="amt"><b>'+money(recordTotal(r))+'</b> <small>'+escapeHtml(r.currency||'')+'</small></span></td>'
@@ -12703,7 +12707,7 @@ try{(function(){
     page.classList.toggle('q-multi',on);
     document.documentElement.classList.toggle('q-multi-doc',on);
     if(on&&!pageCss){pageCss=document.createElement('style');pageCss.id='pdfMultiPage';
-      pageCss.textContent='@media print{@page{size:A4;margin:12mm 0 12mm;@bottom-right{content:"Page " counter(page) " of " counter(pages);font:8pt Arial,sans-serif;color:#8a94a6;padding-right:13mm}}@page :first{margin-top:0}}';(function(x){var m=document.getElementById('cssEnd');if(m&&m.parentNode)m.parentNode.insertBefore(x,m);else document.head.appendChild(x);})(pageCss);}
+      pageCss.textContent='@media print{@page{size:A4;margin:0}}';   /* no page margin: Chrome prints its own header / footer (date, website address, page number) in the margin, so there is none; the space at the top and bottom of each page is inside the quotation (printClean84) */(function(x){var m=document.getElementById('cssEnd');if(m&&m.parentNode)m.parentNode.insertBefore(x,m);else document.head.appendChild(x);})(pageCss);}
     if(!on&&pageCss){pageCss.parentNode.removeChild(pageCss);pageCss=null;}
   }
   var prevFit=window.fitPdfPage;
@@ -14389,6 +14393,156 @@ try{(function(){
       +'</head><body><div class="Section1">'+out.join('')+'</div></body></html>';
   };
 })();}catch(err){console.error('Word quotation builder failed to start:',err);}
+</script>
+<script id="hxDocx84">
+/* Real Word file (.docx) from the Word quotation HTML (build 84).
+   Before, the "Word" download was a web page saved with a .doc name, so Word showed "Web Page (.htm)".
+   This turns the same tables and text into proper Word XML and packs it as a .docx (zip). No outside library. */
+try{(function(){
+  var CRC=null;
+  function crc32(u){if(!CRC){CRC=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;CRC[n]=c>>>0;}}
+    var x=0xFFFFFFFF;for(var i=0;i<u.length;i++)x=CRC[(x^u[i])&255]^(x>>>8);return (x^0xFFFFFFFF)>>>0;}
+  function zip(files){ /* files: [{name, data:Uint8Array}] -> stored (no compression) zip */
+    var enc=new TextEncoder(),parts=[],cen=[],off=0;
+    function le(n,b){var a=[];for(var i=0;i<b;i++){a.push(n&255);n=n>>>8;}return a;}
+    files.forEach(function(f){var nm=enc.encode(f.name),d=f.data,c=crc32(d);
+      var h=[].concat([0x50,0x4B,3,4],le(20,2),le(0x0800,2),le(0,2),le(0,2),le(0x21,2),le(c,4),le(d.length,4),le(d.length,4),le(nm.length,2),le(0,2));
+      parts.push(new Uint8Array(h),nm,d);
+      cen.push(new Uint8Array([].concat([0x50,0x4B,1,2],le(20,2),le(20,2),le(0x0800,2),le(0,2),le(0,2),le(0x21,2),le(c,4),le(d.length,4),le(d.length,4),le(nm.length,2),le(0,2),le(0,2),le(0,2),le(0,2),le(0,4),le(off,4))),nm);
+      off+=h.length+nm.length+d.length;});
+    var cl=0;cen.forEach(function(x){cl+=x.length;});
+    var end=new Uint8Array([].concat([0x50,0x4B,5,6],le(0,2),le(0,2),le(files.length,2),le(files.length,2),le(cl,4),le(off,4),le(0,2)));
+    return new Blob(parts.concat(cen,[end]),{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  }
+  function x(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function css(el){var o={},s=el.getAttribute&&el.getAttribute('style');if(s)s.split(';').forEach(function(d){var i=d.indexOf(':');if(i>0)o[d.slice(0,i).trim().toLowerCase()]=d.slice(i+1).trim();});return o;}
+  function pt(v){if(v==null||v==='')return null;v=String(v).trim();var n=parseFloat(v);if(isNaN(n))return null;if(/px$/.test(v)||/^[\d.]+$/.test(v))return n*0.75;return n;} /* to points */
+  function hex(c){if(!c)return null;c=c.trim();if(/^#[0-9a-f]{6}$/i.test(c))return c.slice(1).toUpperCase();if(/^#[0-9a-f]{3}$/i.test(c))return c.slice(1).replace(/(.)/g,'$1$1').toUpperCase();if(/^#fff(fff)?$/i.test(c))return 'FFFFFF';return null;}
+  function font(f){if(!f)return null;return f.split(',')[0].replace(/['"]/g,'').trim();}
+  function border(v){if(!v)return null;var m=String(v).match(/([\d.]+)pt\s+(solid|dotted|dashed)\s+(#[0-9a-f]{3,6})/i);if(!m)return null;
+    return {sz:Math.max(2,Math.min(96,Math.round(parseFloat(m[1])*8))),val:m[2].toLowerCase()==='solid'?'single':m[2].toLowerCase()==='dotted'?'dotted':'dashed',color:hex(m[3])||'000000'};}
+  function pads(v){if(!v)return null;var a=String(v).trim().split(/\s+/).map(pt);if(a.length===1)a=[a[0],a[0],a[0],a[0]];else if(a.length===2)a=[a[0],a[1],a[0],a[1]];else if(a.length===3)a=[a[0],a[1],a[2],a[1]];return a;}
+  var INH=['font-family','font-size','font-weight','font-style','color','letter-spacing','line-height','text-align'];
+  function inherit(par,el){var o={};INH.forEach(function(k){if(par[k]!=null)o[k]=par[k];});var s=css(el);INH.forEach(function(k){if(s[k]!=null)o[k]=s[k];});
+    var t=(el.tagName||'').toLowerCase();if(t==='b'||t==='strong')o['font-weight']='bold';if(t==='i'||t==='em')o['font-style']='italic';
+    var al=el.getAttribute&&el.getAttribute('align');if(al)o['text-align']=al;return o;}
+  var media=[];
+  function rPr(st){var r='',f=font(st['font-family']);if(f)r+='<w:rFonts w:ascii="'+x(f)+'" w:hAnsi="'+x(f)+'" w:cs="'+x(f)+'"/>';
+    if(/bold|[6-9]00/.test(st['font-weight']||''))r+='<w:b/><w:bCs/>';if(st['font-style']==='italic')r+='<w:i/><w:iCs/>';
+    var c=hex(st.color);if(c)r+='<w:color w:val="'+c+'"/>';var ls=pt(st['letter-spacing']),fz=pt(st['font-size'])||10;if(ls&&fz>=16&&ls>3)ls=3;  /* big wide titles: Word fonts run wider, keep them on one line */
+    if(ls)r+='<w:spacing w:val="'+Math.round(ls*20)+'"/>';
+    var fs=pt(st['font-size']);if(fs)r+='<w:sz w:val="'+Math.round(fs*2)+'"/><w:szCs w:val="'+Math.round(fs*2)+'"/>';return r?'<w:rPr>'+r+'</w:rPr>':'';}
+  function pPr(st,box){var p='',sb=box&&box.before||0,sa=box&&box.after||0,lh=st['line-height'],line='';
+    if(lh){var n=parseFloat(lh);if(/pt$/.test(lh))line=' w:line="'+Math.round(n*20)+'" w:lineRule="exact"';else if(!isNaN(n))line=' w:line="'+Math.round(n*240)+'" w:lineRule="auto"';}
+    p+='<w:spacing w:before="'+Math.round(sb*20)+'" w:after="'+Math.round(sa*20)+'"'+(line||' w:line="240" w:lineRule="auto"')+'/>';
+    var a=st['text-align'];if(a==='right')p+='<w:jc w:val="right"/>';else if(a==='center')p+='<w:jc w:val="center"/>';
+    return '<w:pPr>'+p+'</w:pPr>';}
+  function img(el,st){var src=el.getAttribute('src')||'',m=src.match(/^data:image\/png;base64,(.+)$/);if(!m)return '';
+    var bin=atob(m[1]),u=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    var id=media.length+1;media.push({name:'word/media/image'+id+'.png',data:u,rid:'rIdImg'+id});
+    var s=css(el),w=pt(s.width)||pt(el.getAttribute('width'))||48,h=pt(s.height)||pt(el.getAttribute('height'))||w,E=12700;
+    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+Math.round(w*E)+'" cy="'+Math.round(h*E)+'"/><wp:docPr id="'+id+'" name="Logo '+id+'"/>'
+      +'<a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">'
+      +'<pic:nvPicPr><pic:cNvPr id="'+id+'" name="logo'+id+'.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdImg'+id+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>'
+      +'<pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+Math.round(w*E)+'" cy="'+Math.round(h*E)+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';}
+  /* blocks: turn the children of a container into Word paragraphs and tables (width = room in points) */
+  function blocks(node,st,width){
+    var out=[],runs=[],pst=st,box=null;
+    function flush(){if(runs.length){out.push('<w:p>'+pPr(pst,box)+runs.join('')+'</w:p>');runs=[];}box=null;pst=st;}
+    function inline(n,s){
+      if(n.nodeType===3){var t=n.nodeValue.replace(/[\s\u00A0]+/g,function(m){return /\u00A0/.test(m)?m.replace(/[^\u00A0]/g,''):' ';});
+        if(!runs.length)t=t.replace(/^ +/,'');if(t)runs.push('<w:r>'+rPr(s)+'<w:t xml:space="preserve">'+x(t)+'</w:t></w:r>');return;}
+      if(n.nodeType!==1)return;var tg=n.tagName.toLowerCase();
+      if(tg==='br'){runs.push('<w:r>'+rPr(s)+'<w:br/></w:r>');return;}
+      if(tg==='img'){runs.push(img(n,s));return;}
+      if(tg==='table'||tg==='div'||tg==='p'){block(n,s);return;}
+      var ns=inherit(s,n);[].forEach.call(n.childNodes,function(c){inline(c,ns);});
+    }
+    function block(n,s){
+      var tg=n.tagName.toLowerCase(),ns=inherit(s,n),c=css(n);flush();
+      if(tg==='table'){out.push(table(n,ns,width));return;}
+      var m=pads(c.margin)||[0,0,0,0];pst=ns;box={before:pt(c['margin-top'])!=null?pt(c['margin-top']):m[0],after:pt(c['margin-bottom'])!=null?pt(c['margin-bottom']):m[2]};
+      [].forEach.call(n.childNodes,function(ch){inline(ch,ns);});
+      if(!runs.length&&box)runs.push('');flush();
+    }
+    [].forEach.call(node.childNodes,function(n){inline(n,st);});flush();
+    return out;
+  }
+  function bxml(tag,b){return b?'<w:'+tag+' w:val="'+b.val+'" w:sz="'+b.sz+'" w:space="0" w:color="'+b.color+'"/>':'';}
+  function table(t,st,width){
+    var tc=css(t),rows=[].slice.call(t.rows),tb=border(tc.border),tbg=hex(tc.background||tc['background-color']),grid=null;
+    /* column widths from the widest row (cells that say a width keep it, the rest share what is left) */
+    var cols=[].slice.call(t.querySelectorAll(':scope>colgroup>col,:scope>col'));
+    function hpad(cell){var p=pads(css(cell).padding)||[0,0,0,0];return (p[1]||0)+(p[3]||0);}
+    function want(cell){var s=css(cell),w=s.width||cell.getAttribute('width');if(!w)return null;if(/%$/.test(w))return width*parseFloat(w)/100;
+      return pt(w)+(cell.tagName.toLowerCase()==='col'?0:hpad(cell));}   /* a cell's CSS width is the text room; padding comes on top, as in the browser */
+    function natural(cell){ /* rough width the cell's longest line needs (for columns that give no width) */
+      var cs=inherit(st,cell),fs=pt(cs['font-size'])||10,ls=pt(cs['letter-spacing'])||0,lines=(cell.innerText||cell.textContent||'').split(/\n/),m=0;
+      lines.forEach(function(l){m=Math.max(m,l.trim().length);});return m*(fs*0.56+ls)+hpad(cell)+2;}
+    var ref=rows.reduce(function(a,r){return r.cells.length>(a?a.cells.length:0)?r:a;},null);
+    if(ref){var n=ref.cells.length,ws=[],fixed=0,free=[];
+      [].forEach.call(ref.cells,function(cl,i){var w=cols[i]?want(cols[i]):want(cl);ws.push(w);if(w)fixed+=w;else free.push(i);});
+      if(fixed>width||(!free.length&&fixed!==width)){var k=width/(fixed||1);ws=ws.map(function(w){return w?w*k:null;});fixed=width;}
+      if(free.length){ /* free columns: a short column keeps its natural width, the long ones share what is left */
+        var nat={};free.forEach(function(i){var m=0;rows.forEach(function(r){if(r.cells.length===n&&r.cells[i]&&(parseInt(r.cells[i].getAttribute('colspan')||'1',10)||1)===1)m=Math.max(m,natural(r.cells[i]));});nat[i]=m;});
+        var left=width-fixed,open=free.slice(),changed=true;
+        while(changed&&open.length){changed=false;var share=left/open.length;open=open.filter(function(i){if(nat[i]&&nat[i]<share){ws[i]=nat[i];left-=nat[i];changed=true;return false;}return true;});}
+        open.forEach(function(i){ws[i]=left/open.length;});
+        if(!open.length&&left>0&&(t.getAttribute('width')||tc.width)){var big=free.reduce(function(a,i){return nat[i]>nat[a]?i:a;},free[0]);ws[big]+=left;}} /* a full-width table still fills its line */
+      grid=ws.map(function(w){return Math.max(10,w);});}
+    if(!grid)grid=[width];
+    var tw=function(p){return Math.round(p*20);};
+    var tot=grid.reduce(function(a,g){return a+g;},0);
+    var o='<w:tbl><w:tblPr><w:tblW w:w="'+tw(tot)+'" w:type="dxa"/>'
+      +(tb?'<w:tblBorders>'+bxml('top',tb)+bxml('left',tb)+bxml('bottom',tb)+bxml('right',tb)+'</w:tblBorders>':'')
+      +'<w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar><w:tblLook w:val="0000"/></w:tblPr>'
+      +'<w:tblGrid>'+grid.map(function(g){return '<w:gridCol w:w="'+tw(g)+'"/>';}).join('')+'</w:tblGrid>';
+    rows.forEach(function(r){
+      o+='<w:tr><w:trPr><w:cantSplit/></w:trPr>';var gi=0,cells=[].slice.call(r.cells);
+      cells.forEach(function(cl,ci){
+        var span=parseInt(cl.getAttribute('colspan')||'1',10)||1;if(ci===cells.length-1&&gi+span<grid.length)span=grid.length-gi; /* short last row fills the line */
+        var w=0;for(var k=gi;k<gi+span&&k<grid.length;k++)w+=grid[k];gi+=span;
+        var s=css(cl),cs=inherit(st,cl),pd=pads(s.padding)||[0,0,0,0];
+        var bg=hex(s.background||s['background-color'])||tbg,va=(cl.getAttribute('valign')||s['vertical-align']||'top').toLowerCase();
+        var bt=border(s['border-top']||s.border),bb=border(s['border-bottom']||s.border),bl=border(s['border-left']||s.border),br=border(s['border-right']||s.border);
+        var inner=blocks(cl,cs,Math.max(10,w-(pd[1]||0)-(pd[3]||0))).join('');
+        if(!/<w:p[ >][\s\S]*<\/w:p>$/.test(inner))inner+='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>';
+        o+='<w:tc><w:tcPr><w:tcW w:w="'+tw(w)+'" w:type="dxa"/>'+(span>1?'<w:gridSpan w:val="'+span+'"/>':'')
+          +((bt||bb||bl||br)?'<w:tcBorders>'+bxml('top',bt)+bxml('left',bl)+bxml('bottom',bb)+bxml('right',br)+'</w:tcBorders>':'')
+          +(bg?'<w:shd w:val="clear" w:color="auto" w:fill="'+bg+'"/>':'')
+          +'<w:tcMar><w:top w:w="'+tw(pd[0]||0)+'" w:type="dxa"/><w:left w:w="'+tw(pd[3]||0)+'" w:type="dxa"/><w:bottom w:w="'+tw(pd[2]||0)+'" w:type="dxa"/><w:right w:w="'+tw(pd[1]||0)+'" w:type="dxa"/></w:tcMar>'
+          +'<w:vAlign w:val="'+(va==='middle'?'center':va==='bottom'?'bottom':'top')+'"/></w:tcPr>'+inner+'</w:tc>';
+      });
+      o+='</w:tr>';
+    });
+    return o+'</w:tbl>';
+  }
+  window.hxHtmlToDocx=function(html,title){
+    media=[];
+    var doc=new DOMParser().parseFromString(html,'text/html'),root=doc.querySelector('.Section1')||doc.body;
+    var base={'font-family':"'Segoe UI',Calibri,Arial,sans-serif",'font-size':'10pt',color:'#1D2430'};
+    var bodyW=595.3-34-34,parts=blocks(root,base,bodyW),body='';
+    /* two tables in a row melt into one in Word: put a hair-thin paragraph between them */
+    var gapP='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>';
+    parts.forEach(function(p,i){body+=p;if(/^<w:tbl>/.test(p)&&(i===parts.length-1||/^<w:tbl>/.test(parts[i+1])))body+=gapP;});
+    var W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"';
+    var docXml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document '+W+'><w:body>'+body
+      +'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="600" w:right="680" w:bottom="600" w:left="680" w:header="300" w:footer="300" w:gutter="0"/></w:sectPr></w:body></w:document>';
+    var styles='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Segoe UI" w:hAnsi="Segoe UI" w:cs="Segoe UI" w:eastAsia="Segoe UI"/><w:color w:val="1D2430"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-IN"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>'
+      +'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style><w:style w:type="table" w:default="1" w:styleId="TableNormal"><w:name w:val="Normal Table"/><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style></w:styles>';
+    var rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>'
+      +media.map(function(m){return '<Relationship Id="'+m.rid+'" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="'+m.name.replace('word/','')+'"/>';}).join('')+'</Relationships>';
+    var now=new Date().toISOString().replace(/\.\d+Z$/,'Z');
+    var core='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>'+x(title||'Quotation')+'</dc:title><dc:creator>Hippo Travel</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">'+now+'</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">'+now+'</dcterms:modified></cp:coreProperties>';
+    var types='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>'
+      +'<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>';
+    var root_rels='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>';
+    var e=new TextEncoder();
+    return zip([{name:'[Content_Types].xml',data:e.encode(types)},{name:'_rels/.rels',data:e.encode(root_rels)},{name:'docProps/core.xml',data:e.encode(core)},
+      {name:'word/document.xml',data:e.encode(docXml)},{name:'word/styles.xml',data:e.encode(styles)},{name:'word/_rels/document.xml.rels',data:e.encode(rels)}]
+      .concat(media.map(function(m){return {name:m.name,data:m.data};})));
+  };
+})();}catch(err){console.error('Word (.docx) maker failed to start:',err);}
 </script>
 <style id="closedDaysCss">
 /* Closed days for SIC transfers and entry tickets */
@@ -22722,7 +22876,9 @@ try{(function(){
     var all=costings().sort(function(a,b){return seq(b)-seq(a)||(Date.parse(b.createdAt||'')||0)-(Date.parse(a.createdAt||'')||0);});
     $('mlCostN').textContent=all.length;if($('mlJumpC'))$('mlJumpC').textContent=all.length;
     var q=(($('mlCostSearch')||{}).value||'').trim().toLowerCase();
-    var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
+    /* the PDF / Word file name ("Client - 20 Dec 2026 - Costing") is shown on each costing and found by search (owner, 18 Dec 2026) */
+    function fileOf(r){try{return (window.hxFileName&&(r.name||r.date))?hxFileName('Costing',r.name||'',r.date||''):'';}catch(e){return '';}}
+    var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination,fileOf(r)].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
     var lim=allC?list.length:LIM;   /* a search shows 10 too (1000 matches drawn at once made typing slow) */
     if(!all.length)box.innerHTML='<li class="ml-empty">No saved costings yet. Press <b>＋ New Costing</b>, fill it in and press <b>💾 Save</b>.</li>';
     else if(!list.length)box.innerHTML='<li class="ml-empty">No costing matches “'+esc(q)+'”.</li>';
@@ -22732,7 +22888,7 @@ try{(function(){
       var dd=dt(r.date);
       var by=byWho(r.createdBy),nw=isNew(r.createdAt);
       return '<li class="ml-row ml-line'+(nw?' is-new':'')+'"><span class="c-no"><span class="cost-no">'+esc(r.costingNumber||'')+'</span></span>'
-        +'<span class="c-nm"><b class="ml-nm">'+name+'</b>'+(nw?'<span class="ml-fresh">NEW</span>':'')+'<small class="c-sub">🕒 Created '+madeOn(r.createdAt)+' · 👥 '+esc(String(r.pax||0))+' pax · '+items+(items===1?' item':' items')+(by?' · '+by:'')+'</small></span>'
+        +'<span class="c-nm"><b class="ml-nm">'+name+'</b>'+(nw?'<span class="ml-fresh">NEW</span>':'')+'<small class="c-sub">🕒 Created '+madeOn(r.createdAt)+' · 👥 '+esc(String(r.pax||0))+' pax · '+items+(items===1?' item':' items')+(by?' · '+by:'')+'</small>'+(fileOf(r)?'<small class="c-sub c-file" title="PDF / Word file name">📄 '+esc(fileOf(r))+'</small>':'')+'</span>'
         +'<span class="c-dt"><small class="c-lbl">Travel</small>'+(dd?esc(fd(dd,1)):'—')+'</span>'
         +'<span class="c-tot">'+money(total(r))+' <small>'+esc(r.currency||'')+'</small></span>'
         +'<span class="ml-acts"><button type="button" class="blue" data-ml-cost="open" data-id="'+id+'" aria-label="Open and edit '+name+'">✏️ Open / Edit</button>'
@@ -25913,6 +26069,18 @@ html body #landing .ld-feats>.ld-feat>p{margin-top:8px!important;margin-bottom:0
     html body:not(.dark),html.cx body.on-sheet:not(.dark) main{
       background-image:linear-gradient(rgba(246,251,249,.9),rgba(246,251,249,.9)),var(--hx-doodle)!important;background-size:100% 100%,330px 242px!important}
   }
+}
+</style>
+<style id="printClean84">
+/* printing / Save as PDF (owner, 18 Dec 2026: "PDF me website ka footer aata hai"):
+   1) the website footer never prints (a later rule "display:grid!important" brought it back on an extra page);
+   2) a long quotation keeps 12 mm free at the top and bottom of every page INSIDE the page (the page itself has no margin,
+      so Chrome has no room for its own header / footer with the website address) */
+.saved-card .cell-sub.cell-file{overflow-wrap:anywhere;font-size:12px}
+#mylists .ml-line .c-sub.c-file{overflow-wrap:anywhere;margin-top:1px}
+@media print{
+  html body .sitefooter.sitefooter,html body footer.sitefooter{display:none!important}
+  html.q-multi-doc #pdf .pdf-page.q-multi{padding-top:12mm!important;padding-bottom:12mm!important;margin-top:-12mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 }
 </style>
 <style id="pgInOnce80">

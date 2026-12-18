@@ -54,7 +54,7 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  await p.evaluate(()=>savePDF());await p.waitForTimeout(1500);
  want('margin 0 typed: PDF works'+W,await p.evaluate(()=>window.__prints)===1);
  dl=null;const dP=p.waitForEvent('download',{timeout:5000}).catch(()=>null);await p.evaluate(()=>saveWORD());const d2=await dP;
- want('Word name = client + travel date'+W,d2&&d2.suggestedFilename()==='Draft Person - 10 Jan 2027 - Costing.doc',d2&&d2.suggestedFilename());
+ want('Word name = client + travel date'+W,d2&&d2.suggestedFilename()==='Draft Person - 10 Jan 2027 - Costing.docx',d2&&d2.suggestedFilename());
  // itinerary page: the list is away; My lists buttons work
  await p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await p.waitForTimeout(3500);
  let f=p.frames().find(x=>/itinerary\.html/.test(x.url()));

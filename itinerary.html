@@ -345,7 +345,10 @@ details.qa p,details.qa ol{margin:8px 0 0;color:#2C453D;line-height:1.6}
 
 #printArea{display:none}
 @media print{
-  @page{size:A4;margin:10mm}
+  /* no page margin: Chrome prints its own header / footer (date, website address) in the margin, so there is none.
+     The 10 mm space is inside the page, on every page (clone) */
+  @page{size:A4;margin:0}
+  #printArea{padding:10mm!important;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
   html,body{background:#fff!important}
   .topbar,.warnbar,main,#toast,#dlg,#lb,.no-print{display:none!important}
@@ -2328,7 +2331,9 @@ window.addEventListener('beforeprint', () => {
   const t = [String(draft.client || 'Client').replace(/[\\/:*?"<>|#%{}~&]+/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase() || 'CLIENT',
     fnD[1] ? `${fnD[3]} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+fnD[2] - 1]} ${fnD[1]}` : '', 'Itinerary'].filter(Boolean).join(' - ');
   document.title = t;
-  try { if (window.parent !== window && window.parent.document) { if (window.__parentTitle == null) window.__parentTitle = window.parent.document.title; window.parent.document.title = t; } } catch (e) { }
+  /* the website's title (= the PDF file name) only when the itinerary itself is on the screen: Chrome also tells this frame
+     when the COSTING is printed, and then the costing PDF was named "CLIENT - Itinerary" (owner, 18 Dec 2026) */
+  try { const fe = window.frameElement; if (window.parent !== window && window.parent.document && (!fe || fe.getClientRects().length)) { if (window.__parentTitle == null) window.__parentTitle = window.parent.document.title; window.parent.document.title = t; } } catch (e) { }
 });
 window.addEventListener('afterprint', () => { document.title = baseTitle; try { if (window.__parentTitle != null) { window.parent.document.title = window.__parentTitle; window.__parentTitle = null; } } catch (e) { } });
 window.addEventListener('beforeunload', () => { if (draftTimer) { clearTimeout(draftTimer); LS.set(K.draft, draft); } });
