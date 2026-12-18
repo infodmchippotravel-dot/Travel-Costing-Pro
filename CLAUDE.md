@@ -65,6 +65,10 @@ Read this before every change. The owner should not have to repeat these.
 - IN PROGRESS (18 Dec 2026, build 83): Saved Rates → Entry Ticket had a GOLD Save button (class "orange"), all other tabs
   green ("blue"). Made it the same. `tests/t_rates.js` checks that every tab's Save button has the same colour.
   Not changed: adult price green / child price brown in the lists (the same on every tab, by design).
+  Owner (18 Dec): child price stays brown.
+- IN PROGRESS (18 Dec 2026, build 84, ready in a scratch worktree, tested: new `tests/t_print.js` 12 PASS): owner: 1) downloaded PDF must NOT contain the website footer; 2) the Word download must be a real
+  Word file (now it opens but shows "Web Page .html"); 3) a downloaded PDF must be named by Client name + Travel date AND be
+  saved on the website under the same name. Do it properly, the owner does not want to say it again.
 - Last done: build 82 LIVE on 18 Dec 2026: Entry Ticket + "With Transfer" no longer shakes the costing page (search lists
   fit themselves and never scroll the page; choosing Entry Ticket lays out once). `tests/t_noshake.js` 23 PASS on the live site.
 - Build 81 (18 Dec 2026): Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,
