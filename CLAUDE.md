@@ -35,11 +35,12 @@ Read this before every change. The owner should not have to repeat these.
 
 ## Photos (the owner notices every time)
 - Retired photos that must NEVER show again: `hero-thailand-*` (old Home top), `home-krabi-*` (old Overview top).
-- Home top = girl in the yellow dress at Koh Nang Yuan (`assets/img/hp/h-nang-yuan*.webp`), ONE photo across
+- Home top = girl in the yellow dress at Koh Nang Yuan (`assets/img/hp/h-nang-yuan-fresh-1200/1600/2200.webp`), ONE photo across
   the whole top, a soft green shade only behind the words. No separate green box next to the photo.
 - Overview top = couple on a Krabi beach (`b-contact*`). Login = Khao Sok lake (`b-khao-sok*`).
 - "Fresh" photo = sharp and bright. The best source on hippotravel.in is small (742 px), so use an AI-upscaled
-  copy and do not stretch it far beyond its size. Always look at screenshots at 1366, 1920, 1024 and phone width.
+  copy and do not stretch it far beyond its size. Upscale with Real-ESRGAN (`RealESRGAN_x4plus.pth`, via `spandrel`)
+  from the original JPEG, NOT with the OpenCV EDSR model (EDSR made it look like a blurry painting). Always look at screenshots at 1366, 1920, 1024 and phone width.
 - After any photo or design change, also test a REFRESH on a slow phone network (first frames), not only the
   final screen.
 
@@ -60,7 +61,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Nothing open right now.
+- IN PROGRESS (18 Dec 2026, build 81): Home top photo "fresh nahi dikh raha". Old 2200 px copy was made with EDSR and
+  looked blurry/painted. New sharp Real-ESRGAN copies (1200/1600/2200), green shade behind the words a little lighter.
 - Last done: build 80 LIVE on 17 Dec 2026: costing page and other pages no longer shake (one-step layout when a service is
   chosen, one Save-button name, Cancel room kept so the total stays still, no replayed slide-in after closing a phone window,
   chat button still, Create Itinerary footer no flash). `tests/t_noshake.js` 18 PASS locally and on the live site.
@@ -73,6 +75,8 @@ Read this before every change. The owner should not have to repeat these.
 - A 742 px photo stretched to full width → not "fresh". Upscale with AI first and check at 1920 width.
 - Only the final screen was checked → the owner saw problems while the page was loading. Check loading too.
 - An old photo file left in the CSS rules → it still downloaded. Remove old photo rules, do not only cover them.
+- Home photo upscaled with the wrong AI model (EDSR) → owner kept saying "photo fresh nahi". Compare upscalers side by
+  side on a close crop before choosing, and look at the crop, not only the small full screenshot.
 - The page shook: layout fixed with a timer (setTimeout) after the change, the same label written by two scripts, entrance
   animations replayed when a window closed, a button sliding into place on every page. Fix the layout in the same frame
   (MutationObserver + requestAnimationFrame), write a text only when it changes, and run `tests/t_noshake.js`.
