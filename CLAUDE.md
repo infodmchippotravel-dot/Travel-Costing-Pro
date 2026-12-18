@@ -62,10 +62,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (18 Dec 2026, build 82): costing page shook on Chrome with Entry Ticket + "With Transfer". Cause: the search
-  boxes (ticket / transfer list) scrolled the whole page to show the list and the one-screen lock pulled it back, on EVERY
-  key; and on a short screen choosing Entry Ticket changed the layout twice. Fixed in the shared search box (all pages).
-- Last done: build 81 LIVE on 18 Dec 2026: Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,
+- Nothing open right now.
+- Last done: build 82 LIVE on 18 Dec 2026: Entry Ticket + "With Transfer" no longer shakes the costing page (search lists
+  fit themselves and never scroll the page; choosing Entry Ticket lays out once). `tests/t_noshake.js` 23 PASS on the live site.
+- Build 81 (18 Dec 2026): Home top photo sharp again (Real-ESRGAN copies h-nang-yuan-fresh-1200/1600/2200,
   old blurry EDSR copy removed), green shade behind the words a little lighter. Checked on the live site at 1366, 1920, phone.
 - Build 80 (17 Dec 2026): costing page and other pages no longer shake, `tests/t_noshake.js` 18 PASS.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
