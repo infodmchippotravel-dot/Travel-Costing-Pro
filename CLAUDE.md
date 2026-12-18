@@ -77,3 +77,5 @@ Read this before every change. The owner should not have to repeat these.
   animations replayed when a window closed, a button sliding into place on every page. Fix the layout in the same frame
   (MutationObserver + requestAnimationFrame), write a text only when it changes, and run `tests/t_noshake.js`.
   Use `hxLabel(button, '💾 Name')` to change a button name that starts with an emoji.
+- A new page, window or button that moves the layout must get its own check in `tests/t_noshake.js` in the same
+  change (and the count in `tests/run.sh` raised), or the shaking test will not see it.
