@@ -24904,8 +24904,7 @@ try{(function(){
     var want=(innerHeight-r.top-8)/k;
     var mn=document.getElementById('main'),mr=mn?mn.getBoundingClientRect():null,cw=root.clientWidth;   // all measured first, then written together: one restyle instead of two
     setVarIf(lg,'--hx1H',Math.max(420,Math.floor(want))+'px');
-    if(mr){var pg0=(page.offsetParent===mn)?page.offsetLeft+page.clientLeft:0;   // the line is placed from the costing page itself (position:relative): offsetLeft ignores the page's opening animation
-      setVarIf(root,'--hx1PL',(-(mr.left/k)-pg0).toFixed(2)+'px');setVarIf(root,'--hx1PW',(cw/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
+    if(mr){setVarIf(root,'--hx1PL',(-mr.left/k).toFixed(2)+'px');setVarIf(root,'--hx1PW',(cw/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
   }
 
   /* ---------- switch on / off ---------- */
@@ -26119,13 +26118,14 @@ html.hx1 body #easyBar#easyBar #ebSave:hover{background:#E6F4EE!important;border
 html.hx1 body #easyBar#easyBar #ebSave:focus-visible{outline:3px solid #E9D3A4!important;outline-offset:2px}
 html.hx1 body #easyBar#easyBar button:not(#ebSave){color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.42)!important}
 html.hx1 body #easyBar#easyBar button:not(#ebSave):hover{background:rgba(255,255,255,.12)!important}
-/* wide screens (main is narrower than the screen): main cut the line at its own edges, so "Costing Sheet" was hidden at the
-   left (hidden before because the line was white on white). On the costing page the line may run over main's edges;
-   the page itself still never scrolls sideways (html hides it). */
-html.hx1 body main#main{overflow-x:visible!important}
-/* the line is placed from the costing page, not from main: while the page opens (a short turn animation) the page is the
-   box the line sits in, and the line jumped 12 px to the right for that moment */
-html.hx1 body #main #dashboard#dashboard.sheet-page{position:relative!important}
+/* The green is painted by a band on <body> under the line, across the whole screen. The line itself stays where it always
+   was (inside main, same place and size) with no own background: main cuts it at its edges on wide screens, so at 1920 the
+   left part of the line was cut and "Costing Sheet" was hidden (unseen before because white on white). Its text now starts
+   inside main. Nothing moves: only colours and the left padding of the line change. */
+html.hx1 body.on-sheet::before{content:"";position:absolute;top:var(--hx1T,74px);left:0;width:100%;height:52px;z-index:29;pointer-events:none;
+  background:linear-gradient(118deg,#174C3C 0%,#0E372B 52%,#11624A 100%);border-bottom:1px solid rgba(255,255,255,.10);box-shadow:0 2px 8px -4px rgba(11,26,22,.35)}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header{background:transparent!important;border-bottom:0!important;box-shadow:none!important;padding-left:max(16px,calc(16px - var(--hx1PL,0px)))!important}
+@media print{html body.on-sheet::before{display:none!important;content:none!important}}
 </style>
 </body>
 </html>
