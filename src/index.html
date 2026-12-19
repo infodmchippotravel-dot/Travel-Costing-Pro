@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-19-85';   /* change with every new version */
+window.SITE_BUILD='2026-12-19-86';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -26100,5 +26100,28 @@ try{(function(){
   new MutationObserver(function(){var o=b.classList.contains('dp-open');if(wasOpen&&!o){window.__dpClosedAt=performance.now();b.classList.add('dp-just-closed');setTimeout(function(){b.classList.remove('dp-just-closed');},450);}wasOpen=o;}).observe(b,{attributes:true,attributeFilter:['class']});
 })();}catch(e){}
 </script>
+<style id="costBarGreen86">
+/* Build 86 (owner, 19 Dec 2026): the Costing Sheet top line has the same dark green colour as the Create Itinerary
+   header (light and dark theme), with everything on it kept: title, costing no., state, Drafts, Print / PDF, Total, Save.
+   Only colours change: same height, same place, same buttons. */
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header{background:linear-gradient(118deg,#174C3C 0%,#0E372B 52%,#11624A 100%)!important;border-bottom:1px solid rgba(255,255,255,.10)!important;box-shadow:0 2px 8px -4px rgba(11,26,22,.35)!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .ph-title{color:#fff!important;font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:600!important;font-size:19px!important;letter-spacing:-.01em!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .cw-chip{color:#fff!important;background:rgba(255,255,255,.10)!important;border:1px solid rgba(255,255,255,.32)!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .cw-chip.cw-no{color:#E9D3A4!important;border-color:rgba(233,211,164,.55)!important;background:rgba(233,211,164,.10)!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost{color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.42)!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost:hover{background:rgba(255,255,255,.12)!important;border-color:rgba(255,255,255,.7)!important}
+html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header .sheet-head-actions .btn-ghost:focus-visible{outline:3px solid #E9D3A4!important;outline-offset:2px}
+html.hx1 body #easyBar#easyBar .eb-info .eb-label{color:#B9DCCF!important}
+html.hx1 body #easyBar#easyBar .eb-info strong{color:#fff!important}
+html.hx1 body #easyBar#easyBar #ebSave{background:#fff!important;border:1px solid #fff!important;color:#0E5A43!important;font-weight:700!important}
+html.hx1 body #easyBar#easyBar #ebSave:hover{background:#E6F4EE!important;border-color:#E6F4EE!important}
+html.hx1 body #easyBar#easyBar #ebSave:focus-visible{outline:3px solid #E9D3A4!important;outline-offset:2px}
+html.hx1 body #easyBar#easyBar button:not(#ebSave){color:#fff!important;background:transparent!important;border:1px solid rgba(255,255,255,.42)!important}
+html.hx1 body #easyBar#easyBar button:not(#ebSave):hover{background:rgba(255,255,255,.12)!important}
+/* wide screens (main is narrower than the screen): main cut the line at its own edges, so "Costing Sheet" was hidden at the
+   left (hidden before because the line was white on white). On the costing page the line may run over main's edges;
+   the page itself still never scrolls sideways (html hides it). */
+html.hx1 body main#main{overflow-x:visible!important}
+</style>
 </body>
 </html>

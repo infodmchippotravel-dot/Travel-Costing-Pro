@@ -64,6 +64,12 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- IN PROGRESS (19 Dec 2026, build 86): owner: the Costing Sheet top line (title, COST no., Draft chip, Drafts, Print / PDF,
+  Total, Save Complete Costing) must have the same dark green colour as the Create Itinerary header, with everything kept on it.
+  Done: style `costBarGreen86` (only colours: same height and place; Save = white button with green text so it stands out on
+  green). Also found + fixed: at 1920 the line was cut by `main` (overflow clip) so "Costing Sheet" was hidden at the left
+  (invisible before because white on white) → `html.hx1 body main#main{overflow-x:visible}`. 1024 / phone already had the
+  green card. Not tested: real iPhone.
 - Build 85 LIVE (19 Dec 2026; regression ALL CHECKS PASSED, only landing screenshots changed + known tablet settings flake;
   live t_firstpaint OK, t_noshake 23, live screenshots 1366/1920/1024/phone looked at): owner sent his own wide yellow-dress photo (1804x872) for the
   Home top: "fresh, phata nahi". Done: Real-ESRGAN 4x → 1200/1800/2600 webp; desktop shows the whole scene (island top to
@@ -107,5 +113,7 @@ Read this before every change. The owner should not have to repeat these.
 - A dropdown / search list scrolled the PAGE to show itself (window.scrollBy, option.scrollIntoView) while the costing page
   locks its scroll → the page bounced on every key. A list must fit itself (shorter or opening upwards) and scroll only
   inside itself. Never scroll the page from a field's own code.
+- A white bar on a white page hid a layout bug (costing line cut at 1920 by `main` overflow clip). After a colour change,
+  look at every width again: a new colour can show an old problem.
 - A new page, window or button that moves the layout must get its own check in `tests/t_noshake.js` in the same
   change (and the count in `tests/run.sh` raised), or the shaking test will not see it.
