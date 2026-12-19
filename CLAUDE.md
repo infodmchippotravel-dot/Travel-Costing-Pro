@@ -34,8 +34,10 @@ Read this before every change. The owner should not have to repeat these.
   Its screenshot differences must be explained (only the parts that were meant to change).
 
 ## Photos (the owner notices every time)
-- Retired photos that must NEVER show again: `hero-thailand-*` (old Home top), `home-krabi-*` (old Overview top).
-- Home top = girl in the yellow dress at Koh Nang Yuan (`assets/img/hp/h-nang-yuan-fresh-1200/1600/2200.webp`), ONE photo across
+- Retired photos that must NEVER show again: `hero-thailand-*` (old Home top), `home-krabi-*` (old Overview top),
+  `h-nang-yuan-fresh-*` (blurry close crop of the small 742 px Home photo).
+- Home top = girl in the yellow dress at Koh Nang Yuan, the OWNER'S OWN wide photo (19 Dec 2026), Real-ESRGAN copies
+  `assets/img/hp/h-nang-yuan-v2-1200/1800/2600.webp` (old `h-nang-yuan-fresh-*` removed, `t_firstpaint` fails if asked), ONE photo across
   the whole top, a soft green shade only behind the words. No separate green box next to the photo.
 - Overview top = couple on a Krabi beach (`b-contact*`). Login = Khao Sok lake (`b-khao-sok*`).
 - "Fresh" photo = sharp and bright. The best source on hippotravel.in is small (742 px), so use an AI-upscaled
@@ -62,6 +64,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- IN PROGRESS (19 Dec 2026, build 85, in full regression): owner sent his own wide yellow-dress photo (1804x872) for the
+  Home top: "fresh, phata nahi". Done: Real-ESRGAN 4x → 1200/1800/2600 webp; desktop shows the whole scene (island top to
+  the dress, girl right of the words, 114% wide, top 46vw max 820px); phone: soft fade into the green, no hard edge.
+  Checked 1366, 1920, 1024, phone + slow-network refresh (no old photo). Not tested: real iPhone.
 - Build 84 LIVE (18 Dec 2026, live t_print 12, t_noshake 23, t_lists 118, t_firstpaint OK): owner: 1) downloaded PDF must NOT contain the website footer;
   2) the Word download must be a real Word file (was a web page named .doc → Word said "Web Page");
   3) PDF / Word named Client + Travel date and saved on the website under the same name.

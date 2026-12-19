@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-18-84';   /* change with every new version */
+window.SITE_BUILD='2026-12-19-85';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -25971,25 +25971,25 @@ html body #landing img.hp-in{animation:hpFade .45s ease both}
 <style id="hxPhotos76">
 /* v76: one photo for each place, none used twice
    Home top: long-tail boats at James Bond Island · Login: Khao Sok lake (fits the tall panel) · Overview: couple on a Krabi beach (they stand on the right, the words stay on the left) */
-/* Home top: the girl in the yellow dress above Koh Nang Yuan, as ONE photo across the whole top (no separate green panel). A 4x AI-upscaled copy (2200 px) keeps it sharp on wide screens; a soft green shade sits only behind the words on the left */
+/* Home top: the girl in the yellow dress above Koh Nang Yuan (the owner's wide photo, Dec 2026), as ONE photo across the whole top (no separate green panel). Real-ESRGAN 4x copies (1200/1800/2600 px) keep it sharp on wide screens; a soft green shade sits only behind the words on the left */
 @media (min-width:721px){
   html body #landing .ld-hero.ld-hero::before{background:none!important;animation:none!important}
-  html body #landing .ld-hero.ld-hero .ld-sky{inset:0!important;width:auto!important;background:#174C3C url(assets/img/hp/h-nang-yuan-fresh-1600.webp) 0% 60%/max(118%,190vh) auto no-repeat!important;-webkit-mask-image:none!important;mask-image:none!important;animation:hxNy76 24s ease-in-out infinite alternate!important;transform-origin:55% 60%}
-  html body #landing .ld-hero.ld-hero.ld-hero{min-height:clamp(540px,44vw,660px)!important;display:flex;flex-direction:column;justify-content:center}
+  html body #landing .ld-hero.ld-hero .ld-sky{inset:0!important;width:auto!important;background:#174C3C url(assets/img/hp/h-nang-yuan-v2-1800.webp) 0% 0%/114% auto no-repeat!important;-webkit-mask-image:none!important;mask-image:none!important;animation:hxNy76 24s ease-in-out infinite alternate!important;transform-origin:55% 60%}
+  html body #landing .ld-hero.ld-hero.ld-hero{min-height:clamp(540px,46vw,820px)!important;display:flex;flex-direction:column;justify-content:center}
   html body #landing .ld-hero.ld-hero>.ld-wrap{width:100%;box-sizing:border-box}
   html body #landing .ld-hero.ld-hero h1{max-width:18ch!important}
   html body #landing .ld-hero.ld-hero .ld-lead{max-width:min(520px,44vw)}
   html body #landing .ld-hero.ld-hero::after{background:linear-gradient(90deg,rgba(13,50,39,.88) 0%,rgba(13,50,39,.74) 28%,rgba(13,50,39,.32) 44%,rgba(13,50,39,0) 58%),linear-gradient(0deg,rgba(13,50,39,.35) 0%,rgba(13,50,39,0) 22%)!important}
 }
 @keyframes hxNy76{from{transform:scale(1)}to{transform:scale(1.04)}}
-@media (min-width:1500px),(min-width:721px) and (min-resolution:1.5dppx){html body #landing .ld-hero.ld-hero .ld-sky{background-image:url(assets/img/hp/h-nang-yuan-fresh-2200.webp)!important}}
+@media (min-width:1500px),(min-width:721px) and (min-resolution:1.5dppx){html body #landing .ld-hero.ld-hero .ld-sky{background-image:url(assets/img/hp/h-nang-yuan-v2-2600.webp)!important}}
 @media (min-width:721px) and (max-width:1200px){
   html body #landing .ld-hero.ld-hero::after{background:linear-gradient(90deg,rgba(13,50,39,.92) 0%,rgba(13,50,39,.82) 36%,rgba(13,50,39,.45) 56%,rgba(13,50,39,.08) 76%)!important}
 }
 @media (prefers-reduced-motion:reduce){html body #landing .ld-hero.ld-hero .ld-sky{animation:none!important}}
 @media (max-width:720px){
-  html body #landing .ld-hero.ld-hero.ld-hero{background:#174C3C url(assets/img/hp/h-nang-yuan-fresh-1200.webp) 52% 100%/175% auto no-repeat!important;background-image:image-set(url(assets/img/hp/h-nang-yuan-fresh-1200.webp) 1x,url(assets/img/hp/h-nang-yuan-fresh-2200.webp) 2x)!important;padding-bottom:calc(78vw + 6px)!important}
-  html body #landing .ld-hero.ld-hero.ld-hero::after{background:linear-gradient(180deg,#174C3C 0%,#174C3C calc(100% - 136vw),rgba(23,76,60,.72) calc(100% - 112vw),rgba(23,76,60,.25) calc(100% - 82vw),rgba(23,76,60,0) calc(100% - 66vw))!important}
+  html body #landing .ld-hero.ld-hero.ld-hero{background:#174C3C url(assets/img/hp/h-nang-yuan-v2-1200.webp) 52% 100%/175% auto no-repeat!important;background-image:image-set(url(assets/img/hp/h-nang-yuan-v2-1200.webp) 1x,url(assets/img/hp/h-nang-yuan-v2-1800.webp) 2x)!important;padding-bottom:calc(78vw + 6px)!important}
+  html body #landing .ld-hero.ld-hero.ld-hero::after{background:linear-gradient(180deg,#174C3C 0%,#174C3C calc(100% - 86vw),rgba(23,76,60,.78) calc(100% - 78vw),rgba(23,76,60,.32) calc(100% - 66vw),rgba(23,76,60,0) calc(100% - 52vw))!important}
 }
 html body #home.page>.page-header.home-header.home-header.home-header{background:#174C3C url(assets/img/hp/b-contact-1200.webp) 62% 58%/cover no-repeat!important;background-image:image-set(url(assets/img/hp/b-contact-1200.webp) 1x,url(assets/img/hp/b-contact.webp) 2x)!important}
 html body #home.page>.page-header.home-header.home-header.home-header::before{background:linear-gradient(90deg,rgba(13,50,39,.95) 0%,rgba(13,50,39,.86) 32%,rgba(13,50,39,.35) 56%,rgba(13,50,39,0) 76%)!important}
