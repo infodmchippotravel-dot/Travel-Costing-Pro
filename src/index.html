@@ -24904,7 +24904,8 @@ try{(function(){
     var want=(innerHeight-r.top-8)/k;
     var mn=document.getElementById('main'),mr=mn?mn.getBoundingClientRect():null,cw=root.clientWidth;   // all measured first, then written together: one restyle instead of two
     setVarIf(lg,'--hx1H',Math.max(420,Math.floor(want))+'px');
-    if(mr){setVarIf(root,'--hx1PL',(-mr.left/k).toFixed(2)+'px');setVarIf(root,'--hx1PW',(cw/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
+    if(mr){var pg0=(page.offsetParent===mn)?page.offsetLeft+page.clientLeft:0;   // the line is placed from the costing page itself (position:relative): offsetLeft ignores the page's opening animation
+      setVarIf(root,'--hx1PL',(-(mr.left/k)-pg0).toFixed(2)+'px');setVarIf(root,'--hx1PW',(cw/k).toFixed(2)+'px');}   // the costing line runs the full width of the screen
   }
 
   /* ---------- switch on / off ---------- */
@@ -26122,6 +26123,9 @@ html.hx1 body #easyBar#easyBar button:not(#ebSave):hover{background:rgba(255,255
    left (hidden before because the line was white on white). On the costing page the line may run over main's edges;
    the page itself still never scrolls sideways (html hides it). */
 html.hx1 body main#main{overflow-x:visible!important}
+/* the line is placed from the costing page, not from main: while the page opens (a short turn animation) the page is the
+   box the line sits in, and the line jumped 12 px to the right for that moment */
+html.hx1 body #main #dashboard#dashboard.sheet-page{position:relative!important}
 </style>
 </body>
 </html>
