@@ -64,7 +64,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (19 Dec 2026, build 85, in full regression): owner sent his own wide yellow-dress photo (1804x872) for the
+- Build 85 LIVE (19 Dec 2026; regression ALL CHECKS PASSED, only landing screenshots changed + known tablet settings flake;
+  live t_firstpaint OK, t_noshake 23, live screenshots 1366/1920/1024/phone looked at): owner sent his own wide yellow-dress photo (1804x872) for the
   Home top: "fresh, phata nahi". Done: Real-ESRGAN 4x → 1200/1800/2600 webp; desktop shows the whole scene (island top to
   the dress, girl right of the words, 114% wide, top 46vw max 820px); phone: soft fade into the green, no hard edge.
   Checked 1366, 1920, 1024, phone + slow-network refresh (no old photo). Not tested: real iPhone.
