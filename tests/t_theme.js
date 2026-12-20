@@ -54,9 +54,26 @@ ok(await P.p.evaluate(()=>document.documentElement.getAttribute('data-hx-theme')
 // every theme keeps the brightness of the Hippo colour it replaces -> text stays as clear as in the original design
 {const bad=await A.p.evaluate(()=>{const lum=h=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};const n=[1,3,5].map(i=>parseInt(h.substr(i,2),16));return .2126*f(n[0])+.7152*f(n[1])+.0722*f(n[2])};
  const before=localStorage.getItem('travelColorTheme'),out=[];
- for(const t of ['#1d4e89','#2e3a8c','#4b2a7b','#7a1f3d','#0f5c63','#5a3a22','#3a4250','#ff00aa','#ffd400']){hxTheme.choose(t);
-  for(const g of ['#174c3c','#27bf91','#0c3f30','#1f8a68','#0b1512','#12211c']){const m=hxTheme.map(g);const a=lum(g),b=lum(m);if(m===g||Math.abs(a-b)>Math.max(.004,a*.04))out.push(t+':'+g+'->'+m);}}
+ for(const t of hxTheme.presets().map(x=>x[0]).slice(1).concat(['#ff00aa','#ffd400'])){hxTheme.choose(t);
+  for(const g of ['#174c3c','#27bf91','#0c3f30','#1f8a68','#0b1512','#12211c','#c6a76b','#d8c49a','#ebd9ac','#7a5a22','#f3ecdd']){const m=hxTheme.map(g);const a=lum(g),b=lum(m);if(m===g||Math.abs(a-b)>Math.max(.004,a*.04))out.push(t+':'+g+'->'+m);}}
  try{before==null?localStorage.removeItem('travelColorTheme'):localStorage.setItem('travelColorTheme',before);hxTheme.refresh();}catch(e){}return out;});
  ok(!bad.length,'every theme keeps the same brightness as Hippo green (text contrast unchanged) '+bad.slice(0,4).join(' '));}
+// Build 91 (owner: "sab ka change hona chaiye ... do ya teen color ka"): every theme has two real colours; the gold parts
+// ("+ New Costing", the big "A", Search, step numbers) take the theme's second colour; warnings keep their amber
+{const r=await A.p.evaluate(async()=>{const before=localStorage.getItem('travelColorTheme');const wait=()=>new Promise(r=>setTimeout(r,450));
+ const w=document.createElement('span');w.className='sd-pill is-warn';w.textContent='x';document.body.appendChild(w);
+ const look=()=>({av:getComputedStyle(document.getElementById('acctAvatar')).backgroundColor,nw:getComputedStyle(document.getElementById('hdrNewBtn')).backgroundColor,
+   top:getComputedStyle(document.querySelector('header.topbar')).backgroundColor,warn:getComputedStyle(w).color+' '+getComputedStyle(w).backgroundColor});
+ hxTheme.choose('#174c3c');await wait();const base=look();const out={base,n:hxTheme.presets().length,two:0,same:[],warn:[]};
+ for(const pr of hxTheme.presets().slice(1)){hxTheme.choose(pr[0]);await wait();const l=look();
+   if(l.av!==base.av&&l.nw!==base.nw&&l.top!==base.top)out.two++;else out.same.push(pr[1]);
+   if(l.warn!==base.warn)out.warn.push(pr[1]);}
+ w.remove();try{before==null?localStorage.removeItem('travelColorTheme'):localStorage.setItem('travelColorTheme',before);hxTheme.refresh();}catch(e){}return out;});
+ ok(r.n>=16,'at least 16 ready themes ('+r.n+')');
+ ok(r.base.av==='rgb(198, 167, 107)'&&r.base.nw==='rgb(216, 196, 154)','Hippo Green & Gold: the gold is exactly the original');
+ ok(r.two===r.n-1,'every other theme also changes "+ New Costing" and the big "A" '+r.same.join(', '));
+ ok(!r.warn.length,'warning notes keep their amber in every theme '+r.warn.join(', '));
+ const d=await A.p.evaluate(()=>{openThemeColour();const o=[...document.querySelectorAll('#themeDlg .td-opt .td-dot')].map(x=>x.style.background);document.getElementById('themeDone').click();return o;});
+ ok(d.length===r.n&&d.every(x=>/gradient/.test(x)),'the colour window shows both colours of each theme');}
 const errs=[...A.errs,...U.errs,...P.errs].filter(e=>!/favicon|net::ERR/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,300));
 console.log('t_theme: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();

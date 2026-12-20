@@ -64,6 +64,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 91 IN PROGRESS (20 Dec 2026): owner: "aacha theme dalo ... Jada theme ... sab ka theme nhi blta (+ New Costing, Admin
+  ka bada A) ... koi error nhi" + "sab ek jesa hi color nahi ... apna theme do color ka bana hai, aisa hi do ya teen color ka".
+  Done: 17 ready themes, each TWO real colours like Hippo Green & Gold (Ocean Blue & Coral, Indigo & Amber, Maroon & Sage,
+  Teal & Amber, Charcoal & Aqua …; the first 8 main colours are the build 89 ones so saved choices keep working). The Hippo
+  gold family (hue 34-56, e.g. "+ New Costing", avatar "A", Search, step numbers, cream panels) now takes the theme's
+  second colour, same luminance (contrast audit 17 themes x light/dark x 7 pages = same as Hippo). Warning / status /
+  category ambers keep their colour (selector list NOACC + strong dark amber). Own colour: second colour = its soft opposite.
+  Storage unchanged (still one hex per person, synced by build 90). t_theme 33 PASS.
 - Build 90 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only the PDF time stamp + 1px rendering changed; live t_sameprefs 26,
   t_theme 28, t_noshake 23, t_firstpaint 5, t_print 12, t_presence 14 — with the test cloud): owner: "har device par same rang karo, sab kuch same rhe, rang hi nahi, aur abhi tak jo
   sab ho raha hai wo sab kuch ho". Done: one cloud note per person `drafts/<uid>_prefs_<user>` (kind 'prefs', data
@@ -138,6 +146,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- Theme changed only the green, not the gold → owner: "+ New Costing" and the big "A" did not change. A theme must cover
+  EVERY brand colour (main + second), and a second colour must be a really different colour, not a shade of the first.
 - A colour swap that kept HSL lightness made blue/purple text much darker (green looks brighter at the same lightness) →
   dark-mode text unreadable. Recolour by keeping LUMINANCE, and run a contrast audit for every theme, light and dark.
 - A colour job checked only after the body loaded → on a slow network the <head> background (old green) showed first.

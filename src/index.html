@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-90';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-91';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -544,38 +544,59 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
   function hsl2rgb(h,s,l){h=((h%360)+360)%360/360;function f(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
     if(!s){var v=Math.round(l*255);return [v,v,v];}var q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;return [Math.round(f(p,q,h+1/3)*255),Math.round(f(p,q,h)*255),Math.round(f(p,q,h-1/3)*255)];}
   var TH=BASE_H,K=1,ON=false;
+  /* Build 91 (owner: "sab ka change hona chaiye", e.g. "+ New Costing" and the big "A"): every theme has a second colour
+     too. It takes the place of the Hippo gold (#C6A76B family), the same way: same brightness, so text stays as clear.
+     [main colour, name, second colour]. The first 8 main colours are the build 89 ones (saved choices keep working). */
+  var PRESETS=[['#174c3c','Hippo Green & Gold','#c6a76b'],['#1d4e89','Ocean Blue & Coral','#e0907a'],['#2e3a8c','Indigo & Amber','#d9b25f'],
+    ['#4b2a7b','Royal Purple & Rose Gold','#d9a08b'],['#7a1f3d','Maroon & Sage','#9fbf9a'],['#0f5c63','Teal & Amber','#e0a95a'],
+    ['#5a3a22','Coffee & Mint','#86c3b5'],['#3a4250','Slate & Sky','#7fc6d0'],['#0d6b4f','Emerald & Coral','#e8a090'],
+    ['#4a5a23','Olive & Terracotta','#d08a6a'],['#0b5e7a','Peacock & Mango','#e8b45c'],['#1b2a4a','Midnight Navy & Mint','#8fd3be'],
+    ['#5b2152','Plum & Peach','#e0b07c'],['#8a1c55','Berry & Teal','#6fc0b8'],['#8b1e2b','Crimson & Steel Blue','#9ab3d1'],
+    ['#9a3f12','Sunset & Teal','#6fb8b8'],['#22262b','Charcoal & Aqua','#5fc4c4']];
+  var GOLD_H=40,GOLD_S=0.44,TA=GOLD_H,KA=1;
+  function hexHsl(hex){return rgb2hsl(parseInt(hex.substr(1,2),16),parseInt(hex.substr(3,2),16),parseInt(hex.substr(5,2),16));}
+  function accentOf(hex){for(var i=0;i<PRESETS.length;i++)if(PRESETS[i][0]===hex)return PRESETS[i][2];return '';}
   function setTarget(hex){
     hex=valid(hex);ON=!!hex&&hex!=='#174c3c';if(!ON)return;
-    var c=rgb2hsl(parseInt(hex.substr(1,2),16),parseInt(hex.substr(3,2),16),parseInt(hex.substr(5,2),16));
+    var c=hexHsl(hex);
     TH=c[0];K=Math.max(0,Math.min(1.3,c[1]/BASE_S));if(c[1]<0.06)K=0;memo={};
+    /* the second colour: the preset's own, or (own colour) the soft opposite colour, like gold next to the Hippo green */
+    var a=accentOf(hex),ac=a?hexHsl(a):[(c[0]+180)%360,c[1]<0.06?0:0.45,0.6];   /* own colour: its opposite colour, soft */
+    TA=ac[0];KA=Math.max(0,Math.min(1.3,ac[1]/GOLD_S));if(ac[1]<0.06)KA=0;
   }
   /* the new colour keeps the SAME brightness (luminance) as the Hippo colour it replaces, so every text keeps the same
      contrast as the original design in every theme (blue at the same "lightness" looks much darker than green). */
   function lum(c){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);}
   var memo={};
-  function mapRGB(r,g,b){var key=r+','+g+','+b;if(key in memo)return memo[key];
+  /* same brightness; after rounding a dark colour never ends up a hair lighter (white text on it) nor a light one a hair darker */
+  function sameY(Y,h,s){var lo=0,hi=1;for(var i=0;i<22;i++){var m=(lo+hi)/2;if(lum(hsl2rgb(h,s,m))<Y)lo=m;else hi=m;}
+    var c=hsl2rgb(h,s,(lo+hi)/2),dark=Y<0.25,g=0;
+    while(g++<8&&(dark?lum(c)>Y:lum(c)<Y)){var t=rgb2hsl(c[0],c[1],c[2]);c=hsl2rgb(h,s,t[2]+(dark?-0.002:0.002));}
+    return c;}
+  function mapRGB(r,g,b,na){var key=r+','+g+','+b+(na?'n':'');if(key in memo)return memo[key];
     var c=rgb2hsl(r,g,b),out=null;
-    if(!(c[1]<0.08||c[0]<LO||c[0]>HI)){
+    /* the Hippo gold / sand family -> the theme's second colour. Not: warning amber (strong, darker) and orange. */
+    if(!na&&c[1]>=0.08&&c[0]>=34&&c[0]<=56&&!(c[1]>=0.85&&c[2]<0.7))out=sameY(lum([r,g,b]),TA+(c[0]-GOLD_H),Math.min(1,c[1]*KA));
+    else if(!(c[1]<0.08||c[0]<LO||c[0]>HI)){
       var Y=lum([r,g,b]),h=TH+(c[0]-BASE_H),s=Math.min(1,c[1]*K);
       /* bright accent greens (buttons, active pills) would turn neon red / orange / violet at the same brightness:
          calm them down so every theme looks professional (dark brand colours stay full strength) */
       if(Math.abs(((TH-BASE_H)%360+540)%360-180)>15)s*=1-0.6*Math.max(0,Math.min(1,(Y-0.05)/0.12));
-      var lo=0,hi=1;
-      for(var i=0;i<22;i++){var m=(lo+hi)/2;if(lum(hsl2rgb(h,s,m))<Y)lo=m;else hi=m;}
-      out=hsl2rgb(h,s,(lo+hi)/2);}
+      out=sameY(Y,h,s);}
     return (memo[key]=out);}
   function hex2(n){return ('0'+n.toString(16)).slice(-2);}
   /* change every colour inside one CSS value; null = nothing to change */
-  function mapValue(v){
+  function mapValue(v,na){
     if(!v||!/(rgb|#|%23)/i.test(v))return null;var ch=false;
     var out=v.replace(/rgba?\(\s*(\d+(?:\.\d+)?)[ ,]+(\d+(?:\.\d+)?)[ ,]+(\d+(?:\.\d+)?)\s*(?:[,\/]\s*([\d.]+%?))?\s*\)/gi,function(m,r,g,b,a){
-      var n=mapRGB(+r,+g,+b);if(!n)return m;ch=true;return a!=null?'rgba('+n[0]+', '+n[1]+', '+n[2]+', '+a+')':'rgb('+n[0]+', '+n[1]+', '+n[2]+')';});
+      var n=mapRGB(+r,+g,+b,na);if(!n)return m;ch=true;return a!=null?'rgba('+n[0]+', '+n[1]+', '+n[2]+', '+a+')':'rgb('+n[0]+', '+n[1]+', '+n[2]+')';});
     out=out.replace(/(#|%23)([0-9a-f]{6}|[0-9a-f]{3})(?![0-9a-z])/gi,function(m,p,h){
-      if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=mapRGB(parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16));
+      if(h.length===3)h=h[0]+h[0]+h[1]+h[1]+h[2]+h[2];var n=mapRGB(parseInt(h.substr(0,2),16),parseInt(h.substr(2,2),16),parseInt(h.substr(4,2),16),na);
       if(!n)return m;ch=true;return p+hex2(n[0])+hex2(n[1])+hex2(n[2]);});
     return ch?out:null;
   }
   /* the original values, so a new choice (or printing) always starts from the real Hippo colours */
+  var NOACC=/warn|draft|offline|legacy|dup-note|tag-ticket|is-admin|edited|is-edit|party-child|efHPaxHint|stat-card|\.cat-|ml-tag|ml-st--|scroll-progress|rate-table|legacy-cell/i;
   var orig=[],seen=typeof WeakSet==='function'?new WeakSet():null;
   function collect(rules){
     for(var i=0;i<rules.length;i++){var r=rules[i];
@@ -586,13 +607,15 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
       var names=[];for(var j=0;j<st.length;j++)names.push(st[j]);
       /* a shorthand with var() (e.g. background:linear-gradient(…,var(--blue),#27BF91)) is kept whole by the browser */
       var tx=st.cssText;if(tx&&tx.indexOf('var(')>=0){var mm,re=/(?:^|;)\s*([a-z-]+)\s*:/g;while((mm=re.exec(tx)))if(names.indexOf(mm[1])<0)names.push(mm[1]);}
+      /* warning / status / category colours keep their gold-amber (a warning must still look like one) */
+      var na=NOACC.test(r.selectorText||'');
       for(var j2=0;j2<names.length;j2++){var p=names[j2],v=st.getPropertyValue(p);
-        if(v&&/(rgb|#|%23)/i.test(v))orig.push([st,p,v,st.getPropertyPriority(p)]);}
+        if(v&&/(rgb|#|%23)/i.test(v))orig.push([st,p,v,st.getPropertyPriority(p),na]);}
     }
   }
   function addSheet(sh){try{if(!sh||seen&&seen.has(sh))return false;if(seen)seen.add(sh);var n0=orig.length;collect(sh.cssRules||[]);return orig.length>n0?n0:false;}catch(e){return false;}}
   function paint(from){
-    for(var i=from||0;i<orig.length;i++){var o=orig[i],v=ON?mapValue(o[2]):null;
+    for(var i=from||0;i<orig.length;i++){var o=orig[i],v=ON?mapValue(o[2],o[4]):null;
       try{var cur=o[0].getPropertyValue(o[1]),want=v||o[2];if(cur!==want)o[0].setProperty(o[1],want,o[3]);}catch(e){}}
   }
   function meta(){var m=document.querySelector('meta[name="theme-color"]');if(m){var v=ON?mapValue('#174c3c'):null;m.setAttribute('content',v||'#174C3C');}}
@@ -629,7 +652,8 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
     refresh:function(){var c=chosen(),k=ls('travelCurrentUserKey')||'';
       if(k){var o=parse(ls(KEY));if((o.last||'')!==c){o.last=c;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}}
       apply(c);},   /* after login / logout: that person's own colour */
-    map:function(hex){return (ON&&mapValue(hex))||hex;}
+    map:function(hex){return (ON&&mapValue(hex))||hex;},
+    presets:function(){return PRESETS.map(function(p){return p.slice();});}
   };
   try{apply(chosen());}catch(e){try{console.error('Theme colour:',e);}catch(x){}}
 })();
@@ -26517,10 +26541,11 @@ body.dark #acctColor .acct-sw,body.dark #colorBtn .acct-sw{box-shadow:0 0 0 2px 
 #colorBtn{display:inline-flex;align-items:center;gap:8px}
 #themeDlg{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,26,22,.45)}
 #themeDlg[hidden]{display:none}
-#themeDlg .td-card{width:min(460px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F172A;border-radius:16px;box-shadow:0 24px 60px -20px rgba(11,26,22,.55);padding:22px 22px 18px}
+#themeDlg .td-card{width:min(580px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F172A;border-radius:16px;box-shadow:0 24px 60px -20px rgba(11,26,22,.55);padding:22px 22px 18px}
 #themeDlg h2{margin:0 0 4px;font:600 21px/1.25 "Playfair Display",Georgia,serif;color:#0F172A}
 #themeDlg .td-sub{margin:0 0 16px;color:#475569;font-size:13.5px;line-height:1.5}
-#themeDlg .td-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#themeDlg .td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:560px){#themeDlg .td-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #themeDlg .td-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;color:#0F172A;font:600 14px/1.2 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
 #themeDlg .td-opt:hover{border-color:#94A3B8}
 #themeDlg .td-opt:focus-visible,#themeDlg .td-own input:focus-visible,#themeDlg .td-actions button:focus-visible{outline:3px solid #C6A76B;outline-offset:2px}
@@ -26551,7 +26576,7 @@ body.dark #themeDlg #themeReset{background:transparent;color:#E2E8F0;border-colo
 /* Build 89: the "Theme colour" choice. The colour is put on by themeBoot89 at the very top of <body>. */
 try{(function(){
   var T=window.hxTheme;if(!T)return;
-  var PRESETS=[['#174c3c','Hippo Green'],['#1d4e89','Ocean Blue'],['#2e3a8c','Indigo'],['#4b2a7b','Royal Purple'],['#7a1f3d','Maroon'],['#0f5c63','Teal'],['#5a3a22','Coffee Brown'],['#3a4250','Slate Grey']];
+  var PRESETS=T.presets?T.presets():[['#174c3c','Hippo Green','#c6a76b']];
   var ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.7 0-1 .8-1.6 1.8-1.6h2.1a3.8 3.8 0 0 0 3.8-3.8C20.5 6.7 16.7 3.5 12 3.5z"/><circle cx="7.6" cy="11.2" r="1.1"/><circle cx="10.4" cy="7.4" r="1.1"/><circle cx="15" cy="7.6" r="1.1"/></svg>';
   function $(id){return document.getElementById(id);}
   function nameOf(hex){for(var i=0;i<PRESETS.length;i++)if(PRESETS[i][0]===hex)return PRESETS[i][1];return 'Your own colour';}
@@ -26587,9 +26612,9 @@ try{(function(){
     dlg.innerHTML='<div class="td-card" role="dialog" aria-modal="true" aria-labelledby="themeDlgT" aria-describedby="themeDlgS">'
       +'<h2 id="themeDlgT">Theme colour</h2>'
       +'<p class="td-sub" id="themeDlgS">Choose the colour of your website. It stays until you change it, also after a refresh and when you open the website again.</p>'
-      +'<div class="td-grid" role="radiogroup" aria-label="Colours">'+PRESETS.map(function(p){return '<button type="button" class="td-opt" role="radio" aria-checked="false" data-c="'+p[0]+'"><span class="td-dot" style="background:'+p[0]+'"></span><span>'+p[1]+'</span><span class="td-tick" aria-hidden="true">✓</span></button>';}).join('')+'</div>'
+      +'<div class="td-grid" role="radiogroup" aria-label="Colours">'+PRESETS.map(function(p){return '<button type="button" class="td-opt" role="radio" aria-checked="false" data-c="'+p[0]+'"><span class="td-dot" style="background:linear-gradient(135deg,'+p[0]+' 0 55%,'+(p[2]||p[0])+' 55% 100%)"></span><span>'+p[1]+'</span><span class="td-tick" aria-hidden="true">✓</span></button>';}).join('')+'</div>'
       +'<label class="td-own" for="themeOwn"><input type="color" id="themeOwn" value="#174c3c"><span>Your own colour<small>Any colour you like</small></span></label>'
-      +'<p class="td-note">Saved on this computer for your login. Printed quotations and PDFs keep the Hippo colours.</p>'
+      +'<p class="td-note">Saved for your login and used on all your devices. Printed quotations and PDFs keep the Hippo colours.</p>'
       +'<div class="td-actions"><button type="button" id="themeReset">Back to Hippo Green</button><button type="button" id="themeDone">Done</button></div></div>';
     document.body.appendChild(dlg);
     dlg.addEventListener('click',function(e){
