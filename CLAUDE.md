@@ -67,7 +67,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 92 IN PROGRESS (20 Dec 2026): owner screenshot of the Theme colour window: "ish panel ko aacha se bano" + "ye test Q nhi
+- Build 92 LIVE (20 Dec 2026; regression ALL CHECKS PASSED incl. the 3 new iPhone-engine checks, no big screenshot change;
+  live: t_theme 34, t_noshake 23, t_firstpaint 5, t_print 12, WebKit t_iphone 30, t_theme 34, t_sameprefs 26): owner screenshot of the Theme colour window: "ish panel ko aacha se bano" + "ye test Q nhi
   kte ho ab se hona chahiye ... asli iPhone". Done: new window: small live picture of the website (drawn with Hippo colours so
   the theme recolours it like the site), every theme card shows both colours (main block + second-colour pill), "Now: X with Y",
   close ×, 4 per row on big screens / 2 on phones, opens at the top, Done always visible (sticky). iPhone: new
