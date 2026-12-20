@@ -6,6 +6,9 @@ Read this before every change. The owner should not have to repeat these.
 - Reply in **Hinglish** (simple Hindi in Latin letters + English words).
 - "live hone ke baad bata dena" = implement → test → full regression → deploy → check the LIVE site → then report.
 - Say honestly what was NOT tested (for example a real iPhone). No fake results, never "100% safe".
+- iPhone: every change is tested in Safari's engine (WebKit, iPhone 13 + iPad settings: `BR=webkit`, `tests/t_iphone.js`, in
+  run.sh) before AND after deploy. Report it as "iPhone engine (WebKit) test". A real iPhone in the hand is still not possible
+  from the cloud computer: say so, but do not leave the WebKit test out (owner, 20 Dec 2026).
 
 ## Owner's standing rules
 1. Do not change existing design or functionality unless asked.
@@ -64,7 +67,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 91 IN PROGRESS (20 Dec 2026): owner: "aacha theme dalo ... Jada theme ... sab ka theme nhi blta (+ New Costing, Admin
+- Build 92 IN PROGRESS (20 Dec 2026): owner screenshot of the Theme colour window: "ish panel ko aacha se bano" + "ye test Q nhi
+  kte ho ab se hona chahiye ... asli iPhone". Done: new window: small live picture of the website (drawn with Hippo colours so
+  the theme recolours it like the site), every theme card shows both colours (main block + second-colour pill), "Now: X with Y",
+  close ×, 4 per row on big screens / 2 on phones, opens at the top, Done always visible (sticky). iPhone: new
+  `tests/t_iphone.js` (30 checks) runs in Safari's engine WebKit with iPhone 13 + iPad Mini settings (sign up, every page fits,
+  costing with taps + total + save + PDF page, theme from phone menu, refresh first frame, dark, log out/in); run.sh starts an
+  https server (`tests/https_serve.py`, WebKit needs https) and also runs t_theme + t_sameprefs in WebKit.
+- Build 91 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only the known 1px tablet settings shift): owner: "aacha theme dalo ... Jada theme ... sab ka theme nhi blta (+ New Costing, Admin
   ka bada A) ... koi error nhi" + "sab ek jesa hi color nahi ... apna theme do color ka bana hai, aisa hi do ya teen color ka".
   Done: 17 ready themes, each TWO real colours like Hippo Green & Gold (Ocean Blue & Coral, Indigo & Amber, Maroon & Sage,
   Teal & Amber, Charcoal & Aqua …; the first 8 main colours are the build 89 ones so saved choices keep working). The Hippo
