@@ -1,0 +1,55 @@
+// Build 89: each person's own "Theme colour" (account menu), kept after refresh / reopening, never the old colour for a moment
+const L=require('./lib');
+(async()=>{const b=await L.chromium.launch();let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:fail++;};
+const hue=s=>{const m=/rgba?\((\d+), (\d+), (\d+)/.exec(s||'');if(!m)return -1;let r=m[1]/255,g=m[2]/255,bb=m[3]/255,mx=Math.max(r,g,bb),mn=Math.min(r,g,bb),d=mx-mn,h=0;if(!d)return -2;h=mx===r?(g-bb)/d+(g<bb?6:0):mx===g?(bb-r)/d+2:(r-g)/d+4;return Math.round(h*60);};
+const firstLook=`(()=>{window.__first=null;new MutationObserver(function(ms,o){var t=document.querySelector('header.topbar');if(t&&!window.__first){var s=getComputedStyle(t);window.__first={bg:s.backgroundImage+' '+s.backgroundColor,dark:document.body&&document.body.classList.contains('dark'),theme:document.documentElement.getAttribute('data-hx-theme')};o.disconnect();}}).observe(document,{childList:true,subtree:true});})()`;
+const A=await L.admin(b,{viewport:{width:1366,height:900}});const p=A.p;await p.addInitScript(firstLook);
+const topHue=()=>p.evaluate(()=>{const s=getComputedStyle(document.querySelector('header.topbar'));return s.backgroundImage+' '+s.backgroundColor;});
+ok(hue(await topHue())>=146&&hue(await topHue())<=190,'starts Hippo green');
+await p.click('#acctBtn');await p.waitForTimeout(300);ok(await p.isVisible('#acctColor'),'account menu has "Theme colour"');
+await p.click('#acctColor');await p.waitForTimeout(300);ok(await p.isVisible('#themeDlg .td-card'),'the colour window opens');
+ok(await p.evaluate(()=>document.activeElement&&document.activeElement.getAttribute('data-c')==='#174c3c'),'focus on the chosen colour (Hippo Green)');
+await p.click('#themeDlg .td-opt[data-c="#1d4e89"]');await p.waitForTimeout(200);
+let h=hue(await topHue());ok(h>=200&&h<=225,'Ocean Blue is on at once (menu bar hue '+h+')');
+ok(await p.evaluate(()=>JSON.parse(localStorage.getItem('travelColorTheme')).by['admin:main']==='#1d4e89'),'saved for the admin');
+await p.click('#themeDone');await p.waitForTimeout(200);ok(await p.isHidden('#themeDlg'),'Done closes the window');
+// refresh: blue from the very first moment the page shows anything
+await p.reload();await p.waitForTimeout(2500);
+let f=await p.evaluate(()=>window.__first);h=hue(f&&f.bg);ok(h>=200&&h<=225,'refresh: the menu bar is blue when it first appears (hue '+h+')');
+h=hue(await topHue());ok(h>=200&&h<=225,'refresh: still blue after loading');
+// open the website again (new tab, same computer)
+const p2=await A.ctx.newPage();await p2.addInitScript(firstLook);await p2.goto(L.U+'/index.html');await p2.waitForTimeout(2500);
+f=await p2.evaluate(()=>window.__first);h=hue(f&&f.bg);ok(h>=200&&h<=225,'website opened again: blue from the first moment (hue '+h+')');await p2.close();
+// dark mode also from the first moment
+await p.evaluate(()=>toggleTheme());await p.reload();await p.waitForTimeout(2500);
+f=await p.evaluate(()=>window.__first);ok(f&&f.dark===true,'refresh in Dark mode: dark from the first moment');
+h=hue(f&&f.bg);ok(h>=200&&h<=225||h===-2,'dark + blue together (hue '+h+')');
+await p.evaluate(()=>toggleTheme());
+// printing keeps the Hippo colours
+await p.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));h=hue(await topHue());ok(h>=146&&h<=190,'while printing: Hippo green (hue '+h+')');
+await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));h=hue(await topHue());ok(h>=200&&h<=225,'after printing: blue again');
+// your own colour
+await p.click('#acctBtn');await p.click('#acctColor');await p.waitForTimeout(200);
+await p.evaluate(()=>{const i=document.getElementById('themeOwn');i.value='#8a2be2';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(200);
+h=hue(await topHue());ok(h>=260&&h<=290,'own colour (violet) is on (hue '+h+')');ok(await p.evaluate(()=>document.querySelector('#themeDlg .td-own').classList.contains('is-on')),'"Your own colour" is marked');
+await p.keyboard.press('Escape');await p.waitForTimeout(200);ok(await p.isHidden('#themeDlg'),'Escape closes the window');
+ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='acctBtn'),'focus back on the account button');
+await p.evaluate(()=>hxTheme.choose('#1d4e89'));
+// logout → login screen keeps the colour; another person has their own
+await p.evaluate(()=>logoutUser());await p.waitForTimeout(1200);h=hue(await topHue());ok(h>=200&&h<=225,'login screen after logout: the same colour');
+const U=await L.fresh(b);await L.signup(U,'Rahul Sharma','98290 11111');
+h=hue(await U.p.evaluate(()=>{const s=getComputedStyle(document.querySelector('header.topbar'));return s.backgroundImage+' '+s.backgroundColor;}));ok(h>=146&&h<=190,'another computer, new user: Hippo green');
+await U.p.evaluate(()=>hxTheme.choose('#7a1f3d'));await U.p.reload();await U.p.waitForTimeout(2000);
+h=hue(await U.p.evaluate(()=>{const s=getComputedStyle(document.querySelector('header.topbar'));return s.backgroundImage+' '+s.backgroundColor;}));ok(h>=320||h<=10,'user keeps Maroon after refresh (hue '+h+')');
+// two people on one computer: each keeps their own
+await L.adminLogin(p);await p.waitForTimeout(1200);h=hue(await topHue());ok(h>=200&&h<=225,'admin logs in again: blue');
+await p.evaluate(()=>logoutUser());await p.waitForTimeout(800);await L.login(A,'Rahul Sharma','98290 11111');await p.waitForTimeout(800);
+h=hue(await topHue());ok(h>=146&&h<=190,'Rahul on the admin computer: his own (Hippo green), not the admin blue (hue '+h+')');
+// phone menu
+const P=await L.admin(b,{...L.devices['iPhone 13']});await P.p.click('#menuToggle');await P.p.waitForTimeout(800);
+ok(await P.p.isVisible('#colorBtn'),'phone menu has "Theme colour"');await P.p.click('#colorBtn');await P.p.waitForTimeout(400);
+ok(await P.p.isVisible('#themeDlg .td-card'),'phone: the colour window opens');
+await P.p.click('#themeDlg .td-opt[data-c="#0f5c63"]');await P.p.click('#themeDone');await P.p.reload();await P.p.waitForTimeout(2000);
+ok(await P.p.evaluate(()=>document.documentElement.getAttribute('data-hx-theme'))==='#0f5c63','phone: Teal stays after refresh');
+const errs=[...A.errs,...U.errs,...P.errs].filter(e=>!/favicon|net::ERR/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,300));
+console.log('t_theme: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();
