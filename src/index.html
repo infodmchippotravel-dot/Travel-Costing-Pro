@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-19-86';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-87';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -26126,6 +26126,23 @@ html.hx1 body.on-sheet::before{content:"";position:absolute;top:var(--hx1T,74px)
   background:linear-gradient(118deg,#174C3C 0%,#0E372B 52%,#11624A 100%);border-bottom:1px solid rgba(255,255,255,.10);box-shadow:0 2px 8px -4px rgba(11,26,22,.35)}
 html.hx1 body #main #dashboard#dashboard#dashboard.sheet-page>.page-header{background:transparent!important;border-bottom:0!important;box-shadow:none!important;padding-left:max(16px,calc(16px - var(--hx1PL,0px)))!important}
 @media print{html body.on-sheet::before{display:none!important;content:none!important}}
+</style>
+<style id="costOpen87">
+/* Build 87 (owner, 20 Dec 2026): "Client & trip" looked broken for a moment each time the Costing Sheet opened, and the
+   green line stood empty. Cause: the page opened with a 3D turn (perspective + rotateY): text inside a 3D-turned layer is
+   drawn blurred and broken, and a turned page also carries the green line's title and buttons away from their place.
+   Now: the costing page opens with a flat slide (no 3D). On big screens (hx1) the page itself does not move at all, only the
+   cards under the line fade in, so the green line has its title and buttons from the first frame. */
+@keyframes pgSheet87{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes pgSheetFade87{from{opacity:0}to{opacity:1}}
+#dashboard.page.active{animation-name:pgSheet87}
+html.hx1 body #dashboard.page.active{animation:none!important}
+html.hx1 body #dashboard.page.active .lr-grid{animation:pgSheetFade87 .45s ease-out}
+@media (prefers-reduced-motion:reduce){#dashboard.page.active,html.hx1 body #dashboard.page.active .lr-grid{animation:none!important}}
+/* a little room between the green line and the cards (was 8px, the cards looked stuck to the line).
+   Only when the screen is tall enough: on short laptop screens (1366x657) every pixel is needed, 8 more px already
+   folded "Client & trip" into one line, so there it stays 8px. */
+@media (min-height:700px){html.hx1 body #main{padding-top:68px!important}}
 </style>
 </body>
 </html>

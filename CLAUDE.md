@@ -64,6 +64,12 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- IN PROGRESS (20 Dec 2026, build 87): owner screenshot: "Client & trip" looked broken each time the Costing Sheet
+  opened, and the green line stuck to the cards ("chipka hua", wants a little space). Cause: the page opened with a 3D turn
+  (`pgSheet`: perspective + rotateY) → text in a 3D layer is drawn broken, and the turned page carried the green line's
+  title/buttons away (the line stood empty). Done: style `costOpen87`: flat slide (no 3D) on 1024/phone; on hx1 the page
+  does not move, only the cards fade in; gap under the line 8 → 16px when the screen is >= 700px tall (on 1366x657 even
+  4px more folded "Client & trip" into one line, so short screens keep 8px). Not tested: real iPhone, owner's own Chrome.
 - Build 86 LIVE (19 Dec 2026; regression ALL CHECKS PASSED, only the costing top line at 1366/1920 + the time-of-day
   greeting on Home changed; live t_noshake 23, t_firstpaint OK, t_onescreen 1366x657 131, t_print 12): owner: the Costing
   Sheet top line (title, COST no., Draft chip, Print / PDF, Total, Save Complete Costing) must have the same dark green as the
@@ -119,5 +125,7 @@ Read this before every change. The owner should not have to repeat these.
 - To fix that, the costing page was made the line's container (`#dashboard{position:relative}`) and `main` overflow opened →
   the line moved under the menu at 1366x657 and blocked buttons ("Change", zoom). Do not change a containing block or
   overflow for a colour job: paint the colour with a separate band (`body::before`) and leave the layout alone.
+- A page that opened with a 3D turn (perspective/rotateY) made its text look broken while opening, and a moving page
+  carries absolute children (the green line) away. Pages with fixed bars open flat; check the opening frames, not only the end.
 - A new page, window or button that moves the layout must get its own check in `tests/t_noshake.js` in the same
   change (and the count in `tests/run.sh` raised), or the shaking test will not see it.
