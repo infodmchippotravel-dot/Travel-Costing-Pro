@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-87';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-88';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -15640,7 +15640,7 @@ try{(function(){
         var live=0;
         docs.forEach(function(d){
           var f=d.fields||{},doc=d.name.split('/').pop(),kind=val(f,'kind'),del=val(f,'deleted')===true,owner=val(f,'owner')||'';
-          if(kind==='test'||kind==='oldvouchers'||kind==='blockinfo')return;   /* old vouchers: read only when the itinerary needs them; blockinfo: the admin's list of blocked people */
+          if(kind==='test'||kind==='oldvouchers'||kind==='blockinfo'||kind==='presence')return;   /* old vouchers: read only when the itinerary needs them; blockinfo: the admin's list of blocked people */
           /* a user's profile (name, login time): for the admin's list of website users — not a record */
           if(kind==='profile'&&del&&me.which!=='admin'&&val(f,'ownerKey')&&val(f,'ownerKey')===get('travelCurrentUserKey')){var byU=(parse(val(f,'data'),{})||{}).deletedBy==='user';setTimeout(function(){if(typeof window.accountWasDeleted==='function')window.accountWasDeleted(byU);},0);return;}
           if(kind==='profile'&&del){goneProf[doc]=1;return;}
@@ -15791,7 +15791,7 @@ try{(function(){
           var all=[];
           function page(t){return api('/'+col+'?pageSize=300'+(t?'&pageToken='+encodeURIComponent(t):''),{},me.token).then(function(j){(j.documents||[]).forEach(function(d){all.push(d);});return j.nextPageToken?page(j.nextPageToken):all;});}
           return page('').then(function(docs){
-            out.collections[col]=docs.map(function(d){var f=d.fields||{},k=val(f,'kind');if(k==='oldvouchers'||k==='blockinfo')return null;
+            out.collections[col]=docs.map(function(d){var f=d.fields||{},k=val(f,'kind');if(k==='oldvouchers'||k==='blockinfo'||k==='presence')return null;
               return {doc:d.name.split('/').pop(),kind:k||col,owner:val(f,'owner'),ownerKey:val(f,'ownerKey'),ownerName:val(f,'ownerName'),deleted:val(f,'deleted')===true,archived:val(f,'archived')===true,updatedAt:val(f,'updatedAt'),data:parse(val(f,'data'),null)};}).filter(Boolean);
           });
         });
@@ -15844,6 +15844,60 @@ try{(function(){
     /* quiet: everything happens by itself — the card shows only when something went wrong */
     var cardEl=$('cloudCard');if(cardEl)cardEl.hidden=cls!=='err';
   }
+  /* ---------- Build 88: who is online (for the admin) ----------
+     A logged-in user's browser sends a small "I am here" note to the cloud every 2 minutes while the person uses the
+     website, and "offline" when they log out or close it. One note per computer / phone (drafts/<uid>_presence_<device>_<user>).
+     The note has the same fields as the profile record, so the same cloud rules allow it; its data is not JSON, so it
+     is never read as a costing (older pages skip it too). The admin reads the notes; the time comes from the cloud's
+     own clock (updateTime / readTime), so a wrong computer clock cannot show a wrong status. Nothing here can stop the
+     website: every failure is quiet. */
+  var PRES_EVERY=120000,PRES_IDLE=30*60000,presLast=0,presBusy=false,presAct=Date.now(),presMe=null;
+  function presKey(){var k=get('travelCurrentUserKey')||'';return k&&k!=='admin:main'&&get('travelAccountDeleted')!==k?k:'';}
+  function presName(key){var u=(parse(get('travelLoginUsers'),{})||{})[key]||{};return String(u.name||((u.firstName||'')+' '+(u.lastName||'')).trim()||'');}
+  function presDoc(uid,key){return '/drafts/'+encodeURIComponent(uid+'_presence_'+device()+'_'+safe(key));}
+  function presBody(uid,key,state){return JSON.stringify({fields:{owner:{stringValue:uid},ownerKey:{stringValue:key},ownerName:{stringValue:presName(key)},
+    data:{stringValue:'presence|'+state+'|'+Date.now()},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'presence'}}});}
+  function presSend(state){
+    var key=presKey();
+    if(!key||admin()||presBusy||navigator.onLine===false)return;
+    if(!parse(get(K_USER),null))return;   /* the normal cloud copy makes this browser's account first (never two accounts at once) */
+    presBusy=true;
+    identity().then(function(me){
+      if(me.which!=='user'||presKey()!==key)return;
+      presMe={uid:me.uid,token:me.token,exp:me.exp,key:key};
+      return api(presDoc(me.uid,key),{method:'PATCH',body:presBody(me.uid,key,state)},me.token).then(function(){presLast=Date.now();});
+    }).catch(function(){}).then(function(){presBusy=false;});
+  }
+  /* closing the page or logging out: "offline" at once (best effort; otherwise the admin sees offline after ~5 minutes) */
+  function presBye(){
+    var p=presMe;if(!p||!p.token||!(p.exp>Date.now())||presKey()!==p.key&&presKey())return;
+    try{fetch(BASE+presDoc(p.uid,p.key),{method:'PATCH',keepalive:true,headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.token},body:presBody(p.uid,p.key,'offline')}).catch(function(){});}catch(e){}
+    presLast=0;
+  }
+  ['pointerdown','keydown','wheel','touchstart'].forEach(function(ev){document.addEventListener(ev,function(){presAct=Date.now();},{passive:true,capture:true});});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden){presAct=Date.now();if(Date.now()-presLast>60000)setTimeout(function(){presSend('online');},1200);}});
+  window.addEventListener('pagehide',presBye);
+  setInterval(function(){if(Date.now()-presAct<PRES_IDLE&&Date.now()-presLast>=PRES_EVERY-5000)presSend('online');},30000);
+  setTimeout(function(){presSend('online');},6000);
+  (function(){var p=window.finishLogin;if(typeof p==='function')window.finishLogin=function(){var r=p.apply(this,arguments);presLast=0;presAct=Date.now();setTimeout(function(){presSend('online');},5000);return r;};})();
+  (function(){var p=window.logoutUser;if(typeof p==='function')window.logoutUser=function(){if(presMe&&presMe.key===presKey())presBye();presMe=null;return p.apply(this,arguments);};})();
+  /* admin: everyone's notes → [{uid, key, name, online, seen}] (seen = last note, ms) */
+  window.cloudPresence=function(){
+    return adminTok().then(function(me){
+      var q={structuredQuery:{from:[{collectionId:'drafts'}],where:{fieldFilter:{field:{fieldPath:'kind'},op:'EQUAL',value:{stringValue:'presence'}}}}};
+      return api(':runQuery',{method:'POST',body:JSON.stringify(q)},me.token);
+    }).then(function(rows){
+      var out=[],nowT=0;
+      (rows||[]).forEach(function(x){var t=Date.parse(x&&x.readTime||'');if(t>nowT)nowT=t;});
+      if(!nowT)nowT=Date.now();
+      (rows||[]).forEach(function(x){
+        var d=x&&x.document;if(!d)return;var f=d.fields||{};if(val(f,'deleted')===true)return;
+        var st=String(val(f,'data')||'').split('|')[1]||'',seen=Date.parse(d.updateTime||'')||0;
+        out.push({uid:val(f,'owner')||'',key:val(f,'ownerKey')||'',name:val(f,'ownerName')||'',seen:seen,ago:Math.max(0,nowT-seen),online:st==='online'&&seen>0&&nowT-seen<5*60000});
+      });
+      return out;
+    });
+  };
   build();show();
   setTimeout(run,2500);
 })();}catch(err){console.error('Cloud failed to start:',err);}
@@ -26144,5 +26198,86 @@ html.hx1 body #dashboard.page.active .lr-grid{animation:pgSheetFade87 .45s ease-
    folded "Client & trip" into one line, so there it stays 8px. */
 @media (min-height:700px){html.hx1 body #main{padding-top:68px!important}}
 </style>
+<style id="presence88">
+/* Build 88: Online / Offline next to each person in the admin's Website users list */
+.wu-pres{display:inline-flex;align-items:center;gap:6px;margin-left:8px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;line-height:1.6;vertical-align:middle;white-space:nowrap;
+  color:#475569;background:#F1F5F9;border:1px solid #E2E8F0}
+.wu-pres::before{content:"";width:8px;height:8px;border-radius:50%;background:#94A3B8;flex:0 0 auto}
+.wu-pres.is-on{color:#0E5A43;background:#E6F4EE;border-color:#B7DFCB}
+.wu-pres.is-on::before{background:#16A34A;box-shadow:0 0 0 3px rgba(22,163,74,.18)}
+body.dark .wu-pres{color:#CBD5E1;background:#1E293B;border-color:#334155}
+body.dark .wu-pres.is-on{color:#BBF7D0;background:#123227;border-color:#1F5A43}
+#aboutUserCount{text-align:right}
+@media (max-width:640px){#aboutUserCount{text-align:left;width:100%}}
+#wuOnlineCount{display:block;margin-top:2px;font-weight:700;color:var(--muted)}
+#wuOnlineCount.is-on{color:#0E5A43}
+body.dark #wuOnlineCount.is-on{color:#86EFAC}
+@media print{.wu-pres,#wuOnlineCount{display:none!important}}
+</style>
+<script id="presence88js">
+/* Build 88 (owner, 20 Dec 2026): the admin sees which user is online and which is offline.
+   About page → Website users: each person gets "Online now" or "Offline · last seen …"; the top says how many are online.
+   It checks again every minute while the admin has this list open (each check reads only the small online notes). */
+try{(function(){
+  var cache=null,cacheAt=0,loading=false,failed=false;
+  function isAdmin(){try{return isAdminSession();}catch(e){return false;}}
+  function aboutOpen(){var a=document.getElementById('about');return !!(a&&a.classList.contains('active')&&!document.hidden);}
+  function ago(ms){var m=Math.round(ms/60000);if(m<1)return 'just now';if(m<60)return m+' min ago';var h=Math.round(m/60);if(h<24)return h+(h===1?' hour ago':' hours ago');
+    var d=Math.round(h/24);return d===1?'yesterday':d+' days ago';}
+  function keyOf(card){var b=card.querySelector('button[onclick*="deleteWebsiteUser"]');if(!b)return null;var m=/deleteWebsiteUser\('((?:[^'\\]|\\.)*)'\)/.exec(b.getAttribute('onclick')||'');return m?m[1].replace(/\\(.)/g,'$1'):null;}
+  function statusFor(ck,u){
+    if(!cache)return null;
+    var uids={};if(u&&u.owner)uids[u.owner]=1;(u&&u.docs||[]).forEach(function(x){if(x&&x[1])uids[x[1]]=1;});
+    var key=(u&&u.key)||String(ck).split('|')[0],byUid=Object.keys(uids).length>0;
+    var mine=cache.filter(function(p){return byUid?(uids[p.uid]&&(!p.key||p.key===key)):p.key===key;});
+    if(!mine.length&&byUid)mine=cache.filter(function(p){return p.key===key&&String(ck).indexOf('|')<0;});
+    if(!mine.length)return {online:false,seen:0};
+    var on=mine.some(function(p){return p.online;}),best=mine.reduce(function(a,p){return !a||p.ago<a.ago?p:a;},null);
+    return {online:on,seen:best.seen,ago:best.ago};
+  }
+  function paint(){
+    if(!isAdmin())return;
+    var list=document.getElementById('aboutUsersList');if(!list)return;
+    var users=typeof window.websiteUsers==='function'?window.websiteUsers():{},on=0,total=0;
+    [].forEach.call(list.querySelectorAll('.saved-card'),function(c){
+      var ck=keyOf(c);if(ck==null)return;total++;
+      var t=c.querySelector('.saved-title');if(!t)return;
+      var s=statusFor(ck,users[ck]||{}),el=t.querySelector('.wu-pres');
+      if(!s){if(el)el.remove();return;}
+      if(s.online)on++;
+      var txt=s.online?'Online now':(s.seen?'Offline · last seen '+ago(s.ago):'Offline'),cls='wu-pres'+(s.online?' is-on':'');
+      if(!el){el=document.createElement('span');el.setAttribute('role','status');t.appendChild(el);}
+      if(el.className!==cls)el.className=cls;
+      if(el.textContent!==txt)el.textContent=txt;
+      var tip=s.seen?'Last seen: '+new Date(s.seen).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'Not seen online since this was switched on (20 Dec 2026)';
+      if(el.title!==tip)el.title=tip;
+    });
+    var cnt=document.getElementById('aboutUserCount');
+    if(cnt){
+      var w=document.getElementById('wuOnlineCount');
+      if(!w||w.parentNode!==cnt){if(w)w.remove();w=document.createElement('span');w.id='wuOnlineCount';w.setAttribute('aria-live','polite');cnt.appendChild(w);}
+      var txt2=cache?('🟢 '+on+' online now · '+(total-on)+' offline'):(failed?'Online status could not be checked right now':'Checking who is online…');
+      if(w.textContent!==txt2)w.textContent=txt2;
+      w.className=cache&&on?'is-on':'';
+    }
+  }
+  function load(force){
+    if(loading||!isAdmin()||typeof window.cloudPresence!=='function')return;
+    if(!force&&cache&&Date.now()-cacheAt<30000){paint();return;}
+    loading=true;
+    window.cloudPresence().then(function(r){cache=r||[];cacheAt=Date.now();failed=false;},function(e){failed=true;console.warn('Online status:',e&&e.message||e);})
+      .then(function(){loading=false;paint();});
+  }
+  var pa=window.renderAboutPage;
+  if(typeof pa==='function')window.renderAboutPage=function(){
+    var r=pa.apply(this,arguments);
+    try{if(isAdmin()){paint();load(false);}}catch(e){}
+    return r;
+  };
+  setInterval(function(){try{if(isAdmin()&&aboutOpen())load(true);}catch(e){}},60000);
+  document.addEventListener('visibilitychange',function(){try{if(isAdmin()&&aboutOpen())load(false);}catch(e){}});
+  window.wuPresenceRefresh=function(){load(true);};
+})();}catch(e){console.error('Online status could not start:',e);}
+</script>
 </body>
 </html>

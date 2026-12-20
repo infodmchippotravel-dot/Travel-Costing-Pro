@@ -64,6 +64,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- IN PROGRESS (20 Dec 2026, build 88): owner: "Admin ko kon sa user online hai kon sa offline hai dikhna chaiye, koi error nahi".
+  Done: each logged-in user's browser writes a small note `drafts/<uid>_presence_<device>_<user>` (same fields as the profile
+  record, kind 'presence', data = "presence|online|<ms>", NOT JSON so no page ever reads it as a costing; `kind==='presence'` is
+  skipped in download + admin backup) every 2 min while the person is active (stops after 30 min idle), "offline" on logout /
+  pagehide (keepalive). Admin About → Website users: "Online now" / "Offline · last seen …" per person + "N online now · M
+  offline" at the top, re-checked every minute while the list is open. Online = note says online and is < 5 min old by the
+  CLOUD's clock (updateTime vs readTime). Test `tests/t_presence.js` 14 PASS (in run.sh). Not tested: the real Firestore rules
+  (auto mode did not allow a probe on the live Firebase): if the rules refuse the note, nothing breaks, the list then shows
+  "Offline" for everyone → check on the live site with a real user after deploy.
 - Build 87 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only costing cards 8px lower at 1366/1920 + known 1920
   settings flake; live t_noshake 23, t_firstpaint OK, t_onescreen 657/768 0 fail; live opening frames 1366/1920/1024/phone looked at): owner screenshot: "Client & trip" looked broken each time the Costing Sheet
   opened, and the green line stuck to the cards ("chipka hua", wants a little space). Cause: the page opened with a 3D turn
