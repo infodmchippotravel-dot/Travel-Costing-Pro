@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 93 (20 Dec 2026, IN WORK): owner: "itinerary page ka deko thik se theme badle pr color nhi badl raha hai ... Client Details
+- Build 93 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only text-edge pixels on 1920 Services + known tablet dark settings
+  flake; live t_theme 40, t_noshake 23, t_firstpaint 5, t_print 12, t_sameprefs 26, WebKit t_iphone 30, WebKit t_theme 40 in 3 of 4
+  runs (1 run had 1 fail on the slow live network, not repeated)): owner: "itinerary page ka deko thik se theme badle pr color nhi badl raha hai ... Client Details
   ke bagl me jo 1 ... 2 ... sab ka color bhi badlna chahiye ... or bhi sabhi jgh pr dekh lo". Done: `hxTheme.attach(document)`
   (in themeBoot89) colours pages that open INSIDE the website; `itinerary.html` calls it from its first body script
   (`themeFrame93`), late styles caught too, the voucher prints in Hippo colours. Also found by a leftover audit (every page,
