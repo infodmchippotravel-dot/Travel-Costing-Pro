@@ -64,7 +64,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (20 Dec 2026, build 87): owner screenshot: "Client & trip" looked broken each time the Costing Sheet
+- Build 87 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only costing cards 8px lower at 1366/1920 + known 1920
+  settings flake; live t_noshake 23, t_firstpaint OK, t_onescreen 657/768 0 fail; live opening frames 1366/1920/1024/phone looked at): owner screenshot: "Client & trip" looked broken each time the Costing Sheet
   opened, and the green line stuck to the cards ("chipka hua", wants a little space). Cause: the page opened with a 3D turn
   (`pgSheet`: perspective + rotateY) → text in a 3D layer is drawn broken, and the turned page carried the green line's
   title/buttons away (the line stood empty). Done: style `costOpen87`: flat slide (no 3D) on 1024/phone; on hx1 the page
