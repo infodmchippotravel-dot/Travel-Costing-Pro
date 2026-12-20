@@ -72,7 +72,12 @@ Read this before every change. The owner should not have to repeat these.
   BEFORE the page is shown; `themeHead89` in <head> colours the dark page background for the slow-network first frames.
   Dark mode is now also put on there (it used to come late from loadTheme → flash). Print / PDF keep the Hippo green
   (beforeprint restores, transitions off while printing). Test `tests/t_theme.js` 27 PASS (in run.sh). Slow-4G refresh
-  checked on phone, phone dark, 1366: first frame already the chosen colour. Not tested: real iPhone, owner's own Chrome;
+  checked on phone, phone dark, 1366: first frame already the chosen colour.
+  Owner then: "theme professional hona chahiye ... text sab fresh". Done: every new colour keeps the SAME luminance as the
+  Hippo colour it replaces (binary search on lightness), so text contrast is exactly the original design's in every theme
+  (before: dark mode + blue/indigo/purple made "Add Custom Transfer", Transfer/Direct pills unreadable, contrast 1.7);
+  bright accent buttons are muted in non-green themes (no neon red/orange/violet); own colour strength capped (K <= 1.3).
+  Contrast audit (all 8 themes x light/dark x 7 pages) = same as Hippo green. t_theme 28 PASS. Not tested: real iPhone, owner's own Chrome;
   the colour is per computer (not shared between devices).
 - Build 88 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only 1px shifts on tablet help/settings; live t_presence 14,
   t_noshake 23, t_firstpaint OK, t_login OK, t_print 12 — all with the test cloud, not the real Firebase): owner: "Admin ko kon sa user online hai kon sa offline hai dikhna chaiye, koi error nahi".
@@ -122,6 +127,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A colour swap that kept HSL lightness made blue/purple text much darker (green looks brighter at the same lightness) →
+  dark-mode text unreadable. Recolour by keeping LUMINANCE, and run a contrast audit for every theme, light and dark.
 - A colour job checked only after the body loaded → on a slow network the <head> background (old green) showed first.
   Check the very first frame with throttling (`<head>` colours too), and switch CSS transitions off while printing.
 - PDF showed the website footer (a later `!important` rule forced it visible) → hide it in print with a stronger rule

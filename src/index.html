@@ -509,9 +509,12 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
   function hsl(r,g,b){r/=255;g/=255;b/=255;var mx=Math.max(r,g,b),mn=Math.min(r,g,b),h=0,s=0,l=(mx+mn)/2,d=mx-mn;
     if(d){s=l>.5?d/(2-mx-mn):d/(mx+mn);h=mx===r?(g-b)/d+(g<b?6:0):mx===g?(b-r)/d+2:(r-g)/d+4;h*=60;}return [h,s,l];}
   function f(p,q,t){if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;}
-  var t=hsl(parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)),K=t[1]<0.06?0:Math.max(0,Math.min(1.6,t[1]/0.535));
-  var b=hsl(11,21,18),h=(((t[0]+(b[0]-162))%360)+360)%360/360,S=Math.min(1,b[1]*K),L=b[2],q=L<.5?L*(1+S):L+S-L*S,P=2*L-q;
-  var rgb=S?[f(P,q,h+1/3),f(P,q,h),f(P,q,h-1/3)].map(function(x){return Math.round(x*255);}):[Math.round(L*255),Math.round(L*255),Math.round(L*255)];
+  var t=hsl(parseInt(c.substr(1,2),16),parseInt(c.substr(3,2),16),parseInt(c.substr(5,2),16)),K=t[1]<0.06?0:Math.max(0,Math.min(1.3,t[1]/0.535));
+  var b=hsl(11,21,18),h=(((t[0]+(b[0]-162))%360)+360)%360/360,S=Math.min(1,b[1]*K);
+  function rgbOf(L){var q=L<.5?L*(1+S):L+S-L*S,P=2*L-q;return S?[f(P,q,h+1/3),f(P,q,h),f(P,q,h-1/3)].map(function(x){return Math.round(x*255);}):[Math.round(L*255),Math.round(L*255),Math.round(L*255)];}
+  function lum(c){function g(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*g(c[0])+0.7152*g(c[1])+0.0722*g(c[2]);}
+  var Y=lum([11,21,18]),lo=0,hi=1;for(var i=0;i<22;i++){var m=(lo+hi)/2;if(lum(rgbOf(m))<Y)lo=m;else hi=m;}
+  var rgb=rgbOf((lo+hi)/2);
   var de=document.documentElement;de.style.backgroundColor='rgb('+rgb.join(',')+')';de.setAttribute('data-hx-early','1');
 }catch(e){}})();
 </script>
@@ -544,10 +547,23 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
   function setTarget(hex){
     hex=valid(hex);ON=!!hex&&hex!=='#174c3c';if(!ON)return;
     var c=rgb2hsl(parseInt(hex.substr(1,2),16),parseInt(hex.substr(3,2),16),parseInt(hex.substr(5,2),16));
-    TH=c[0];K=Math.max(0,Math.min(1.6,c[1]/BASE_S));if(c[1]<0.06)K=0;
+    TH=c[0];K=Math.max(0,Math.min(1.3,c[1]/BASE_S));if(c[1]<0.06)K=0;memo={};
   }
-  function mapRGB(r,g,b){var c=rgb2hsl(r,g,b);if(c[1]<0.08||c[0]<LO||c[0]>HI)return null;
-    return hsl2rgb(TH+(c[0]-BASE_H),Math.min(1,c[1]*K),c[2]);}
+  /* the new colour keeps the SAME brightness (luminance) as the Hippo colour it replaces, so every text keeps the same
+     contrast as the original design in every theme (blue at the same "lightness" looks much darker than green). */
+  function lum(c){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);}return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);}
+  var memo={};
+  function mapRGB(r,g,b){var key=r+','+g+','+b;if(key in memo)return memo[key];
+    var c=rgb2hsl(r,g,b),out=null;
+    if(!(c[1]<0.08||c[0]<LO||c[0]>HI)){
+      var Y=lum([r,g,b]),h=TH+(c[0]-BASE_H),s=Math.min(1,c[1]*K);
+      /* bright accent greens (buttons, active pills) would turn neon red / orange / violet at the same brightness:
+         calm them down so every theme looks professional (dark brand colours stay full strength) */
+      if(Math.abs(((TH-BASE_H)%360+540)%360-180)>15)s*=1-0.6*Math.max(0,Math.min(1,(Y-0.05)/0.12));
+      var lo=0,hi=1;
+      for(var i=0;i<22;i++){var m=(lo+hi)/2;if(lum(hsl2rgb(h,s,m))<Y)lo=m;else hi=m;}
+      out=hsl2rgb(h,s,(lo+hi)/2);}
+    return (memo[key]=out);}
   function hex2(n){return ('0'+n.toString(16)).slice(-2);}
   /* change every colour inside one CSS value; null = nothing to change */
   function mapValue(v){
