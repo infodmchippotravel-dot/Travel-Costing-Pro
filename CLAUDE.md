@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 93 (20 Dec 2026, IN WORK): owner: "itinerary page ka deko thik se theme badle pr color nhi badl raha hai ... Client Details
+  ke bagl me jo 1 ... 2 ... sab ka color bhi badlna chahiye ... or bhi sabhi jgh pr dekh lo". Done: `hxTheme.attach(document)`
+  (in themeBoot89) colours pages that open INSIDE the website; `itinerary.html` calls it from its first body script
+  (`themeFrame93`), late styles caught too, the voucher prints in Hippo colours. Also found by a leftover audit (every page,
+  1366 + phone, light + dark, 2 themes, logged out too): dark cards' gold border (one rule listed `.card` and `.stat-card`
+  together → NOACC now per selector part), My Lists "Costings"/"Next trip" icons (brand colours, `ml-st--` out of NOACC),
+  phone login photo shade (browser reads "…, url(x), initial", writing that back is refused → empty layer written as "none").
+  Yellow highlighter stays yellow (`hl-btn` in NOACC). 404.html (navy + gold, own design, no login) left as it is.
+  t_theme 40 PASS (+6 itinerary checks).
 - Build 92 LIVE (20 Dec 2026; regression ALL CHECKS PASSED incl. the 3 new iPhone-engine checks, no big screenshot change;
   live: t_theme 34, t_noshake 23, t_firstpaint 5, t_print 12, WebKit t_iphone 30, t_theme 34, t_sameprefs 26): owner screenshot of the Theme colour window: "ish panel ko aacha se bano" + "ye test Q nhi
   kte ho ab se hona chahiye ... asli iPhone". Done: new window: small live picture of the website (drawn with Hippo colours so
@@ -157,6 +166,10 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- Theme coloured only the main page, not the Create Itinerary page (its own file in a frame) → every page that opens
+  inside the website must call `hxTheme.attach(document)`, and the leftover audit must look inside frames too.
+- A colour written back with `style.setProperty` can be refused WITHOUT an error (layered background read as "…, initial").
+  After a recolour, check the computed colour on screen, not only that the code ran.
 - Theme changed only the green, not the gold → owner: "+ New Costing" and the big "A" did not change. A theme must cover
   EVERY brand colour (main + second), and a second colour must be a really different colour, not a shade of the first.
 - A colour swap that kept HSL lightness made blue/purple text much darker (green looks brighter at the same lightness) →

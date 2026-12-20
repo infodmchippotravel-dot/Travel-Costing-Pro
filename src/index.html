@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-92';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-93';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -596,27 +596,60 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
     return ch?out:null;
   }
   /* the original values, so a new choice (or printing) always starts from the real Hippo colours */
-  var NOACC=/warn|draft|offline|legacy|dup-note|tag-ticket|is-admin|edited|is-edit|party-child|efHPaxHint|stat-card|\.cat-|ml-tag|ml-st--|scroll-progress|rate-table|legacy-cell/i;
+  var NOACC=/warn|draft|offline|legacy|dup-note|tag-ticket|is-admin|edited|is-edit|party-child|efHPaxHint|stat-card|\.cat-|ml-tag|scroll-progress|rate-table|legacy-cell|hl-btn|\bmark\b/i;   /* + the yellow highlighter */
   var orig=[],seen=typeof WeakSet==='function'?new WeakSet():null;
-  function collect(rules){
+  /* Build 93 (owner: "itinerary page ... Client Details ke bagl me jo 1 ... 2 ... sab ka color bhi badlna chahiye"): pages that
+     open INSIDE the website (the Create Itinerary maker is its own file in a frame) are coloured too: hxTheme.attach(document)
+     from their first script. Each one keeps its own list of original values. */
+  var extra=[];
+  function collect(rules,arr){arr=arr||orig;
     for(var i=0;i<rules.length;i++){var r=rules[i];
       if(r.cssRules&&r.cssRules.length&&!r.style){
         if(r.media&&/^print$/i.test(String(r.media.mediaText||'').trim()))continue;   /* print-only rules: the PDF keeps the Hippo colours */
-        collect(r.cssRules);continue;}
+        collect(r.cssRules,arr);continue;}
       var st=r.style;if(!st)continue;
       var names=[];for(var j=0;j<st.length;j++)names.push(st[j]);
       /* a shorthand with var() (e.g. background:linear-gradient(…,var(--blue),#27BF91)) is kept whole by the browser */
       var tx=st.cssText;if(tx&&tx.indexOf('var(')>=0){var mm,re=/(?:^|;)\s*([a-z-]+)\s*:/g;while((mm=re.exec(tx)))if(names.indexOf(mm[1])<0)names.push(mm[1]);}
       /* warning / status / category colours keep their gold-amber (a warning must still look like one) */
-      var na=NOACC.test(r.selectorText||'');
+      var na=(r.selectorText||'').split(',').every(function(q){return NOACC.test(q);});   /* build 93: a list like '.card, .stat-card' is a brand colour */
       for(var j2=0;j2<names.length;j2++){var p=names[j2],v=st.getPropertyValue(p);
-        if(v&&/(rgb|#|%23)/i.test(v))orig.push([st,p,v,st.getPropertyPriority(p),na]);}
+        if(v&&/(rgb|#|%23)/i.test(v))arr.push([st,p,v,st.getPropertyPriority(p),na]);}
     }
   }
-  function addSheet(sh){try{if(!sh||seen&&seen.has(sh))return false;if(seen)seen.add(sh);var n0=orig.length;collect(sh.cssRules||[]);return orig.length>n0?n0:false;}catch(e){return false;}}
-  function paint(from){
-    for(var i=from||0;i<orig.length;i++){var o=orig[i],v=ON?mapValue(o[2],o[4]):null;
-      try{var cur=o[0].getPropertyValue(o[1]),want=v||o[2];if(cur!==want)o[0].setProperty(o[1],want,o[3]);}catch(e){}}
+  function addSheet(sh,cx){var arr=cx?cx.orig:orig,sn=cx?cx.seen:seen;
+    try{if(!sh||sn&&sn.has(sh))return false;if(sn)sn.add(sh);var n0=arr.length;collect(sh.cssRules||[],arr);return arr.length>n0?n0:false;}catch(e){return false;}}
+  function paint(from,cx){var arr=cx?cx.orig:orig,on=ON&&!(cx&&cx.printing);
+    for(var i=from||0;i<arr.length;i++){var o=arr[i],v=on?mapValue(o[2],o[4]):null;
+      try{var cur=o[0].getPropertyValue(o[1]),want=v||o[2];
+        /* build 93: the browser reads a photo + colour background back as "…, url(x), initial"; written back like that it is
+           refused without a word (the phone login photo shade kept the green). An empty layer is "none". */
+        if(o[1]==='background-image'&&/initial/.test(want))want=want.replace(/(^|,\s*)initial(?=\s*(,|$))/g,'$1none');
+        if(cur!==want)o[0].setProperty(o[1],want,o[3]);}catch(e){}}
+  }
+  function scanDoc(cx){try{var ss=cx.doc.styleSheets;for(var i=0;i<ss.length;i++)addSheet(ss[i],cx);}catch(e){}}
+  function paintExtra(){for(var i=extra.length-1;i>=0;i--){var cx=extra[i];
+    if(!cx.doc.defaultView||cx.doc.defaultView.closed){extra.splice(i,1);continue;}
+    if(ON||cx.orig.length){scanDoc(cx);paint(0,cx);}cx.doc.documentElement.setAttribute('data-hx-theme',ON?cur:'');}}
+  function attach(doc){
+    if(!doc||!doc.documentElement)return false;
+    for(var i=0;i<extra.length;i++)if(extra[i].doc===doc){if(ON){scanDoc(extra[i]);paint(0,extra[i]);}return true;}
+    var cx={doc:doc,orig:[],seen:typeof WeakSet==='function'?new WeakSet():null,printing:false};extra.push(cx);
+    if(ON){scanDoc(cx);paint(0,cx);}doc.documentElement.setAttribute('data-hx-theme',ON?cur:'');
+    var w=doc.defaultView;
+    try{if(typeof MutationObserver==='function')new w.MutationObserver(function(ms){
+      if(!ON)return;
+      for(var i=0;i<ms.length;i++)for(var j=0;j<ms[i].addedNodes.length;j++){var n=ms[i].addedNodes[j];
+        if(n.nodeName==='STYLE'||n.nodeName==='LINK'){var at=addSheet(n.sheet,cx);if(at!==false)paint(at,cx);}}
+    }).observe(doc.documentElement,{childList:true,subtree:true});}catch(e){}
+    /* that page printed (the itinerary voucher PDF) keeps the Hippo colours too */
+    try{w.addEventListener('beforeprint',function(){if(!cur)return;cx.printing=true;
+        var na=doc.getElementById('themeNoAnim89');if(!na){na=doc.createElement('style');na.id='themeNoAnim89';na.textContent='*,*::before,*::after{transition:none!important}';(doc.head||doc.documentElement).appendChild(na);}
+        paint(0,cx);});
+      w.addEventListener('afterprint',function(){if(!cx.printing)return;cx.printing=false;paint(0,cx);var na=doc.getElementById('themeNoAnim89');if(na)setTimeout(function(){if(!cx.printing&&na.parentNode)na.parentNode.removeChild(na);},50);});
+      w.addEventListener('pagehide',function(){var k=extra.indexOf(cx);if(k>=0)extra.splice(k,1);});
+      w.addEventListener('DOMContentLoaded',function(){if(ON){scanDoc(cx);paint(0,cx);}});}catch(e){}
+    return true;
   }
   function meta(){var m=document.querySelector('meta[name="theme-color"]');if(m){var v=ON?mapValue('#174c3c'):null;m.setAttribute('content',v||'#174C3C');}}
   function scanAll(){for(var i=0;i<document.styleSheets.length;i++)addSheet(document.styleSheets[i]);}
@@ -625,6 +658,7 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
     hex=valid(hex);setTarget(hex);cur=ON?hex:'';
     if(ON||orig.length){scanAll();paint(0);}
     document.documentElement.setAttribute('data-hx-theme',ON?hex:'');
+    paintExtra();
     var de=document.documentElement;if(de.getAttribute('data-hx-early')){de.removeAttribute('data-hx-early');de.style.backgroundColor='';}
     meta();
   }
@@ -637,7 +671,7 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
   /* the printed quotation (PDF) keeps the Hippo colours */
   var printing=false;
   window.addEventListener('beforeprint',function(){if(!ON)return;printing=true;var na=document.getElementById('themeNoAnim89');if(!na){na=document.createElement('style');na.id='themeNoAnim89';na.textContent='*,*::before,*::after{transition:none!important}';document.head.appendChild(na);}var t=cur;ON=false;paint(0);meta();cur=t;});
-  window.addEventListener('afterprint',function(){if(!printing)return;printing=false;setTarget(cur);paint(0);meta();var na=document.getElementById('themeNoAnim89');if(na)setTimeout(function(){if(!printing&&na.parentNode)na.parentNode.removeChild(na);},50);});
+  window.addEventListener('afterprint',function(){if(!printing)return;printing=false;setTarget(cur);paint(0);meta();paintExtra();var na=document.getElementById('themeNoAnim89');if(na)setTimeout(function(){if(!printing&&na.parentNode)na.parentNode.removeChild(na);},50);});
   function save(hex){
     var o=parse(ls(KEY)),by=o.by&&typeof o.by==='object'?o.by:{},k=ls('travelCurrentUserKey')||'';hex=valid(hex);
     if(k){if(hex&&hex!=='#174c3c')by[k]=hex;else delete by[k];}
@@ -653,6 +687,7 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
       if(k){var o=parse(ls(KEY));if((o.last||'')!==c){o.last=c;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}}
       apply(c);},   /* after login / logout: that person's own colour */
     map:function(hex){return (ON&&mapValue(hex))||hex;},
+    attach:attach,
     presets:function(){return PRESETS.map(function(p){return p.slice();});}
   };
   try{apply(chosen());}catch(e){try{console.error('Theme colour:',e);}catch(x){}}

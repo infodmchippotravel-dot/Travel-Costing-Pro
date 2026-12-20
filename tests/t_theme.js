@@ -77,5 +77,20 @@ ok(await P.p.evaluate(()=>document.documentElement.getAttribute('data-hx-theme')
    const pv=document.querySelector('#themeDlg .td-prev .tp-new'),top=document.querySelector('#themeDlg .td-card').scrollTop;document.getElementById('themeDone').click();return {o,pv:!!pv,top};});
  ok(d.o.length===r.n&&d.o.every(x=>x[0]&&x[1]&&x[0]!==x[1]),'the colour window shows both colours of each theme');
  ok(d.pv&&d.top===0,'the window opens at the top with a small picture of the website');}
-const errs=[...A.errs,...U.errs,...P.errs].filter(e=>!/favicon|net::ERR/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,300));
+/* Build 93: the Create Itinerary page (its own file in a frame) takes the theme too: step circles 1, 2 …, buttons */
+const I=await L.admin(b,{viewport:{width:1366,height:900}});
+const fr=()=>I.p.frames().find(x=>/itinerary\.html/.test(x.url()));
+const circ=()=>fr().evaluate(()=>{const n=document.querySelector('#c-client .sec-h .n'),y=document.querySelector('.hl-btn');const s=getComputedStyle(n);return {bg:s.backgroundColor,c:s.color,y:y?getComputedStyle(y).backgroundColor:''};});
+await I.p.evaluate(()=>hxTheme.choose('#174c3c'));await I.p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await I.p.waitForTimeout(3500);
+const c0=await circ();ok(c0.bg==='rgb(23, 76, 60)'&&c0.c==='rgb(198, 167, 107)','itinerary: Hippo theme keeps the original green circle with gold number');
+await I.p.evaluate(()=>hxTheme.choose('#1d4e89'));await I.p.waitForTimeout(600);
+let c1=await circ();h=hue(c1.bg);ok(h>=200&&h<=225&&c1.c!==c0.c,'itinerary: Ocean Blue recolours the "1" circle and its number (hue '+h+', '+c1.c+')');
+ok(c1.y==='rgb(254, 240, 138)','itinerary: the Yellow highlighter stays yellow');
+await fr().evaluate(()=>window.dispatchEvent(new Event('beforeprint')));await I.p.waitForTimeout(300);
+let c2=await circ();await fr().evaluate(()=>window.dispatchEvent(new Event('afterprint')));await I.p.waitForTimeout(300);
+let c3=await circ();ok(c2.bg==='rgb(23, 76, 60)'&&hue(c3.bg)>=200&&hue(c3.bg)<=225,'itinerary voucher prints in Hippo colours, blue again after');
+await I.p.reload();await I.p.waitForTimeout(2500);await I.p.evaluate(()=>showPage('itinerary',document.getElementById('navItinerary')));await I.p.waitForTimeout(3500);
+c1=await circ();h=hue(c1.bg);ok(h>=200&&h<=225,'itinerary after refresh: blue from the start (hue '+h+')');
+await I.p.evaluate(()=>hxTheme.choose('#174c3c'));await I.p.waitForTimeout(600);c1=await circ();ok(c1.bg===c0.bg&&c1.c===c0.c,'back to Hippo: the itinerary is exactly the original again');
+const errs=[...A.errs,...U.errs,...P.errs,...I.errs].filter(e=>!/favicon|net::ERR/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,300));
 console.log('t_theme: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();
