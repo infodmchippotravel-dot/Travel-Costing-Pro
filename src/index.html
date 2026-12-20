@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-91';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-92';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -26534,42 +26534,91 @@ try{(function(){
 })();}catch(e){console.error('Online status could not start:',e);}
 </script>
 <style id="themeUi89">
-/* Build 89: "Theme colour" window (account menu, phone menu) */
+/* Build 89: "Theme colour" window (account menu, phone menu). Build 92 (owner: "ish panel ko aacha se bano"): a small live
+   picture of the website at the top (it is drawn with the Hippo colours, so the theme recolours it exactly like the site),
+   every theme shown with both of its colours, preview + own colour on the left and the themes on the right on big screens. */
 #acctColor .acct-sw,#colorBtn .acct-sw{width:16px;height:16px;border-radius:50%;margin-left:auto;flex:0 0 auto;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(15,23,42,.18)}
 body.dark #acctColor .acct-sw,body.dark #colorBtn .acct-sw{box-shadow:0 0 0 2px #0f172a,0 0 0 3px rgba(255,255,255,.3)}
 @media (min-width:1024px){.topbar #colorBtn{display:none!important}}
 #colorBtn{display:inline-flex;align-items:center;gap:8px}
-#themeDlg{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,26,22,.45)}
+#themeDlg{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(11,26,22,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
 #themeDlg[hidden]{display:none}
-#themeDlg .td-card{width:min(580px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0F172A;border-radius:16px;box-shadow:0 24px 60px -20px rgba(11,26,22,.55);padding:22px 22px 18px}
-#themeDlg h2{margin:0 0 4px;font:600 21px/1.25 "Playfair Display",Georgia,serif;color:#0F172A}
-#themeDlg .td-sub{margin:0 0 16px;color:#475569;font-size:13.5px;line-height:1.5}
-#themeDlg .td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-@media (max-width:560px){#themeDlg .td-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-#themeDlg .td-opt{display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:1px solid #E2E8F0;border-radius:12px;background:#fff;color:#0F172A;font:600 14px/1.2 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left}
-#themeDlg .td-opt:hover{border-color:#94A3B8}
-#themeDlg .td-opt:focus-visible,#themeDlg .td-own input:focus-visible,#themeDlg .td-actions button:focus-visible{outline:3px solid #C6A76B;outline-offset:2px}
-#themeDlg .td-opt[aria-checked="true"]{border-color:#0F172A;box-shadow:inset 0 0 0 1px #0F172A}
-#themeDlg .td-opt .td-dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto}
-#themeDlg .td-opt .td-tick{margin-left:auto;font-weight:800;visibility:hidden}
+#themeDlg .td-card{position:relative;width:min(880px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;background:#fff;color:#0F172A;border-radius:20px;box-shadow:0 30px 80px -24px rgba(11,26,22,.6);font-family:Inter,"Segoe UI",Arial,sans-serif}
+#themeDlg .td-head{display:flex;align-items:flex-start;gap:12px;padding:22px 24px 6px}
+#themeDlg h2{margin:0 0 4px;font:600 23px/1.2 "Playfair Display",Georgia,serif;color:#0F172A}
+#themeDlg .td-sub{margin:0;color:#475569;font-size:13.5px;line-height:1.5}
+#themeDlg #themeClose{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #E2E8F0;background:#fff;color:#334155;font:400 22px/1 Inter,Arial,sans-serif;cursor:pointer;display:grid;place-items:center}
+#themeDlg #themeClose:hover{background:#F1F5F9}
+#themeDlg .td-body{display:grid;grid-template-columns:270px minmax(0,1fr);gap:22px;padding:14px 24px 8px}
+#themeDlg .td-side{display:flex;flex-direction:column;gap:14px}
+#themeDlg .td-label{margin:0 0 8px;font:700 12.5px/1.3 Inter,"Segoe UI",Arial,sans-serif;color:#64748B;letter-spacing:.2px}
+/* the small live picture of the website */
+#themeDlg .td-prev{border:1px solid #E2E8F0;border-radius:14px;overflow:hidden;background:#F6FBF9;box-shadow:0 10px 24px -16px rgba(15,23,42,.45)}
+#themeDlg .tp-bar{display:flex;align-items:center;gap:6px;padding:9px 10px;background:#174C3C}
+#themeDlg .tp-logo{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#7fd3ff,#0b7fc4);flex:0 0 auto}
+#themeDlg .tp-name{color:#fff;font:700 11.5px/1 Georgia,serif;margin-right:auto;white-space:nowrap}
+#themeDlg .tp-new{padding:4px 8px;border-radius:999px;background:#D8C49A;color:#174C3C;font:700 9.5px/1 Inter,Arial,sans-serif;white-space:nowrap}
+#themeDlg .tp-av{width:20px;height:20px;border-radius:50%;background:#C6A76B;color:#174C3C;font:800 10px/20px Inter,Arial,sans-serif;text-align:center;flex:0 0 auto}
+#themeDlg .tp-main{padding:10px;display:grid;gap:8px}
+#themeDlg .tp-hero{border-radius:10px;padding:10px;background:linear-gradient(135deg,#174C3C,#0B1512);display:flex;align-items:center;gap:8px}
+#themeDlg .tp-hero b{color:#fff;font:600 12px/1.2 Georgia,serif;margin-right:auto}
+#themeDlg .tp-btn{padding:5px 9px;border-radius:7px;background:#C6A76B;color:#174C3C;font:700 9.5px/1 Inter,Arial,sans-serif}
+#themeDlg .tp-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#themeDlg .tp-tile{border-radius:9px;padding:8px;background:#174C3C;color:#fff;font:600 9.5px/1.25 Inter,Arial,sans-serif}
+#themeDlg .tp-tile.is-light{background:#fff;color:#0F172A;border:1px solid #E2E8F0}
+#themeDlg .tp-steps{display:flex;align-items:center;gap:0;padding:8px 10px;border-radius:9px;background:#fff;border:1px solid #E7DFCF}
+#themeDlg .tp-steps span{width:16px;height:16px;border-radius:50%;background:#174C3C;color:#fff;font:700 8.5px/16px Inter,Arial,sans-serif;text-align:center;box-shadow:0 0 0 2px #C6A76B;flex:0 0 auto}
+#themeDlg .tp-steps i{flex:1;height:2px;background:#C6A76B}
+#themeDlg .td-now{margin:8px 0 0;font:600 13px/1.35 Inter,Arial,sans-serif;color:#0F172A}
+#themeDlg .td-now small{display:block;font-weight:500;color:#64748B;font-size:12px}
+/* the themes */
+#themeDlg .td-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+#themeDlg .td-opt{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:8px 8px 10px;border:1px solid #E2E8F0;border-radius:14px;background:#fff;color:#0F172A;font:600 13.5px/1.2 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .15s}
+#themeDlg .td-opt:hover{border-color:#94A3B8;box-shadow:0 8px 18px -12px rgba(15,23,42,.45)}
+#themeDlg .td-opt:focus-visible,#themeDlg .td-own input:focus-visible,#themeDlg .td-actions button:focus-visible,#themeDlg #themeClose:focus-visible{outline:3px solid #C6A76B;outline-offset:2px}
+#themeDlg .td-opt[aria-checked="true"]{border-color:#0F172A;box-shadow:inset 0 0 0 1px #0F172A,0 10px 20px -14px rgba(15,23,42,.6)}
+#themeDlg .td-opt .td-dot{position:relative;display:block;height:40px;border-radius:9px;overflow:hidden}
+#themeDlg .td-opt .td-dot i{position:absolute;right:8px;bottom:8px;width:44%;height:12px;border-radius:999px}
+#themeDlg .td-opt .td-dot em{position:absolute;left:8px;top:8px;width:30%;height:5px;border-radius:3px;background:rgba(255,255,255,.75)}
+#themeDlg .td-opt .td-nm{display:block;padding:0 2px}
+#themeDlg .td-opt .td-nm small{display:block;margin-top:2px;font-weight:500;font-size:12px;color:#64748B}
+#themeDlg .td-opt .td-tick{position:absolute;top:2px;right:2px;width:22px;height:22px;border-radius:50%;background:#0F172A;color:#fff;font:800 12px/22px Inter,Arial,sans-serif;text-align:center;visibility:hidden;box-shadow:0 0 0 2px #fff}
 #themeDlg .td-opt[aria-checked="true"] .td-tick{visibility:visible}
-#themeDlg .td-own{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 12px;border:1px dashed #CBD5E1;border-radius:12px;font:600 14px/1.3 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
-#themeDlg .td-own.is-on{border-style:solid;border-color:#0F172A}
-#themeDlg .td-own input{width:44px;height:32px;padding:0;border:1px solid #CBD5E1;border-radius:8px;background:#fff;cursor:pointer}
-#themeDlg .td-own small{display:block;font-weight:500;color:#64748B}
-#themeDlg .td-note{margin:12px 0 0;font-size:12.5px;color:#64748B}
-#themeDlg .td-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-#themeDlg .td-actions button{min-height:40px;padding:0 16px;border-radius:10px;font:700 14px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
+#themeDlg .td-own{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px dashed #CBD5E1;border-radius:14px;font:600 14px/1.3 Inter,"Segoe UI",Arial,sans-serif;cursor:pointer;background:#fff}
+#themeDlg .td-own.is-on{border-style:solid;border-color:#0F172A;box-shadow:inset 0 0 0 1px #0F172A}
+#themeDlg .td-own input{width:46px;height:36px;padding:0;border:1px solid #CBD5E1;border-radius:10px;background:#fff;cursor:pointer;flex:0 0 auto}
+#themeDlg .td-own small{display:block;font-weight:500;color:#64748B;font-size:12px}
+#themeDlg .td-note{margin:0;font-size:12.5px;line-height:1.5;color:#64748B}
+#themeDlg .td-actions{position:sticky;bottom:0;display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;padding:14px 24px 18px;margin-top:6px;background:linear-gradient(rgba(255,255,255,0),#fff 14px);z-index:1}
+#themeDlg .td-actions button{min-height:42px;padding:0 18px;border-radius:11px;font:700 14px Inter,"Segoe UI",Arial,sans-serif;cursor:pointer}
 #themeDlg #themeReset{background:#fff;color:#0F172A;border:1px solid #CBD5E1}
-#themeDlg #themeDone{background:#174C3C;color:#fff;border:1px solid #174C3C}
+#themeDlg #themeDone{background:#174C3C;color:#fff;border:1px solid #174C3C;min-width:110px}
+/* dark mode */
 body.dark #themeDlg .td-card{background:#0F172A;color:#E2E8F0}
-body.dark #themeDlg h2,body.dark #themeDlg .td-opt{color:#F1F5F9}
-body.dark #themeDlg .td-sub,body.dark #themeDlg .td-note,body.dark #themeDlg .td-own small{color:#94A3B8}
-body.dark #themeDlg .td-opt{background:#111C2E;border-color:#334155}
+body.dark #themeDlg h2,body.dark #themeDlg .td-opt,body.dark #themeDlg .td-now{color:#F1F5F9}
+body.dark #themeDlg .td-sub,body.dark #themeDlg .td-note,body.dark #themeDlg .td-own small,body.dark #themeDlg .td-opt .td-nm small,body.dark #themeDlg .td-label,body.dark #themeDlg .td-now small{color:#94A3B8}
+body.dark #themeDlg .td-opt,body.dark #themeDlg .td-own,body.dark #themeDlg #themeClose{background:#111C2E;border-color:#334155;color:#E2E8F0}
 body.dark #themeDlg .td-opt[aria-checked="true"],body.dark #themeDlg .td-own.is-on{border-color:#E2E8F0;box-shadow:inset 0 0 0 1px #E2E8F0}
-body.dark #themeDlg .td-own{border-color:#475569}
+body.dark #themeDlg .td-opt .td-tick{background:#F1F5F9;color:#0F172A;box-shadow:0 0 0 2px #0F172A}
+body.dark #themeDlg .td-prev{border-color:#334155;background:#0B1512}
+body.dark #themeDlg .tp-tile.is-light,body.dark #themeDlg .tp-steps{background:#12211C;border-color:#24332E;color:#E2E8F0}
 body.dark #themeDlg #themeReset{background:transparent;color:#E2E8F0;border-color:#475569}
-@media (max-width:340px){#themeDlg .td-grid{grid-template-columns:1fr}}
+body.dark #themeDlg .td-actions{background:linear-gradient(rgba(15,23,42,0),#0F172A 14px)}
+/* tablet / phone: one column, the picture smaller, two themes per row */
+@media (max-width:760px){
+  #themeDlg{padding:10px;align-items:flex-end}
+  #themeDlg .td-card{border-radius:20px 20px 16px 16px;max-height:calc(100vh - 20px);max-height:calc(100dvh - 20px)}
+  #themeDlg .td-head{padding:18px 16px 4px}
+  #themeDlg .td-body{grid-template-columns:1fr;gap:14px;padding:10px 16px 4px}
+  #themeDlg .td-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  #themeDlg .td-actions{padding:12px 16px 14px}
+  #themeDlg .td-actions button{flex:1 1 auto}
+  #themeDlg .td-side .td-note{display:none}
+  #themeDlg .td-foot-note{display:block!important}
+}
+#themeDlg .td-foot-note{display:none;padding:2px 16px 0}
+@media (min-width:1100px){#themeDlg .td-card{width:min(980px,100%)}#themeDlg .td-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){#themeDlg .td-opt{transition:none}}
 @media print{#themeDlg,#colorBtn{display:none!important}}
 </style>
 <script id="themeUiJs89">
@@ -26609,12 +26658,24 @@ try{(function(){
   function build(){
     if(dlg)return dlg;
     dlg=document.createElement('div');dlg.id='themeDlg';dlg.hidden=true;dlg.className='no-print';
+    function opt(p){var nm=String(p[1]).split(' & ');
+      return '<button type="button" class="td-opt" role="radio" aria-checked="false" data-c="'+p[0]+'" aria-label="'+p[1]+'"><span class="td-dot" style="background:'+p[0]+'"><em></em><i style="background:'+(p[2]||p[0])+'"></i></span>'
+        +'<span class="td-nm">'+nm[0]+(nm[1]?'<small>with '+nm[1]+'</small>':'')+'</span><span class="td-tick" aria-hidden="true">✓</span></button>';}
     dlg.innerHTML='<div class="td-card" role="dialog" aria-modal="true" aria-labelledby="themeDlgT" aria-describedby="themeDlgS">'
-      +'<h2 id="themeDlgT">Theme colour</h2>'
-      +'<p class="td-sub" id="themeDlgS">Choose the colour of your website. It stays until you change it, also after a refresh and when you open the website again.</p>'
-      +'<div class="td-grid" role="radiogroup" aria-label="Colours">'+PRESETS.map(function(p){return '<button type="button" class="td-opt" role="radio" aria-checked="false" data-c="'+p[0]+'"><span class="td-dot" style="background:linear-gradient(135deg,'+p[0]+' 0 55%,'+(p[2]||p[0])+' 55% 100%)"></span><span>'+p[1]+'</span><span class="td-tick" aria-hidden="true">✓</span></button>';}).join('')+'</div>'
-      +'<label class="td-own" for="themeOwn"><input type="color" id="themeOwn" value="#174c3c"><span>Your own colour<small>Any colour you like</small></span></label>'
-      +'<p class="td-note">Saved for your login and used on all your devices. Printed quotations and PDFs keep the Hippo colours.</p>'
+      +'<div class="td-head"><div><h2 id="themeDlgT">Theme colour</h2>'
+      +'<p class="td-sub" id="themeDlgS">Pick the look of your website. Every theme has two colours, like Hippo green and gold. It stays after a refresh and on all your devices.</p></div>'
+      +'<button type="button" id="themeClose" aria-label="Close">×</button></div>'
+      +'<div class="td-body"><div class="td-side">'
+      +'<div><p class="td-label">How it looks</p><div class="td-prev" aria-hidden="true">'
+      +'<div class="tp-bar"><span class="tp-logo"></span><span class="tp-name">Hippo Travel</span><span class="tp-new">+ New Costing</span><span class="tp-av">A</span></div>'
+      +'<div class="tp-main"><div class="tp-hero"><b>Good morning</b><span class="tp-btn">Search</span></div>'
+      +'<div class="tp-row"><span class="tp-tile">Create New Costing</span><span class="tp-tile is-light">My Saved Costings</span></div>'
+      +'<div class="tp-steps"><span>1</span><i></i><span>2</span><i></i><span>3</span></div></div></div>'
+      +'<p class="td-now" id="themeNow" aria-live="polite"></p></div>'
+      +'<div><p class="td-label">Or your own colour</p><label class="td-own" for="themeOwn"><input type="color" id="themeOwn" value="#174c3c"><span>Your own colour<small>The second colour is made to match</small></span></label></div>'
+      +'<p class="td-note">Printed quotations and PDFs keep the Hippo colours.</p>'
+      +'</div><div><p class="td-label">Ready themes</p><div class="td-grid" role="radiogroup" aria-label="Themes">'+PRESETS.map(opt).join('')+'</div></div></div>'
+      +'<p class="td-note td-foot-note">Printed quotations and PDFs keep the Hippo colours.</p>'
       +'<div class="td-actions"><button type="button" id="themeReset">Back to Hippo Green</button><button type="button" id="themeDone">Done</button></div></div>';
     document.body.appendChild(dlg);
     dlg.addEventListener('click',function(e){
@@ -26626,6 +26687,7 @@ try{(function(){
     own.addEventListener('change',function(){pick(own.value);});
     $('themeReset').addEventListener('click',function(){pick('#174c3c');});
     $('themeDone').addEventListener('click',close);
+    $('themeClose').addEventListener('click',close);
     dlg.addEventListener('keydown',function(e){
       if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();return;}
       if(e.key==='Tab'){var f=[].filter.call(dlg.querySelectorAll('button,input'),function(x){return !x.disabled&&x.offsetParent!==null;});if(!f.length)return;
@@ -26640,14 +26702,17 @@ try{(function(){
     if(!pre){var first=dlg.querySelector('.td-opt');if(first)first.tabIndex=0;}
     var own=$('themeOwn');if(own&&own.value.toLowerCase()!==c&&document.activeElement!==own)own.value=c;
     dlg.querySelector('.td-own').classList.toggle('is-on',!pre);
+    var now=$('themeNow');if(now){var nm=String(nameOf(c)).split(' & '),t='Now: '+nm[0]+(nm[1]?' with '+nm[1]:'');if(now.textContent!==t)now.textContent=t;}
   }
   function pick(hex){
-    if(!T.choose(hex)){var n=dlg&&dlg.querySelector('.td-note');if(n)n.textContent='This browser could not save the colour (storage is full or blocked). It is shown now, but may not stay after a refresh.';}
+    if(!T.choose(hex)){var ns=dlg?dlg.querySelectorAll('.td-note'):[];for(var k=0;k<ns.length;k++)ns[k].textContent='This browser could not save the colour (storage is full or blocked). It is shown now, but may not stay after a refresh.';}
     mark();syncItems();
   }
   function open(from){
     build();opener=from||document.activeElement;startColor=T.current();mark();dlg.hidden=false;
-    var on=dlg.querySelector('.td-opt[aria-checked="true"]')||dlg.querySelector('#themeOwn');setTimeout(function(){try{on.focus();}catch(e){}},0);
+    var on=dlg.querySelector('.td-opt[aria-checked="true"]')||dlg.querySelector('#themeOwn'),cd=dlg.querySelector('.td-card');
+    /* open at the top (the picture of the website first); focus the chosen theme without scrolling to it */
+    setTimeout(function(){try{on.focus({preventScroll:true});}catch(e){try{on.focus();}catch(x){}}if(cd)cd.scrollTop=0;},0);
   }
   function close(){
     if(!dlg||dlg.hidden)return;

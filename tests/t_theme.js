@@ -30,7 +30,7 @@ await p.evaluate(()=>window.dispatchEvent(new Event('beforeprint')));h=hue(await
 await p.evaluate(()=>window.dispatchEvent(new Event('afterprint')));h=hue(await topHue());ok(h>=200&&h<=225,'after printing: blue again');
 // your own colour
 await p.click('#acctBtn');await p.click('#acctColor');await p.waitForTimeout(200);
-await p.evaluate(()=>{const i=document.getElementById('themeOwn');i.value='#8a2be2';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(200);
+await p.evaluate(()=>{const i=document.getElementById('themeOwn');i.value='#8a2be2';i.dispatchEvent(new Event('input',{bubbles:true}));i.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(600);   /* the menu bar fades to a new colour in .25s */
 h=hue(await topHue());ok(h>=260&&h<=290,'own colour (violet) is on (hue '+h+')');ok(await p.evaluate(()=>document.querySelector('#themeDlg .td-own').classList.contains('is-on')),'"Your own colour" is marked');
 await p.keyboard.press('Escape');await p.waitForTimeout(200);ok(await p.isHidden('#themeDlg'),'Escape closes the window');
 ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='acctBtn'),'focus back on the account button');
@@ -73,7 +73,9 @@ ok(await P.p.evaluate(()=>document.documentElement.getAttribute('data-hx-theme')
  ok(r.base.av==='rgb(198, 167, 107)'&&r.base.nw==='rgb(216, 196, 154)','Hippo Green & Gold: the gold is exactly the original');
  ok(r.two===r.n-1,'every other theme also changes "+ New Costing" and the big "A" '+r.same.join(', '));
  ok(!r.warn.length,'warning notes keep their amber in every theme '+r.warn.join(', '));
- const d=await A.p.evaluate(()=>{openThemeColour();const o=[...document.querySelectorAll('#themeDlg .td-opt .td-dot')].map(x=>x.style.background);document.getElementById('themeDone').click();return o;});
- ok(d.length===r.n&&d.every(x=>/gradient/.test(x)),'the colour window shows both colours of each theme');}
+ const d=await A.p.evaluate(()=>{openThemeColour();const o=[...document.querySelectorAll('#themeDlg .td-opt .td-dot')].map(x=>{const i=x.querySelector('i');return [x.style.background,i&&i.style.background];});
+   const pv=document.querySelector('#themeDlg .td-prev .tp-new'),top=document.querySelector('#themeDlg .td-card').scrollTop;document.getElementById('themeDone').click();return {o,pv:!!pv,top};});
+ ok(d.o.length===r.n&&d.o.every(x=>x[0]&&x[1]&&x[0]!==x[1]),'the colour window shows both colours of each theme');
+ ok(d.pv&&d.top===0,'the window opens at the top with a small picture of the website');}
 const errs=[...A.errs,...U.errs,...P.errs].filter(e=>!/favicon|net::ERR/.test(e));ok(!errs.length,'no page errors '+JSON.stringify(errs).slice(0,300));
 console.log('t_theme: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();

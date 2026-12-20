@@ -14,7 +14,10 @@ rm -rf .old out && mkdir -p .old out
 git -C "$REPO" archive "$REF" | tar -x -C .old || { echo "Could not read version $REF"; exit 2; }
 python3 -m http.server 8765 --directory "$REPO" >/dev/null 2>&1 & S1=$!
 python3 -m http.server 8770 --directory "$T/.old" >/dev/null 2>&1 & S2=$!
-trap 'kill $S1 $S2 2>/dev/null' EXIT
+# iPhone engine (WebKit) needs https: a throwaway self-signed certificate for 127.0.0.1, made fresh every run
+TLS="$(mktemp -d)"; openssl req -x509 -newkey rsa:2048 -nodes -keyout "$TLS/k.pem" -out "$TLS/c.pem" -days 2 -subj "/CN=localhost" >/dev/null 2>&1
+python3 "$T/https_serve.py" "$REPO" 8768 "$TLS/c.pem" "$TLS/k.pem" >/dev/null 2>&1 & S3=$!
+trap 'kill $S1 $S2 $S3 2>/dev/null; rm -rf "$TLS"' EXIT
 sleep 2
 # the two servers must serve exactly these two versions (an old server left on the port would make every comparison wrong)
 curl -s http://localhost:8765/index.html | cmp -s - "$REPO/index.html" || { echo "Port 8765 is not serving this folder (another server is running there?)"; exit 2; }
@@ -73,8 +76,12 @@ check_count refresh-no-old-photo-or-late-design t_firstpaint.js "^PASS " 5
 check_count no-shaking-costing-and-pages t_noshake.js "^PASS " 23
 check_count pdf-and-word-downloads t_print.js "^PASS " 12
 check_count admin-sees-who-is-online t_presence.js "^PASS " 14
-check_count custom-theme-colour t_theme.js "^PASS " 33
+check_count custom-theme-colour t_theme.js "^PASS " 34
 check_count same-settings-on-every-device t_sameprefs.js "^PASS " 26
+# the same in Safari's engine (WebKit) with iPhone / iPad settings (owner: "asli iPhone ... ab se hona chahiye")
+BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-main-flows t_iphone.js "^PASS " 30
+BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-theme-colour t_theme.js "^PASS " 34
+BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-same-settings t_sameprefs.js "^PASS " 26
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"
 node "$T/t_crawl.js" > crawl.txt 2>&1; grep -E "^== (overflow|offscreen|brokenImg|noName|pageerror|consoleError)" crawl.txt >/dev/null && bad "every page x screen x theme (see tests/out/crawl.txt)" || ok "every page x screen x theme: no overflow, broken images or errors"
