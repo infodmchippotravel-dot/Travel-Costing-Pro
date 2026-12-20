@@ -64,7 +64,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 89 IN PROGRESS (20 Dec 2026; quick tests pass, full regression running, NOT live yet): owner: "custom theme ... jo jis
+- Build 90 IN PROGRESS (20 Dec 2026): owner: "har device par same rang karo, sab kuch same rhe, rang hi nahi, aur abhi tak jo
+  sab ho raha hai wo sab kuch ho". Done: one cloud note per person `drafts/<uid>_prefs_<user>` (kind 'prefs', data
+  "prefs|<json>", skipped by download + admin backup) + local copy `travelUserPrefs`. Synced: theme colour, dark mode, website
+  language, sounds, plain PDF, "How it works" guide, chat language + voice, last currency + phone code. Changes are noticed
+  by a small wrapper on localStorage.setItem/removeItem for those keys only; newer (time t) wins; pulled 4s after opening,
+  after login (1.5/5/12 s), on coming back after 1 min, every ~3 min. On login the person's own local copy is put on at once.
+  Test `tests/t_sameprefs.js` 25 PASS (laptop + phone, two users on one laptop; old build fails 17). Not tested: the real
+  Firestore rules (if they refuse, nothing breaks, settings just stay per device); first time after deploy the device that
+  syncs first gives its settings to the person's other devices once.
+- Build 89 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only the phone menu (new Theme colour row) + known 1920 dark
+  settings 1px flake changed; live t_theme 28, t_firstpaint 5, t_noshake 23, t_print 12; live slow-4G first frame = chosen colour): owner: "custom theme ... jo jis
   tarah rakhna chahta hai ... refresh / website open karne par bhi change nahi hona chaiye ... kuch der ke liye wo theme phir
   apna theme dikhta hai wo bhi nahi hona chaiye". Done: account menu (and phone menu) "Theme colour": 8 colours + own colour,
   saved on this computer per login (`localStorage travelColorTheme` = {by:{userKey:hex}, last:hex}; logged-out screen uses the

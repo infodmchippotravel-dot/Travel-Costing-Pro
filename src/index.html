@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-89';   /* change with every new version */
+window.SITE_BUILD='2026-12-20-90';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -15772,7 +15772,7 @@ try{(function(){
         var live=0;
         docs.forEach(function(d){
           var f=d.fields||{},doc=d.name.split('/').pop(),kind=val(f,'kind'),del=val(f,'deleted')===true,owner=val(f,'owner')||'';
-          if(kind==='test'||kind==='oldvouchers'||kind==='blockinfo'||kind==='presence')return;   /* old vouchers: read only when the itinerary needs them; blockinfo: the admin's list of blocked people */
+          if(kind==='test'||kind==='oldvouchers'||kind==='blockinfo'||kind==='presence'||kind==='prefs')return;   /* old vouchers: read only when the itinerary needs them; blockinfo: the admin's list of blocked people */
           /* a user's profile (name, login time): for the admin's list of website users — not a record */
           if(kind==='profile'&&del&&me.which!=='admin'&&val(f,'ownerKey')&&val(f,'ownerKey')===get('travelCurrentUserKey')){var byU=(parse(val(f,'data'),{})||{}).deletedBy==='user';setTimeout(function(){if(typeof window.accountWasDeleted==='function')window.accountWasDeleted(byU);},0);return;}
           if(kind==='profile'&&del){goneProf[doc]=1;return;}
@@ -15923,7 +15923,7 @@ try{(function(){
           var all=[];
           function page(t){return api('/'+col+'?pageSize=300'+(t?'&pageToken='+encodeURIComponent(t):''),{},me.token).then(function(j){(j.documents||[]).forEach(function(d){all.push(d);});return j.nextPageToken?page(j.nextPageToken):all;});}
           return page('').then(function(docs){
-            out.collections[col]=docs.map(function(d){var f=d.fields||{},k=val(f,'kind');if(k==='oldvouchers'||k==='blockinfo'||k==='presence')return null;
+            out.collections[col]=docs.map(function(d){var f=d.fields||{},k=val(f,'kind');if(k==='oldvouchers'||k==='blockinfo'||k==='presence'||k==='prefs')return null;
               return {doc:d.name.split('/').pop(),kind:k||col,owner:val(f,'owner'),ownerKey:val(f,'ownerKey'),ownerName:val(f,'ownerName'),deleted:val(f,'deleted')===true,archived:val(f,'archived')===true,updatedAt:val(f,'updatedAt'),data:parse(val(f,'data'),null)};}).filter(Boolean);
           });
         });
@@ -16030,6 +16030,104 @@ try{(function(){
       return out;
     });
   };
+  /* ---------- Build 90 (owner, 20 Dec 2026): the same settings on every device ----------
+     "har device par same rang ... sab kuch same rhe". A person's own settings are kept in the cloud as ONE small note
+     drafts/<uid>_prefs_<user> (kind 'prefs', data "prefs|<json>", not a record: download + backup skip it) and on this
+     computer (travelUserPrefs). Settings: theme colour, dark mode, website language, sounds, plain PDF, the "How it works"
+     guide, chat language + voice, last currency + phone code. The local copy is used at once (no flash on refresh); the cloud
+     copy is checked after login / opening / coming back and the NEWER one wins (t = time of the last change). */
+  var PF_KEYS=['travelColorTheme','travelTheme','hippoLangPref','travelSounds','travelPdfPlain','travelGuideHidden','hxChatLang','travelLastCurrency','travelLastPhoneCode','hxVoicePref'];
+  var PF_FIELDS=['c','d','l','s','p','g','ch','cur','pc','v'];
+  var PF_LOCAL='travelUserPrefs',pfApplying=false,pfTimer=0,pfBusy=false,pfPulled=0;
+  function pfKey(){var k=get('travelCurrentUserKey')||'';return k&&get('travelAccountDeleted')!==k?k:'';}
+  function pfGather(key){
+    var ct=parse(get('travelColorTheme'),{})||{},lp=parse(get('hippoLangPref'),{})||{};
+    return {c:(ct.by&&typeof ct.by==='object'&&ct.by[key])||'',d:get('travelTheme')==='dark'?1:0,l:lp[key]||'en',s:get('travelSounds')==='off'?'off':'on',
+      p:get('travelPdfPlain')==='1'?'1':'0',g:get('travelGuideHidden')==='1'?'1':'',ch:get('hxChatLang')||'',cur:get('travelLastCurrency')||'',
+      pc:get('travelLastPhoneCode')||'',v:get('hxVoicePref')||''};
+  }
+  function pfSame(a,b){return PF_FIELDS.every(function(f){return String(a[f]==null?'':a[f])===String(b[f]==null?'':b[f]);});}
+  function pfSnap(){var o=parse(get(PF_LOCAL),{});return o&&typeof o==='object'?o:{};}
+  function pfSaveSnap(key,p){var all=pfSnap();all[key]=p;set(PF_LOCAL,JSON.stringify(all));}
+  /* put a person's settings on this computer and on the open page (nothing is sent back while doing it) */
+  function pfApply(key,p){
+    if(!p||typeof p!=='object')return;pfApplying=true;
+    try{
+      var c=/^#[0-9a-f]{6}$/i.test(p.c||'')?String(p.c).toLowerCase():'';
+      var ct=parse(get('travelColorTheme'),{})||{};if(!ct.by||typeof ct.by!=='object')ct.by={};
+      var oldC=ct.by[key]||'';if(c)ct.by[key]=c;else delete ct.by[key];ct.last=c;set('travelColorTheme',JSON.stringify(ct));
+      if(oldC!==c&&window.hxTheme&&typeof hxTheme.refresh==='function')hxTheme.refresh();
+      var dk=!!+p.d;if(document.body.classList.contains('dark')!==dk){if(typeof toggleTheme==='function'){try{toggleTheme();}catch(e){document.body.classList.toggle('dark',dk);}}else document.body.classList.toggle('dark',dk);}
+      set('travelTheme',dk?'dark':'light');
+      var l=/^[A-Za-z-]{2,10}$/.test(p.l||'')?p.l:'en',lp=parse(get('hippoLangPref'),{})||{};if(lp[key]!==l){lp[key]=l;set('hippoLangPref',JSON.stringify(lp));}
+      try{if(window.HippoLang&&HippoLang.target()!==l&&typeof window.chooseLanguage==='function'){var sel=document.getElementById('siteLang'),lv=sel&&sel.querySelector('option[value="'+l+'"]')?l:'en';if(sel)sel.value=lv;window.chooseLanguage(lv,true);}}catch(e){}
+      set('travelSounds',p.s==='off'?'off':'on');var st=document.getElementById('soundToggle');if(st)st.checked=p.s!=='off';
+      if((get('travelPdfPlain')==='1')!==(p.p==='1')){if(typeof window.setPdfPlain==='function'){try{window.setPdfPlain(p.p==='1');}catch(e){set('travelPdfPlain',p.p==='1'?'1':'0');}}else set('travelPdfPlain',p.p==='1'?'1':'0');}
+      set('travelGuideHidden',p.g==='1'?'1':null);var gd=document.getElementById('homeGuide');if(gd)gd.hidden=p.g==='1';
+      set('hxChatLang',p.ch==='hi'||p.ch==='en'?p.ch:null);set('travelLastCurrency',p.cur?String(p.cur).slice(0,8):null);
+      set('travelLastPhoneCode',p.pc?String(p.pc).slice(0,8):null);set('hxVoicePref',typeof p.v==='string'&&p.v?p.v.slice(0,2000):null);
+    }finally{pfApplying=false;}
+  }
+  function pfDoc(uid,key){return '/drafts/'+encodeURIComponent(uid+'_prefs_'+safe(key));}
+  function pfMe(key){
+    if(!key)return Promise.reject(new Error('nobody'));
+    if(!admin()&&!parse(get(K_USER),null))return Promise.reject(new Error('no cloud account yet'));   /* never make a new cloud account for this */
+    return identity().then(function(me){if(pfKey()!==key)throw new Error('someone else now');return me;});
+  }
+  function pfPush(key,p){
+    return pfMe(key).then(function(me){
+      var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:key},ownerName:{stringValue:presName(key)},
+        data:{stringValue:'prefs|'+encodeURIComponent(JSON.stringify(p))},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'prefs'}}};
+      return api(pfDoc(me.uid,key),{method:'PATCH',body:JSON.stringify(body)},me.token);
+    });
+  }
+  /* the person changed a setting here: keep it (with the time) and send it */
+  function pfRecord(send){
+    var key=pfKey();if(!key)return;var old=pfSnap()[key],now=pfGather(key);
+    if(old&&pfSame(old,now))return;now.t=Date.now();pfSaveSnap(key,now);if(send)pfPush(key,now).catch(function(){});
+  }
+  function pfChanged(){
+    if(pfApplying)return;clearTimeout(pfTimer);
+    pfTimer=setTimeout(function(){pfTimer=0;pfRecord(true);},1200);
+  }
+  /* a change made just before refresh / closing / logout is kept too (it is sent at the next look in the cloud) */
+  function pfFlush(){if(pfTimer){clearTimeout(pfTimer);pfTimer=0;pfRecord(false);}}
+  window.addEventListener('pagehide',pfFlush);
+  /* opening the page: what this computer shows now IS this person's setting (a change whose note was lost counts as new) */
+  (function(){try{var key=pfKey();if(!key)return;var sn=pfSnap()[key],now=pfGather(key);
+    if(!sn){now.t=0;pfSaveSnap(key,now);}else if(!pfSame(sn,now)){now.t=Date.now();pfSaveSnap(key,now);}}catch(e){}})();
+  (function(){var p=window.logoutUser;if(typeof p==='function')window.logoutUser=function(){try{pfFlush();}catch(e){}return p.apply(this,arguments);};})();
+  /* look in the cloud: newer there → use it here; newer here (or not there yet) → send it */
+  function pfPull(){
+    var key=pfKey();if(!key||pfBusy||navigator.onLine===false)return Promise.resolve();
+    if(!pfSnap()[key]){var first=pfGather(key);first.t=0;pfSaveSnap(key,first);}
+    pfBusy=true;
+    return pfMe(key).then(function(me){
+      return api(pfDoc(me.uid,key),{},me.token).then(function(d){
+        var f=d&&d.fields||{};if(val(f,'deleted')===true)return null;var x=String(val(f,'data')||'');if(x.indexOf('prefs|')!==0)return null;
+        try{var o=JSON.parse(decodeURIComponent(x.slice(6)));return o&&typeof o==='object'?o:null;}catch(e){return null;}
+      },function(e){if(e&&e.status===404)return null;throw e;});
+    }).then(function(cloud){
+      if(pfKey()!==key)return;pfPulled=Date.now();
+      var local=pfSnap()[key]||{},lt=+local.t||0,ct=cloud?(+cloud.t||0):-1;
+      if(cloud&&ct>lt){if(!pfSame(cloud,pfGather(key)))pfApply(key,cloud);pfSaveSnap(key,cloud);return;}
+      if(!cloud||lt>ct){var up=pfGather(key);up.t=lt||Date.now();pfSaveSnap(key,up);return pfPush(key,up);}
+    }).catch(function(){}).then(function(){pfBusy=false;});
+  }
+  (function(){try{
+    var S=Storage.prototype,oSet=S.setItem,oRem=S.removeItem;
+    S.setItem=function(k){var r=oSet.apply(this,arguments);try{if(!pfApplying&&PF_KEYS.indexOf(k)>=0&&this===window.localStorage)pfChanged();}catch(e){}return r;};
+    S.removeItem=function(k){var r=oRem.apply(this,arguments);try{if(!pfApplying&&PF_KEYS.indexOf(k)>=0&&this===window.localStorage)pfChanged();}catch(e){}return r;};
+  }catch(e){}})();
+  (function(){var p=window.finishLogin;if(typeof p==='function')window.finishLogin=function(){
+    var r=p.apply(this,arguments);
+    try{var key=pfKey(),sn=key&&pfSnap()[key];if(sn&&!pfSame(sn,pfGather(key)))pfApply(key,sn);}catch(e){}   /* this person's own settings on this computer, at once */
+    [1500,5000,12000].forEach(function(ms){setTimeout(function(){if(Date.now()-pfPulled>3000)pfPull();},ms);});
+    return r;};})();
+  document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-pfPulled>60000)setTimeout(pfPull,1500);});
+  setInterval(function(){if(!document.hidden&&Date.now()-pfPulled>170000)pfPull();},60000);
+  setTimeout(pfPull,4000);
+  window.cloudPrefsSync=pfPull;
   build();show();
   setTimeout(run,2500);
 })();}catch(err){console.error('Cloud failed to start:',err);}

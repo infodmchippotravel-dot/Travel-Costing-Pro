@@ -74,6 +74,7 @@ check_count no-shaking-costing-and-pages t_noshake.js "^PASS " 23
 check_count pdf-and-word-downloads t_print.js "^PASS " 12
 check_count admin-sees-who-is-online t_presence.js "^PASS " 14
 check_count custom-theme-colour t_theme.js "^PASS " 28
+check_count same-settings-on-every-device t_sameprefs.js "^PASS " 26
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"
 node "$T/t_crawl.js" > crawl.txt 2>&1; grep -E "^== (overflow|offscreen|brokenImg|noName|pageerror|consoleError)" crawl.txt >/dev/null && bad "every page x screen x theme (see tests/out/crawl.txt)" || ok "every page x screen x theme: no overflow, broken images or errors"
