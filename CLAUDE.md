@@ -64,7 +64,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- IN PROGRESS (20 Dec 2026, build 88): owner: "Admin ko kon sa user online hai kon sa offline hai dikhna chaiye, koi error nahi".
+- Build 88 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only 1px shifts on tablet help/settings; live t_presence 14,
+  t_noshake 23, t_firstpaint OK, t_login OK, t_print 12 — all with the test cloud, not the real Firebase): owner: "Admin ko kon sa user online hai kon sa offline hai dikhna chaiye, koi error nahi".
   Done: each logged-in user's browser writes a small note `drafts/<uid>_presence_<device>_<user>` (same fields as the profile
   record, kind 'presence', data = "presence|online|<ms>", NOT JSON so no page ever reads it as a costing; `kind==='presence'` is
   skipped in download + admin backup) every 2 min while the person is active (stops after 30 min idle), "offline" on logout /
