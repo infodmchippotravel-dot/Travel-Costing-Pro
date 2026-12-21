@@ -74,6 +74,12 @@ Read this before every change. The owner should not have to repeat these.
 - Build 95 (22 Dec 2026, IN WORK): found on the live site (not an owner request): on the logged-out landing page (laptop) the
   wish card covered "Sign up — It's Free". Done: when the login/landing view is open (`fx-gate`), the card sits on the right
   (>= 900px) or just under the top bar (phone). t_festival 40 (+ no button/link covered, laptop + phone).
+  Owner then (22 Dec): "aacha design me nhi hai ... us pr kuch effect bhi hona chaiye". Done: new greeting-card design: festival-
+  coloured top (slowly moving colours, a light sweep), a round medal with the festival sign on its edge (pops in, floats, glow
+  ring), centred title with a gold line that draws in, and moving lights drawn on a canvas only while the card is open:
+  snow (Christmas), fireworks (New Year), rising sparks (Diwali, Dussehra), Holi colour clouds, tricolour confetti (26 Jan,
+  15 Aug), twinkling stars (Eid, Janmashtami), petals (Rakhi, Ganesh) + one burst from the medal when it opens. The logo
+  badge pulses 4 times. No motion when the device asks for less motion. Backup: scratchpad bak_src_v95_before_design.html.
 - Build 94 LIVE (21 Dec 2026; regression ALL CHECKS PASSED, live Chrome + WebKit t_festival 36): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
   dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
   Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,
