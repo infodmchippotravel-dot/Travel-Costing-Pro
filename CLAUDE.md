@@ -71,7 +71,10 @@ Read this before every change. The owner should not have to repeat these.
   when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
   home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:
   could matter on real iPhones. Tests that switch many pages in WebKit use a new tab meanwhile.
-- Build 94 (21 Dec 2026, IN WORK, must be live before 23 Dec): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
+- Build 95 (22 Dec 2026, IN WORK): found on the live site (not an owner request): on the logged-out landing page (laptop) the
+  wish card covered "Sign up — It's Free". Done: when the login/landing view is open (`fx-gate`), the card sits on the right
+  (>= 900px) or just under the top bar (phone). t_festival 40 (+ no button/link covered, laptop + phone).
+- Build 94 LIVE (21 Dec 2026; regression ALL CHECKS PASSED, live Chrome + WebKit t_festival 36): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
   dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
   Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,
   Independence Day, Raksha Bandhan, Janmashtami, Ganesh Chaturthi, Dussehra, Diwali (to Bhai Dooj), Christmas). From 2 days

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-21-94';   /* change with every new version */
+window.SITE_BUILD='2026-12-22-95';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -26818,7 +26818,8 @@ body.dark .fx-x{color:#C9D6D0}
 .fx-c-krishna{--fx-band:linear-gradient(90deg,#1d4ed8,#0e9f6e,#facc15);--fx-tint:#EFF4FD}
 .fx-c-ganesh{--fx-band:linear-gradient(90deg,#ea580c,#dc2626,#ea580c);--fx-tint:#FFF3EA}
 .fx-c-dussehra{--fx-band:linear-gradient(90deg,#c2410c,#facc15,#c2410c);--fx-tint:#FFF5E8}
-@media (min-width:900px){body.on-sheet .fx-card{left:auto;right:20px;transform-origin:right bottom}}
+@media (min-width:900px){body.on-sheet .fx-card,.fx-card.fx-gate{left:auto;right:20px;transform-origin:right bottom}}
+@media (max-width:899px){.fx-card.fx-gate{top:var(--fx-top,76px);bottom:auto!important;transform-origin:center top}}
 @media (max-width:899px){
   .fx-card{left:12px;right:12px;width:auto;grid-template-columns:44px 1fr;gap:12px;padding:15px 42px 13px 13px;border-radius:16px}
   .fx-ic{width:44px;height:44px;border-radius:13px;font-size:24px}.fx-ic svg{width:26px;height:26px}
@@ -26869,6 +26870,12 @@ try{(function(){
   function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
   /* the card sits at the bottom (left; right on the costing sheet), ABOVE any bar fixed at the bottom (cookie note, Save bars), never on top of it */
   function place(){if(!card||card.hidden)return;var W=window.innerWidth,H=window.innerHeight,top=H;
+    /* build 95: logged out (landing / login), the card must not sit on "Sign up" / "Log in": laptop = right side (photo),
+       phone = just under the top bar, over the heading */
+    var g=document.getElementById('loginGate'),gs=g&&getComputedStyle(g),gate=!!(g&&gs.display!=='none'&&gs.visibility!=='hidden'&&!g.classList.contains('hide')&&g.getBoundingClientRect().height);
+    if(card.classList.contains('fx-gate')!==gate)card.classList.toggle('fx-gate',gate);
+    if(gate&&W<900){var lt=g.querySelector('.ld-top'),lr=lt&&lt.getBoundingClientRect(),t=Math.round(lr&&lr.height&&lr.bottom>0?lr.bottom+10:12)+'px';
+      if(card.style.getPropertyValue('--fx-top')!==t)card.style.setProperty('--fx-top',t);if(card.style.bottom)card.style.bottom='';return;}
     var cr=card.getBoundingClientRect();[cr.left+8,(cr.left+cr.right)/2,cr.right-8].forEach(function(x){var els=document.elementsFromPoint?document.elementsFromPoint(x,H-6):[];
       for(var i=0;i<els.length;i++){var e=els[i];if(e===card||card.contains(e)||e===document.body||e===document.documentElement)continue;
         var n=e,fx=false;while(n&&n.nodeType===1&&n!==document.body){var ps=getComputedStyle(n).position;if(ps==='fixed'||ps==='sticky'){fx=true;break;}n=n.parentElement;}

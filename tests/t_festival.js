@@ -67,6 +67,9 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
     hxTheme.choose('#1d4e89');await new Promise(r=>setTimeout(r,500));const t1=getComputedStyle(c.querySelector('b')).color,b1=getComputedStyle(c,'::before').backgroundImage;hxTheme.choose('#174c3c');return {t0,t1,same:b0===b1};});
   ok(th.t0!==th.t1&&th.same,'theme colour: the title takes the theme, the Christmas red-green band stays ('+th.t0+' -> '+th.t1+')');
   ok(!A.errs.length,'no page errors (Christmas, laptop) '+A.errs.join(' | '));await A.ctx.close();});
+const hits=p=>p.evaluate(()=>{const c=document.querySelector('.fx-card');if(!c||!c.classList.contains('is-on'))return [];const r=c.getBoundingClientRect(),o=[];
+  document.querySelectorAll('#loginGate a,#loginGate button,#loginGate input').forEach(e=>{if(c.contains(e)||!e.offsetWidth)return;const q=e.getBoundingClientRect();
+    if(q.right>r.left+1&&q.left<r.right-1&&q.bottom>r.top+1&&q.top<r.bottom-1&&q.bottom>0&&q.top<innerHeight)o.push((e.textContent||e.name||e.tagName).trim().slice(0,30));});return o;});
 /* 23 Dec, logged out: landing page */
 await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(/^https/.test(L.U)?{viewport:{width:1366,height:768},ignoreHTTPSErrors:true}:{viewport:{width:1366,height:768}});
   await ctx.clock.install({time:new Date(process.env.FX_TIME)});await ctx.clock.resume();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
@@ -76,7 +79,17 @@ await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(/^https/.t
   ok(d.on&&d.vis==='visible','logged out (landing page): the Christmas card shows too');
   ok(d.badge,'landing page: the badge is on the logo');
   ok(d.ct==null||d.b<=d.ct,'the card sits above the "saved on this device" note, not under it');
+  ok(!(await hits(p)).length,'landing (laptop): the card covers no button or link (Sign up / Log in stay free) '+(await hits(p)).join(' | '));
   ok(!errs.length,'no page errors (landing) '+errs.join(' | '));await ctx.close();});
+/* 23 Dec, logged out, phone: card under the top bar, no button covered */
+await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({viewport:{width:390,height:844},isMobile:true,hasTouch:true},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));
+  await ctx.clock.install({time:new Date(process.env.FX_TIME)});await ctx.clock.resume();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await p.goto(L.U+'/index.html');await p.waitForTimeout(2600);
+  const d=await p.evaluate(()=>{const c=document.querySelector('.fx-card'),r=c.getBoundingClientRect(),t=document.querySelector('#loginGate .ld-top');const tr=t&&t.getBoundingClientRect();
+    return {on:c.classList.contains('is-on'),l:r.left,r:r.right,top:r.top,W:innerWidth,tb:tr?tr.bottom:0};});
+  ok(d.on&&d.l>=0&&d.r<=d.W&&d.top>=d.tb-1,'landing (phone): the card shows under the top bar and fits the screen');
+  const h=await hits(p);ok(!h.length,'landing (phone): the card covers no button or link '+h.join(' | '));
+  ok(!errs.length,'no page errors (landing phone) '+errs.join(' | '));await ctx.close();});
 /* phone: above the Save bar, dark mode, two festivals at once */
 await at('2027-08-15T10:00:00',async()=>{const A=await L.admin(b,PH);const p=A.p;await p.evaluate(()=>{document.body.classList.add('dark');showPage('dashboard');hxFestive.check();});await p.waitForTimeout(1200);
   const l=await look(p);ok(l.on&&l.title==='Happy Independence Day'&&!l.when,'15 Aug (phone): "Happy Independence Day" on the day itself (no date line)');
