@@ -67,6 +67,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- OPEN (found 22 Dec 2026, not caused by build 94): the WebKit test browser (Linux) crashes the tab in ~25-50% of runs
+  when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
+  home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:
+  could matter on real iPhones. Tests that switch many pages in WebKit use a new tab meanwhile.
 - Build 94 (21 Dec 2026, IN WORK, must be live before 23 Dec): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
   dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
   Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,

@@ -41,9 +41,13 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   ok((await look(p)).on,'opened again on the costing sheet');
   await p.click('#personName');await p.waitForTimeout(600);l=await look(p);ok(!l.on&&l.badge,'a click on the page folds the card into the logo badge');
   /* every page keeps the badge and stays the same width */
-  const bad=[];for(const pg of ['home','dashboard','itinerary','mylists','rates','help','settings']){
-    const ex=await p.evaluate(id=>{if(!document.getElementById(id))return false;showPage(id);return true;},pg);if(!ex)continue;await p.waitForTimeout(700);
-    const x=await look(p);if(!x.badge||x.sw>x.W)bad.push(pg);}
+  /* in a new tab: the WebKit test browser sometimes crashes after very many quick page changes in one tab (also on build 93,
+     without any greeting), which is not what this check is about */
+  const bad=[];const pp=await A.ctx.newPage();await pp.goto(L.U+'/index.html');await pp.waitForTimeout(2600);
+  for(const pg of ['home','dashboard','itinerary','mylists','rates','help','settings']){
+    const ex=await pp.evaluate(id=>{if(!document.getElementById(id))return false;showPage(id);return true;},pg);if(!ex)continue;await pp.waitForTimeout(700);
+    const x=await look(pp);if(!x.badge||x.sw>x.W)bad.push(pg);}
+  await pp.close();
   ok(!bad.length,'every page shows the festival badge on the logo '+bad.join(','));
   /* costing sheet: the card sits on the right (over the preview), above nothing fixed */
   await p.evaluate(()=>{showPage('dashboard');hxFestive.check();});await p.waitForTimeout(900);l=await look(p);
