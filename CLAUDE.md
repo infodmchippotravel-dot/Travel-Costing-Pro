@@ -81,10 +81,11 @@ Read this before every change. The owner should not have to repeat these.
   hanging from its lower edge drawn for the real width (fairy lights twinkling, marigold toran + mango leaves, tricolour or
   Holi bunting, Eid lanterns; they sway) and a small name plate in the middle ("Merry Christmas from Team Hippo Travel",
   gold script). The wish itself sits INSIDE the Home photo heading (under the date) and on the landing page under the Sign
-  up / Log in buttons (so those do not move). Plus a small sign on the logo. Backgrounds are the website's green + gold
+  up / Log in buttons (so those do not move), and on the log-in screen (owner: "Lock screen pr bhi aaye ga na") on the photo
+  side (lights from its top edge, snow, the wish; phone: one short line so the form does not move down). Plus a small sign on the logo. Backgrounds are the website's green + gold
   written as normal colours, so every theme colour recolours them (blue theme = blue plate, coral title). Only the little
   drawings keep festival colours. Nothing of it can be clicked (pointer-events none); not printed; "less motion" = still.
-  Script letters: Great Vibes (SIL OFL, assets/fonts, only downloaded on festival days). t_festival 40 (incl. effects
+  Script letters: Great Vibes (SIL OFL, assets/fonts, only downloaded on festival days). t_festival 41 (incl. log-in screen, effects
   really move, theme follows, nothing covered). Backups in scratchpad: bak_src_v95_before_design.html,
   bak_src_v95_design2_before.html, bak_src_v95_design3_before.html.
 - Build 94 LIVE (21 Dec 2026; regression ALL CHECKS PASSED, live Chrome + WebKit t_festival 36): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...

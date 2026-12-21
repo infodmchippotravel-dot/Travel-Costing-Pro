@@ -82,6 +82,11 @@ await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.ass
   const l=await look(p,'#loginGate .ld-top');ok(l.hero&&l.title==='Merry Christmas','logged out (landing page): the wish is inside the big photo heading');
   ok(l.plate&&l.hang&&l.badge,'landing page: lights, name plate and logo sign in its top bar');
   const fr=await free(p,'#loginGate .ld-top button, #loginGate .ld-hero button');ok(!fr.length,'landing: "Sign up" / "Log in" are free '+fr.join(' | '));
+  /* the log-in screen (owner: "Lock screen pr bhi aaye ga na") */
+  await p.click('#loginGate .ld-top [data-ld-open="login"]');await p.waitForTimeout(1500);
+  const lg=await p.evaluate(()=>{const s=document.querySelector('#loginGate .lg-side'),v=e=>e&&e.getBoundingClientRect().height>0;return {hero:v(s&&s.querySelector('.fx-hero')),hang:v(s&&s.querySelector('.fx-hang')),title:s&&s.querySelector('.fx-hero b')&&s.querySelector('.fx-hero b').textContent};});
+  const fl=await free(p,'#loginGate .login-card input, #loginGate .login-card button');
+  ok(lg.hero&&lg.hang&&lg.title==='Merry Christmas'&&!fl.length,'log-in screen: lights and the "Merry Christmas" wish on the photo side, the form stays free '+fl.join(' | '));
   ok(!errs.length,'no page errors (landing) '+errs.join(' | '));await ctx.close();});
 /* 23 Dec, logged out, phone */
 await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({...PH},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));

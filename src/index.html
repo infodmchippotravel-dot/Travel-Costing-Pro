@@ -26779,6 +26779,11 @@ try{(function(){
 .fx-hd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 50%,transparent)}
 .fx-hang{position:absolute;left:0;right:0;top:calc(100% - 7px);height:24px;z-index:3;pointer-events:none;overflow:visible}
 .fx-hang svg{display:block;width:100%;height:100%;overflow:visible}
+.fx-hang.fx-hang-top{top:-3px}
+#loginGate .lg-side .fx-hero{flex:none;margin:18px 0 22px;max-width:440px}
+@media (max-width:899px){#loginGate .lg-side .fx-hero{margin:10px 0 0;padding:6px 12px 6px 6px;gap:8px}#loginGate .lg-side .fx-hero .fx-ic{width:36px;height:36px;font-size:19px}
+  #loginGate .lg-side .fx-hero span,#loginGate .lg-side .fx-hero i,#loginGate .lg-side .fx-hero .fx-when,#loginGate .lg-side .fx-hero .fx-more{display:none}#loginGate .lg-side .fx-hero b{font-size:26px}}
+.lg-side-brand.fx-host .fx-badge{left:34px;right:auto;bottom:-4px}
 .fx-plate{position:absolute;z-index:4;left:50%;top:calc(100% - 2px);transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:8px;
   padding:4px 16px 5px 6px;border-radius:0 0 16px 16px;white-space:nowrap;
   background:linear-gradient(180deg,#1d5a47,#0f3328);box-shadow:0 10px 22px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);
@@ -26946,12 +26951,13 @@ try{(function(){
   function clean(){[].forEach.call(document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge'),function(e){e.remove();});
     [].forEach.call(document.querySelectorAll('.fx-dressed'),function(e){e.classList.remove('fx-dressed');e.className=e.className.replace(/\bfx-c-\w+/g,'').trim();});FX=[];}
   function hdW(h){return Math.max(320,Math.round(h.getBoundingClientRect().width)||window.innerWidth);}
-  function dressBar(h,a){var f=a.f,lk=LOOK[f[4]]||['lights','star'],W=hdW(h),P=Math.max(90,Math.round(W/Math.max(4,Math.round(W/150))));
+  function dressBar(h,a,side){var f=a.f,lk=LOOK[f[4]]||['lights','star'],W=hdW(h),P=Math.max(90,Math.round(W/Math.max(4,Math.round(W/150))));
     h.classList.add('fx-dressed','fx-c-'+f[4]);
     var hd=document.createElement('div');hd.className='fx-hd no-print';hd.setAttribute('aria-hidden','true');var cv=document.createElement('canvas');hd.appendChild(cv);h.appendChild(hd);
     effect(cv,lk[1],COL[f[4]]||COL.ny,1);
     var hg=document.createElement('div');hg.className='fx-hang no-print';hg.setAttribute('aria-hidden','true');hg.dataset.w=W;
     hg.innerHTML='<svg viewBox="0 0 '+W+' 24" preserveAspectRatio="none">'+(typeof lk[0]==='function'?lk[0]:HANG[lk[0]])(W,P)+'</svg>';h.appendChild(hg);
+    if(side){hg.classList.add('fx-hang-top');return;}   /* the log-in photo side: no name plate, the wish is right there */
     var pl=document.createElement('div');pl.className='fx-plate no-print fx-c-'+f[4];pl.setAttribute('role','note');pl.setAttribute('aria-label',title(a)+' from Team Hippo Travel');
     pl.innerHTML='<span class="fx-pi" aria-hidden="true">'+f[1]+'</span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
   function heroHtml(){var a=cur[0],f=a.f;
@@ -26959,8 +26965,8 @@ try{(function(){
     var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
     return '<canvas aria-hidden="true"></canvas><div class="fx-ic" aria-hidden="true">'+f[1]+'</div><div class="fx-hx"><b>'+esc(title(a))+'</b><span>'+esc(f[3])+'</span>'
       +'<i>With warm wishes, Team Hippo Travel</i>'+when+more+'</div>';}
-  function dressHero(where,before){if(!where)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
-    d.innerHTML=heroHtml();if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
+  function dressHero(where,before,par,ref){if(!where&&!par)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
+    d.innerHTML=heroHtml();if(par)par.insertBefore(d,ref||null);else if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
     effect(d.querySelector('canvas'),(LOOK[a.f[4]]||[])[1]||'star',COL[a.f[4]]||COL.ny,1.4);}
   function badge(h){if(!h)return;var b=document.createElement('span');b.className='fx-badge no-print';b.setAttribute('aria-hidden','true');var ic=cur[0].f[1];
     if(/^<svg/.test(ic))b.innerHTML=ic;else b.setAttribute('data-e',ic);h.classList.add('fx-host');h.appendChild(b);}
@@ -26968,7 +26974,9 @@ try{(function(){
     [document.querySelector('header.topbar'),document.querySelector('#loginGate .ld-top')].forEach(function(h){if(h)dressBar(h,a);});
     dressHero(document.querySelector('#home .dash-head-text'));
     var ac=document.querySelector('#loginGate .ld-hero .ld-hero-acts');if(ac)dressHero(ac.parentNode);   /* after Sign up / Log in: those stay where they were */
-    badge(document.querySelector('header.topbar .brand-logo'));badge(document.querySelector('#loginGate .ld-brand'));
+    /* the log-in screen (photo side): moving lights, a decoration hanging from its top edge, the wish under the text */
+    var sd=document.querySelector('#loginGate .lg-side');if(sd){dressBar(sd,a,true);var st=sd.querySelector('.lg-side-text')||sd.querySelector('.lg-side-title');if(st)dressHero(st.nextSibling?st.nextSibling:null,false,st.parentNode,st.nextSibling);}
+    badge(document.querySelector('header.topbar .brand-logo'));badge(document.querySelector('#loginGate .ld-brand'));badge(document.querySelector('#loginGate .lg-side-brand'));
     askFont();fitAll();run();}
   /* the top bar's drawing is made for its width: remake it when the width changes a lot (turning a phone, resizing) */
   var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var hg=document.querySelector('.fx-hang');
