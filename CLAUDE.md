@@ -74,12 +74,15 @@ Read this before every change. The owner should not have to repeat these.
 - Build 95 (22 Dec 2026, IN WORK): found on the live site (not an owner request): on the logged-out landing page (laptop) the
   wish card covered "Sign up — It's Free". Done: when the login/landing view is open (`fx-gate`), the card sits on the right
   (>= 900px) or just under the top bar (phone). t_festival 40 (+ no button/link covered, laptop + phone).
-  Owner then (22 Dec): "aacha design me nhi hai ... us pr kuch effect bhi hona chaiye". Done: new greeting-card design: festival-
-  coloured top (slowly moving colours, a light sweep), a round medal with the festival sign on its edge (pops in, floats, glow
-  ring), centred title with a gold line that draws in, and moving lights drawn on a canvas only while the card is open:
-  snow (Christmas), fireworks (New Year), rising sparks (Diwali, Dussehra), Holi colour clouds, tricolour confetti (26 Jan,
-  15 Aug), twinkling stars (Eid, Janmashtami), petals (Rakhi, Ganesh) + one burst from the medal when it opens. The logo
-  badge pulses 4 times. No motion when the device asks for less motion. Backup: scratchpad bak_src_v95_before_design.html.
+  Owner then (22 Dec, twice): "aacha design me nhi hai ... kuch effect bhi" + "ye bhi nhi hai aacha design". A light card with a
+  coloured top was NOT enough. Done: a real greeting card in the festival's own night colours (deep red Christmas, purple
+  Diwali, midnight New Year, navy 26 Jan/15 Aug, emerald Eid, purple Holi …), thin gold foil frame, gold script title
+  ("Great Vibes", loaded only on festival days, shrinks to fit one line), hanging decoration at the top (fairy lights,
+  marigold toran with mango leaves, tricolour / Holi bunting, Eid lanterns) and a scene at the bottom (snowy pines, glowing
+  diyas with flickering flames, city skyline with lit windows, mosque), moving lights over the whole card (snow, fireworks,
+  rising sparks, Holi colour clouds, confetti, stars, petals) + a burst when it opens. The card does NOT follow the theme
+  colour (festival colours only). Reduced motion = no movement. Backups: scratchpad bak_src_v95_before_design.html,
+  bak_src_v95_design2_before.html.
 - Build 94 LIVE (21 Dec 2026; regression ALL CHECKS PASSED, live Chrome + WebKit t_festival 36): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
   dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
   Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,
@@ -190,6 +193,9 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- "Aacha design" for a festive / celebration item = rich and celebratory (festival colours, decoration, script title,
+  movement), not a small plain white note. Two plain versions were refused (22 Dec 2026). Show the owner preview
+  screenshots of several cases BEFORE the long regression.
 - Theme coloured only the main page, not the Create Itinerary page (its own file in a frame) → every page that opens
   inside the website must call `hxTheme.attach(document)`, and the leftover audit must look inside frames too.
 - A colour written back with `style.setProperty` can be refused WITHOUT an error (layered background read as "…, initial").

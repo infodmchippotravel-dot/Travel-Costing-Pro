@@ -65,7 +65,7 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   /* theme: the brand title follows the theme, the festival band keeps its own colours */
   const th=await p.evaluate(async()=>{const c=document.querySelector('.fx-card');const t0=getComputedStyle(c.querySelector('b')).color,b0=getComputedStyle(c,'::before').backgroundImage;
     hxTheme.choose('#1d4e89');await new Promise(r=>setTimeout(r,500));const t1=getComputedStyle(c.querySelector('b')).color,b1=getComputedStyle(c,'::before').backgroundImage;hxTheme.choose('#174c3c');return {t0,t1,same:b0===b1};});
-  ok(th.t0!==th.t1&&th.same,'theme colour: the title takes the theme, the Christmas red-green band stays ('+th.t0+' -> '+th.t1+')');
+  ok(th.t0===th.t1&&th.same,'theme colour: the greeting card keeps the festival\'s own colours (gold title, gold frame) in every theme ('+th.t0+' -> '+th.t1+')');
   ok(!A.errs.length,'no page errors (Christmas, laptop) '+A.errs.join(' | '));await A.ctx.close();});
 const hits=p=>p.evaluate(()=>{const c=document.querySelector('.fx-card');if(!c||!c.classList.contains('is-on'))return [];const r=c.getBoundingClientRect(),o=[];
   document.querySelectorAll('#loginGate a,#loginGate button,#loginGate input').forEach(e=>{if(c.contains(e)||!e.offsetWidth)return;const q=e.getBoundingClientRect();
