@@ -1,10 +1,20 @@
-// Build 94: festival wishes on every page, from 2 days before the festival until the day is over (owner, 21 Dec 2026).
+// Build 94/95: festival wishes on every page, from 2 days before the festival until the day is over (owner, 21-22 Dec 2026).
+// Build 95: merged into the website (no card): top-bar decoration + name plate on every page, the wish inside the Home /
+// landing photo heading, colours follow the theme colour.
 // Runs on fixed days with Playwright's clock (FX_TIME, see lib.js). BR=webkit runs it in the iPhone engine.
 const L=require('./lib');let pass=0,fail=0;const ok=(c,m)=>{if(c){pass++;console.log('PASS '+m);}else{fail++;console.log('FAIL '+m);}};
 const at=async(t,fn,o)=>{process.env.FX_TIME=t;try{return await fn(o);}finally{delete process.env.FX_TIME;}};
-const look=p=>p.evaluate(()=>{const c=document.querySelector('.fx-card'),b=document.querySelector('header.topbar .fx-badge');const r=c&&!c.hidden&&c.classList.contains('is-on')?c.getBoundingClientRect():null;
-  return {on:!!r,r:r&&{l:r.left,t:r.top,ri:r.right,b:r.bottom},title:c&&c.querySelector('b')&&c.querySelector('b').textContent,when:c&&c.querySelector('.fx-when')&&c.querySelector('.fx-when').textContent,
-    more:c?[...c.querySelectorAll('.fx-more')].map(x=>x.textContent):[],badge:!!(b&&b.offsetWidth),badgeLabel:b&&b.getAttribute('aria-label'),W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth};});
+const look=(p,bar)=>p.evaluate(bar=>{const hb=document.querySelector(bar||'header.topbar'),pl=hb&&hb.querySelector('.fx-plate'),hg=hb&&hb.querySelector('.fx-hang'),
+    vis=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).visibility!=='hidden';},
+    h=[...document.querySelectorAll('.fx-hero')].find(vis),b=hb&&hb.querySelector('.fx-badge'),pr=pl&&pl.getBoundingClientRect();
+  return {plate:vis(pl),plateText:pl&&pl.querySelector('.fx-pt').textContent,pr:pr&&{l:pr.left,r:pr.right,t:pr.top,b:pr.bottom},hang:vis(hg),
+    hero:!!h,title:h&&h.querySelector('b').textContent,when:h&&h.querySelector('.fx-when')&&h.querySelector('.fx-when').textContent,more:h?[...h.querySelectorAll('.fx-more')].map(x=>x.textContent):[],
+    badge:vis(b),any:document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge,.fx-card').length,
+    noClick:[...document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge')].every(e=>e.classList.contains('fx-hero')||getComputedStyle(e).pointerEvents==='none'),
+    W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth};},bar);
+/* is the middle of each element still the element itself (nothing of the festival in front of it)? */
+const free=(p,sel)=>p.evaluate(sel=>[...document.querySelectorAll(sel)].filter(e=>e.offsetWidth&&e.getBoundingClientRect().top<innerHeight&&e.getBoundingClientRect().bottom>0).map(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=document.elementFromPoint(x,y);
+  return !t||e===t||e.contains(t)||!t.closest('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge')?'':(e.textContent||e.id||e.tagName).trim().slice(0,24)+' <- '+(t&&t.className||'?');}).filter(Boolean),sel);
 (async()=>{const b=await L.chromium.launch();
 const LAP={viewport:{width:1366,height:768}},PH={...L.devices['iPhone 13']};
 /* the list: only the famous ones */
@@ -28,78 +38,70 @@ await at('2026-12-21T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   ok(d.diwali.join()==='false,true,true,false','Diwali 2027: from 27 Oct (2 days before 29 Oct) to Bhai Dooj 31 Oct');
   ok(d.holi.join()==='false,true,true,false','Holi 2027: from 20 Mar, both possible days (22/23 Mar) covered');
   ok(d.aug.join()==='true,true,false','15 August every year (2028 too)');
-  const l=await look(p);ok(!l.on&&!l.badge,'on a normal day: no greeting card, no badge');
+  const l=await look(p);ok(!l.any,'on a normal day: no festival decoration, no wish, no badge');
   ok(!A.errs.length,'no page errors (normal day) '+A.errs.join(' | '));await A.ctx.close();});
-/* 23 Dec: Christmas wish, laptop */
-await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.p;await p.reload();await p.waitForTimeout(2600);   /* the logging-in clicks fold the card: open the website again */
-  let l=await look(p);ok(l.on&&l.title==='Merry Christmas'&&/25 Dec/.test(l.when||''),'23 Dec: "Merry Christmas" card with "On Fri, 25 Dec" ('+l.title+', '+l.when+')');
-  ok(l.badge&&/Merry Christmas/.test(l.badgeLabel||''),'the Christmas badge is on the logo');
-  ok(l.r&&l.r.l>=0&&l.r.ri<=l.W&&l.r.b<=l.H&&l.r.t>=70,'the card is fully on the screen, below the menu bar');
-  ok(l.sw<=l.W,'the page does not get wider');
-  /* starting to work anywhere else folds it into the badge (never stays in front of a button) */
-  await p.evaluate(()=>{showPage('dashboard');});await p.waitForTimeout(300);await p.evaluate(()=>hxFestive.check());await p.waitForTimeout(700);
-  ok((await look(p)).on,'opened again on the costing sheet');
-  await p.click('#personName');await p.waitForTimeout(600);l=await look(p);ok(!l.on&&l.badge,'a click on the page folds the card into the logo badge');
-  /* every page keeps the badge and stays the same width */
-  /* in a new tab: the WebKit test browser sometimes crashes after very many quick page changes in one tab (also on build 93,
-     without any greeting), which is not what this check is about */
-  const bad=[];const pp=await A.ctx.newPage();await pp.goto(L.U+'/index.html');await pp.waitForTimeout(2600);
+/* 23 Dec: Christmas, laptop */
+await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.p;await p.evaluate(()=>showPage('home'));await p.waitForTimeout(1500);
+  let l=await look(p);ok(l.hero&&l.title==='Merry Christmas'&&/25 Dec/.test(l.when||''),'23 Dec, Home: the wish "Merry Christmas" with "On Fri, 25 Dec" inside the photo heading ('+l.title+', '+l.when+')');
+  ok(l.plate&&l.hang&&l.plateText==='Merry Christmas','the top bar has the Christmas lights and the "Merry Christmas" name plate');
+  ok(l.badge,'the Christmas sign is on the logo');
+  ok(!(await p.$('.fx-card')),'no floating card any more (owner: "card jese nhi rhe")');
+  ok(l.noClick,'the decoration and the plate cannot catch a click');
+  /* the effects really move (owner: "effect chle ga bhi na"): the pictures of the moving lights change */
+  const mv=await p.evaluate(async()=>{const s=()=>[...document.querySelectorAll('header.topbar .fx-hd canvas,#home .fx-hero canvas')].map(c=>c.toDataURL());const a=s();await new Promise(r=>setTimeout(r,700));const c=s();
+    const sw=[...document.querySelectorAll('header.topbar .fx-bulb')].slice(0,3).map(e=>getComputedStyle(e).animationName);return {n:a.length,diff:a.map((x,i)=>x!==c[i]),sw};});
+  ok(mv.n===2&&mv.diff[0],'the snow in the top bar is moving');
+  ok(mv.diff[1]&&mv.sw.every(x=>x==='fxTw'),'the snow behind the Home wish is moving, the lights twinkle');
+  ok(l.sw<=l.W&&l.pr.l>=0&&l.pr.r<=l.W,'the page does not get wider, the plate fits');
+  const fr=await free(p,'header.topbar a, header.topbar button, #home .dash-head-text~* button, #home input');ok(!fr.length,'every button of the top bar and Home can still be clicked '+fr.join(' | '));
+  /* every page: same top bar with the plate. In a new tab: the WebKit test browser sometimes crashes after very many quick
+     page changes in one tab (also on build 93, without any festival), which is not what this check is about */
+  const bad=[];const pp=await A.ctx.newPage();await pp.goto(L.U+'/index.html');await pp.waitForTimeout(2200);
   for(const pg of ['home','dashboard','itinerary','mylists','rates','help','settings']){
     const ex=await pp.evaluate(id=>{if(!document.getElementById(id))return false;showPage(id);return true;},pg);if(!ex)continue;await pp.waitForTimeout(700);
-    const x=await look(pp);if(!x.badge||x.sw>x.W)bad.push(pg);}
+    const x=await look(pp);if(!x.plate||!x.hang||!x.badge||x.sw>x.W)bad.push(pg);}
   await pp.close();
-  ok(!bad.length,'every page shows the festival badge on the logo '+bad.join(','));
-  /* costing sheet: the card sits on the right (over the preview), above nothing fixed */
-  await p.evaluate(()=>{showPage('dashboard');hxFestive.check();});await p.waitForTimeout(900);l=await look(p);
-  ok(l.on&&l.r.ri>l.W*0.6,'costing sheet: the card is on the right, not over the totals');
-  /* close: folds into the badge, remembered for today, badge opens it again */
-  await p.click('.fx-card .fx-x');await p.waitForTimeout(600);l=await look(p);ok(!l.on&&l.badge,'× closes the card, the badge stays');
-  ok(await p.evaluate(()=>document.activeElement&&document.activeElement.classList.contains('fx-badge')),'after closing, focus goes to the badge');
-  await p.reload();await p.waitForTimeout(2500);l=await look(p);ok(!l.on&&l.badge,'refresh on the same day: no card again (closed), badge still there');
-  await p.click('header.topbar .fx-badge');await p.waitForTimeout(700);l=await look(p);ok(l.on&&l.title==='Merry Christmas','pressing the badge opens the wish again');
-  await p.waitForTimeout(12800);l=await look(p);ok(!l.on&&l.badge,'the card folds away by itself after 12 seconds');
-  /* print: no greeting on paper */
-  await p.click('header.topbar .fx-badge');await p.waitForTimeout(500);await p.emulateMedia({media:'print'});
-  const pr=await p.evaluate(()=>[getComputedStyle(document.querySelector('.fx-card')).display,getComputedStyle(document.querySelector('.fx-badge')).display]);
-  ok(pr[0]==='none'&&pr[1]==='none','print / PDF: the card and badge are not printed');await p.emulateMedia({media:'screen'});
-  /* theme: the brand title follows the theme, the festival band keeps its own colours */
-  const th=await p.evaluate(async()=>{const c=document.querySelector('.fx-card');const t0=getComputedStyle(c.querySelector('b')).color,b0=getComputedStyle(c,'::before').backgroundImage;
-    hxTheme.choose('#1d4e89');await new Promise(r=>setTimeout(r,500));const t1=getComputedStyle(c.querySelector('b')).color,b1=getComputedStyle(c,'::before').backgroundImage;hxTheme.choose('#174c3c');return {t0,t1,same:b0===b1};});
-  ok(th.t0===th.t1&&th.same,'theme colour: the greeting card keeps the festival\'s own colours (gold title, gold frame) in every theme ('+th.t0+' -> '+th.t1+')');
+  ok(!bad.length,'every page shows the lights, the name plate and the logo sign '+bad.join(','));
+  /* costing sheet: its own top line stays usable */
+  await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(1200);
+  const fs=await free(p,'body.on-sheet #dashboard button, #dashboard input');ok(!fs.length,'costing sheet: no button or box is covered '+fs.join(' | '));
+  /* theme colour: the festival backgrounds follow it (owner: "jis thr se website ka color hai ushi thr se uska bhi color rhe") */
+  const th=await p.evaluate(async()=>{showPage('home');await new Promise(r=>setTimeout(r,300));const g=()=>[getComputedStyle(document.querySelector('header.topbar .fx-plate')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero b')).backgroundImage];
+    const a=g();hxTheme.choose('#1d4e89');await new Promise(r=>setTimeout(r,600));const c=g();hxTheme.choose('#174c3c');await new Promise(r=>setTimeout(r,600));const d=g();return {a,c,d};});
+  ok(th.a[0]!==th.c[0]&&th.a[1]!==th.c[1],'theme colour: the plate and the Home wish take the theme colour');
+  ok(th.a[2]!==th.c[2],'theme colour: the gold script title takes the theme\'s second colour');
+  ok(th.a.join()===th.d.join(),'back to Hippo green: the festival colours are the Hippo ones again');
+  /* print: nothing of it on paper */
+  await p.emulateMedia({media:'print'});const pr=await p.evaluate(()=>[...document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge')].every(e=>getComputedStyle(e).display==='none'));
+  ok(pr,'print / PDF: no festival decoration on paper');await p.emulateMedia({media:'screen'});
   ok(!A.errs.length,'no page errors (Christmas, laptop) '+A.errs.join(' | '));await A.ctx.close();});
-const hits=p=>p.evaluate(()=>{const c=document.querySelector('.fx-card');if(!c||!c.classList.contains('is-on'))return [];const r=c.getBoundingClientRect(),o=[];
-  document.querySelectorAll('#loginGate a,#loginGate button,#loginGate input').forEach(e=>{if(c.contains(e)||!e.offsetWidth)return;const q=e.getBoundingClientRect();
-    if(q.right>r.left+1&&q.left<r.right-1&&q.bottom>r.top+1&&q.top<r.bottom-1&&q.bottom>0&&q.top<innerHeight)o.push((e.textContent||e.name||e.tagName).trim().slice(0,30));});return o;});
 /* 23 Dec, logged out: landing page */
-await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(/^https/.test(L.U)?{viewport:{width:1366,height:768},ignoreHTTPSErrors:true}:{viewport:{width:1366,height:768}});
+await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({viewport:{width:1366,height:768}},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));
   await ctx.clock.install({time:new Date(process.env.FX_TIME)});await ctx.clock.resume();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto(L.U+'/index.html');await p.waitForTimeout(2600);
-  const d=await p.evaluate(()=>{const c=document.querySelector('.fx-card'),cc=document.getElementById('cacheConsent'),bd=document.querySelector('#loginGate .ld-brand .fx-badge');
-    const r=c&&c.getBoundingClientRect(),q=cc&&cc.offsetHeight?cc.getBoundingClientRect():null;return {on:!!(c&&!c.hidden&&c.classList.contains('is-on')),vis:c&&getComputedStyle(c).visibility,b:r&&r.bottom,ct:q&&q.top,badge:!!(bd&&bd.offsetWidth)};});
-  ok(d.on&&d.vis==='visible','logged out (landing page): the Christmas card shows too');
-  ok(d.badge,'landing page: the badge is on the logo');
-  ok(d.ct==null||d.b<=d.ct,'the card sits above the "saved on this device" note, not under it');
-  ok(!(await hits(p)).length,'landing (laptop): the card covers no button or link (Sign up / Log in stay free) '+(await hits(p)).join(' | '));
+  await p.goto(L.U+'/index.html');await p.waitForTimeout(2200);
+  const l=await look(p,'#loginGate .ld-top');ok(l.hero&&l.title==='Merry Christmas','logged out (landing page): the wish is inside the big photo heading');
+  ok(l.plate&&l.hang&&l.badge,'landing page: lights, name plate and logo sign in its top bar');
+  const fr=await free(p,'#loginGate .ld-top button, #loginGate .ld-hero button');ok(!fr.length,'landing: "Sign up" / "Log in" are free '+fr.join(' | '));
   ok(!errs.length,'no page errors (landing) '+errs.join(' | '));await ctx.close();});
-/* 23 Dec, logged out, phone: card under the top bar, no button covered */
-await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({viewport:{width:390,height:844},isMobile:true,hasTouch:true},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));
+/* 23 Dec, logged out, phone */
+await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({...PH},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));
   await ctx.clock.install({time:new Date(process.env.FX_TIME)});await ctx.clock.resume();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
-  await p.goto(L.U+'/index.html');await p.waitForTimeout(2600);
-  const d=await p.evaluate(()=>{const c=document.querySelector('.fx-card'),r=c.getBoundingClientRect(),t=document.querySelector('#loginGate .ld-top');const tr=t&&t.getBoundingClientRect();
-    return {on:c.classList.contains('is-on'),l:r.left,r:r.right,top:r.top,W:innerWidth,tb:tr?tr.bottom:0};});
-  ok(d.on&&d.l>=0&&d.r<=d.W&&d.top>=d.tb-1,'landing (phone): the card shows under the top bar and fits the screen');
-  const h=await hits(p);ok(!h.length,'landing (phone): the card covers no button or link '+h.join(' | '));
+  await p.goto(L.U+'/index.html');await p.waitForTimeout(2200);
+  const l=await look(p,'#loginGate .ld-top');ok(l.hero&&l.plate&&l.pr.l>=0&&l.pr.r<=l.W&&l.sw<=l.W,'landing (phone): wish and plate fit the screen');
+  const fr=await free(p,'#loginGate .ld-top button, #loginGate .ld-hero button');ok(!fr.length,'landing (phone): buttons are free '+fr.join(' | '));
   ok(!errs.length,'no page errors (landing phone) '+errs.join(' | '));await ctx.close();});
-/* phone: above the Save bar, dark mode, two festivals at once */
-await at('2027-08-15T10:00:00',async()=>{const A=await L.admin(b,PH);const p=A.p;await p.evaluate(()=>{document.body.classList.add('dark');showPage('dashboard');hxFestive.check();});await p.waitForTimeout(1200);
-  const l=await look(p);ok(l.on&&l.title==='Happy Independence Day'&&!l.when,'15 Aug (phone): "Happy Independence Day" on the day itself (no date line)');
-  ok(l.more.some(x=>/Raksha Bandhan/.test(x)),'Raksha Bandhan (17 Aug 2027) is also wished in the same card');
-  const bar=await p.evaluate(()=>{const c=document.querySelector('.fx-card').getBoundingClientRect();let top=innerHeight;
-    for(const e of document.elementsFromPoint(innerWidth-20,innerHeight-6)){let n=e;while(n&&n!==document.body){const ps=getComputedStyle(n).position;if((ps==='fixed'||ps==='sticky')&&!n.classList.contains('fx-card')){const t=n.getBoundingClientRect().top;if(t>innerHeight*.45&&t<top)top=t;break;}n=n.parentElement;}}
-    return {cb:c.bottom,top,l:c.left,r:c.right,W:innerWidth,bg:getComputedStyle(document.querySelector('.fx-card')).backgroundImage};});
-  ok(bar.cb<=bar.top+1&&bar.l>=0&&bar.r<=bar.W,'phone costing sheet: the card sits above the Total / Save bar and fits the screen');
-  ok(/rgb\(22, 58, 47\)|rgb\(15, 44, 35\)/.test(bar.bg)||/linear-gradient/.test(bar.bg)&&!/255, 255, 255/.test(bar.bg),'dark mode: the card is dark');
+/* phone, 15 Aug 2027, dark mode: two festivals at once */
+await at('2027-08-15T10:00:00',async()=>{const A=await L.admin(b,PH);const p=A.p;await p.evaluate(()=>{document.body.classList.add('dark');showPage('home');});await p.waitForTimeout(1500);
+  const l=await look(p);ok(l.hero&&l.title==='Happy Independence Day'&&!l.when,'15 Aug (phone): "Happy Independence Day" on the day itself (no date line)');
+  ok(l.more.some(x=>/Raksha Bandhan/.test(x)),'Raksha Bandhan (17 Aug 2027) is also wished');
+  ok(l.plate&&l.pr.l>=0&&l.pr.r<=l.W&&l.sw<=l.W,'phone: the name plate fits, the page does not get wider');
+  await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(1200);const fs=await free(p,'#dashboard button:not([hidden])');
+  ok(!fs.length,'phone costing sheet: no button covered '+fs.join(' | '));
   ok(!A.errs.length,'no page errors (phone) '+A.errs.join(' | '));await A.ctx.close();});
+/* less motion asked: no moving lights */
+await at('2026-12-24T10:00:00',async()=>{const A=await L.admin(b,{...LAP,reducedMotion:'reduce'});const p=A.p;await p.waitForTimeout(1500);
+  const m=await p.evaluate(()=>[...document.querySelectorAll('.fx-hd canvas,.fx-hero canvas')].every(c=>getComputedStyle(c).display==='none'));
+  ok(m&&(await look(p)).plate,'"less motion" on the device: the decoration stays, nothing moves');await A.ctx.close();});
 /* 26 Dec: gone again */
-await at('2026-12-26T10:00:00',async()=>{const A=await L.admin(b,PH);await A.p.waitForTimeout(1800);const l=await look(A.p);ok(!l.on&&!l.badge,'26 Dec: the Christmas wish is gone');await A.ctx.close();});
+await at('2026-12-26T10:00:00',async()=>{const A=await L.admin(b,PH);await A.p.waitForTimeout(1500);const l=await look(A.p);ok(!l.any,'26 Dec: the Christmas decoration and wish are gone');await A.ctx.close();});
 console.log('t_festival: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();

@@ -26765,112 +26765,84 @@ try{(function(){
 })();}catch(e){console.error('Theme colour menu could not start:',e);}
 </script>
 <style id="festive94css">
-/* Build 94/95: festival wishes (owner: "2 din phle hi ... sabhi page pr wish krne lge", "aacha design", "us pr kuch effect bhi").
-   A rich greeting card in the festival's own night colours: a decoration hanging at the top (marigold toran, fairy lights,
-   tricolour bunting, lanterns), a scene at the bottom (snowy pines, glowing diyas, city skyline, mosque), a gold script title,
-   and moving lights over the whole card (snow, fireworks, sparks, Holi colours, confetti, stars, petals). It does not move
-   the page; after × (or 12 s) it folds into a badge on the logo, on every page, until the festival day is over.
-   All colours here are the festival's own (fx-c-* rules are left alone by the theme colours). */
-.fx-card{position:fixed;z-index:10040;left:20px;bottom:20px;width:min(392px,calc(100vw - 24px));visibility:visible;box-sizing:border-box;
-  display:block;padding:0;border-radius:24px;text-align:center;color:#fff;font-family:Inter,Arial,sans-serif;overflow:hidden;isolation:isolate;
-  opacity:0;transform:translateY(30px) scale(.9) rotate(-1.5deg);transform-origin:left bottom;
-  transition:opacity .5s ease,transform .8s cubic-bezier(.16,1.3,.36,1)}
-.fx-card.is-on{opacity:1;transform:none}
-.fx-card[hidden]{display:none}
-.fx-card[class*="fx-c-"]{--fx-g1:#fff3c4;--fx-g2:#f2c14e;--fx-g3:#b8862b;
-  background:radial-gradient(120% 70% at 50% 0%,var(--fx-hi) 0,transparent 70%),linear-gradient(170deg,var(--fx-bg1) 0,var(--fx-bg2) 100%);
-  box-shadow:0 40px 80px -30px rgba(0,0,0,.75),0 14px 30px -16px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08)}
-/* a thin gold frame inside the card (foil look) */
-.fx-card[class*="fx-c-"]::before{content:"";position:absolute;z-index:1;inset:7px;border-radius:18px;pointer-events:none;
-  border:1px solid transparent;background:linear-gradient(135deg,var(--fx-g1),var(--fx-g3) 30%,var(--fx-g2) 55%,var(--fx-g3) 80%,var(--fx-g1)) border-box;
-  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) padding-box exclude,linear-gradient(#000 0 0);opacity:.75}
-/* a soft light sweep once, when it opens */
-.fx-card[class*="fx-c-"]::after{content:"";position:absolute;z-index:6;inset:0;pointer-events:none;
-  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-130%);animation:fxShine 1.8s .55s ease-out 1 both}
-.fx-cv{position:absolute;z-index:2;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.fx-top{position:relative;z-index:3;height:38px;pointer-events:none}
-.fx-top svg,.fx-scene svg{display:block;width:100%;height:100%}
-.fx-scene{position:absolute;z-index:3;left:0;right:0;bottom:0;height:58px;pointer-events:none}
-.fx-body{position:relative;z-index:4;display:flex;flex-direction:column;align-items:center;gap:4px;padding:2px 26px 22px}
-.fx-card.has-scene .fx-body{padding-bottom:58px}
-.fx-ic{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-size:31px;line-height:1;position:relative;
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),rgba(255,255,255,.06) 70%);
-  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 0 4px rgba(255,255,255,.06),0 0 28px -2px var(--fx-glow);
-  animation:fxPop .8s .25s cubic-bezier(.2,1.5,.4,1) both,fxFloat 3.6s 1.2s ease-in-out infinite}
-.fx-ic::after{content:"";position:absolute;inset:-8px;border-radius:50%;border:1.5px solid var(--fx-g2);opacity:0;animation:fxRing 2.8s 1.1s ease-out infinite}
-.fx-ic svg{width:34px;height:34px}
+/* Build 94/95: festival wishes, MERGED INTO THE WEBSITE (owner: "card jese nhi rhe ... website me hi marge rhe", "Heading me
+   bhi kuch hona chaiye"). From 2 days before until the day is over:
+   - the top bar (every page, landing too): festival lights moving inside it (snow, fireworks, sparks …), a decoration hanging
+     from its lower edge (fairy lights, marigold toran, bunting, lanterns) and a small gold name plate in the middle;
+   - Home and the landing page: the wish itself, inside the big photo heading;
+   - a small sign on the logo.
+   Nothing here can be clicked or moves the page. Backgrounds use the website's green and gold, so a theme colour changes them as well. */
+/* the script letters (Great Vibes, SIL Open Font License, assets/fonts): downloaded only on festival days, when used */
+@font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/great-vibes-latin.woff2) format("woff2")}
+.fx-hd{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.fx-hd canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-hd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 50%,transparent)}
+.fx-hang{position:absolute;left:0;right:0;top:calc(100% - 7px);height:24px;z-index:3;pointer-events:none;overflow:visible}
+.fx-hang svg{display:block;width:100%;height:100%;overflow:visible}
+.fx-plate{position:absolute;z-index:4;left:50%;top:calc(100% - 2px);transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:8px;
+  padding:4px 16px 5px 6px;border-radius:0 0 16px 16px;white-space:nowrap;
+  background:linear-gradient(180deg,#1d5a47,#0f3328);box-shadow:0 10px 22px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);
+  animation:fxDrop .9s .3s cubic-bezier(.2,1.4,.4,1) both}
+.fx-plate::before{content:"";position:absolute;inset:3px;border:1px solid #C6A76B;border-top:0;border-radius:0 0 13px 13px;opacity:.55}
+.fx-plate .fx-pi{width:24px;height:24px;display:grid;place-items:center;font-size:15px;line-height:1;border-radius:50%;background:rgba(255,255,255,.14);
+  box-shadow:0 0 14px -2px rgba(198,167,107,.7)}
+.fx-plate .fx-pi svg{width:16px;height:16px}
+.fx-plate .fx-pt{font-family:"Great Vibes","Playfair Display",Georgia,serif;font-size:22px;line-height:1.05;padding:0 2px 2px;color:#E2C27A;
+  background:linear-gradient(180deg,#FBEFCB 10%,#E2C27A 55%,#B8923F);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-plate .fx-ps{font-size:11px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.82)}
+/* the wish inside the big photo heading (Home, landing) */
+.fx-hero{position:relative;display:flex;align-items:center;gap:14px;max-width:600px;margin:14px 0 4px;padding:12px 18px 12px 12px;border-radius:18px;
+  background:linear-gradient(110deg,rgba(29,90,71,.94) 0,rgba(15,51,40,.78) 100%);
+  box-shadow:0 18px 36px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  text-align:left;color:#fff;overflow:hidden;isolation:isolate;animation:fxRise .8s .4s ease-out both}
+.fx-hero::before{content:"";position:absolute;inset:4px;border-radius:14px;border:1px solid #C6A76B;opacity:.5;pointer-events:none}
+.fx-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-130%);
+  animation:fxShine 1.8s 1s ease-out 1 both;pointer-events:none}
+.fx-hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.fx-hero .fx-ic{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:29px;line-height:1;position:relative;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(255,255,255,.08) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 26px -2px rgba(198,167,107,.75);
+  animation:fxFloat 3.6s 1.2s ease-in-out infinite}
+.fx-hero .fx-ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid #C6A76B;opacity:0;animation:fxRing 2.8s 1.2s ease-out infinite}
+.fx-hero .fx-ic svg{width:32px;height:32px}
 .fx-flag{border-radius:50%;overflow:hidden}
-.fx-card b{display:block;margin-top:4px;font-family:"Great Vibes","Playfair Display",Georgia,serif;font-weight:400;font-size:44px;line-height:1.1;letter-spacing:.3px;
-  padding:0 6px 4px;white-space:nowrap;color:var(--fx-g2);background:linear-gradient(180deg,var(--fx-g1) 10%,var(--fx-g2) 55%,var(--fx-g3) 100%);
-  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));
-  animation:fxRise .8s .35s ease-out both}
-.fx-card.fx-pf b{font-family:"Playfair Display",Georgia,serif;font-weight:700;font-size:30px;line-height:1.15}
-.fx-orn{display:flex;align-items:center;gap:8px;color:var(--fx-g2);font-size:10px;margin:0 0 4px;animation:fxRise .8s .5s ease-out both}
-.fx-orn::before,.fx-orn::after{content:"";width:54px;height:1px;background:linear-gradient(90deg,transparent,var(--fx-g2))}
-.fx-orn::after{transform:scaleX(-1)}
-.fx-body span{font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.92);max-width:300px;text-wrap:balance;text-shadow:0 1px 8px rgba(0,0,0,.35);animation:fxRise .8s .6s ease-out both}
-.fx-body i{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:13.5px;color:var(--fx-g1);opacity:.9;margin-top:4px;animation:fxRise .8s .7s ease-out both}
-.fx-when{font-style:normal;margin-top:8px;padding:5px 14px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.2px;color:#2a1a02;
-  background:linear-gradient(180deg,var(--fx-g1),var(--fx-g2));box-shadow:0 6px 16px -8px rgba(0,0,0,.6);animation:fxRise .8s .8s ease-out both}
-.fx-more{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.28);font-size:13px;color:rgba(255,255,255,.9);align-self:stretch}
-html body .fx-x{min-width:0!important;min-height:0!important;padding:0!important}
-.fx-x{position:absolute;z-index:7;top:14px;right:14px;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
-  background:rgba(0,0,0,.28);color:#fff;font-size:19px;line-height:1;cursor:pointer;display:grid;place-items:center;
-  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);transition:background .2s,transform .25s}
-.fx-x:hover,.fx-x:focus-visible{background:rgba(0,0,0,.5);transform:rotate(90deg);outline:none}
-.fx-x:focus-visible{box-shadow:0 0 0 2px #fff}
-/* decorations that move */
+.fx-hx{min-width:0;display:flex;flex-direction:column;gap:2px}
+.fx-hero b{display:block;font-family:"Great Vibes","Playfair Display",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;padding:0 4px 3px 0;white-space:nowrap;
+  color:#E2C27A;background:linear-gradient(180deg,#FBEFCB 10%,#E2C27A 55%,#B8923F);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.fx-hero span{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
+.fx-hero i{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:12.5px;color:#F3E3B5;opacity:.9}
+.fx-when{font-style:normal;align-self:flex-start;margin-top:4px;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:#2a1a02;
+  background:linear-gradient(180deg,#F6E6B8,#D9B65D)}
+.fx-more{margin-top:3px;font-size:12.5px;color:rgba(255,255,255,.85)}
+/* moving parts of the drawings */
 .fx-bulb{animation:fxTw 1.6s ease-in-out infinite alternate}
-.fx-flame{transform-box:fill-box;transform-origin:50% 100%;animation:fxFlame .9s ease-in-out infinite alternate}
 .fx-sway{transform-box:fill-box;transform-origin:50% 0;animation:fxSway 3.2s ease-in-out infinite alternate}
-.fx-spin{animation:fxSpin 14s linear infinite;transform-origin:50% 50%}
 @keyframes fxShine{to{transform:translateX(130%)}}
-@keyframes fxPop{0%{transform:scale(.3) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
-@keyframes fxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes fxFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @keyframes fxRing{0%{opacity:.75;transform:scale(.9)}100%{opacity:0;transform:scale(1.35)}}
 @keyframes fxRise{0%{opacity:0;transform:translateY(8px)}100%{opacity:1;transform:none}}
+@keyframes fxDrop{0%{opacity:0;transform:translate(-50%,-14px)}100%{opacity:1;transform:translateX(-50%)}}
 @keyframes fxTw{0%{opacity:.35}100%{opacity:1}}
-@keyframes fxFlame{0%{transform:scale(.92,1) skewX(-3deg)}100%{transform:scale(1.04,1.12) skewX(3deg)}}
-@keyframes fxSway{0%{transform:rotate(-4deg)}100%{transform:rotate(4deg)}}
-@keyframes fxSpin{to{transform:rotate(360deg)}}
-/* the badge on the logo (every page) */
-.fx-badge{position:absolute;z-index:5;right:-6px;bottom:-4px;border:2px solid #fff;background:#fff;display:grid;place-items:center;cursor:pointer;
-  box-shadow:0 4px 10px -4px rgba(0,0,0,.45)}
-.fx-badge[class*="fx-c-"]::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--fx-g2,#f2c14e);opacity:0;pointer-events:none;animation:fxRing 2.2s .4s ease-out 4}
-.fx-badge svg{width:18px;height:18px}
-.fx-badge:focus-visible{outline:2px solid #f2c14e;outline-offset:2px}
-/* the website's own button rules (48px touch size, padding, colours) must not reach this small badge */
-html body .fx-badge,html body button.fx-badge{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:14px!important;line-height:1!important;color:inherit!important;transform:none!important;flex:none!important}
-html body .fx-badge[data-e]::before{content:attr(data-e);display:block;font-size:14px;line-height:1}
-.ld-brand.fx-host{position:relative}
+@keyframes fxSway{0%{transform:rotate(-5deg)}100%{transform:rotate(5deg)}}
+/* the small sign on the logo */
+.fx-badge{position:absolute;z-index:5;right:-6px;bottom:-4px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#fff;display:grid;place-items:center;
+  pointer-events:none;box-shadow:0 4px 10px -4px rgba(0,0,0,.45);font-size:13px;line-height:1}
+.fx-badge svg{width:17px;height:17px}
+.fx-badge[data-e]::before{content:attr(data-e);display:block;font-size:13px;line-height:1}
+.fx-host{position:relative}
 .ld-brand .fx-badge{left:26px;right:auto;bottom:-6px}
 body.dark .fx-badge{background:#163A2F;border-color:#0F2C23}
-/* each festival's own night colours */
-.fx-c-xmas{--fx-bg1:#8e1420;--fx-bg2:#3a060c;--fx-hi:rgba(255,120,120,.28);--fx-glow:rgba(255,215,140,.6)}
-.fx-c-ny{--fx-bg1:#14246b;--fx-bg2:#050a24;--fx-hi:rgba(120,140,255,.3);--fx-glow:rgba(255,215,120,.6)}
-.fx-c-diya{--fx-bg1:#4a1252;--fx-bg2:#14051f;--fx-hi:rgba(255,170,60,.25);--fx-glow:rgba(255,190,80,.7)}
-.fx-c-in{--fx-bg1:#10275e;--fx-bg2:#06122e;--fx-hi:rgba(255,153,51,.22);--fx-glow:rgba(255,190,120,.55)}
-.fx-c-eid{--fx-bg1:#07604a;--fx-bg2:#012018;--fx-hi:rgba(150,255,210,.2);--fx-glow:rgba(255,225,140,.6)}
-.fx-card.fx-c-holi{--fx-bg1:#4c0f6b;--fx-bg2:#1a0633;--fx-hi:rgba(255,90,170,.3);--fx-glow:rgba(255,120,200,.6);--fx-g1:#ffe4f1;--fx-g2:#ff9ac9;--fx-g3:#f59e0b}
-.fx-c-rakhi{--fx-bg1:#7a1240;--fx-bg2:#2e0618;--fx-hi:rgba(255,150,190,.28);--fx-glow:rgba(255,200,150,.6)}
-.fx-c-krishna{--fx-bg1:#0f2f7a;--fx-bg2:#041233;--fx-hi:rgba(80,220,220,.25);--fx-glow:rgba(120,230,230,.55)}
-.fx-c-ganesh{--fx-bg1:#8a2a07;--fx-bg2:#330b02;--fx-hi:rgba(255,170,60,.3);--fx-glow:rgba(255,190,80,.65)}
-.fx-c-dussehra{--fx-bg1:#7a2306;--fx-bg2:#2a0902;--fx-hi:rgba(255,140,40,.3);--fx-glow:rgba(255,170,60,.65)}
-@media (min-width:900px){body.on-sheet .fx-card,.fx-card.fx-gate{left:auto;right:20px;transform-origin:right bottom}}
-@media (max-width:899px){.fx-card.fx-gate{top:var(--fx-top,76px);bottom:auto!important;transform-origin:center top}}
+/* colours: the website's own green and gold, so every theme colour changes them too (owner: "jis thr se website ka color hai
+   ushi thr se uska bhi color rhe"). Only the little festival drawings (lights, toran, flags, snow) keep their own colours. */
 @media (max-width:899px){
-  .fx-card{left:12px;right:12px;width:auto;max-width:420px;margin:0 auto;border-radius:20px}
-  .fx-card[class*="fx-c-"]::before{inset:6px;border-radius:15px}
-  .fx-top{height:30px}.fx-scene{height:44px}.fx-card.has-scene .fx-body{padding-bottom:44px}
-  .fx-body{padding:0 40px 16px;gap:2px}
-  .fx-ic{width:46px;height:46px;font-size:25px}.fx-ic svg{width:27px;height:27px}
-  .fx-card b{font-size:36px}.fx-card.fx-pf b{font-size:24px}
-  .fx-body span{font-size:13.5px;line-height:1.45}.fx-body i{font-size:12.5px}
-  .fx-x{top:10px;right:10px}
+  .fx-hang{height:18px;top:calc(100% - 6px)}
+  .fx-plate{padding:3px 12px 4px 5px;gap:6px}.fx-plate .fx-pi{width:20px;height:20px;font-size:12px}.fx-plate .fx-pt{font-size:18px}.fx-plate .fx-ps{display:none}
+  .fx-hero{gap:11px;padding:10px 12px 10px 10px;margin:12px 0 2px}
+  .fx-hero .fx-ic{width:44px;height:44px;font-size:23px}.fx-hero .fx-ic svg{width:26px;height:26px}
+  .fx-hero b{font-size:28px}.fx-hero span{font-size:13px}
 }
-@media (prefers-reduced-motion:reduce){.fx-card{transition:opacity .2s;transform:none}
-  .fx-card *,.fx-card::after,.fx-badge::after{animation:none!important}.fx-card[class*="fx-c-"]::after{display:none}}
-@media print{.fx-card,.fx-badge{display:none!important}}
+@media (prefers-reduced-motion:reduce){.fx-hd canvas,.fx-hero canvas{display:none}
+  .fx-plate,.fx-hero,.fx-hero::after,.fx-hero .fx-ic,.fx-hero .fx-ic::after,.fx-bulb,.fx-sway{animation:none!important}.fx-hero::after{display:none}}
+@media print{.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge{display:none!important}}
 </style>
 <script id="festive94">
 /* Build 94: festival wishes. Shown on every page from 2 days before the festival until the festival day is over (visitor's
@@ -26906,169 +26878,107 @@ try{(function(){
     out.sort(function(a,b){return (b.on-a.on)||(a.s<b.s?-1:a.s>b.s?1:0);});return out;}
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
   function nice(s){try{return at(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}catch(e){return s;}}
-  var KEY='hxFestClosed',card=null,timer=0,pt=0,cur=[],today='';
-  function closedToday(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return cur.length&&o[cur[0].id]===today;}catch(e){return false;}}
-  function rememberClosed(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}'),n={};n[cur[0].id]=today;
-    Object.keys(o).forEach(function(k){if(o[k]===today)n[k]=o[k];});localStorage.setItem(KEY,JSON.stringify(n));}catch(e){}}
   function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
-  /* the card sits at the bottom (left; right on the costing sheet), ABOVE any bar fixed at the bottom (cookie note, Save bars), never on top of it */
-  function place(){if(!card||card.hidden)return;var W=window.innerWidth,H=window.innerHeight,top=H;
-    /* build 95: logged out (landing / login), the card must not sit on "Sign up" / "Log in": laptop = right side (photo),
-       phone = just under the top bar, over the heading */
-    var g=document.getElementById('loginGate'),gs=g&&getComputedStyle(g),gate=!!(g&&gs.display!=='none'&&gs.visibility!=='hidden'&&!g.classList.contains('hide')&&g.getBoundingClientRect().height);
-    if(card.classList.contains('fx-gate')!==gate)card.classList.toggle('fx-gate',gate);
-    if(gate&&W<900){var lt=g.querySelector('.ld-top'),lr=lt&&lt.getBoundingClientRect(),t=Math.round(lr&&lr.height&&lr.bottom>0?lr.bottom+10:12)+'px';
-      if(card.style.getPropertyValue('--fx-top')!==t)card.style.setProperty('--fx-top',t);if(card.style.bottom)card.style.bottom='';return;}
-    var cr=card.getBoundingClientRect();[cr.left+8,(cr.left+cr.right)/2,cr.right-8].forEach(function(x){var els=document.elementsFromPoint?document.elementsFromPoint(x,H-6):[];
-      for(var i=0;i<els.length;i++){var e=els[i];if(e===card||card.contains(e)||e===document.body||e===document.documentElement)continue;
-        var n=e,fx=false;while(n&&n.nodeType===1&&n!==document.body){var ps=getComputedStyle(n).position;if(ps==='fixed'||ps==='sticky'){fx=true;break;}n=n.parentElement;}
-        if(fx){var r=n.getBoundingClientRect();if(r.top>H*0.45&&r.top<top)top=r.top;}}});
-    var b=Math.round(Math.max(20,H-top+12))+'px';if(card.style.bottom!==b)card.style.bottom=b;}
-  /* --- the card's drawings (festival colours, drawn as SVG so they stay sharp on every screen) --- */
-  function sag(x,d){return 4+d*Math.abs(Math.sin(Math.PI*x/100));}
-  function rope(d){var p='M0,'+sag(0,d).toFixed(1);for(var x=4;x<=400;x+=4)p+=' L'+x+','+sag(x,d).toFixed(1);return '<path d="'+p+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1"/>';}
-  function svg(vb,inner,al){return '<svg viewBox="0 0 400 '+vb+'" preserveAspectRatio="'+al+' slice" aria-hidden="true">'+inner+'</svg>';}
-  var TOP={
-    toran:function(){var s=rope(10),c=['#f59e0b','#fb923c','#facc15'];
-      [50,150,250,350].forEach(function(x){s+='<g class="fx-sway" style="animation-delay:-'+(x/90).toFixed(2)+'s"><g transform="translate('+x+','+(sag(x,10)+3)+')">'
-        +'<path d="M0,0 C4,6 4,14 0,21 C-4,14 -4,6 0,0" fill="#3f8f3a"/><path d="M0,0 C8,4 11,11 12,18 C6,14 2,8 0,0" fill="#2f7a2c"/><path d="M0,0 C-8,4 -11,11 -12,18 C-6,14 -2,8 0,0" fill="#2f7a2c"/>'
-        +'<circle cx="0" cy="23" r="3" fill="#f2c14e"/></g></g>';});
-      for(var x=6,i=0;x<400;x+=12,i++)s+='<circle cx="'+x+'" cy="'+sag(x,10).toFixed(1)+'" r="5.6" fill="'+c[i%3]+'" stroke="#c2410c" stroke-width="1.2" stroke-dasharray="2 1.6"/><circle cx="'+x+'" cy="'+sag(x,10).toFixed(1)+'" r="1.8" fill="#9a3412"/>';
-      return svg(38,s,'xMidYMin');},
-    lights:function(){var s=rope(14),c=['#fde68a','#fca5a5','#86efac','#93c5fd','#fdba74'];
-      for(var x=10,i=0;x<400;x+=19,i++){var y=sag(x,14)+4,col=c[i%5],d=(-(i*0.37)%1.6).toFixed(2);
-        s+='<g class="fx-bulb" style="animation-delay:'+d+'s"><circle cx="'+x+'" cy="'+(y+1)+'" r="7.5" fill="'+col+'" opacity=".28"/><rect x="'+(x-1.6)+'" y="'+(y-4.6)+'" width="3.2" height="2.6" fill="#9ca3af"/><ellipse cx="'+x+'" cy="'+(y+1)+'" rx="3.1" ry="4.3" fill="'+col+'"/></g>';}
-      return svg(38,s,'xMidYMin');},
-    bunting:function(c){return function(){var s=rope(9);
-      for(var x=8,i=0;x<400;x+=20,i++){var y=sag(x,9);s+='<g class="fx-sway" style="animation-delay:-'+(i*0.3).toFixed(2)+'s"><polygon points="'+(x-8)+','+y.toFixed(1)+' '+(x+8)+','+sag(x+8,9).toFixed(1)+' '+x+','+(y+16).toFixed(1)+'" fill="'+c[i%c.length]+'"/></g>';}
-      return svg(38,s,'xMidYMin');};},
-    lanterns:function(){var s='';[[60,6],[140,14],[260,14],[340,6]].forEach(function(l,i){var x=l[0],h=l[1];
-      s+='<g class="fx-sway" style="animation-delay:-'+(i*0.8)+'s"><line x1="'+x+'" y1="0" x2="'+x+'" y2="'+h+'" stroke="#f2c14e" stroke-width="1"/><g transform="translate('+x+','+h+')">'
-        +'<circle cx="0" cy="11" r="13" fill="#ffd27a" opacity=".22"/><path d="M-4,0 L4,0 L6,3 L-6,3Z" fill="#d4a23a"/><path d="M-6,3 Q-9,11 -6,19 L6,19 Q9,11 6,3Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1.2"/>'
-        +'<path d="M0,3 L0,19 M-4,4 Q-6,11 -4,18 M4,4 Q6,11 4,18" stroke="#d4a23a" stroke-width=".8" fill="none"/><path d="M-4,19 L4,19 L2,22 L-2,22Z" fill="#d4a23a"/></g></g>';});
-      return svg(38,s,'xMidYMin');}};
-  function diyas(n){var s='<defs><radialGradient id="fxGl"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffb02e" stop-opacity="0"/></radialGradient>'
-      +'<linearGradient id="fxFl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff7a00"/><stop offset=".55" stop-color="#ffd23f"/><stop offset="1" stop-color="#fff7d6"/></linearGradient>'
-      +'<linearGradient id="fxBw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8862a"/><stop offset="1" stop-color="#7c2d12"/></linearGradient></defs>'
-      +'<ellipse cx="200" cy="62" rx="230" ry="16" fill="#ffb02e" opacity=".18"/>';
-    for(var i=0;i<n;i++){var x=Math.round(400*(i+.5)/n),k=(i%2?.85:1);
-      s+='<g transform="translate('+x+',50) scale('+k+')"><circle cx="0" cy="-12" r="20" fill="url(#fxGl)"/><path class="fx-flame" style="animation-delay:-'+(i*0.27).toFixed(2)+'s" d="M0,-24 C6,-15 6,-7 0,-4 C-6,-7 -6,-15 0,-24Z" fill="url(#fxFl)"/>'
-        +'<path d="M-17,-4 Q0,14 17,-4 Q0,0 -17,-4Z" fill="url(#fxBw)"/><path d="M-17,-4 Q0,0 17,-4" stroke="#fcd34d" stroke-width="1.2" fill="none"/><circle cx="-6" cy="3" r="1.3" fill="#fcd34d"/><circle cx="0" cy="4.5" r="1.3" fill="#fcd34d"/><circle cx="6" cy="3" r="1.3" fill="#fcd34d"/></g>';}
-    return svg(58,s,'xMidYMax');}
-  var SCENE={
-    pines:function(){var s='<path d="M0,58 L0,40 Q70,26 150,38 T300,34 T400,38 L400,58Z" fill="#fff" opacity=".18"/><path d="M0,58 L0,46 Q90,36 200,46 T400,44 L400,58Z" fill="#f8fafc" opacity=".95"/>';
-      [[22,40],[50,30],[78,22],[318,24],[346,34],[376,42]].forEach(function(t){var x=t[0],h=t[1],b=48-((x>200)?2:0);
-        s+='<path d="M'+x+','+(b-h)+' L'+(x+h*.32)+','+(b-h*.45)+' L'+(x+h*.18)+','+(b-h*.45)+' L'+(x+h*.42)+','+b+' L'+(x-h*.42)+','+b+' L'+(x-h*.18)+','+(b-h*.45)+' L'+(x-h*.32)+','+(b-h*.45)+'Z" fill="#0c3b22"/>'
-          +'<path d="M'+x+','+(b-h)+' L'+(x+h*.12)+','+(b-h*.78)+' L'+(x-h*.12)+','+(b-h*.78)+'Z" fill="#fff" opacity=".9"/>';});
-      return svg(58,s,'xMidYMax');},
-    city:function(){var s='',B=[[0,26],[22,38],[40,30],[62,46],[84,34],[104,24],[120,40],[146,30],[170,50],[192,36],[214,28],[232,44],[258,32],[280,22],[298,40],[322,30],[344,46],[368,34],[386,26]],k=0;
-      B.forEach(function(b,i){var w=(B[i+1]?B[i+1][0]:400)-b[0];s+='<rect x="'+b[0]+'" y="'+(58-b[1])+'" width="'+w+'" height="'+b[1]+'" fill="'+(i%2?'#030820':'#050c2c')+'"/>';
-        for(var y=58-b[1]+5;y<54;y+=7)for(var x=b[0]+4;x<b[0]+w-3;x+=6){k++;if(k%3)continue;s+='<rect class="fx-bulb" style="animation-delay:-'+((k*0.53)%1.6).toFixed(2)+'s" x="'+x+'" y="'+y+'" width="2" height="2.6" fill="#fde68a"/>';}});
-      return svg(58,s,'xMidYMax');},
-    mosque:function(){var c='#011a13',s='<path d="M0,58 L0,50 Q200,40 400,50 L400,58Z" fill="'+c+'"/>';
-      s+='<path d="M160,58 L160,36 Q160,14 200,8 Q240,14 240,36 L240,58Z" fill="'+c+'"/><rect x="198.6" y="0" width="2.8" height="9" fill="#f2c14e"/><path d="M200,-1 a3,3 0 1 0 3,3 a2.2,2.2 0 1 1 -3,-3Z" fill="#f2c14e"/>';
-      [[126,'h'],[274,'h']].forEach(function(m){var x=m[0];s+='<rect x="'+(x-4)+'" y="14" width="8" height="44" fill="'+c+'"/><path d="M'+(x-6)+',16 Q'+x+',2 '+(x+6)+',16Z" fill="'+c+'"/><rect x="'+(x-6)+'" y="24" width="12" height="2.5" fill="'+c+'"/>';});
-      [[100,40],[300,40]].forEach(function(d){s+='<path d="M'+(d[0]-16)+',58 L'+(d[0]-16)+','+(d[1]+6)+' Q'+d[0]+','+(d[1]-8)+' '+(d[0]+16)+','+(d[1]+6)+' L'+(d[0]+16)+',58Z" fill="'+c+'"/>';});
-      [182,200,218].forEach(function(x){s+='<path d="M'+(x-4)+',58 L'+(x-4)+',46 Q'+x+',40 '+(x+4)+',46 L'+(x+4)+',58Z" fill="#ffd27a" opacity=".55" class="fx-bulb"/>';});
-      return svg(58,s,'xMidYMax');},
-    diyas5:function(){return diyas(5);},diyas3:function(){return diyas(3);}};
-  /* per festival: top decoration, bottom scene, moving lights */
-  var LOOK={xmas:['lights','pines'],ny:['lights','city'],diya:['toran','diyas5'],in:[TOP.bunting(['#FF9933','#ffffff','#138808'])],eid:['lanterns','mosque'],
-    holi:[TOP.bunting(['#ec4899','#facc15','#22c55e','#3b82f6','#a855f7','#fb923c'])],rakhi:['toran'],krishna:['toran'],ganesh:['toran','diyas3'],dussehra:['toran','diyas3']};
+  var cur=[],today='',key='';
+  /* ---- drawings for the top bar, made for its real width (SVG, sharp on every screen) ---- */
+  function sag(x,d,p){return 3+d*Math.abs(Math.sin(Math.PI*x/p));}
+  function rope(W,d,p){var s='M0,'+sag(0,d,p).toFixed(1);for(var x=4;x<=W;x+=4)s+=' L'+x+','+sag(x,d,p).toFixed(1);return '<path d="'+s+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>';}
+  var HANG={
+    lights:function(W,P){var s=rope(W,8,P),c=['#fde68a','#fca5a5','#86efac','#93c5fd','#fdba74'];
+      for(var x=9,i=0;x<W;x+=17,i++){var y=sag(x,8,P)+3,col=c[i%5];
+        s+='<g class="fx-bulb" style="animation-delay:-'+((i*0.37)%1.6).toFixed(2)+'s"><circle cx="'+x+'" cy="'+(y+1)+'" r="6" fill="'+col+'" opacity=".3"/><rect x="'+(x-1.3)+'" y="'+(y-3.8)+'" width="2.6" height="2.2" fill="#9ca3af"/><ellipse cx="'+x+'" cy="'+(y+1.5)+'" rx="3" ry="4.3" fill="'+col+'"/></g>';}
+      return s;},
+    toran:function(W,P){var s=rope(W,7,P),c=['#f59e0b','#fb923c','#facc15'];
+      for(var x=P/2;x<W;x+=P)s+='<g class="fx-sway" style="animation-delay:-'+(x/97%3).toFixed(2)+'s"><g transform="translate('+x+','+(sag(x,7,P)+2)+')"><path d="M0,0 C3,4 3,10 0,15 C-3,10 -3,4 0,0" fill="#3f8f3a"/><path d="M0,0 C6,3 8,8 9,13 C4,10 1,6 0,0" fill="#2f7a2c"/><path d="M0,0 C-6,3 -8,8 -9,13 C-4,10 -1,6 0,0" fill="#2f7a2c"/></g></g>';
+      for(var x2=5,i=0;x2<W;x2+=10,i++){var y=sag(x2,7,P).toFixed(1);s+='<circle cx="'+x2+'" cy="'+y+'" r="4.6" fill="'+c[i%3]+'" stroke="#c2410c" stroke-width="1" stroke-dasharray="1.8 1.4"/><circle cx="'+x2+'" cy="'+y+'" r="1.5" fill="#9a3412"/>';}
+      return s;},
+    bunting:function(c){return function(W,P){var s=rope(W,6,P);
+      for(var x=8,i=0;x<W;x+=17,i++){var y=sag(x,6,P);s+='<g class="fx-sway" style="animation-delay:-'+((i*0.3)%3).toFixed(2)+'s"><polygon points="'+(x-6.5)+','+y.toFixed(1)+' '+(x+6.5)+','+sag(x+6.5,6,P).toFixed(1)+' '+x+','+(y+13).toFixed(1)+'" fill="'+c[i%c.length]+'"/></g>';}
+      return s;};},
+    lanterns:function(W){var s='',n=Math.max(4,Math.round(W/170));for(var i=0;i<n;i++){var x=Math.round(W*(i+.5)/n),h=i%2?10:4;
+      s+='<g class="fx-sway" style="animation-delay:-'+(i*0.8%3).toFixed(1)+'s"><line x1="'+x+'" y1="-6" x2="'+x+'" y2="'+h+'" stroke="#f2c14e" stroke-width="1"/><g transform="translate('+x+','+h+')">'
+        +'<circle cx="0" cy="8" r="10" fill="#ffd27a" opacity=".25"/><path d="M-3,0 L3,0 L4.5,2 L-4.5,2Z" fill="#d4a23a"/><path d="M-4.5,2 Q-7,8 -4.5,14 L4.5,14 Q7,8 4.5,2Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1"/>'
+        +'<path d="M-3,14 L3,14 L1.5,16 L-1.5,16Z" fill="#d4a23a"/></g></g>';}return s;}};
+  var LOOK={xmas:['lights','snow'],ny:['lights','spark'],diya:['toran','ember'],in:[HANG.bunting(['#FF9933','#ffffff','#138808']),'confetti'],eid:['lanterns','star'],
+    holi:[HANG.bunting(['#ec4899','#facc15','#22c55e','#3b82f6','#a855f7','#fb923c']),'powder'],rakhi:['toran','petal'],krishna:['toran','star'],ganesh:['toran','petal'],dussehra:['toran','ember']};
+  var COL={ny:['#ffd166','#ffffff','#f472b6','#60a5fa','#fbbf24'],in:['#FF9933','#ffffff','#138808'],eid:['#fde68a','#ffffff','#f2c14e'],
+    holi:['#ec4899','#f59e0b','#22c55e','#3b82f6','#a855f7','#facc15'],rakhi:['#fbcfe8','#f9a8d4','#fde68a','#ffffff'],krishna:['#fde68a','#67e8f9','#ffffff','#86efac'],
+    ganesh:['#fb923c','#facc15','#fdba74','#ef4444'],dussehra:['#fde047','#fb923c','#f97316','#fff7ed'],diya:['#fde68a','#fbbf24','#f59e0b','#fff7d6'],xmas:['#ffffff','#fff5f5','#fefce8']};
+  /* ---- moving lights (canvas): in the top bar and behind the wish. About 30 pictures a second, nothing when the tab is
+     hidden or the device asks for less motion ---- */
+  var FX=[],raf=0,lastT=0;
+  function lessMotion(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+  function effect(cv,kind,cols,dense){var o={cv:cv,kind:kind,C:cols,P:[],t:0,next:0,dense:dense||1};FX.push(o);return o;}
+  function sizeFx(o){var r=o.cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);
+    if(o.W===W&&o.H===H)return W&&H;o.W=W;o.H=H;o.cv.width=Math.max(1,Math.round(W*dpr));o.cv.height=Math.max(1,Math.round(H*dpr));o.x=o.cv.getContext&&o.cv.getContext('2d');
+    if(o.x)o.x.setTransform(dpr,0,0,dpr,0,0);o.P=[];var N=Math.round({snow:.05,confetti:.025,petal:.018,ember:.035,powder:.012,star:.022,spark:0}[o.kind]*W*o.dense*(H>80?1.6:1));for(var i=0;i<N;i++)amb(o,true);return W&&H;}
+  function amb(o,fresh){var R=Math.random,W=o.W,H=o.H,c=o.C[(R()*o.C.length)|0],y=fresh?R()*H:-6,k=o.kind,p;
+    if(k==='snow')p={k:'dot',x:R()*W,y:y,r:.8+R()*1.8,vx:0,vy:.25+R()*.45,w:R()*6,a:.55+R()*.45};
+    else if(k==='confetti')p={k:'rect',x:R()*W,y:y,r:1.4+R()*1.4,vx:(R()-.5)*.4,vy:.4+R()*.6,rot:R()*6,vr:(R()-.5)*.15,a:.9};
+    else if(k==='petal')p={k:'petal',x:R()*W,y:y,r:2+R()*1.6,vx:(R()-.5)*.4,vy:.3+R()*.4,rot:R()*6,vr:(R()-.5)*.06,a:.85};
+    else if(k==='ember')p={k:'glow',x:R()*W,y:fresh?R()*H:H+4,r:.7+R()*1.5,vx:(R()-.5)*.25,vy:-(.25+R()*.55),a:.9,fade:H};
+    else if(k==='powder')p={k:'puff',x:R()*W,y:R()*H,r:Math.min(H*.6,10+R()*22),vx:(R()-.5)*.35,vy:(R()-.5)*.15,a:0,life:0,max:170+R()*150};
+    else p={k:'star',x:R()*W,y:3+R()*(H-6),r:1+R()*1.8,ph:R()*6,sp:.03+R()*.05,vx:0,vy:0,a:1};
+    p.c=c;o.P.push(p);}
+  function burst(o,bx,by,n,sp){var R=Math.random;for(var i=0;i<n;i++){var g=R()*Math.PI*2,v=sp*(.45+R()*.75);
+    o.P.push({k:'glow',x:bx,y:by,r:1+R()*1.5,vx:Math.cos(g)*v,vy:Math.sin(g)*v,g:.035,a:1,life:0,max:45+R()*30,once:1,c:o.C[(R()*o.C.length)|0]});}}
+  function draw(o){if(!o.cv.isConnected)return false;if(!sizeFx(o)||!o.x)return true;var x=o.x,W=o.W,H=o.H,P=o.P;o.t++;x.clearRect(0,0,W,H);
+    if(o.kind==='spark'&&o.t>=o.next){burst(o,20+Math.random()*(W-40),H*(.25+Math.random()*.4),22,1.6);o.next=o.t+20+((Math.random()*30)|0);}
+    for(var i=P.length-1;i>=0;i--){var p=P[i];
+      if(p.g)p.vy+=p.g;p.x+=p.vx+(p.k==='dot'?Math.sin((o.t+p.w*20)/30)*.3:0);p.y+=p.vy;if(p.vr)p.rot+=p.vr;
+      if(p.max){p.life++;p.a=p.k==='puff'?Math.sin(Math.PI*p.life/p.max)*.5:1-p.life/p.max;if(p.life>=p.max){P.splice(i,1);if(!p.once)amb(o,true);continue;}}
+      if(!p.once&&(p.y>H+6||p.y<-8||p.x<-10||p.x>W+10)){P.splice(i,1);amb(o,false);continue;}
+      if(p.fade&&p.vy<0)p.a=Math.max(0,Math.min(.95,p.y/p.fade+.1));
+      x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;
+      if(p.k==='rect'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*1.6,p.r*2,p.r*3.2);x.restore();}
+      else if(p.k==='petal'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.beginPath();x.ellipse(0,0,p.r*.7,p.r*1.6,0,0,Math.PI*2);x.fill();x.restore();}
+      else if(p.k==='puff'){var gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,p.c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}
+      else if(p.k==='star'){x.globalAlpha=.25+.75*Math.abs(Math.sin(o.t*p.sp+p.ph));x.beginPath();for(var j=0;j<8;j++){var rr=j%2?p.r*.6:p.r*1.6,g2=j*Math.PI/4;x.lineTo(p.x+Math.cos(g2)*rr,p.y+Math.sin(g2)*rr);}x.closePath();x.fill();}
+      else{if(p.k==='glow'){x.shadowColor=p.c;x.shadowBlur=6;}x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();x.shadowBlur=0;}}
+    x.globalAlpha=1;return true;}
+  function loop(ts){raf=0;if(!FX.length)return;if(ts-lastT>=32){lastT=ts;FX=FX.filter(draw);}if(FX.length)raf=requestAnimationFrame(loop);}
+  function run(){if(!raf&&FX.length&&!lessMotion()&&window.requestAnimationFrame)raf=requestAnimationFrame(loop);}
+  /* ---- putting it into the website ---- */
   var fontAsked=false;
-  function askFont(){if(fontAsked)return;fontAsked=true;try{var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Great+Vibes&display=swap';
-    l.onload=function(){try{document.fonts&&document.fonts.load('44px "Great Vibes"').then(fit,fit);}catch(e){}};document.head.appendChild(l);}catch(e){}}
-  /* the script title fits on one line: smaller letters for a long name */
-  function fit(){if(!card||card.hidden)return;var b=card.querySelector('b'),bd=card.querySelector('.fx-body');if(!b||!bd)return;b.style.fontSize='';
-    var room=bd.clientWidth-56,fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>room&&fs>22&&n++<30){fs-=1;b.style.fontSize=fs+'px';}}
-  function build(){
-    var a=cur[0],f=a.f,lk=LOOK[f[4]]||[];
-    if(!card){card=document.createElement('div');card.className='fx-card no-print';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.hidden=true;
-      card.addEventListener('focusin',function(){clearTimeout(timer);});
-      document.body.appendChild(card);}
-    card.className='fx-card no-print fx-c-'+f[4]+(lk[1]?' has-scene':'')+(card.classList.contains('is-on')?' is-on':'');
-    /* a date only for the fixed ones (1 Jan, 26 Jan, 15 Aug, 25 Dec): moon festivals can move by a day */
+  function askFont(){if(fontAsked)return;fontAsked=true;try{document.fonts.load('34px "Great Vibes"').then(fitAll,fitAll);}catch(e){}}
+  function fit(b,room){if(!b)return;b.style.fontSize='';var fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>room&&fs>18&&n++<30){fs-=1;b.style.fontSize=fs+'px';}}
+  function fitAll(){[].forEach.call(document.querySelectorAll('.fx-hero'),function(h){var tx=h.querySelector('.fx-hx');fit(h.querySelector('b'),tx?tx.clientWidth:300);});}
+  function clean(){[].forEach.call(document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge'),function(e){e.remove();});
+    [].forEach.call(document.querySelectorAll('.fx-dressed'),function(e){e.classList.remove('fx-dressed');e.className=e.className.replace(/\bfx-c-\w+/g,'').trim();});FX=[];}
+  function hdW(h){return Math.max(320,Math.round(h.getBoundingClientRect().width)||window.innerWidth);}
+  function dressBar(h,a){var f=a.f,lk=LOOK[f[4]]||['lights','star'],W=hdW(h),P=Math.max(90,Math.round(W/Math.max(4,Math.round(W/150))));
+    h.classList.add('fx-dressed','fx-c-'+f[4]);
+    var hd=document.createElement('div');hd.className='fx-hd no-print';hd.setAttribute('aria-hidden','true');var cv=document.createElement('canvas');hd.appendChild(cv);h.appendChild(hd);
+    effect(cv,lk[1],COL[f[4]]||COL.ny,1);
+    var hg=document.createElement('div');hg.className='fx-hang no-print';hg.setAttribute('aria-hidden','true');hg.dataset.w=W;
+    hg.innerHTML='<svg viewBox="0 0 '+W+' 24" preserveAspectRatio="none">'+(typeof lk[0]==='function'?lk[0]:HANG[lk[0]])(W,P)+'</svg>';h.appendChild(hg);
+    var pl=document.createElement('div');pl.className='fx-plate no-print fx-c-'+f[4];pl.setAttribute('role','note');pl.setAttribute('aria-label',title(a)+' from Team Hippo Travel');
+    pl.innerHTML='<span class="fx-pi" aria-hidden="true">'+f[1]+'</span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
+  function heroHtml(){var a=cur[0],f=a.f;
     var when=!a.on&&f[5].some(function(r){return /^\d\d-\d\d$/.test(r);})?'<em class="fx-when">On '+esc(nice(a.s))+'</em>':'';
     var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
-    var top=lk[0]?(typeof lk[0]==='function'?lk[0]():TOP[lk[0]]()):'',scene=lk[1]?SCENE[lk[1]]():'';
-    card.innerHTML='<div class="fx-top" aria-hidden="true">'+top+'</div><div class="fx-body"><div class="fx-ic" aria-hidden="true">'+f[1]+'</div><b>'+esc(title(a))+'</b>'
-      +'<div class="fx-orn" aria-hidden="true">✦</div><span>'+esc(f[3])+'</span><i>With warm wishes, Team Hippo Travel</i>'+when+more+'</div>'
-      +(scene?'<div class="fx-scene" aria-hidden="true">'+scene+'</div>':'')+'<button type="button" class="fx-x" aria-label="Close the greeting" title="Close">×</button>';
-    card.querySelector('.fx-x').onclick=function(){hide(true);};
-    askFont();
-  }
-  /* the moving lights over the whole card (and one burst from the medal when the card opens). Drawn only while the card
-     is open, nothing when the person asked for less motion. Festival colours, not theme colours. */
-  var FXP={ny:['spark',['#ffd166','#ffffff','#f472b6','#60a5fa','#fbbf24']],in:['confetti',['#FF9933','#ffffff','#138808','#4f6bff']],
-    eid:['star',['#fde68a','#ffffff','#f2c14e']],holi:['powder',['#ec4899','#f59e0b','#22c55e','#3b82f6','#a855f7','#facc15']],
-    rakhi:['petal',['#fbcfe8','#f9a8d4','#fde68a','#ffffff']],krishna:['star',['#fde68a','#67e8f9','#ffffff','#86efac']],
-    ganesh:['petal',['#fb923c','#facc15','#fdba74','#ef4444']],dussehra:['ember',['#fde047','#fb923c','#f97316','#fff7ed']],
-    diya:['ember',['#fde68a','#fbbf24','#f59e0b','#fff7d6']],xmas:['snow',['#ffffff','#fff5f5','#fefce8']]};
-  var raf=0;
-  function lights(){cancelAnimationFrame(raf);if(!card||!window.requestAnimationFrame)return;fit();
-    try{if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;}catch(e){}
-    var cv=card.querySelector('.fx-cv');if(!cv){cv=document.createElement('canvas');cv.className='fx-cv';cv.setAttribute('aria-hidden','true');card.insertBefore(cv,card.firstChild);}
-    var cfg=FXP[cur[0].f[4]]||FXP.ny,kind=cfg[0],C=cfg[1],x=cv.getContext&&cv.getContext('2d');if(!x)return;
-    var dpr=Math.min(2,window.devicePixelRatio||1),W=card.clientWidth,H=card.clientHeight;
-    cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);x.setTransform(dpr,0,0,dpr,0,0);
-    var P=[],R=Math.random,pick=function(){return C[(R()*C.length)|0];},t=0,next=0;
-    function add(o){o.c=o.c||pick();o.a=o.a==null?1:o.a;P.push(o);}
-    function amb(fresh){var y=fresh?R()*H:-8;
-      if(kind==='snow')add({k:'dot',x:R()*W,y:y,r:.9+R()*2.3,vx:0,vy:.3+R()*.55,w:R()*6,a:.55+R()*.45});
-      else if(kind==='confetti')add({k:'rect',x:R()*W,y:y,r:1.8+R()*1.8,vx:(R()-.5)*.4,vy:.5+R()*.8,rot:R()*6,vr:(R()-.5)*.15,a:.9});
-      else if(kind==='petal')add({k:'petal',x:R()*W,y:y,r:2.4+R()*2,vx:(R()-.5)*.4,vy:.35+R()*.5,rot:R()*6,vr:(R()-.5)*.06,a:.85});
-      else if(kind==='ember')add({k:'glow',x:R()*W,y:fresh?R()*H:H+6,r:.8+R()*1.8,vx:(R()-.5)*.25,vy:-(.3+R()*.7),a:.9,fade:H});
-      else if(kind==='powder')add({k:'puff',x:R()*W,y:R()*H,r:14+R()*24,vx:(R()-.5)*.35,vy:(R()-.5)*.2,a:0,life:0,max:170+R()*150});
-      else if(kind==='star')add({k:'star',x:R()*W,y:6+R()*(H*.6),r:1.2+R()*2.2,ph:R()*6,sp:.03+R()*.05,vx:0,vy:0,a:1});}
-    var N={snow:55,confetti:34,petal:22,ember:40,powder:22,star:28,spark:0}[kind]||24;for(var i=0;i<N;i++)amb(true);
-    function burst(bx,by,n,sp,up){for(var i=0;i<n;i++){var g=R()*Math.PI*2,v=sp*(.45+R()*.75);
-      add({k:kind==='confetti'||kind==='petal'?'rect':'glow',x:bx,y:by,r:1.3+R()*1.9,vx:Math.cos(g)*v,vy:Math.sin(g)*v-(up||0),g:.045,rot:R()*6,vr:(R()-.5)*.3,a:1,life:0,max:55+R()*35,once:1});}}
-    var ic=card.querySelector('.fx-ic');if(ic){var ir=ic.getBoundingClientRect(),cr=card.getBoundingClientRect();burst(ir.left-cr.left+ir.width/2,ir.top-cr.top+ir.height/2,42,3.4,1.2);}
-    function star(cx,cy,r){x.beginPath();for(var i=0;i<8;i++){var rr=i%2?r*.38:r,g=i*Math.PI/4;x.lineTo(cx+Math.cos(g)*rr,cy+Math.sin(g)*rr);}x.closePath();x.fill();}
-    function frame(){if(!card||card.hidden||!card.classList.contains('is-on')||!cv.isConnected){x.clearRect(0,0,W,H);return;}
-      t++;x.clearRect(0,0,W,H);
-      if(kind==='spark'&&t>=next){burst(40+R()*(W-80),26+R()*(H*.42),30,2.1,0);next=t+34+((R()*36)|0);}
-      for(var i=P.length-1;i>=0;i--){var p=P[i];
-        if(p.g)p.vy+=p.g;p.x+=p.vx+(p.k==='dot'?Math.sin((t+p.w*20)/40)*.25:0);p.y+=p.vy;if(p.vr)p.rot+=p.vr;
-        if(p.max){p.life++;if(p.k==='puff')p.a=Math.sin(Math.PI*p.life/p.max)*.55;else p.a=1-p.life/p.max;if(p.life>=p.max){P.splice(i,1);if(!p.once)amb(true);continue;}}
-        if(!p.once&&(p.y>H+8||p.y<-10||p.x<-12||p.x>W+12)){P.splice(i,1);amb(false);continue;}
-        if(p.fade&&p.vy<0)p.a=Math.max(0,Math.min(.95,p.y/p.fade+.05));
-        x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;
-        if(p.k==='rect'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*1.6,p.r*2,p.r*3.2);x.restore();}
-        else if(p.k==='petal'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.beginPath();x.ellipse(0,0,p.r*.7,p.r*1.6,0,0,Math.PI*2);x.fill();x.restore();}
-        else if(p.k==='puff'){var gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,p.c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}
-        else if(p.k==='star'){x.globalAlpha=.25+.75*Math.abs(Math.sin(t*p.sp+p.ph));star(p.x,p.y,p.r*1.6);}
-        else{if(p.k==='glow'){x.shadowColor=p.c;x.shadowBlur=7;}x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();x.shadowBlur=0;}}
-      x.globalAlpha=1;raf=requestAnimationFrame(frame);}
-    raf=requestAnimationFrame(frame);}
-  function show(){if(!cur.length)return;build();card.hidden=false;
-    place();requestAnimationFrame(function(){card.classList.add('is-on');requestAnimationFrame(lights);});clearTimeout(timer);timer=setTimeout(function(){hide(false);},12000);
-    clearInterval(pt);pt=setInterval(function(){if(!card||card.hidden){clearInterval(pt);return;}place();},400);}
-  function hide(byHand){if(!card||card.hidden)return;clearTimeout(timer);if(byHand)rememberClosed();card.classList.remove('is-on');
-    var c=card;setTimeout(function(){if(!c.classList.contains('is-on'))c.hidden=true;},360);
-    if(byHand){var b=[].filter.call(document.querySelectorAll('.fx-badge'),function(x){return x.offsetWidth&&x.getBoundingClientRect().height;})[0];if(b)try{b.focus({preventScroll:true});}catch(e){}}}
-  function badges(){
-    var hosts=[document.querySelector('header.topbar .brand-logo'),document.querySelector('#loginGate .ld-brand')];
-    hosts.forEach(function(h){if(!h)return;var b=h.querySelector('.fx-badge');
-      if(!cur.length){if(b)b.remove();return;}
-      if(!b){b=document.createElement('button');b.type='button';b.className='fx-badge no-print';h.classList.add('fx-host');
-        b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(card&&!card.hidden&&card.classList.contains('is-on'))hide(true);else show();});
-        h.appendChild(b);}
-      var t=title(cur[0]),bc='fx-badge no-print fx-c-'+cur[0].f[4];if(b.className!==bc)b.className=bc;if(b.getAttribute('aria-label')!==t){var ic=cur[0].f[1];if(/^<svg/.test(ic)){b.innerHTML=ic;b.removeAttribute('data-e');}else{b.innerHTML='';b.setAttribute('data-e',ic);}   /* emoji as ::before: the site hides emoji text inside buttons */b.setAttribute('aria-label',t+' (festival greeting)');b.title=t;}});}
-  function check(first){var t=ymd(new Date());if(t===today&&!first)return;today=t;var was=cur.length&&cur[0].id;cur=active(today);
-    badges();
-    if(!cur.length){if(card)card.hidden=true;return;}
-    if((first||cur[0].id!==was)&&!closedToday())show();else if(card&&!card.hidden)build();}
-  /* the moment the person starts working anywhere else on the page, the wish folds into the logo badge: it never stays
-     in front of a button they want to use */
-  function away(e){if(!card||card.hidden||!card.classList.contains('is-on'))return;var t=e.target;
-    if(t&&t.nodeType===1&&t.closest&&t.closest('.fx-badge'))return;
-    if(t&&t.nodeType===1&&card.contains(t)){if(e.type==='pointerdown'&&!t.closest('.fx-x'))hide(true);return;}   /* a tap on the card = seen */
-    hide(false);}
-  document.addEventListener('pointerdown',away,true);document.addEventListener('keydown',away,true);
+    return '<canvas aria-hidden="true"></canvas><div class="fx-ic" aria-hidden="true">'+f[1]+'</div><div class="fx-hx"><b>'+esc(title(a))+'</b><span>'+esc(f[3])+'</span>'
+      +'<i>With warm wishes, Team Hippo Travel</i>'+when+more+'</div>';}
+  function dressHero(where,before){if(!where)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
+    d.innerHTML=heroHtml();if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
+    effect(d.querySelector('canvas'),(LOOK[a.f[4]]||[])[1]||'star',COL[a.f[4]]||COL.ny,1.4);}
+  function badge(h){if(!h)return;var b=document.createElement('span');b.className='fx-badge no-print';b.setAttribute('aria-hidden','true');var ic=cur[0].f[1];
+    if(/^<svg/.test(ic))b.innerHTML=ic;else b.setAttribute('data-e',ic);h.classList.add('fx-host');h.appendChild(b);}
+  function dress(){clean();if(!cur.length)return;var a=cur[0];
+    [document.querySelector('header.topbar'),document.querySelector('#loginGate .ld-top')].forEach(function(h){if(h)dressBar(h,a);});
+    dressHero(document.querySelector('#home .dash-head-text'));
+    var ac=document.querySelector('#loginGate .ld-hero .ld-hero-acts');if(ac)dressHero(ac.parentNode);   /* after Sign up / Log in: those stay where they were */
+    badge(document.querySelector('header.topbar .brand-logo'));badge(document.querySelector('#loginGate .ld-brand'));
+    askFont();fitAll();run();}
+  /* the top bar's drawing is made for its width: remake it when the width changes a lot (turning a phone, resizing) */
+  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var hg=document.querySelector('.fx-hang');
+    if(cur.length&&hg&&Math.abs(+hg.dataset.w-hdW(hg.parentNode))>40)dress();else fitAll();},250);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)run();});
+  function check(first){var t=ymd(new Date());if(t===today&&!first)return;today=t;cur=active(today);var k=cur.map(function(o){return o.id;}).join();
+    if(k===key&&!first)return;key=k;dress();}
   window.hxFestive={active:active,list:F,check:function(){today='';check(true);}};
   function start(){check(true);setInterval(function(){check(false);},60000);}
-  if(document.readyState==='complete')setTimeout(start,1200);else window.addEventListener('load',function(){setTimeout(start,1200);});
+  if(document.readyState==='complete')setTimeout(start,600);else window.addEventListener('load',function(){setTimeout(start,600);});
 })();}catch(e){console.error('Festival wishes could not start:',e);}
 </script>
 </body>

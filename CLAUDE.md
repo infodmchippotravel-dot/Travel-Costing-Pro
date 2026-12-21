@@ -74,15 +74,19 @@ Read this before every change. The owner should not have to repeat these.
 - Build 95 (22 Dec 2026, IN WORK): found on the live site (not an owner request): on the logged-out landing page (laptop) the
   wish card covered "Sign up — It's Free". Done: when the login/landing view is open (`fx-gate`), the card sits on the right
   (>= 900px) or just under the top bar (phone). t_festival 40 (+ no button/link covered, laptop + phone).
-  Owner then (22 Dec, twice): "aacha design me nhi hai ... kuch effect bhi" + "ye bhi nhi hai aacha design". A light card with a
-  coloured top was NOT enough. Done: a real greeting card in the festival's own night colours (deep red Christmas, purple
-  Diwali, midnight New Year, navy 26 Jan/15 Aug, emerald Eid, purple Holi …), thin gold foil frame, gold script title
-  ("Great Vibes", loaded only on festival days, shrinks to fit one line), hanging decoration at the top (fairy lights,
-  marigold toran with mango leaves, tricolour / Holi bunting, Eid lanterns) and a scene at the bottom (snowy pines, glowing
-  diyas with flickering flames, city skyline with lit windows, mosque), moving lights over the whole card (snow, fireworks,
-  rising sparks, Holi colour clouds, confetti, stars, petals) + a burst when it opens. The card does NOT follow the theme
-  colour (festival colours only). Reduced motion = no movement. Backups: scratchpad bak_src_v95_before_design.html,
-  bak_src_v95_design2_before.html.
+  Owner then (22 Dec, 4 messages): "aacha design ... effect", "ye bhi nhi hai aacha design", "card jese nhi rhe ... website me hi
+  marge rhe ... Heading me bhi kuch", "jis thr se website ka color hai ushi thr se uska bhi color rhe ... theme badl liye to
+  uska bhi" + "effect chle ga bhi na". FINAL (no card any more): the top bar (every page + landing) gets moving festival
+  lights on a canvas behind its text (snow / fireworks / sparks / Holi colours / confetti / stars / petals), a decoration
+  hanging from its lower edge drawn for the real width (fairy lights twinkling, marigold toran + mango leaves, tricolour or
+  Holi bunting, Eid lanterns; they sway) and a small name plate in the middle ("Merry Christmas from Team Hippo Travel",
+  gold script). The wish itself sits INSIDE the Home photo heading (under the date) and on the landing page under the Sign
+  up / Log in buttons (so those do not move). Plus a small sign on the logo. Backgrounds are the website's green + gold
+  written as normal colours, so every theme colour recolours them (blue theme = blue plate, coral title). Only the little
+  drawings keep festival colours. Nothing of it can be clicked (pointer-events none); not printed; "less motion" = still.
+  Script letters: Great Vibes (SIL OFL, assets/fonts, only downloaded on festival days). t_festival 40 (incl. effects
+  really move, theme follows, nothing covered). Backups in scratchpad: bak_src_v95_before_design.html,
+  bak_src_v95_design2_before.html, bak_src_v95_design3_before.html.
 - Build 94 LIVE (21 Dec 2026; regression ALL CHECKS PASSED, live Chrome + WebKit t_festival 36): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
   dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
   Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,
@@ -193,9 +197,10 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
-- "Aacha design" for a festive / celebration item = rich and celebratory (festival colours, decoration, script title,
-  movement), not a small plain white note. Two plain versions were refused (22 Dec 2026). Show the owner preview
-  screenshots of several cases BEFORE the long regression.
+- "Aacha design" for a festive / celebration item = rich and celebratory (decoration, script title, movement), MERGED
+  into the website (top bar + page heading), in the website's own theme colours, not a floating card or a separate colour
+  scheme. Three versions were refused on 22 Dec 2026 (plain card, coloured card, festival-coloured card). Show the owner
+  preview screenshots of several cases BEFORE the long regression.
 - Theme coloured only the main page, not the Create Itinerary page (its own file in a frame) → every page that opens
   inside the website must call `hxTheme.attach(document)`, and the leftover audit must look inside frames too.
 - A colour written back with `style.setProperty` can be refused WITHOUT an error (layered background read as "…, initial").
