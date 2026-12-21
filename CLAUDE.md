@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 94 (21 Dec 2026, IN WORK, must be live before 23 Dec): owner: "25 Dec Christmas, 1 Jan New Year, 26 Jan, 15 Aug ...
+  dashara diwali ... 2 din phle hi ... sabhi page pr wish krne lge, aacha se" + "sare ko nhi le lna, jo famous" + "aacha design".
+  Done: `festive94` script + `festive94css`: 11 famous festivals only (New Year, Republic Day, Eid ul-Fitr, Holi,
+  Independence Day, Raksha Bandhan, Janmashtami, Ganesh Chaturthi, Dussehra, Diwali (to Bhai Dooj), Christmas). From 2 days
+  before until the day is over (visitor's own date). A card (festival colour band + icon, theme-coloured title, "On Fri, 25 Dec"
+  only for fixed dates) bottom-left (costing sheet: right; always above the cookie note / Save bars), folds after 12 s or ×
+  into a badge on the logo on EVERY page (landing too); × remembered for the day (`localStorage hxFestClosed`); not printed.
+  Moon festival dates are in the table for 2027-2030 only (web sources, a range where calendars differ by a day):
+  ADD 2031 DATES BEFORE THE END OF 2030 (check drikpanchang / govt holiday list). Test `tests/t_festival.js` 36 (FX_TIME clock in lib.js).
 - Build 93 LIVE (20 Dec 2026; regression ALL CHECKS PASSED, only text-edge pixels on 1920 Services + known tablet dark settings
   flake; live t_theme 40, t_noshake 23, t_firstpaint 5, t_print 12, t_sameprefs 26, WebKit t_iphone 30, WebKit t_theme 40 in 3 of 4
   runs (1 run had 1 fail on the slow live network, not repeated)): owner: "itinerary page ka deko thik se theme badle pr color nhi badl raha hai ... Client Details

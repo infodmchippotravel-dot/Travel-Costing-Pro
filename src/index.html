@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-20-93';   /* change with every new version */
+window.SITE_BUILD='2026-12-21-94';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -596,7 +596,7 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
     return ch?out:null;
   }
   /* the original values, so a new choice (or printing) always starts from the real Hippo colours */
-  var NOACC=/warn|draft|offline|legacy|dup-note|tag-ticket|is-admin|edited|is-edit|party-child|efHPaxHint|stat-card|\.cat-|ml-tag|scroll-progress|rate-table|legacy-cell|hl-btn|\bmark\b/i;   /* + the yellow highlighter */
+  var NOACC=/warn|draft|offline|legacy|dup-note|tag-ticket|is-admin|edited|is-edit|party-child|efHPaxHint|stat-card|\.cat-|ml-tag|scroll-progress|rate-table|legacy-cell|hl-btn|\bmark\b|fx-c-/i;   /* + the yellow highlighter */
   var orig=[],seen=typeof WeakSet==='function'?new WeakSet():null;
   /* Build 93 (owner: "itinerary page ... Client Details ke bagl me jo 1 ... 2 ... sab ka color bhi badlna chahiye"): pages that
      open INSIDE the website (the Create Itinerary maker is its own file in a frame) are coloured too: hxTheme.attach(document)
@@ -26763,6 +26763,159 @@ try{(function(){
   /* another tab of this website changed it: the same here */
   window.addEventListener('storage',function(e){if(e.key==='travelColorTheme'||e.key==='travelCurrentUserKey'){try{T.refresh();syncItems();mark();}catch(x){}}});
 })();}catch(e){console.error('Theme colour menu could not start:',e);}
+</script>
+<style id="festive94css">
+/* Build 94: festival wishes (owner: "2 din phle hi ... sabhi page pr wish krne lge", "aacha design"). A small card that does
+   not move the page; after closing (or 12 s) it folds into a little badge on the logo, on every page, until the festival
+   day is over. The brand parts follow the person's theme; the festival colours (fx-c-*) stay the festival's own. */
+.fx-card{position:fixed;z-index:10040;left:20px;bottom:20px;width:min(372px,calc(100vw - 24px));visibility:visible;box-sizing:border-box;
+  display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:start;padding:18px 46px 16px 16px;border-radius:18px;
+  background:linear-gradient(180deg,var(--fx-tint,#FBF7EE) 0,#fff 62%);color:#123A2E;
+  border:1px solid rgba(198,167,107,.5);box-shadow:0 26px 60px -26px rgba(11,40,31,.6),0 2px 8px rgba(11,40,31,.10);
+  font-family:Inter,Arial,sans-serif;overflow:hidden;opacity:0;transform:translateY(14px) scale(.98);transform-origin:left bottom;
+  transition:opacity .4s ease,transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.fx-card.is-on{opacity:1;transform:none}
+.fx-card[hidden]{display:none}
+.fx-card::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--fx-band,#c6a76b)}
+.fx-ic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;font-size:30px;line-height:1;background:#fff;
+  box-shadow:0 8px 18px -10px rgba(11,40,31,.45),inset 0 0 0 1px rgba(198,167,107,.45)}
+.fx-ic svg{width:32px;height:32px}
+.fx-flag{border-radius:50%;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.fx-tx{min-width:0;display:flex;flex-direction:column;gap:4px}
+.fx-tx b{font-family:"Playfair Display",Georgia,serif;font-size:20px;line-height:1.2;color:#174C3C;font-weight:700}
+.fx-tx span{font-size:13.5px;line-height:1.5;color:#3d4b45}
+.fx-tx i{font-style:italic;font-size:13px;color:#5b6472}
+.fx-when{font-style:normal;align-self:flex-start;margin-top:4px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;color:#7a5c17;background:#F4EBD3}
+.fx-more{margin-top:8px;padding-top:8px;border-top:1px dashed rgba(23,76,60,.2);font-size:13px;color:#3d4b45}
+html body .fx-x{min-width:0!important;min-height:0!important;padding:0!important}
+.fx-x{position:absolute;top:12px;right:12px;width:30px;height:30px;border-radius:50%;border:0;background:transparent;color:#5b6472;
+  font-size:20px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.fx-x:hover,.fx-x:focus-visible{background:rgba(23,76,60,.08);color:#174C3C;outline:none}
+.fx-x:focus-visible{box-shadow:0 0 0 2px #174C3C}
+/* the badge on the logo (every page) */
+.fx-badge{position:absolute;z-index:5;right:-6px;bottom:-4px;border:2px solid #fff;background:#fff;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 4px 10px -4px rgba(0,0,0,.45)}
+.fx-badge svg{width:18px;height:18px}
+.fx-badge:focus-visible{outline:2px solid #c6a76b;outline-offset:2px}
+/* the website's own button rules (48px touch size, padding, colours) must not reach this small badge */
+html body .fx-badge,html body button.fx-badge{width:26px!important;height:26px!important;min-width:0!important;min-height:0!important;max-width:none!important;padding:0!important;margin:0!important;border-radius:50%!important;font-size:14px!important;line-height:1!important;color:inherit!important;transform:none!important;flex:none!important}
+html body .fx-badge[data-e]::before{content:attr(data-e);display:block;font-size:14px;line-height:1}
+.ld-brand.fx-host{position:relative}
+.ld-brand .fx-badge{left:26px;right:auto;bottom:-6px}
+body.dark .fx-card{background:linear-gradient(180deg,#163A2F 0,#0F2C23 62%);color:#E8F0EC;border-color:rgba(217,182,93,.4)}
+body.dark .fx-tx b{color:#F3E7C8}body.dark .fx-tx span,body.dark .fx-more{color:#C9D6D0}body.dark .fx-tx i{color:#A9BAB2}
+body.dark .fx-when{color:#F3E7C8;background:rgba(217,182,93,.18)}
+body.dark .fx-ic{background:#0B231C}body.dark .fx-badge{background:#163A2F;border-color:#0F2C23}
+body.dark .fx-x{color:#C9D6D0}
+/* festival colours: the festival's own, not the website theme */
+.fx-c-in{--fx-band:linear-gradient(90deg,#FF9933 0 33.3%,#fff 33.3% 66.6%,#138808 66.6%);--fx-tint:#FFF6EC}
+.fx-c-holi{--fx-band:linear-gradient(90deg,#e8457c,#f59e0b,#22c55e,#3b82f6,#a855f7);--fx-tint:#FDF1F6}
+.fx-c-diya{--fx-band:linear-gradient(90deg,#b45309,#f59e0b,#b45309);--fx-tint:#FFF5E6}
+.fx-c-xmas{--fx-band:linear-gradient(90deg,#b91c1c,#166534,#b91c1c);--fx-tint:#FBF1F0}
+.fx-c-ny{--fx-band:linear-gradient(90deg,#1e3a8a,#d4af37,#1e3a8a);--fx-tint:#F1F4FB}
+.fx-c-eid{--fx-band:linear-gradient(90deg,#065f46,#d4af37,#065f46);--fx-tint:#EEF7F3}
+.fx-c-rakhi{--fx-band:linear-gradient(90deg,#db2777,#f59e0b,#db2777);--fx-tint:#FDF0F6}
+.fx-c-krishna{--fx-band:linear-gradient(90deg,#1d4ed8,#0e9f6e,#facc15);--fx-tint:#EFF4FD}
+.fx-c-ganesh{--fx-band:linear-gradient(90deg,#ea580c,#dc2626,#ea580c);--fx-tint:#FFF3EA}
+.fx-c-dussehra{--fx-band:linear-gradient(90deg,#c2410c,#facc15,#c2410c);--fx-tint:#FFF5E8}
+@media (min-width:900px){body.on-sheet .fx-card{left:auto;right:20px;transform-origin:right bottom}}
+@media (max-width:899px){
+  .fx-card{left:12px;right:12px;width:auto;grid-template-columns:44px 1fr;gap:12px;padding:15px 42px 13px 13px;border-radius:16px}
+  .fx-ic{width:44px;height:44px;border-radius:13px;font-size:24px}.fx-ic svg{width:26px;height:26px}
+  .fx-tx b{font-size:17.5px}.fx-tx span{font-size:13px;line-height:1.45}.fx-tx i{font-size:12.5px}
+  .fx-x{top:8px;right:8px}
+}
+@media (prefers-reduced-motion:reduce){.fx-card{transition:none}}
+@media print{.fx-card,.fx-badge{display:none!important}}
+</style>
+<script id="festive94">
+/* Build 94: festival wishes. Shown on every page from 2 days before the festival until the festival day is over (visitor's
+   own date). Only the famous ones (owner: "sare ko nhi le lna"). Festivals that follow the moon move every year; when the
+   calendars disagree by a day both days are given (a range), so the wish is never late. EXTEND THE YEARS BELOW EVERY YEAR. */
+try{(function(){
+  var IN='<svg class="fx-flag" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="10" fill="#FF9933"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#138808"/><circle cx="15" cy="15" r="3.4" fill="none" stroke="#000080" stroke-width="1"/><circle cx="15" cy="15" r="1" fill="#000080"/></svg>';
+  var F=[
+    /* key, emoji (or svg), title, wish, colour, dates: 'MM-DD' = every year, otherwise 'YYYY-MM-DD' or 'YYYY-MM-DD/YYYY-MM-DD' */
+    ['newyear','🎆','Happy New Year','May the new year bring you happy journeys and many new trips.','ny',['01-01']],
+    ['republic',IN,'Happy Republic Day','Proud to be Indian. Jai Hind!','in',['01-26']],
+    ['eid','🌙','Eid Mubarak','Wishing you and your family peace, joy and happiness.','eid',['2027-03-10/2027-03-11','2028-02-26/2028-02-27','2029-02-15/2029-02-16','2030-02-05/2030-02-06']],
+    ['holi','🎨','Happy Holi','May your life be as bright as the colours of Holi.','holi',['2027-03-22/2027-03-23','2028-03-10/2028-03-11','2029-03-01','2030-03-20']],
+    ['independence',IN,'Happy Independence Day','Celebrating the freedom we all share. Jai Hind!','in',['08-15']],
+    ['rakhi','🎀','Happy Raksha Bandhan','A thread of love and care: happy Rakhi to you and your family.','rakhi',['2027-08-17','2028-08-05','2029-08-23/2029-08-24','2030-08-13']],
+    ['janmashtami','🦚','Happy Janmashtami','May Lord Krishna fill your home with love and joy.','krishna',['2027-08-25','2028-08-13/2028-08-14','2029-08-31/2029-09-01','2030-08-21']],
+    ['ganesh','🌺','Happy Ganesh Chaturthi','Ganpati Bappa Morya! May every new start be smooth.','ganesh',['2027-09-03/2027-09-04','2028-08-23','2029-09-11/2029-09-12','2030-08-31/2030-09-01']],
+    ['dussehra','🏹','Happy Dussehra','May good always win over evil.','dussehra',['2027-10-09','2028-09-27','2029-10-16','2030-10-06']],
+    /* Diwali day … Bhai Dooj (2 days later); the wish starts on Dhanteras, 2 days before Diwali */
+    ['diwali','🪔','Happy Diwali','May the festival of lights bring happiness and wealth to your home.','diya',['2027-10-29/2027-10-31','2028-10-17/2028-10-19','2029-11-05/2029-11-07','2030-10-26/2030-10-28']],
+    ['christmas','🎄','Merry Christmas','Joy, peace and happy travels to you and your family.','xmas',['12-25']]
+  ];
+  var DAY=864e5,LEAD=2;
+  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function at(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function shift(s,n){var d=at(s);d.setDate(d.getDate()+n);return ymd(d);}
+  /* the festivals whose wish is on today (today's festival first) */
+  function active(today){var y=+today.slice(0,4),out=[];
+    F.forEach(function(f){f[5].forEach(function(r){
+      var list=/^\d\d-\d\d$/.test(r)?[(y)+'-'+r,(y+1)+'-'+r]:[r];
+      list.forEach(function(x){var a=x.split('/'),s=a[0],e=a[1]||a[0];
+        if(today>=shift(s,-LEAD)&&today<=e&&!out.some(function(o){return o.f===f;}))out.push({f:f,s:s,e:e,id:f[0]+'-'+s.slice(0,4),on:today>=s});});});});
+    out.sort(function(a,b){return (b.on-a.on)||(a.s<b.s?-1:a.s>b.s?1:0);});return out;}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function nice(s){try{return at(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}catch(e){return s;}}
+  var KEY='hxFestClosed',card=null,timer=0,pt=0,cur=[],today='';
+  function closedToday(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}');return cur.length&&o[cur[0].id]===today;}catch(e){return false;}}
+  function rememberClosed(){try{var o=JSON.parse(localStorage.getItem(KEY)||'{}'),n={};n[cur[0].id]=today;
+    Object.keys(o).forEach(function(k){if(o[k]===today)n[k]=o[k];});localStorage.setItem(KEY,JSON.stringify(n));}catch(e){}}
+  function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
+  /* the card sits at the bottom (left; right on the costing sheet), ABOVE any bar fixed at the bottom (cookie note, Save bars), never on top of it */
+  function place(){if(!card||card.hidden)return;var W=window.innerWidth,H=window.innerHeight,top=H;
+    var cr=card.getBoundingClientRect();[cr.left+8,(cr.left+cr.right)/2,cr.right-8].forEach(function(x){var els=document.elementsFromPoint?document.elementsFromPoint(x,H-6):[];
+      for(var i=0;i<els.length;i++){var e=els[i];if(e===card||card.contains(e)||e===document.body||e===document.documentElement)continue;
+        var n=e,fx=false;while(n&&n.nodeType===1&&n!==document.body){var ps=getComputedStyle(n).position;if(ps==='fixed'||ps==='sticky'){fx=true;break;}n=n.parentElement;}
+        if(fx){var r=n.getBoundingClientRect();if(r.top>H*0.45&&r.top<top)top=r.top;}}});
+    var b=Math.round(Math.max(20,H-top+12))+'px';if(card.style.bottom!==b)card.style.bottom=b;}
+  function build(){
+    var a=cur[0],f=a.f;
+    if(!card){card=document.createElement('div');card.className='fx-card no-print';card.setAttribute('role','status');card.setAttribute('aria-live','polite');card.hidden=true;
+      card.addEventListener('focusin',function(){clearTimeout(timer);});
+      document.body.appendChild(card);}
+    card.className='fx-card no-print fx-c-'+f[4]+(card.classList.contains('is-on')?' is-on':'');
+    /* a date only for the fixed ones (1 Jan, 26 Jan, 15 Aug, 25 Dec): moon festivals can move by a day */
+    var when=!a.on&&f[5].some(function(r){return /^\d\d-\d\d$/.test(r);})?'<em class="fx-when">On '+esc(nice(a.s))+'</em>':'';
+    var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
+    card.innerHTML='<div class="fx-ic" aria-hidden="true">'+f[1]+'</div><div class="fx-tx"><b>'+esc(title(a))+'</b><span>'+esc(f[3])+'</span>'
+      +'<i>With warm wishes, Team Hippo Travel</i>'+when+more+'</div><button type="button" class="fx-x" aria-label="Close the greeting" title="Close">×</button>';
+    card.querySelector('.fx-x').onclick=function(){hide(true);};
+  }
+  function show(){if(!cur.length)return;build();card.hidden=false;
+    place();requestAnimationFrame(function(){card.classList.add('is-on');});clearTimeout(timer);timer=setTimeout(function(){hide(false);},12000);
+    clearInterval(pt);pt=setInterval(function(){if(!card||card.hidden){clearInterval(pt);return;}place();},400);}
+  function hide(byHand){if(!card||card.hidden)return;clearTimeout(timer);if(byHand)rememberClosed();card.classList.remove('is-on');
+    var c=card;setTimeout(function(){if(!c.classList.contains('is-on'))c.hidden=true;},360);
+    if(byHand){var b=[].filter.call(document.querySelectorAll('.fx-badge'),function(x){return x.offsetWidth&&x.getBoundingClientRect().height;})[0];if(b)try{b.focus({preventScroll:true});}catch(e){}}}
+  function badges(){
+    var hosts=[document.querySelector('header.topbar .brand-logo'),document.querySelector('#loginGate .ld-brand')];
+    hosts.forEach(function(h){if(!h)return;var b=h.querySelector('.fx-badge');
+      if(!cur.length){if(b)b.remove();return;}
+      if(!b){b=document.createElement('button');b.type='button';b.className='fx-badge no-print';h.classList.add('fx-host');
+        b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();if(card&&!card.hidden&&card.classList.contains('is-on'))hide(true);else show();});
+        h.appendChild(b);}
+      var t=title(cur[0]);if(b.getAttribute('aria-label')!==t){var ic=cur[0].f[1];if(/^<svg/.test(ic)){b.innerHTML=ic;b.removeAttribute('data-e');}else{b.innerHTML='';b.setAttribute('data-e',ic);}   /* emoji as ::before: the site hides emoji text inside buttons */b.setAttribute('aria-label',t+' (festival greeting)');b.title=t;}});}
+  function check(first){var t=ymd(new Date());if(t===today&&!first)return;today=t;var was=cur.length&&cur[0].id;cur=active(today);
+    badges();
+    if(!cur.length){if(card)card.hidden=true;return;}
+    if((first||cur[0].id!==was)&&!closedToday())show();else if(card&&!card.hidden)build();}
+  /* the moment the person starts working anywhere else on the page, the wish folds into the logo badge: it never stays
+     in front of a button they want to use */
+  function away(e){if(!card||card.hidden||!card.classList.contains('is-on'))return;var t=e.target;
+    if(t&&t.nodeType===1&&t.closest&&t.closest('.fx-badge'))return;
+    if(t&&t.nodeType===1&&card.contains(t)){if(e.type==='pointerdown'&&!t.closest('.fx-x'))hide(true);return;}   /* a tap on the card = seen */
+    hide(false);}
+  document.addEventListener('pointerdown',away,true);document.addEventListener('keydown',away,true);
+  window.hxFestive={active:active,list:F,check:function(){today='';check(true);}};
+  function start(){check(true);setInterval(function(){check(false);},60000);}
+  if(document.readyState==='complete')setTimeout(start,1200);else window.addEventListener('load',function(){setTimeout(start,1200);});
+})();}catch(e){console.error('Festival wishes could not start:',e);}
 </script>
 </body>
 </html>
