@@ -71,7 +71,11 @@ Read this before every change. The owner should not have to repeat these.
   when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
   home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:
   could matter on real iPhones. Tests that switch many pages in WebKit use a new tab meanwhile.
-- Build 95 (22 Dec 2026, IN WORK): found on the live site (not an owner request): on the logged-out landing page (laptop) the
+- Build 95 LIVE (21 Dec 2026; regression: all passed except 1 WebKit tab crash in iphone-engine-main-flows (the known OPEN crash
+  above, no festival active that day; the same test then passed 4 of 4 runs); screenshot diffs only Services text-edge pixels +
+  the known tablet dark settings flake. Live: Chrome + WebKit t_festival 41, WebKit t_iphone 30 (festival day and normal day),
+  t_noshake 23 (both days), t_firstpaint 5, t_theme 40, t_print 12; live screenshots 23 Dec 1366 + phone looked at).
+  Started from: found on the live site (not an owner request): on the logged-out landing page (laptop) the
   wish card covered "Sign up — It's Free". Done: when the login/landing view is open (`fx-gate`), the card sits on the right
   (>= 900px) or just under the top bar (phone). t_festival 40 (+ no button/link covered, laptop + phone).
   Owner then (22 Dec, 4 messages): "aacha design ... effect", "ye bhi nhi hai aacha design", "card jese nhi rhe ... website me hi
