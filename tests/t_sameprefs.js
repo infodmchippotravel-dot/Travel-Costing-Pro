@@ -61,5 +61,23 @@ ok(await A.p.evaluate(()=>['travelDraftCostings','travelSavedCostings'].every(k=
 // admin: backup / list unaffected
 const AD=await L.admin(b);watch(AD);await L.sync(AD.p);await AD.p.waitForTimeout(2000);
 ok(await AD.p.evaluate(()=>['travelDraftCostings','travelSavedCostings'].every(k=>JSON.parse(localStorage.getItem(k)||'[]').every(r=>r&&typeof r==='object'&&r.id!=null))),'admin lists have no settings record');
+// Build 96 (owner, 22 Dec 2026): "admin ko bhi alg alg theme dikhe". All admins use the same Admin account, so each admin's
+// laptop keeps its OWN colour; the other admin settings (dark mode, sounds, ...) still come along as before.
+const AD2=await L.admin(b);watch(AD2);await AD2.p.waitForTimeout(6000);
+await AD.p.evaluate(()=>hxTheme.choose('#7a1f3d'));await AD.p.waitForTimeout(3500);
+await AD2.p.evaluate(()=>hxTheme.choose('#1d4e89'));await AD2.p.waitForTimeout(3500);
+for(const D of [AD,AD2,AD])await D.p.evaluate(()=>window.cloudPrefsSync&&cloudPrefsSync()),await D.p.waitForTimeout(2500);
+let a1=await state(AD.p),a2=await state(AD2.p);
+ok(a1.colour==='#7a1f3d'&&a2.colour==='#1d4e89','two admins on two laptops keep their own colour (Maroon '+a1.colour+', Blue '+a2.colour+')');
+const adminNote=()=>prefDocs().filter(d=>(d.fields.ownerKey||{}).stringValue==='admin:main');
+ok(adminNote().every(d=>!/%22c%22%3A%22%23/.test(d.fields.data.stringValue)),'the admin colour is not sent to the cloud');
+await AD.p.evaluate(()=>{if(!document.body.classList.contains('dark'))toggleTheme();setSoundEnabled(false);});await AD.p.waitForTimeout(3500);
+await AD2.p.evaluate(()=>window.cloudPrefsSync&&cloudPrefsSync());await AD2.p.waitForTimeout(2500);a2=await state(AD2.p);
+ok(a2.dark===true&&a2.sounds==='off'&&a2.colour==='#1d4e89','other admin settings still come along (dark + sounds), the colour stays Blue ('+a2.colour+')');
+await AD.p.reload();await AD.p.waitForTimeout(6000);await AD2.p.reload();await AD2.p.waitForTimeout(6000);
+a1=await state(AD.p);a2=await state(AD2.p);
+ok(a1.colour==='#7a1f3d'&&a2.colour==='#1d4e89','after refresh: still Maroon and Blue ('+a1.colour+', '+a2.colour+')');
+h=hue(await AD2.p.evaluate(()=>{const s=getComputedStyle(document.querySelector('header.topbar'));return s.backgroundImage+' '+s.backgroundColor;}));
+ok(h>=200&&h<=225,'second admin menu bar really blue on screen (hue '+h+')');
 ok(!errs.filter(e=>!/favicon|net::ERR/.test(e)).length,'no page errors '+JSON.stringify(errs).slice(0,300));
 console.log('t_sameprefs: '+pass+' passed, '+fail+' failed');await b.close();process.exit(fail?1:0);})();

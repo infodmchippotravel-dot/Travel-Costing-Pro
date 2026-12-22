@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 96 IN WORK (22 Dec 2026): owner: "Theme me user or Admin sab alg alg lga skte hai na" → two admins on two laptops saw
+  the SAME theme ("hum bhi admin hai or wo bhi admin hai") → "admin ko bhi alg alg theme dikhe ... kuch change nhi krna hai
+  admin wale me" + admin login must stay exactly as it is. Cause: every admin logs in to the one Admin account (key
+  `admin:main`), so build 90 synced one colour to all admins. Done: for `admin:main` the theme COLOUR is not sent to / taken
+  from the cloud prefs note (pfGather c='' , pfApply skips the colour) → each admin's laptop/phone keeps its own colour;
+  dark mode, sounds, language etc. still sync as before; users unchanged. t_sameprefs 31 (+5 two-admin checks; build 95
+  fails 3 of them). Note: the same admin on phone + laptop now chooses the colour on each device once.
 - OPEN (found 22 Dec 2026, not caused by build 94): the WebKit test browser (Linux) crashes the tab in ~25-50% of runs
   when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
   home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:

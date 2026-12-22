@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-22-95';   /* change with every new version */
+window.SITE_BUILD='2026-12-22-96';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -16101,7 +16101,7 @@ try{(function(){
   function pfKey(){var k=get('travelCurrentUserKey')||'';return k&&get('travelAccountDeleted')!==k?k:'';}
   function pfGather(key){
     var ct=parse(get('travelColorTheme'),{})||{},lp=parse(get('hippoLangPref'),{})||{};
-    return {c:(ct.by&&typeof ct.by==='object'&&ct.by[key])||'',d:get('travelTheme')==='dark'?1:0,l:lp[key]||'en',s:get('travelSounds')==='off'?'off':'on',
+    return {c:key==='admin:main'?'':((ct.by&&typeof ct.by==='object'&&ct.by[key])||''),d:get('travelTheme')==='dark'?1:0,l:lp[key]||'en',s:get('travelSounds')==='off'?'off':'on',
       p:get('travelPdfPlain')==='1'?'1':'0',g:get('travelGuideHidden')==='1'?'1':'',ch:get('hxChatLang')||'',cur:get('travelLastCurrency')||'',
       pc:get('travelLastPhoneCode')||'',v:get('hxVoicePref')||''};
   }
@@ -16112,10 +16112,15 @@ try{(function(){
   function pfApply(key,p){
     if(!p||typeof p!=='object')return;pfApplying=true;
     try{
+      /* Build 96 (owner, 22 Dec 2026): "admin ko bhi alg alg theme dikhe". All admins log in to the same Admin account, so an
+         admin's theme COLOUR stays on that laptop / phone only (each admin's own computer keeps its own colour); it is not
+         sent to or taken from the cloud. Users keep one colour on all their devices as before. */
+      if(key!=='admin:main'){
       var c=/^#[0-9a-f]{6}$/i.test(p.c||'')?String(p.c).toLowerCase():'';
       var ct=parse(get('travelColorTheme'),{})||{};if(!ct.by||typeof ct.by!=='object')ct.by={};
       var oldC=ct.by[key]||'';if(c)ct.by[key]=c;else delete ct.by[key];ct.last=c;set('travelColorTheme',JSON.stringify(ct));
       if(oldC!==c&&window.hxTheme&&typeof hxTheme.refresh==='function')hxTheme.refresh();
+      }
       var dk=!!+p.d;if(document.body.classList.contains('dark')!==dk){if(typeof toggleTheme==='function'){try{toggleTheme();}catch(e){document.body.classList.toggle('dark',dk);}}else document.body.classList.toggle('dark',dk);}
       set('travelTheme',dk?'dark':'light');
       var l=/^[A-Za-z-]{2,10}$/.test(p.l||'')?p.l:'en',lp=parse(get('hippoLangPref'),{})||{};if(lp[key]!==l){lp[key]=l;set('hippoLangPref',JSON.stringify(lp));}
