@@ -77,6 +77,15 @@ ok(a2.dark===true&&a2.sounds==='off'&&a2.colour==='#1d4e89','other admin setting
 await AD.p.reload();await AD.p.waitForTimeout(6000);await AD2.p.reload();await AD2.p.waitForTimeout(6000);
 a1=await state(AD.p);a2=await state(AD2.p);
 ok(a1.colour==='#7a1f3d'&&a2.colour==='#1d4e89','after refresh: still Maroon and Blue ('+a1.colour+', '+a2.colour+')');
+// language: like users, each admin keeps their own (owner: "Admin ... agl agl Language bhi rkh skta hai na")
+await AD.p.evaluate(()=>{chooseLanguage('hi');localStorage.setItem('hxChatLang','hi');});await AD.p.waitForTimeout(3500);
+await AD2.p.evaluate(()=>{chooseLanguage('en');localStorage.setItem('hxChatLang','en');});await AD2.p.waitForTimeout(3500);
+for(const D of [AD,AD2,AD])await D.p.evaluate(()=>window.cloudPrefsSync&&cloudPrefsSync()),await D.p.waitForTimeout(2500);
+const lang=p=>p.evaluate(()=>({site:HippoLang.target(),chat:localStorage.getItem('hxChatLang')}));
+let g1=await lang(AD.p),g2=await lang(AD2.p);
+ok(g1.site==='hi'&&g1.chat==='hi'&&g2.site==='en'&&g2.chat==='en','two admins keep their own language (Hindi '+JSON.stringify(g1)+', English '+JSON.stringify(g2)+')');
+await AD.p.reload();await AD.p.waitForTimeout(6000);g1=await lang(AD.p);ok(g1.site==='hi','admin Hindi stays after refresh ('+g1.site+')');
+await AD.p.evaluate(()=>chooseLanguage('en'));await AD.p.waitForTimeout(500);
 h=hue(await AD2.p.evaluate(()=>{const s=getComputedStyle(document.querySelector('header.topbar'));return s.backgroundImage+' '+s.backgroundColor;}));
 ok(h>=200&&h<=225,'second admin menu bar really blue on screen (hue '+h+')');
 ok(!errs.filter(e=>!/favicon|net::ERR/.test(e)).length,'no page errors '+JSON.stringify(errs).slice(0,300));

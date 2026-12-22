@@ -16101,8 +16101,8 @@ try{(function(){
   function pfKey(){var k=get('travelCurrentUserKey')||'';return k&&get('travelAccountDeleted')!==k?k:'';}
   function pfGather(key){
     var ct=parse(get('travelColorTheme'),{})||{},lp=parse(get('hippoLangPref'),{})||{};
-    return {c:key==='admin:main'?'':((ct.by&&typeof ct.by==='object'&&ct.by[key])||''),d:get('travelTheme')==='dark'?1:0,l:lp[key]||'en',s:get('travelSounds')==='off'?'off':'on',
-      p:get('travelPdfPlain')==='1'?'1':'0',g:get('travelGuideHidden')==='1'?'1':'',ch:get('hxChatLang')||'',cur:get('travelLastCurrency')||'',
+    return {c:key==='admin:main'?'':((ct.by&&typeof ct.by==='object'&&ct.by[key])||''),d:get('travelTheme')==='dark'?1:0,l:key==='admin:main'?'':(lp[key]||'en'),s:get('travelSounds')==='off'?'off':'on',
+      p:get('travelPdfPlain')==='1'?'1':'0',g:get('travelGuideHidden')==='1'?'1':'',ch:key==='admin:main'?'':(get('hxChatLang')||''),cur:get('travelLastCurrency')||'',
       pc:get('travelLastPhoneCode')||'',v:get('hxVoicePref')||''};
   }
   function pfSame(a,b){return PF_FIELDS.every(function(f){return String(a[f]==null?'':a[f])===String(b[f]==null?'':b[f]);});}
@@ -16113,7 +16113,7 @@ try{(function(){
     if(!p||typeof p!=='object')return;pfApplying=true;
     try{
       /* Build 96 (owner, 22 Dec 2026): "admin ko bhi alg alg theme dikhe". All admins log in to the same Admin account, so an
-         admin's theme COLOUR stays on that laptop / phone only (each admin's own computer keeps its own colour); it is not
+         admin's theme COLOUR (and website + chat language) stays on that laptop / phone only (each admin's own computer keeps its own colour); it is not
          sent to or taken from the cloud. Users keep one colour on all their devices as before. */
       if(key!=='admin:main'){
       var c=/^#[0-9a-f]{6}$/i.test(p.c||'')?String(p.c).toLowerCase():'';
@@ -16123,12 +16123,14 @@ try{(function(){
       }
       var dk=!!+p.d;if(document.body.classList.contains('dark')!==dk){if(typeof toggleTheme==='function'){try{toggleTheme();}catch(e){document.body.classList.toggle('dark',dk);}}else document.body.classList.toggle('dark',dk);}
       set('travelTheme',dk?'dark':'light');
+      if(key!=='admin:main'){   /* build 96: an admin's website language stays on that computer too (like the colour) */
       var l=/^[A-Za-z-]{2,10}$/.test(p.l||'')?p.l:'en',lp=parse(get('hippoLangPref'),{})||{};if(lp[key]!==l){lp[key]=l;set('hippoLangPref',JSON.stringify(lp));}
       try{if(window.HippoLang&&HippoLang.target()!==l&&typeof window.chooseLanguage==='function'){var sel=document.getElementById('siteLang'),lv=sel&&sel.querySelector('option[value="'+l+'"]')?l:'en';if(sel)sel.value=lv;window.chooseLanguage(lv,true);}}catch(e){}
+      }
       set('travelSounds',p.s==='off'?'off':'on');var st=document.getElementById('soundToggle');if(st)st.checked=p.s!=='off';
       if((get('travelPdfPlain')==='1')!==(p.p==='1')){if(typeof window.setPdfPlain==='function'){try{window.setPdfPlain(p.p==='1');}catch(e){set('travelPdfPlain',p.p==='1'?'1':'0');}}else set('travelPdfPlain',p.p==='1'?'1':'0');}
       set('travelGuideHidden',p.g==='1'?'1':null);var gd=document.getElementById('homeGuide');if(gd)gd.hidden=p.g==='1';
-      set('hxChatLang',p.ch==='hi'||p.ch==='en'?p.ch:null);set('travelLastCurrency',p.cur?String(p.cur).slice(0,8):null);
+      if(key!=='admin:main')set('hxChatLang',p.ch==='hi'||p.ch==='en'?p.ch:null);set('travelLastCurrency',p.cur?String(p.cur).slice(0,8):null);
       set('travelLastPhoneCode',p.pc?String(p.pc).slice(0,8):null);set('hxVoicePref',typeof p.v==='string'&&p.v?p.v.slice(0,2000):null);
     }finally{pfApplying=false;}
   }

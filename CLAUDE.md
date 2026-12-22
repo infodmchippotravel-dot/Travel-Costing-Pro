@@ -72,8 +72,9 @@ Read this before every change. The owner should not have to repeat these.
   admin wale me" + admin login must stay exactly as it is. Cause: every admin logs in to the one Admin account (key
   `admin:main`), so build 90 synced one colour to all admins. Done: for `admin:main` the theme COLOUR is not sent to / taken
   from the cloud prefs note (pfGather c='' , pfApply skips the colour) → each admin's laptop/phone keeps its own colour;
-  dark mode, sounds, language etc. still sync as before; users unchanged. t_sameprefs 31 (+5 two-admin checks; build 95
-  fails 3 of them). Note: the same admin on phone + laptop now chooses the colour on each device once.
+  dark mode, sounds etc. still sync as before; users unchanged. Owner then: "Admin ... agl agl Language bhi rkh skta hai na"
+  → website language + chat language of `admin:main` also stay per device (not synced). t_sameprefs 33 (+7 two-admin checks;
+  build 95 fails 3 of them). Note: the same admin on phone + laptop now chooses the colour on each device once.
 - OPEN (found 22 Dec 2026, not caused by build 94): the WebKit test browser (Linux) crashes the tab in ~25-50% of runs
   when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
   home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:
