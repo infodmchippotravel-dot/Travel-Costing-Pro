@@ -67,7 +67,11 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 96 IN WORK (22 Dec 2026): owner: "Theme me user or Admin sab alg alg lga skte hai na" → two admins on two laptops saw
+- Build 96 LIVE (22 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only text-edge pixels on Services / tablet Help +
+  PDF time stamp; live Chrome t_sameprefs 33, t_theme 40, t_firstpaint 5, t_noshake 23, t_print 12, t_festival 41; live WebKit
+  t_sameprefs 33, t_iphone 30, t_festival 41, festival-day t_iphone 30). Also 22 Dec: full live check of build 95 (run.sh with
+  URL=live): all passed, 1 WebKit start-up hiccup re-run 3x OK.
+  Started from: owner: "Theme me user or Admin sab alg alg lga skte hai na" → two admins on two laptops saw
   the SAME theme ("hum bhi admin hai or wo bhi admin hai") → "admin ko bhi alg alg theme dikhe ... kuch change nhi krna hai
   admin wale me" + admin login must stay exactly as it is. Cause: every admin logs in to the one Admin account (key
   `admin:main`), so build 90 synced one colour to all admins. Done: for `admin:main` the theme COLOUR is not sent to / taken
