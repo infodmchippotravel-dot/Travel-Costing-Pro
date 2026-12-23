@@ -67,6 +67,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 99 IN WORK (23 Dec 2026): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
+  raha hai ... sab ka thik kro ... sabhi jgh". Done (preview shown, waiting for owner's OK before the regression): the wish
+  (Home, landing, log-in photo side) is NO box any more: a drawn festival picture per festival (Christmas tree with twinkling
+  lights + glowing star + gifts, New Year fireworks, Diwali diya with a flickering flame, waving tricolour, Eid moon + lantern,
+  Holi colour splashes, Rakhi, peacock feather + flute, marigolds, bow + arrow), a bigger gold script title that gleams, a gold
+  ornament line, the wish in serif, the signature in script + a thin gold date tag. Top-bar name plate = ribbon with folded
+  tails. Gold parts use classes fx-gf/fx-gs so the theme recolours them. t_festival 42 (Chrome + WebKit), festival-day
+  t_noshake 23. Backup: scratchpad bak_src_v98_before_fxdesign4.html.
 - Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
   and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
   live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit

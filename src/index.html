@@ -26828,44 +26828,67 @@ try{(function(){
 .fx-hang svg{display:block;width:100%;height:100%;overflow:visible}
 .fx-hang.fx-hang-top{top:-3px}
 #loginGate .lg-side .fx-hero{flex:none;margin:18px 0 22px;max-width:440px}
-@media (max-width:899px){#loginGate .lg-side .fx-hero{margin:10px 0 0;padding:6px 12px 6px 6px;gap:8px}#loginGate .lg-side .fx-hero .fx-ic{width:36px;height:36px;font-size:19px}
-  #loginGate .lg-side .fx-hero span,#loginGate .lg-side .fx-hero i,#loginGate .lg-side .fx-hero .fx-when,#loginGate .lg-side .fx-hero .fx-more{display:none}#loginGate .lg-side .fx-hero b{font-size:26px}}
+@media (max-width:899px){#loginGate .lg-side .fx-hero{margin:10px 0 0;padding:0;gap:10px}#loginGate .lg-side .fx-hero .fx-art{width:38px;height:42px}
+  #loginGate .lg-side .fx-hero span,#loginGate .lg-side .fx-hero .fx-sig,#loginGate .lg-side .fx-hero .fx-flour,#loginGate .lg-side .fx-hero .fx-more{display:none}#loginGate .lg-side .fx-hero b{font-size:30px}}
 .lg-side-brand.fx-host .fx-badge{left:34px;right:auto;bottom:-4px}
 .fx-plate{position:absolute;z-index:4;left:50%;top:calc(100% - 2px);transform:translateX(-50%);pointer-events:none;display:flex;align-items:center;gap:8px;
-  padding:4px 16px 5px 6px;border-radius:0 0 16px 16px;white-space:nowrap;
+  padding:4px 18px 6px 8px;border-radius:0 0 12px 12px;white-space:nowrap;isolation:isolate;
   background:linear-gradient(180deg,#1d5a47,#0f3328);box-shadow:0 10px 22px -10px rgba(0,0,0,.6),inset 0 0 0 1px rgba(255,255,255,.12);
   animation:fxDrop .9s .3s cubic-bezier(.2,1.4,.4,1) both}
 .fx-plate::before{content:"";position:absolute;inset:3px;border:1px solid #C6A76B;border-top:0;border-radius:0 0 13px 13px;opacity:.55}
+.fx-plate .fx-rt{position:absolute;top:9px;width:20px;height:calc(100% - 8px);background:linear-gradient(180deg,#174c3c,#0b2a21);z-index:-1}
+.fx-plate .fx-rt.l{left:-17px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+.fx-plate .fx-rt.r{right:-17px;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
 .fx-plate .fx-pi{width:24px;height:24px;display:grid;place-items:center;font-size:15px;line-height:1;border-radius:50%;background:rgba(255,255,255,.14);
   box-shadow:0 0 14px -2px rgba(198,167,107,.7)}
 .fx-plate .fx-pi svg{width:16px;height:16px}
 .fx-plate .fx-pt{font-family:"Great Vibes","Playfair Display",Georgia,serif;font-size:22px;line-height:1.05;padding:0 2px 2px;color:#E2C27A;
   background:linear-gradient(180deg,#FBEFCB 10%,#E2C27A 55%,#B8923F);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 .fx-plate .fx-ps{font-size:11px;font-weight:600;letter-spacing:.2px;color:rgba(255,255,255,.82)}
-/* the wish inside the big photo heading (Home, landing) */
-.fx-hero{position:relative;display:flex;align-items:center;gap:14px;max-width:600px;margin:14px 0 4px;padding:12px 18px 12px 12px;border-radius:18px;
-  background:linear-gradient(110deg,rgba(29,90,71,.94) 0,rgba(15,51,40,.78) 100%);
-  box-shadow:0 18px 36px -20px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.12);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
-  text-align:left;color:#fff;overflow:hidden;isolation:isolate;animation:fxRise .8s .4s ease-out both}
-.fx-hero::before{content:"";position:absolute;inset:4px;border-radius:14px;border:1px solid #C6A76B;opacity:.5;pointer-events:none}
-.fx-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.22) 50%,transparent 65%);transform:translateX(-130%);
-  animation:fxShine 1.8s 1s ease-out 1 both;pointer-events:none}
-.fx-hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.fx-hero .fx-ic{flex:none;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:29px;line-height:1;position:relative;
-  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.3),rgba(255,255,255,.08) 70%);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35),0 0 26px -2px rgba(198,167,107,.75);
-  animation:fxFloat 3.6s 1.2s ease-in-out infinite}
-.fx-hero .fx-ic::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid #C6A76B;opacity:0;animation:fxRing 2.8s 1.2s ease-out infinite}
-.fx-hero .fx-ic svg{width:32px;height:32px}
+/* the wish inside the big photo heading (Home, landing, log-in photo). Build 99 (owner: "ye design aacha wala dalo ... sab se
+   jada to yhi bekar lg raha hai"): NO box any more. A drawn festival picture (Christmas tree with twinkling lights, diya with a
+   flickering flame, fireworks, flag …), a big gold script title that gleams, a gold ornament line, the wish, a script signature. */
+.fx-hero{position:relative;display:flex;align-items:center;gap:20px;max-width:660px;margin:16px 0 6px;padding:4px 0;color:#fff;text-align:left;
+  isolation:isolate;animation:fxRise .8s .4s ease-out both}
+.fx-hero::before{content:"";position:absolute;z-index:-2;left:-40px;top:-26px;right:-10%;bottom:-26px;pointer-events:none;
+  background:radial-gradient(ellipse 60% 70% at 32% 50%,rgba(15,51,40,.62),rgba(15,51,40,0) 72%)}
+.fx-hero canvas{position:absolute;z-index:-1;left:-30px;top:-22px;width:calc(100% + 60px);height:calc(100% + 44px);pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 62% 70% at 45% 50%,#000 45%,transparent 100%);mask-image:radial-gradient(ellipse 62% 70% at 45% 50%,#000 45%,transparent 100%)}
+.fx-art{flex:none;position:relative;width:100px;height:112px;filter:drop-shadow(0 8px 14px rgba(0,0,0,.35))}
+.fx-art::before{content:"";position:absolute;inset:-14px;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(226,194,122,.42),rgba(226,194,122,0) 66%);
+  animation:fxGlow 3.2s ease-in-out infinite alternate}
+.fx-art svg{display:block;width:100%;height:100%;overflow:visible}
+.fx-gf{fill:#E2C27A}.fx-gs{stroke:#E2C27A}.fx-gl{fill:#FBEFCB}
 .fx-flag{border-radius:50%;overflow:hidden}
-.fx-hx{min-width:0;display:flex;flex-direction:column;gap:2px}
-.fx-hero b{display:block;font-family:"Great Vibes","Playfair Display",Georgia,serif;font-weight:400;font-size:34px;line-height:1.05;padding:0 4px 3px 0;white-space:nowrap;
-  color:#E2C27A;background:linear-gradient(180deg,#FBEFCB 10%,#E2C27A 55%,#B8923F);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.fx-hero span{font-size:14px;line-height:1.45;color:rgba(255,255,255,.92)}
-.fx-hero i{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-size:12.5px;color:#F3E3B5;opacity:.9}
-.fx-when{font-style:normal;align-self:flex-start;margin-top:4px;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:700;color:#2a1a02;
-  background:linear-gradient(180deg,#F6E6B8,#D9B65D)}
-.fx-more{margin-top:3px;font-size:12.5px;color:rgba(255,255,255,.85)}
-/* moving parts of the drawings */
+.fx-hx{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.fx-hero b{display:block;font-family:"Great Vibes","Playfair Display",Georgia,serif;font-weight:400;font-size:50px;line-height:1.02;padding:0 8px 4px 2px;white-space:nowrap;
+  color:#E2C27A;background:linear-gradient(100deg,#B8923F 0%,#E2C27A 28%,#FFF6D8 44%,#E2C27A 58%,#B8923F 100%);background-size:260% 100%;background-position:100% 0;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 6px rgba(0,0,0,.4));
+  animation:fxGleam 7s 1.2s ease-in-out infinite}
+.fx-flour{display:block;width:240px;max-width:100%;height:14px;margin:0 0 8px;overflow:visible}
+.fx-hero span{font-family:"Playfair Display",Georgia,serif;font-size:17px;line-height:1.45;color:rgba(255,255,255,.96);text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.fx-sig{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin-top:6px}
+.fx-hero i{font-family:"Great Vibes","Playfair Display",Georgia,serif;font-style:normal;font-size:23px;line-height:1.1;color:#F3E3B5;text-shadow:0 1px 8px rgba(0,0,0,.5)}
+.fx-when{font-style:normal;display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 9px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.2px;
+  color:#FBEFCB;border:1px solid rgba(226,194,122,.75);background:rgba(15,51,40,.45)}
+.fx-when::before{content:"";width:6px;height:6px;transform:rotate(45deg);background:#E2C27A}
+.fx-more{margin-top:6px;font-size:13px;color:rgba(255,255,255,.88);text-shadow:0 1px 8px rgba(0,0,0,.5)}
+/* moving parts of the festival pictures */
+.fx-star{transform-box:fill-box;transform-origin:center;animation:fxPulse 2.4s ease-in-out infinite;filter:drop-shadow(0 0 4px #FBEFCB)}
+.fx-flame{transform-box:fill-box;transform-origin:50% 100%;animation:fxFlick 1.3s ease-in-out infinite}
+.fx-boom{transform-box:fill-box;transform-origin:center;animation:fxBoom 2.8s ease-out infinite both}
+.fx-wave{transform-box:fill-box;transform-origin:0 50%;animation:fxWave 2.6s ease-in-out infinite alternate}
+.fx-pop{transform-box:fill-box;transform-origin:center;animation:fxPop 3s ease-in-out infinite}
+.fx-spin{transform-box:fill-box;transform-origin:center;animation:fxSpin 18s linear infinite}
+@keyframes fxGlow{0%{opacity:.6;transform:scale(.94)}100%{opacity:1;transform:scale(1.06)}}
+@keyframes fxGleam{0%,55%{background-position:100% 0}85%,100%{background-position:0 0}}
+@keyframes fxPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.85}}
+@keyframes fxFlick{0%,100%{transform:scale(1,1) skewX(0)}25%{transform:scale(.93,1.07) skewX(3deg)}50%{transform:scale(1.05,.95) skewX(-2deg)}75%{transform:scale(.97,1.04) skewX(1deg)}}
+@keyframes fxBoom{0%{transform:scale(.15);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:.9}100%{transform:scale(1.12);opacity:0}}
+@keyframes fxWave{0%{transform:skewY(-3deg) scaleX(.98)}100%{transform:skewY(3deg) scaleX(1)}}
+@keyframes fxPop{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes fxSpin{to{transform:rotate(360deg)}}
+
 .fx-bulb{animation:fxTw 1.6s ease-in-out infinite alternate}
 .fx-sway{transform-box:fill-box;transform-origin:50% 0;animation:fxSway 3.2s ease-in-out infinite alternate}
 @keyframes fxShine{to{transform:translateX(130%)}}
@@ -26888,12 +26911,12 @@ body.dark .fx-badge{background:#163A2F;border-color:#0F2C23}
 @media (max-width:899px){
   .fx-hang{height:18px;top:calc(100% - 6px)}
   .fx-plate{padding:3px 12px 4px 5px;gap:6px}.fx-plate .fx-pi{width:20px;height:20px;font-size:12px}.fx-plate .fx-pt{font-size:18px}.fx-plate .fx-ps{display:none}
-  .fx-hero{gap:11px;padding:10px 12px 10px 10px;margin:12px 0 2px}
-  .fx-hero .fx-ic{width:44px;height:44px;font-size:23px}.fx-hero .fx-ic svg{width:26px;height:26px}
-  .fx-hero b{font-size:28px}.fx-hero span{font-size:13px}
+  .fx-hero{gap:12px;margin:14px 0 2px}
+  .fx-art{width:66px;height:74px}
+  .fx-hero b{font-size:38px}.fx-hero span{font-size:14.5px}.fx-hero i{font-size:18.5px}.fx-sig{gap:6px 10px}.fx-flour{width:180px;margin-bottom:6px}
 }
 @media (prefers-reduced-motion:reduce){.fx-hd canvas,.fx-hero canvas{display:none}
-  .fx-plate,.fx-hero,.fx-hero::after,.fx-hero .fx-ic,.fx-hero .fx-ic::after,.fx-bulb,.fx-sway{animation:none!important}.fx-hero::after{display:none}}
+  .fx-plate,.fx-hero,.fx-hero b,.fx-art::before,.fx-bulb,.fx-sway,.fx-star,.fx-flame,.fx-boom,.fx-wave,.fx-pop,.fx-spin{animation:none!important}}
 @media print{.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge{display:none!important}}
 </style>
 <script id="festive94">
@@ -27006,12 +27029,71 @@ try{(function(){
     hg.innerHTML='<svg viewBox="0 0 '+W+' 24" preserveAspectRatio="none">'+(typeof lk[0]==='function'?lk[0]:HANG[lk[0]])(W,P)+'</svg>';h.appendChild(hg);
     if(side){hg.classList.add('fx-hang-top');return;}   /* the log-in photo side: no name plate, the wish is right there */
     var pl=document.createElement('div');pl.className='fx-plate no-print fx-c-'+f[4];pl.setAttribute('role','note');pl.setAttribute('aria-label',title(a)+' from Team Hippo Travel');
-    pl.innerHTML='<span class="fx-pi" aria-hidden="true">'+f[1]+'</span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
+    pl.innerHTML='<span class="fx-rt l" aria-hidden="true"></span><span class="fx-rt r" aria-hidden="true"></span><span class="fx-pi" aria-hidden="true">'+f[1]+'</span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
+  /* ---- the festival pictures beside the wish (SVG, sharp everywhere). Gold parts use the classes fx-gf / fx-gs, so a theme
+     colour changes them like the rest of the website; the rest keeps its festival colours. ---- */
+  function bulbs(pts,cols){return pts.map(function(q,i){return '<circle class="fx-bulb" style="animation-delay:-'+((i*0.47)%1.6).toFixed(2)+'s" cx="'+q[0]+'" cy="'+q[1]+'" r="2.3" fill="'+cols[i%cols.length]+'"/>';}).join('');}
+  function boom(cx,cy,r,col,d){var s='<g class="fx-boom" style="animation-delay:'+d+'s">';for(var k=0;k<12;k++){var g=k*Math.PI/6,c=Math.cos(g),n=Math.sin(g);
+      s+='<line x1="'+(cx+c*r*.35).toFixed(1)+'" y1="'+(cy+n*r*.35).toFixed(1)+'" x2="'+(cx+c*r).toFixed(1)+'" y2="'+(cy+n*r).toFixed(1)+'" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"/><circle cx="'+(cx+c*r*1.15).toFixed(1)+'" cy="'+(cy+n*r*1.15).toFixed(1)+'" r="1.3" fill="'+col+'"/>';}
+    return s+'<circle cx="'+cx+'" cy="'+cy+'" r="2.2" fill="#fff"/></g>';}
+  function petals(cx,cy,n,rx,ry,col,off){var s='';for(var k=0;k<n;k++)s+='<ellipse cx="'+cx+'" cy="'+(cy-ry)+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'" transform="rotate('+((360/n)*k+(off||0))+' '+cx+' '+cy+')"/>';return s;}
+  var STAR='M40 3l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L40 19.8l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z';
+  var ART={
+    xmas:'<g class="fx-star"><path class="fx-gf" d="'+STAR+'"/></g>'
+      +'<path d="M40 19C44 26 50 33 57 40C50 43 30 43 23 40C30 33 36 26 40 19Z" fill="#2f8f5b"/>'
+      +'<path d="M40 31C46 40 53 48 63 57C52 61 28 61 17 57C27 48 34 40 40 31Z" fill="#25794b"/>'
+      +'<path d="M40 45C47 55 56 64 69 74C55 79 25 79 11 74C24 64 33 55 40 45Z" fill="#1c663d"/>'
+      +'<path class="fx-gs" d="M28 39Q40 45 53 37M22 55Q40 62 59 53M17 71Q40 79 64 69" fill="none" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'
+      +bulbs([[33,33],[46,35],[27,47],[40,50],[53,47],[22,63],[34,66],[47,64],[59,61],[18,73],[30,76],[52,75],[63,72]],['#ff6b6b','#ffd166','#7dd3fc','#ffffff','#f472b6'])
+      +'<rect x="35.5" y="77" width="9" height="9" rx="1.5" fill="#7c4a26"/>'
+      +'<rect x="52" y="76" width="16" height="12" rx="1.8" fill="#d6455d"/><rect class="fx-gf" x="58.8" y="76" width="2.4" height="12"/><rect class="fx-gf" x="52" y="80.8" width="16" height="2.2"/>'
+      +'<rect x="13" y="79" width="13" height="9" rx="1.6" fill="#3b82c4"/><rect x="18.4" y="79" width="2.2" height="9" fill="#fff"/>',
+    ny:boom(40,28,20,'#ffd166',0)+boom(19,52,13,'#f472b6',.9)+boom(61,55,14,'#7dd3fc',1.7)
+      +'<g class="fx-star"><path class="fx-gf" d="M40 72l2 4.2 4.6.7-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.7z"/></g>',
+    diya:'<ellipse cx="40" cy="48" rx="30" ry="22" fill="#fbbf24" opacity=".16"/>'
+      +'<g class="fx-flame"><path d="M40 14C48 27 50 38 40 47C30 38 32 27 40 14Z" fill="#f59e0b"/><path d="M40 27C45 34 45 41 40 46C35 41 35 34 40 27Z" fill="#fde68a"/><path d="M40 36C42 39 42 43 40 45C38 43 38 39 40 36Z" fill="#fff"/></g>'
+      +'<rect x="39" y="45" width="2" height="6" fill="#4b2e14"/>'
+      +'<path d="M10 52Q40 49 70 52Q66 74 40 77Q14 74 10 52Z" fill="#c2410c"/><path d="M14 58Q40 61 66 58" fill="none" stroke="#9a3412" stroke-width="1.2"/>'
+      +'<ellipse cx="40" cy="52" rx="30" ry="5.5" fill="#9a3412"/><ellipse cx="40" cy="52" rx="25" ry="3.4" fill="#f59e0b"/>'
+      +'<g class="fx-gf"><circle cx="22" cy="65" r="1.8"/><circle cx="31" cy="68" r="1.8"/><circle cx="40" cy="69" r="1.8"/><circle cx="49" cy="68" r="1.8"/><circle cx="58" cy="65" r="1.8"/></g>'
+      +'<ellipse cx="40" cy="80" rx="15" ry="3" fill="#7c2d12"/>',
+    'in':'<rect x="13" y="8" width="3.4" height="80" rx="1.7" fill="#cbd5e1"/><circle class="fx-gf" cx="14.7" cy="7" r="3.2"/>'
+      +'<g class="fx-wave"><path d="M16.4 12C31 7 46 17 74 12V24C46 29 31 19 16.4 24Z" fill="#FF9933"/><path d="M16.4 24C31 19 46 29 74 24V36C46 41 31 31 16.4 36Z" fill="#ffffff"/>'
+      +'<path d="M16.4 36C31 31 46 41 74 36V48C46 53 31 43 16.4 48Z" fill="#138808"/><g class="fx-spin"><circle cx="45" cy="30" r="4.6" fill="none" stroke="#000080" stroke-width="1"/>'
+      +'<path d="M45 25.4V34.6M40.4 30H49.6M41.7 26.7L48.3 33.3M48.3 26.7L41.7 33.3" stroke="#000080" stroke-width=".6"/></g></g>',
+    eid:'<path class="fx-gf" d="M44 12A27 27 0 1 0 44 66A21 21 0 1 1 44 12Z"/>'
+      +'<g class="fx-star"><path class="fx-gf" d="M50 30l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z"/></g>'
+      +'<g class="fx-sway"><line x1="66" y1="0" x2="66" y2="40" class="fx-gs" stroke-width="1"/><g transform="translate(66,40)"><circle cx="0" cy="14" r="15" fill="#fde68a" opacity=".22"/>'
+      +'<path class="fx-gf" d="M-4 0H4L6 3H-6Z"/><path d="M-6 3Q-10 13 -6 23H6Q10 13 6 3Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1.2"/><path d="M0 3V23M-3.5 4Q-6 13 -3.5 22M3.5 4Q6 13 3.5 22" stroke="#d4a23a" stroke-width=".7" fill="none"/>'
+      +'<path class="fx-gf" d="M-4 23H4L2 26H-2Z"/><line x1="0" y1="26" x2="0" y2="31" class="fx-gs" stroke-width="1"/></g></g>',
+    holi:'<g class="fx-pop"><circle cx="30" cy="34" r="17" fill="#ec4899" opacity=".9"/><circle cx="18" cy="22" r="5" fill="#ec4899" opacity=".9"/><circle cx="10" cy="36" r="3" fill="#ec4899"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-1s"><circle cx="52" cy="40" r="16" fill="#facc15" opacity=".9"/><circle cx="66" cy="28" r="4.5" fill="#facc15"/><circle cx="70" cy="44" r="2.6" fill="#facc15"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-2s"><circle cx="38" cy="60" r="15" fill="#22c55e" opacity=".88"/><circle cx="22" cy="72" r="4" fill="#22c55e"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-1.5s"><circle cx="58" cy="66" r="10" fill="#3b82f6" opacity=".88"/><circle cx="70" cy="76" r="3" fill="#3b82f6"/></g>'
+      +'<circle cx="44" cy="46" r="6" fill="#a855f7" opacity=".85"/>',
+    rakhi:'<path d="M2 50Q40 60 78 50" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><path class="fx-gs" d="M2 50Q40 60 78 50" fill="none" stroke-width="1" stroke-dasharray="2 3"/>'
+      +'<g class="fx-spin">'+petals(40,50,10,5,11,'#f43f5e')+petals(40,50,10,3.4,7,'#fbbf24',18)+'</g><circle class="fx-gf" cx="40" cy="50" r="7"/><circle cx="40" cy="50" r="3.2" fill="#dc2626"/>'
+      +'<g class="fx-gf"><circle cx="16" cy="54" r="2.4"/><circle cx="64" cy="54" r="2.4"/></g><path d="M78 50l-2 10M2 50l2 10" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>',
+    krishna:'<line x1="18" y1="86" x2="62" y2="20" stroke="#7c4a26" stroke-width="5" stroke-linecap="round"/><g fill="#3b2412"><circle cx="30" cy="68" r="1.4"/><circle cx="35" cy="60.5" r="1.4"/><circle cx="40" cy="53" r="1.4"/><circle cx="45" cy="45.5" r="1.4"/></g>'
+      +'<path class="fx-gs" d="M21 82l3-4.5M56 29l3-4.5" stroke-width="5"/>'
+      +'<g class="fx-sway"><path d="M52 86Q50 50 54 14" fill="none" stroke="#65a30d" stroke-width="1.4"/><ellipse cx="54" cy="30" rx="13" ry="22" fill="#15803d" opacity=".9"/>'
+      +'<ellipse cx="54" cy="26" rx="8" ry="11" fill="#0d9488"/><ellipse cx="54" cy="25" rx="5" ry="7" fill="#1e3a8a"/><ellipse class="fx-gf" cx="54" cy="27" rx="2.6" ry="3.6"/></g>',
+    ganesh:'<path d="M6 30Q40 50 74 30" fill="none" stroke="#3f8f3a" stroke-width="1.4"/>'
+      +[[14,35],[27,41],[40,43],[53,41],[66,35]].map(function(q,i){return '<g class="fx-pop" style="animation-delay:-'+(i*.6)+'s">'+petals(q[0],q[1],10,2.6,5,i%2?'#facc15':'#fb923c')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="#c2410c"/></g>';}).join('')
+      +'<g transform="translate(40,66)">'+petals(0,0,12,4,10,'#f97316')+petals(0,0,12,3,6.5,'#fbbf24',15)+'<circle r="4" fill="#c2410c"/></g>'
+      +'<path d="M24 74C18 70 14 76 20 80Z" fill="#2f7a2c"/><path d="M56 74C62 70 66 76 60 80Z" fill="#2f7a2c"/>',
+    dussehra:'<path class="fx-gs" d="M24 8Q66 44 24 84" fill="none" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="8" x2="24" y2="84" stroke="#fde68a" stroke-width="1"/>'
+      +'<line x1="10" y1="46" x2="70" y2="46" stroke="#e5e7eb" stroke-width="2"/><path class="fx-gf" d="M70 46l-9-5v10z"/><path d="M10 46l-5-5h7l4 5-4 5h-7z" fill="#ef4444"/>'
+      +'<g class="fx-flame"><path d="M76 46C80 38 78 32 74 28C75 35 70 37 72 44Z" fill="#f97316"/></g>'};
+  var FLOUR='<svg class="fx-flour" viewBox="0 0 240 14" aria-hidden="true"><path class="fx-gs" d="M2 7H100M140 7H238" fill="none" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>'
+    +'<path class="fx-gs" d="M100 7C106 1 113 1 116 7M140 7C134 13 127 13 124 7" fill="none" stroke-width="1.2"/><path class="fx-gf" d="M120 1.5l4.5 5.5-4.5 5.5-4.5-5.5z"/>'
+    +'<circle class="fx-gf" cx="94" cy="7" r="1.6"/><circle class="fx-gf" cx="146" cy="7" r="1.6"/></svg>';
+  function art(f){var k=f[4],a=ART[k]||ART.ny;return '<div class="fx-art fx-ic" aria-hidden="true"><svg viewBox="0 0 80 90">'+a+'</svg></div>';}
   function heroHtml(){var a=cur[0],f=a.f;
     var when=!a.on&&f[5].some(function(r){return /^\d\d-\d\d$/.test(r);})?'<em class="fx-when">On '+esc(nice(a.s))+'</em>':'';
     var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
-    return '<canvas aria-hidden="true"></canvas><div class="fx-ic" aria-hidden="true">'+f[1]+'</div><div class="fx-hx"><b>'+esc(title(a))+'</b><span>'+esc(f[3])+'</span>'
-      +'<i>With warm wishes, Team Hippo Travel</i>'+when+more+'</div>';}
+    return '<canvas aria-hidden="true"></canvas>'+art(f)+'<div class="fx-hx"><b>'+esc(title(a))+'</b>'+FLOUR+'<span>'+esc(f[3])+'</span>'
+      +'<div class="fx-sig"><i>With warm wishes, Team Hippo Travel</i>'+when+'</div>'+more+'</div>';}
   function dressHero(where,before,par,ref){if(!where&&!par)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
     d.innerHTML=heroHtml();if(par)par.insertBefore(d,ref||null);else if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
     effect(d.querySelector('canvas'),(LOOK[a.f[4]]||[])[1]||'star',COL[a.f[4]]||COL.ny,1.4);}

@@ -66,9 +66,16 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(1200);
   const fs=await free(p,'body.on-sheet #dashboard button, #dashboard input');ok(!fs.length,'costing sheet: no button or box is covered '+fs.join(' | '));
   /* theme colour: the festival backgrounds follow it (owner: "jis thr se website ka color hai ushi thr se uska bhi color rhe") */
-  const th=await p.evaluate(async()=>{showPage('home');await new Promise(r=>setTimeout(r,300));const g=()=>[getComputedStyle(document.querySelector('header.topbar .fx-plate')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero b')).backgroundImage];
+  const th=await p.evaluate(async()=>{showPage('home');await new Promise(r=>setTimeout(r,300));const g=()=>[getComputedStyle(document.querySelector('header.topbar .fx-plate')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero b')).backgroundImage,getComputedStyle(document.querySelector('#home .fx-hero b')).backgroundImage];
     const a=g();hxTheme.choose('#1d4e89');await new Promise(r=>setTimeout(r,600));const c=g();hxTheme.choose('#174c3c');await new Promise(r=>setTimeout(r,600));const d=g();return {a,c,d};});
-  ok(th.a[0]!==th.c[0]&&th.a[1]!==th.c[1],'theme colour: the plate and the Home wish take the theme colour');
+  ok(th.a[0]!==th.c[0]&&th.a[1]!==th.c[1],'theme colour: the plate and the Home wish title take the theme colour');
+  /* build 99 (owner: "ye design aacha wala dalo ... sab se jada to yhi bekar"): the wish is no box any more, but a drawn
+     festival picture + a script title + a gold ornament line + a script signature */
+  const nb=await p.evaluate(()=>{const h=document.querySelector('#home .fx-hero'),cs=getComputedStyle(h),a=h.querySelector('.fx-art svg');
+    return {bg:cs.backgroundImage==='none'&&/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor),bd:parseFloat(cs.borderTopWidth)||0,art:!!a&&a.getBoundingClientRect().height>60&&a.querySelectorAll('path,circle,rect').length>10,
+      flour:!!h.querySelector('.fx-flour'),sig:getComputedStyle(h.querySelector('i')).fontFamily.indexOf('Great Vibes')>=0,
+      tw:[...h.querySelectorAll('.fx-art .fx-bulb')].length>5&&getComputedStyle(h.querySelector('.fx-art .fx-star')).animationName==='fxPulse'};});
+  ok(nb.bg&&!nb.bd&&nb.art&&nb.flour&&nb.sig&&nb.tw,'the Home wish: no box, a drawn Christmas tree (twinkling lights, glowing star), gold ornament line, script signature '+JSON.stringify(nb));
   ok(th.a[2]!==th.c[2],'theme colour: the gold script title takes the theme\'s second colour');
   ok(th.a.join()===th.d.join(),'back to Hippo green: the festival colours are the Hippo ones again');
   /* print: nothing of it on paper */
