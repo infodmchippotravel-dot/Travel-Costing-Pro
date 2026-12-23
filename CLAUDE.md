@@ -93,7 +93,10 @@ Read this before every change. The owner should not have to repeat these.
   dark mode, sounds etc. still sync as before; users unchanged. Owner then: "Admin ... agl agl Language bhi rkh skta hai na"
   → website language + chat language of `admin:main` also stay per device (not synced). t_sameprefs 33 (+7 two-admin checks;
   build 95 fails 3 of them). Note: the same admin on phone + laptop now chooses the colour on each device once.
-- Build 98 IN WORK (23 Dec 2026): owner said "Haan theek karo" to: on a FESTIVAL day the theme colour took ~0.4-0.8 s to show
+- Build 98 LIVE (23 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only Services text-edge pixels; live Chrome t_theme 40,
+  t_sameprefs 33, t_noshake 23, t_firstpaint 5, t_festival 41, t_print 12, t_tickets 36; live WebKit t_theme 40 (festival day +
+  normal day), t_sameprefs 33, t_iphone 30 x3 (one earlier run 28 on the slow live network, not repeated)).
+  Started from: owner said "Haan theek karo" to: on a FESTIVAL day the theme colour took ~0.4-0.8 s to show
   in WebKit (iPhone engine) after choosing it (same on build 96; WebKit t_theme 39/40 on festival days). Cause: many parts
   fade their background (0.25 s transitions); the moving festival lights made Safari's engine stretch the fade (reduced motion
   = instant). Done: `hxTheme.choose/preview` swap the colour inside `snap()` (style `themeSnap98` = transitions off for two
