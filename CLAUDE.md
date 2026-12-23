@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 97 IN WORK (23 Dec 2026): owner: "costing me entry ticket me Add Another ticket Q nhi aata ... ek se jada ticket le ske
+  ... phle to ye tha". Found: "+ Add another ticket" (`efTkMore`, rows `.tkx-row`) existed since 27 Nov ONLY under Transfer →
+  Enroute → With Ticket, never under the Entry Ticket item (git history checked); the Services page has "+ Add another".
+  Done: the Entry Ticket item shows "+ Add another ticket" too (saved ticket or own name + prices, ✕ Remove); each extra ticket
+  becomes its OWN ticket line (same date, adults, children), added right after the item (after its transfer when "With
+  Transfer"); "Total for this item" counts them; hidden while one line is edited. Transfer flow unchanged.
+  Test `tests/t_tickets.js` 31 (laptop + phone; build 96 fails). Backup: scratchpad bak_src_v96_before97.html.
 - Build 96 LIVE (22 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only text-edge pixels on Services / tablet Help +
   PDF time stamp; live Chrome t_sameprefs 33, t_theme 40, t_firstpaint 5, t_noshake 23, t_print 12, t_festival 41; live WebKit
   t_sameprefs 33, t_iphone 30, t_festival 41, festival-day t_iphone 30). Also 22 Dec: full live check of build 95 (run.sh with

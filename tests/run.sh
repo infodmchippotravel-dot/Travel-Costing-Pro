@@ -79,6 +79,7 @@ check_count admin-sees-who-is-online t_presence.js "^PASS " 14
 check_count custom-theme-colour t_theme.js "^PASS " 40
 check_count same-settings-on-every-device t_sameprefs.js "^PASS " 33
 check_count festival-wishes t_festival.js "^PASS " 41
+check_count entry-ticket-add-another t_tickets.js "^PASS " 31
 # a festival day (24 Dec, Christmas wish on): nothing may shake or get blocked by the greeting
 FX_TIME=2026-12-24T10:00:00 check_count festival-day-no-shaking t_noshake.js "^PASS " 23
 # the same in Safari's engine (WebKit) with iPhone / iPad settings (owner: "asli iPhone ... ab se hona chahiye")
@@ -86,6 +87,7 @@ BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-main
 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-theme-colour t_theme.js "^PASS " 40
 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-same-settings t_sameprefs.js "^PASS " 33
 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-wishes t_festival.js "^PASS " 41
+BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-entry-ticket-add-another t_tickets.js "^PASS " 31
 FX_TIME=2026-12-24T10:00:00 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-day-main-flows t_iphone.js "^PASS " 30
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"

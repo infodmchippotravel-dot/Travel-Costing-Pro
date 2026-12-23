@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-22-96';   /* change with every new version */
+window.SITE_BUILD='2026-12-23-97';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10590,7 +10590,10 @@ try{(function(){
     page.querySelectorAll('.ef-tkname[data-tk]').forEach(function(n){n.hidden=!own;});
     page.querySelectorAll('.ef-rate[data-tk]').forEach(function(n){n.hidden=!(own||(savedT&&!hideRates()));});
     show('[data-tks]',!!(savedT&&hideRates()));
-    var more=el('efTkMore');if(more){more.hidden=!(withT&&pickMode);if(more.hidden)clearTicketRows();}
+    /* build 97 (owner, 23 Dec 2026): "entry ticket me Add Another ticket" — the Entry Ticket item can take more tickets
+       in one go too (each becomes its own ticket line, same date and travellers); not while one line is being edited */
+    var tkOwnMore=cat==='ticket'&&editIndex==null;
+    var more=el('efTkMore');if(more){more.hidden=!((withT&&pickMode)||tkOwnMore);if(more.hidden)clearTicketRows();}
     ['efTkA','efTkC'].forEach(function(id){el(id).readOnly=!!savedT;el(id).classList.toggle('is-locked',!!savedT);});
     if(savedT){var t=normalizeTicketRate(getTickets()[key]||{});el('efTkA').value=num(t.adult);el('efTkC').value=num(t.child);}
   }
@@ -10874,6 +10877,24 @@ try{(function(){
         }
       }
     }
+    if(cat==='ticket'&&editIndex==null&&el('efTkRows')){
+      var tka=int(el('efA').value),tkc=int(el('efC').value),xmore=[],xrows=el('efTkRows').querySelectorAll('.tkx-row');
+      for(var xi=0;xi<xrows.length;xi++){
+        var xw=xrows[xi],xk=xw.querySelector('.tkx-pick').value,xs=xk&&xk!==CUSTOM;
+        var ya=xw.querySelector('.tkx-a').value,yc=xw.querySelector('.tkx-c').value,yn=xw.querySelector('.tkx-name').value.trim();
+        if(!xk){if(strict)return fail(xw.querySelector('.tkx-pick').id,'Please choose the ticket, or press “✕ Remove”.');continue;}
+        if(xs){var yr=normalizeTicketRate(getTickets()[xk]||{});ya=String(num(yr.adult));yc=String(num(yr.child));yn=xk;}
+        else{
+          if(strict&&!yn)return fail(xw.querySelector('.tkx-name').id,'Please type the ticket name.');
+          if(strict&&tka>0&&ya==='')return fail(xw.querySelector('.tkx-a').id,'Please enter the adult ticket price.');
+          if(strict&&tkc>0&&yc==='')return fail(xw.querySelector('.tkx-c').id,'Please enter the child ticket price (0 if free).');
+        }
+        var yt={name:yn||'Entry ticket',type:'Ticket',category:'ticket',adultPrice:num(ya),adultQty:tka,childPrice:num(yc),childQty:tkc,sheet:true,savedKey:xs?xk:CUSTOM};
+        yt.price=lineTotal(yt);if(date)yt.date=date;
+        xmore.push(yt);
+      }
+      if(xmore.length)line._extraTickets=xmore;
+    }
     if(date)line.date=date;
     line.sheet=true;
     if(info.saved){line.savedKey=custom?CUSTOM:key;}
@@ -10883,6 +10904,7 @@ try{(function(){
     var line=readLine(false);
     var hidden=line&&amountHidden(line);
     var tks=line?(line._tickets||(line._ticket?[line._ticket]:[])):[];
+    if(line&&line._extraTickets)tks=tks.concat(line._extraTickets);
     var amt=line?lineTotal(line)+tks.reduce(function(a2,t){return a2+lineTotal(t);},0):0;
     el('efAmt').textContent=line?money(amt)+' '+cur():'—';   // everyone sees the total for this item
   }
@@ -10998,6 +11020,7 @@ try{(function(){
     var line=readLine(true);if(!line)return;
     if(line.type==='Hotel'){rememberHotel(line.name);if(ntsTyped)typedHotels.add(line);}
     var tks=line._tickets||(line._ticket?[line._ticket]:[]);delete line._ticket;delete line._tickets;
+    var xtk=line._extraTickets||[];delete line._extraTickets;
     var editing=editIndex!=null&&services[editIndex];
     if(editing){
       var old=services[editIndex];
@@ -11014,8 +11037,9 @@ try{(function(){
       line.groupId=gid;
       tks.forEach(function(t,ti){t.groupId=gid;t.linked=true;services.splice(services.indexOf(line)+1+ti,0,t);});
     }
+    if(xtk.length){var xat=services.indexOf(line)+1+tks.length;xtk.forEach(function(t,ti){services.splice(xat+ti,0,t);});}
     if(editing)editIndex=services.indexOf(line);
-    var msg=(editing?'Updated: ':'Added: ')+baseName(line.name);
+    var msg=(editing?'Updated: ':'Added: ')+baseName(line.name)+(xtk.length?' + '+xtk.length+' more ticket'+(xtk.length>1?'s':''):'');
     cancelEdit(true);
     calculate();
     flashRow(services.indexOf(line));   /* the list is in date order: the entry may not be the last one */
@@ -11151,6 +11175,7 @@ try{(function(){
     }
     el('efDate').value=s.date||'';
     editIndex=i;
+    if(cat==='ticket'&&el('efTkMore')){el('efTkMore').hidden=true;clearTicketRows();}   /* editing changes only this one line */
     el('efTitle').textContent='✏️ Change item no. '+(rowNumber(i)||'');
     el('efAdd').textContent='💾 Save change';
     el('efCancel').hidden=false;
