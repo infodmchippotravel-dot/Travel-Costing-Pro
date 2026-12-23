@@ -67,7 +67,11 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 97 IN WORK (23 Dec 2026): owner: "costing me entry ticket me Add Another ticket Q nhi aata ... ek se jada ticket le ske
+- Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
+  and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
+  live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit
+  t_tickets 36, t_iphone 30).
+  Started from: owner: "costing me entry ticket me Add Another ticket Q nhi aata ... ek se jada ticket le ske
   ... phle to ye tha". Found: "+ Add another ticket" (`efTkMore`, rows `.tkx-row`) existed since 27 Nov ONLY under Transfer →
   Enroute → With Ticket, never under the Entry Ticket item (git history checked); the Services page has "+ Add another".
   Done: the Entry Ticket item shows "+ Add another ticket" too (saved ticket or own name + prices, ✕ Remove); each extra ticket
