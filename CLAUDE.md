@@ -93,10 +93,12 @@ Read this before every change. The owner should not have to repeat these.
   dark mode, sounds etc. still sync as before; users unchanged. Owner then: "Admin ... agl agl Language bhi rkh skta hai na"
   → website language + chat language of `admin:main` also stay per device (not synced). t_sameprefs 33 (+7 two-admin checks;
   build 95 fails 3 of them). Note: the same admin on phone + laptop now chooses the colour on each device once.
-- OPEN (found 23 Dec 2026, not caused by build 97, same on live build 96): on a FESTIVAL day the theme colour takes
-  ~0.4-0.8 s to show in WebKit (iPhone engine) after choosing it (normal day and Chrome: at once). So WebKit t_theme check
-  "Ocean Blue is on at once" fails 39/40 on festival days. Probably the festival canvas loop / header dressing makes WebKit
-  slow to restyle. Find the cause (pause the canvas while recolouring?) before the next festival (31 Dec New Year).
+- Build 98 IN WORK (23 Dec 2026): owner said "Haan theek karo" to: on a FESTIVAL day the theme colour took ~0.4-0.8 s to show
+  in WebKit (iPhone engine) after choosing it (same on build 96; WebKit t_theme 39/40 on festival days). Cause: many parts
+  fade their background (0.25 s transitions); the moving festival lights made Safari's engine stretch the fade (reduced motion
+  = instant). Done: `hxTheme.choose/preview` swap the colour inside `snap()` (style `themeSnap98` = transitions off for two
+  frames) → the whole page changes in ONE frame, every day, every browser. WebKit t_theme 40 x3 on the festival day + 40 on a
+  normal day, Chrome 40 both days. Backup: scratchpad bak_src_v97_before98.html.
 - OPEN (found 22 Dec 2026, not caused by build 94): the WebKit test browser (Linux) crashes the tab in ~25-50% of runs
   when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
   home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:

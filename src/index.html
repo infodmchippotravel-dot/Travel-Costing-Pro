@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-23-97';   /* change with every new version */
+window.SITE_BUILD='2026-12-23-98';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -678,11 +678,22 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
     o.by=by;o.last=hex&&hex!=='#174c3c'?hex:'';
     try{localStorage.setItem(KEY,JSON.stringify(o));return true;}catch(e){return false;}
   }
+  /* build 98 (23 Dec 2026): a new colour shows on the whole page in ONE frame. Many parts fade their background (0.25 s
+     transitions); on a festival day (moving lights) Safari's engine stretched that fade to ~0.8 s and parts changed at
+     different times. Transitions are off only while the colour is swapped. */
+  function snap(fn){
+    var na=document.getElementById('themeSnap98');
+    if(!na){na=document.createElement('style');na.id='themeSnap98';na.textContent='*,*::before,*::after{transition:none!important}';document.head.appendChild(na);}
+    try{fn();}finally{
+      try{void document.body.offsetHeight;}catch(e){}   /* the new colours are taken now, without a fade */
+      requestAnimationFrame(function(){requestAnimationFrame(function(){if(na.parentNode&&!printing)na.parentNode.removeChild(na);});});
+    }
+  }
   window.hxTheme={
     BASE:'#174c3c',
     current:function(){return cur||'#174c3c';},
-    choose:function(hex){hex=valid(hex)||'#174c3c';var ok=save(hex);apply(hex);return ok;},   /* saved and shown at once */
-    preview:function(hex){apply(valid(hex)||'#174c3c');},
+    choose:function(hex){hex=valid(hex)||'#174c3c';var ok=save(hex);snap(function(){apply(hex);});return ok;},   /* saved and shown at once */
+    preview:function(hex){snap(function(){apply(valid(hex)||'#174c3c');});},
     refresh:function(){var c=chosen(),k=ls('travelCurrentUserKey')||'';
       if(k){var o=parse(ls(KEY));if((o.last||'')!==c){o.last=c;try{localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}}
       apply(c);},   /* after login / logout: that person's own colour */
