@@ -10593,7 +10593,7 @@ try{(function(){
     /* build 97 (owner, 23 Dec 2026): "entry ticket me Add Another ticket" — the Entry Ticket item can take more tickets
        in one go too (each becomes its own ticket line, same date and travellers); not while one line is being edited */
     var tkOwnMore=cat==='ticket'&&editIndex==null;
-    var more=el('efTkMore');if(more){more.hidden=!((withT&&pickMode)||tkOwnMore);if(more.hidden)clearTicketRows();}
+    var more=el('efTkMore');if(more){more.hidden=!((withT&&(pickMode||cat==='cservice'))||tkOwnMore);if(more.hidden)clearTicketRows();}   /* Custom Service with a ticket too (owner: "har ticket me") */
     ['efTkA','efTkC'].forEach(function(id){el(id).readOnly=!!savedT;el(id).classList.toggle('is-locked',!!savedT);});
     if(savedT){var t=normalizeTicketRate(getTickets()[key]||{});el('efTkA').value=num(t.adult);el('efTkC').value=num(t.child);}
   }
@@ -10855,7 +10855,7 @@ try{(function(){
           tk.price=lineTotal(tk);
           if(date)tk.date=date;
           line._ticket=tk;
-          if(pickMode){
+          if(pickMode||cat==='cservice'){
             var more=[],rows=el('efTkRows')?el('efTkRows').querySelectorAll('.tkx-row'):[];
             for(var ri=0;ri<rows.length;ri++){
               var rw=rows[ri],rk=rw.querySelector('.tkx-pick').value,rs=rk&&rk!==CUSTOM;
@@ -10867,8 +10867,9 @@ try{(function(){
                 if(strict&&qa>0&&xa==='')return fail(rw.querySelector('.tkx-a').id,'Please enter the adult ticket price.');
                 if(strict&&qc>0&&xc==='')return fail(rw.querySelector('.tkx-c').id,'Please enter the child ticket price (0 if free).');
               }
-              var xt={name:xn||'Entry ticket',type:'Ticket',category:'ticket',adultPrice:num(xa),adultQty:qa,childPrice:num(xc),childQty:qc,sheet:true,withTransfer:true,savedKey:rs?rk:CUSTOM};
-              if(!rs)xt.ownPrice=true;
+              var xt={name:xn||'Entry ticket',type:'Ticket',category:'ticket',adultPrice:num(xa),adultQty:qa,childPrice:num(xc),childQty:qc,sheet:true};
+              if(cat==='cservice'){if(rs)xt.savedKey=rk;else{xt.custom=true;xt.customKind='serviceTicket';}}   /* like the service's own ticket */
+              else{xt.withTransfer=true;xt.savedKey=rs?rk:CUSTOM;if(!rs)xt.ownPrice=true;}
               xt.price=lineTotal(xt);if(date)xt.date=date;
               more.push(xt);
             }
@@ -11097,6 +11098,9 @@ try{(function(){
       el('efTicket').value=tkl?'with':'without';
       if(tkl){el('efTkName').value=tkl.name||'';el('efTkA').value=ticketAdultPriceOf(tkl);el('efTkC').value=ticketChildPriceOf(tkl);}
       onCat(false);
+      if(tkl)services.filter(function(x){return x.groupId===s.groupId&&x.linked&&x.type==='Ticket'&&x!==tkl;}).forEach(function(t){   /* its other tickets (build 97) */
+        var kk=t.savedKey!=null?t.savedKey:CUSTOM;addTicketRow({key:kk,name:t.name,a:ticketAdultPriceOf(t),c:ticketChildPriceOf(t)});
+      });
     }
     if(cat==='transfer'||cat==='ctransfer'){
       var tkAll=s.groupId?services.filter(function(x){return x.groupId===s.groupId&&x.linked&&x.type==='Ticket';}):[];

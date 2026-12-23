@@ -63,6 +63,30 @@ for(const [dev,vp] of [['laptop',undefined],['phone',{...L.devices['iPhone 13']}
   await p.waitForTimeout(600);
   ok(ed,'laptop: found the Edit button of a line');
   if(ed)ok(!await p.isVisible('#efTkAdd'),'laptop: editing a line hides "+ Add another ticket"');
+  // Custom Service (SIC / Private) with a ticket: also "+ Add another ticket" (owner: "har ticket me aa raha hai na")
+  await p.evaluate(()=>{const c=document.getElementById('efCancel');if(c&&!c.hidden)c.click();});await p.waitForTimeout(300);
+  await p.click('#addCustomServiceBtn');await p.waitForTimeout(500);
+  await p.click('[data-svc="private"]');await p.waitForTimeout(300);
+  await p.fill('#efName','Island tour by private boat');await p.fill('#efRA','1500');await p.fill('#efRC','700');
+  await p.click('[data-tkopt="with"]');await p.waitForTimeout(400);
+  await p.fill('#efTkName','National park fee');await p.fill('#efTkA','300');await p.fill('#efTkC','150');
+  ok(await p.isVisible('#efTkAdd'),'laptop: Custom Service → With Ticket shows "+ Add another ticket"');
+  await p.click('#efTkAdd');await p.waitForTimeout(300);
+  await p.evaluate(()=>{const s1=document.querySelector('#efTkRows .tkx-pick');s1.value=[...s1.options].find(o=>/Big Buddha/.test(o.text)).value;s1.dispatchEvent(new Event('change',{bubbles:true}));});
+  const n2=await p.evaluate(()=>services.length);
+  await p.click('#efAdd');await p.waitForTimeout(900);
+  let l3=await p.evaluate(n=>services.slice(n).map(s=>({n:s.name,t:s.type,g:!!s.linked,p:s.price})),n2);
+  ok(l3.length===3&&l3[1].t==='Ticket'&&l3[1].g&&l3[2].t==='Ticket'&&l3[2].g&&/Big Buddha/.test(l3[2].n),'laptop: custom service + its 2 tickets '+JSON.stringify(l3));
+  // edit it: both tickets come back in the form, saving keeps both
+  await p.evaluate(n=>{const i=services.findIndex((s,j)=>j>=n&&/private boat/.test(s.name));const b=[...document.querySelectorAll('#stmtBody button')].filter(x=>/^Edit entry/.test(x.getAttribute('aria-label')||''));const r=[...document.querySelectorAll('#stmtBody tr')];window.__e=i;},n2);
+  await p.evaluate(()=>{const b=[...document.querySelectorAll('#stmtBody button')].find(x=>/^Edit entry/.test(x.getAttribute('aria-label')||'')&&x.closest('tr')&&/private boat/.test(x.closest('tr').innerText));b&&b.click();});await p.waitForTimeout(700);
+  ok(await p.locator('#efTkRows .tkx-row').count()===1&&await p.inputValue('#efTkName')==='National park fee','laptop: editing the custom service shows both its tickets');
+  await p.click('#efAdd');await p.waitForTimeout(900);
+  l3=await p.evaluate(()=>services.filter(s=>/private boat|National park|Big Buddha/.test(s.name)).map(s=>s.name+(s.linked?'*':'')));
+  ok(l3.filter(x=>/National park/.test(x)).length===1&&l3.filter(x=>/Big Buddha.*\*/.test(x)).length===1,'laptop: after saving the change both tickets are still there, once '+JSON.stringify(l3));
+  // Custom Transfer → Enroute → With Ticket has it too
+  await p.click('#addCustomTransferBtn');await p.waitForTimeout(400);await p.click('[data-route="enroute"]');await p.waitForTimeout(300);await p.click('[data-tkopt="with"]');await p.waitForTimeout(400);
+  ok(await p.isVisible('#efTkAdd'),'laptop: Custom Transfer → Enroute → With Ticket shows it too');
   // the old transfer + ticket flow still has it
   await p.evaluate(()=>{const c=document.getElementById('efCancel');if(c&&!c.hidden)c.click();});await p.waitForTimeout(300);
   await p.locator('.efc[data-cat="transfer"]').filter({visible:true}).first().click();await p.waitForTimeout(400);
