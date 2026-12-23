@@ -79,6 +79,11 @@ Read this before every change. The owner should not have to repeat these.
   wish (Christmas: pine garland, swinging baubles, red bows; others: their toran / flags / lanterns, bigger), bigger picture +
   title; the headings (Home "Good morning …", landing title, log-in title) get a white-to-gold shimmer in the letters, gold
   glow and twinkling gold stars (::before/::after, class fx-head, so the greeting rewriting the text keeps them).
+  Owner then: "website ka Heading ko thik krna hai ye kya kr diye ho" → asked: he means the GREEN TOP BAR (not "Good morning").
+  So: the heading shimmer was taken out again (headings exactly as before); the top bar got a pine garland along its lower edge
+  (twinkling lights, small swinging baubles, red bows; other festivals keep their toran / flags / lanterns) and the middle
+  sign is a gold-framed board hanging on two gold cords, swinging softly, with the small drawn festival picture.
+  WebKit crash check: the known OPEN tab crash happened equally on build 98 and the new design (alternating 6+6: 1 each).
 - Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
   and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
   live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit

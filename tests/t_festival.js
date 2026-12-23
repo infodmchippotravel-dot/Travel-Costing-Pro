@@ -73,9 +73,9 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
      festival picture + a script title + a gold ornament line + a script signature */
   const nb=await p.evaluate(()=>{const h=document.querySelector('#home .fx-hero'),cs=getComputedStyle(h),a=h.querySelector('.fx-art svg');
     return {bg:cs.backgroundImage==='none'&&/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor),bd:parseFloat(cs.borderTopWidth)||0,art:!!a&&a.getBoundingClientRect().height>60&&a.querySelectorAll('path,circle,rect').length>10,
-      flour:!!h.querySelector('.fx-flour')&&!!h.querySelector('.fx-swag svg'),head:document.querySelector('#homeTitle').classList.contains('fx-head')&&getComputedStyle(document.querySelector('#homeTitle'),'::after').animationName==='fxTwk',sig:getComputedStyle(h.querySelector('i')).fontFamily.indexOf('Great Vibes')>=0,
+      flour:!!h.querySelector('.fx-flour')&&!!h.querySelector('.fx-swag svg'),head:!document.querySelector('.fx-head')&&getComputedStyle(document.querySelector('#homeTitle')).webkitTextFillColor!=='rgba(0, 0, 0, 0)',sign:(()=>{const pl=document.querySelector('header.topbar .fx-plate');return pl.querySelectorAll('.fx-cd').length===2&&!!pl.querySelector('.fx-pi svg')&&/fxSign/.test(getComputedStyle(pl).animationName)&&document.querySelectorAll('header.topbar .fx-hang .fx-bulb').length>20;})(),sig:getComputedStyle(h.querySelector('i')).fontFamily.indexOf('Great Vibes')>=0,
       tw:[...h.querySelectorAll('.fx-art .fx-bulb')].length>5&&getComputedStyle(h.querySelector('.fx-art .fx-star')).animationName==='fxPulse'};});
-  ok(nb.bg&&!nb.bd&&nb.art&&nb.flour&&nb.sig&&nb.tw&&nb.head,'the Home wish: no box, garland, a drawn Christmas tree (twinkling lights, glowing star), gold ornament line, script signature; the heading sparkles '+JSON.stringify(nb));
+  ok(nb.bg&&!nb.bd&&nb.art&&nb.flour&&nb.sig&&nb.tw&&nb.head&&nb.sign,'the Home wish: no box, garland, drawn Christmas tree, gold line, script signature; the Home heading stays as it was; the top bar: pine garland with lights + a sign on two gold cords '+JSON.stringify(nb));
   ok(th.a[2]!==th.c[2],'theme colour: the gold script title takes the theme\'s second colour');
   ok(th.a.join()===th.d.join(),'back to Hippo green: the festival colours are the Hippo ones again');
   /* print: nothing of it on paper */
