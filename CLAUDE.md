@@ -75,6 +75,10 @@ Read this before every change. The owner should not have to repeat these.
   ornament line, the wish in serif, the signature in script + a thin gold date tag. Top-bar name plate = ribbon with folded
   tails. Gold parts use classes fx-gf/fx-gs so the theme recolours them. t_festival 42 (Chrome + WebKit), festival-day
   t_noshake 23. Backup: scratchpad bak_src_v98_before_fxdesign4.html.
+  Owner then "Aur badlav chahiye" (no detail given → made it richer) + "Heading ko bhi aacha kro": a hanging decoration over the
+  wish (Christmas: pine garland, swinging baubles, red bows; others: their toran / flags / lanterns, bigger), bigger picture +
+  title; the headings (Home "Good morning …", landing title, log-in title) get a white-to-gold shimmer in the letters, gold
+  glow and twinkling gold stars (::before/::after, class fx-head, so the greeting rewriting the text keeps them).
 - Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
   and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
   live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit

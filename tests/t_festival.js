@@ -9,7 +9,7 @@ const look=(p,bar)=>p.evaluate(bar=>{const hb=document.querySelector(bar||'heade
     h=[...document.querySelectorAll('.fx-hero')].find(vis),b=hb&&hb.querySelector('.fx-badge'),pr=pl&&pl.getBoundingClientRect();
   return {plate:vis(pl),plateText:pl&&pl.querySelector('.fx-pt').textContent,pr:pr&&{l:pr.left,r:pr.right,t:pr.top,b:pr.bottom},hang:vis(hg),
     hero:!!h,title:h&&h.querySelector('b').textContent,when:h&&h.querySelector('.fx-when')&&h.querySelector('.fx-when').textContent,more:h?[...h.querySelectorAll('.fx-more')].map(x=>x.textContent):[],
-    badge:vis(b),any:document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge,.fx-card').length,
+    badge:vis(b),any:document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge,.fx-card,.fx-head').length,
     noClick:[...document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge')].every(e=>e.classList.contains('fx-hero')||getComputedStyle(e).pointerEvents==='none'),
     W:innerWidth,H:innerHeight,sw:document.documentElement.scrollWidth};},bar);
 /* is the middle of each element still the element itself (nothing of the festival in front of it)? */
@@ -73,9 +73,9 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
      festival picture + a script title + a gold ornament line + a script signature */
   const nb=await p.evaluate(()=>{const h=document.querySelector('#home .fx-hero'),cs=getComputedStyle(h),a=h.querySelector('.fx-art svg');
     return {bg:cs.backgroundImage==='none'&&/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor),bd:parseFloat(cs.borderTopWidth)||0,art:!!a&&a.getBoundingClientRect().height>60&&a.querySelectorAll('path,circle,rect').length>10,
-      flour:!!h.querySelector('.fx-flour'),sig:getComputedStyle(h.querySelector('i')).fontFamily.indexOf('Great Vibes')>=0,
+      flour:!!h.querySelector('.fx-flour')&&!!h.querySelector('.fx-swag svg'),head:document.querySelector('#homeTitle').classList.contains('fx-head')&&getComputedStyle(document.querySelector('#homeTitle'),'::after').animationName==='fxTwk',sig:getComputedStyle(h.querySelector('i')).fontFamily.indexOf('Great Vibes')>=0,
       tw:[...h.querySelectorAll('.fx-art .fx-bulb')].length>5&&getComputedStyle(h.querySelector('.fx-art .fx-star')).animationName==='fxPulse'};});
-  ok(nb.bg&&!nb.bd&&nb.art&&nb.flour&&nb.sig&&nb.tw,'the Home wish: no box, a drawn Christmas tree (twinkling lights, glowing star), gold ornament line, script signature '+JSON.stringify(nb));
+  ok(nb.bg&&!nb.bd&&nb.art&&nb.flour&&nb.sig&&nb.tw&&nb.head,'the Home wish: no box, garland, a drawn Christmas tree (twinkling lights, glowing star), gold ornament line, script signature; the heading sparkles '+JSON.stringify(nb));
   ok(th.a[2]!==th.c[2],'theme colour: the gold script title takes the theme\'s second colour');
   ok(th.a.join()===th.d.join(),'back to Hippo green: the festival colours are the Hippo ones again');
   /* print: nothing of it on paper */
