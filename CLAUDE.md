@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 101 IN WORK (24 Dec 2026, regression running): owner: "Screen Lock pr Q nhi aatha ye" + "Jb bhi website ko Opne krte hai ya
+- Build 101 LIVE (24 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only snow + known Services text-edge pixels at 1920;
+  live Chrome t_festival 46, t_noshake 23, t_firstpaint 5, t_theme 40; live WebKit t_festival 46, t_iphone 30; live Home + lock
+  screen screenshots looked at): owner: "Screen Lock pr Q nhi aatha ye" + "Jb bhi website ko Opne krte hai ya
   refesh krte hai to late se Q aata hai" + (screenshot of the top bar) "ish me bhi deko white line aa raha hai". Done: 1) the idle
   lock screen (#idleLock, after 5 min) gets the festival too: gold stars on its top edge, snow over the whole screen, the wish
   inside the card (`.lk-card .fx-hero`, smaller); its snow is not drawn while the lock is hidden. 2) The festival script
