@@ -67,7 +67,19 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 100 IN WORK (24 Dec 2026, regression running): owner screenshot (couple on the Krabi beach, Overview photo): "ye white
+- Build 101 IN WORK (24 Dec 2026, regression running): owner: "Screen Lock pr Q nhi aatha ye" + "Jb bhi website ko Opne krte hai ya
+  refesh krte hai to late se Q aata hai" + (screenshot of the top bar) "ish me bhi deko white line aa raha hai". Done: 1) the idle
+  lock screen (#idleLock, after 5 min) gets the festival too: gold stars on its top edge, snow over the whole screen, the wish
+  inside the card (`.lk-card .fx-hero`, smaller); its snow is not drawn while the lock is hidden. 2) The festival script
+  (`festive94`) now sits right after the Home markup (before `#dashboard`) and starts at once (it waited for window load +
+  600 ms): fast network 1.1 s -> ~0.6 s, slow phone network ~11.9 s -> ~4.5 s (before Home is visible); after load it puts back
+  anything another script replaced (gone()/again()). 3) The top-bar / log-in side / lock light layer (`.fx-hd canvas`) also
+  fades out at its edges (the white line under the green bar was its bottom edge on the owner's screen). Checked: all 11
+  festivals appear exactly 2 days before (screenshot sheet sent). t_festival 46 (+3; build 100 fails them), WebKit t_festival,
+  t_iphone 30 (festival + normal day), noshake 23 both days, firstpaint 5, theme 40, tickets 36. Backup: scratchpad
+  bak_src_v100_before101.html.
+- Build 100 LIVE (24 Dec 2026; regression all passed except 1 WebKit start-up crash in t_sameprefs (known OPEN crash, re-run 33 x3);
+  screenshots 127/136 identical, the rest only falling snow): owner screenshot (couple on the Krabi beach, Overview photo): "ye white
   line Q aa raha hai deko or thik kro aacha se kro". Found: a thin straight line exactly where the snow layer behind the wish
   (`.fx-hero canvas`, 60px wider than the wish) ends, in front of the woman. Not visible in the test browsers (Chrome / WebKit,
   zoom 100/125/150/200%), so most likely the owner's graphics card draws the edge of that layer. Done: the layer fades out at

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-24-100';   /* change with every new version */
+window.SITE_BUILD='2026-12-24-101';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3700,6 +3700,250 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 <section class="card" data-admin-only hidden aria-labelledby="peopleTitle"><h2 class="card-title" id="peopleTitle"><span aria-hidden="true">👥</span> Costings by person</h2><div id="homePeople"></div></section>
 </section>
 
+<script id="festive94">
+/* Build 94: festival wishes. Shown on every page from 2 days before the festival until the festival day is over (visitor's
+   own date). Only the famous ones (owner: "sare ko nhi le lna"). Festivals that follow the moon move every year; when the
+   calendars disagree by a day both days are given (a range), so the wish is never late. EXTEND THE YEARS BELOW EVERY YEAR. */
+try{(function(){
+  var IN='<svg class="fx-flag" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="10" fill="#FF9933"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#138808"/><circle cx="15" cy="15" r="3.4" fill="none" stroke="#000080" stroke-width="1"/><circle cx="15" cy="15" r="1" fill="#000080"/></svg>';
+  var F=[
+    /* key, emoji (or svg), title, wish, colour, dates: 'MM-DD' = every year, otherwise 'YYYY-MM-DD' or 'YYYY-MM-DD/YYYY-MM-DD' */
+    ['newyear','🎆','Happy New Year','May the new year bring you happy journeys and many new trips.','ny',['01-01']],
+    ['republic',IN,'Happy Republic Day','Proud to be Indian. Jai Hind!','in',['01-26']],
+    ['eid','🌙','Eid Mubarak','Wishing you and your family peace, joy and happiness.','eid',['2027-03-10/2027-03-11','2028-02-26/2028-02-27','2029-02-15/2029-02-16','2030-02-05/2030-02-06']],
+    ['holi','🎨','Happy Holi','May your life be as bright as the colours of Holi.','holi',['2027-03-22/2027-03-23','2028-03-10/2028-03-11','2029-03-01','2030-03-20']],
+    ['independence',IN,'Happy Independence Day','Celebrating the freedom we all share. Jai Hind!','in',['08-15']],
+    ['rakhi','🎀','Happy Raksha Bandhan','A thread of love and care: happy Rakhi to you and your family.','rakhi',['2027-08-17','2028-08-05','2029-08-23/2029-08-24','2030-08-13']],
+    ['janmashtami','🦚','Happy Janmashtami','May Lord Krishna fill your home with love and joy.','krishna',['2027-08-25','2028-08-13/2028-08-14','2029-08-31/2029-09-01','2030-08-21']],
+    ['ganesh','🌺','Happy Ganesh Chaturthi','Ganpati Bappa Morya! May every new start be smooth.','ganesh',['2027-09-03/2027-09-04','2028-08-23','2029-09-11/2029-09-12','2030-08-31/2030-09-01']],
+    ['dussehra','🏹','Happy Dussehra','May good always win over evil.','dussehra',['2027-10-09','2028-09-27','2029-10-16','2030-10-06']],
+    /* Diwali day … Bhai Dooj (2 days later); the wish starts on Dhanteras, 2 days before Diwali */
+    ['diwali','🪔','Happy Diwali','May the festival of lights bring happiness and wealth to your home.','diya',['2027-10-29/2027-10-31','2028-10-17/2028-10-19','2029-11-05/2029-11-07','2030-10-26/2030-10-28']],
+    ['christmas','🎄','Merry Christmas','Joy, peace and happy travels to you and your family.','xmas',['12-25']]
+  ];
+  var DAY=864e5,LEAD=2;
+  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function at(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
+  function shift(s,n){var d=at(s);d.setDate(d.getDate()+n);return ymd(d);}
+  /* the festivals whose wish is on today (today's festival first) */
+  function active(today){var y=+today.slice(0,4),out=[];
+    F.forEach(function(f){f[5].forEach(function(r){
+      var list=/^\d\d-\d\d$/.test(r)?[(y)+'-'+r,(y+1)+'-'+r]:[r];
+      list.forEach(function(x){var a=x.split('/'),s=a[0],e=a[1]||a[0];
+        if(today>=shift(s,-LEAD)&&today<=e&&!out.some(function(o){return o.f===f;}))out.push({f:f,s:s,e:e,id:f[0]+'-'+s.slice(0,4),on:today>=s});});});});
+    out.sort(function(a,b){return (b.on-a.on)||(a.s<b.s?-1:a.s>b.s?1:0);});return out;}
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function nice(s){try{return at(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}catch(e){return s;}}
+  function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
+  var cur=[],today='',key='';
+  /* ---- drawings for the top bar, made for its real width (SVG, sharp on every screen) ---- */
+  function sag(x,d,p){return 3+d*Math.abs(Math.sin(Math.PI*x/p));}
+  function rope(W,d,p){var s='M0,'+sag(0,d,p).toFixed(1);for(var x=4;x<=W;x+=4)s+=' L'+x+','+sag(x,d,p).toFixed(1);return '<path d="'+s+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>';}
+  var HANG={
+    lights:function(W,P){var s=rope(W,8,P),c=['#fde68a','#fca5a5','#86efac','#93c5fd','#fdba74'];
+      for(var x=9,i=0;x<W;x+=17,i++){var y=sag(x,8,P)+3,col=c[i%5];
+        s+='<g class="fx-bulb" style="animation-delay:-'+((i*0.37)%1.6).toFixed(2)+'s"><circle cx="'+x+'" cy="'+(y+1)+'" r="6" fill="'+col+'" opacity=".3"/><rect x="'+(x-1.3)+'" y="'+(y-3.8)+'" width="2.6" height="2.2" fill="#9ca3af"/><ellipse cx="'+x+'" cy="'+(y+1.5)+'" rx="3" ry="4.3" fill="'+col+'"/></g>';}
+      return s;},
+    toran:function(W,P){var s=rope(W,7,P),c=['#f59e0b','#fb923c','#facc15'];
+      for(var x=P/2;x<W;x+=P)s+='<g class="fx-sway" style="animation-delay:-'+(x/97%3).toFixed(2)+'s"><g transform="translate('+x+','+(sag(x,7,P)+2)+')"><path d="M0,0 C3,4 3,10 0,15 C-3,10 -3,4 0,0" fill="#3f8f3a"/><path d="M0,0 C6,3 8,8 9,13 C4,10 1,6 0,0" fill="#2f7a2c"/><path d="M0,0 C-6,3 -8,8 -9,13 C-4,10 -1,6 0,0" fill="#2f7a2c"/></g></g>';
+      for(var x2=5,i=0;x2<W;x2+=10,i++){var y=sag(x2,7,P).toFixed(1);s+='<circle cx="'+x2+'" cy="'+y+'" r="4.6" fill="'+c[i%3]+'" stroke="#c2410c" stroke-width="1" stroke-dasharray="1.8 1.4"/><circle cx="'+x2+'" cy="'+y+'" r="1.5" fill="#9a3412"/>';}
+      return s;},
+    bunting:function(c){return function(W,P){var s=rope(W,6,P);
+      for(var x=8,i=0;x<W;x+=17,i++){var y=sag(x,6,P);s+='<g class="fx-sway" style="animation-delay:-'+((i*0.3)%3).toFixed(2)+'s"><polygon points="'+(x-6.5)+','+y.toFixed(1)+' '+(x+6.5)+','+sag(x+6.5,6,P).toFixed(1)+' '+x+','+(y+13).toFixed(1)+'" fill="'+c[i%c.length]+'"/></g>';}
+      return s;};},
+    lanterns:function(W){var s='',n=Math.max(4,Math.round(W/170));for(var i=0;i<n;i++){var x=Math.round(W*(i+.5)/n),h=i%2?10:4;
+      s+='<g class="fx-sway" style="animation-delay:-'+(i*0.8%3).toFixed(1)+'s"><line x1="'+x+'" y1="-6" x2="'+x+'" y2="'+h+'" stroke="#f2c14e" stroke-width="1"/><g transform="translate('+x+','+h+')">'
+        +'<circle cx="0" cy="8" r="10" fill="#ffd27a" opacity=".25"/><path d="M-3,0 L3,0 L4.5,2 L-4.5,2Z" fill="#d4a23a"/><path d="M-4.5,2 Q-7,8 -4.5,14 L4.5,14 Q7,8 4.5,2Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1"/>'
+        +'<path d="M-3,14 L3,14 L1.5,16 L-1.5,16Z" fill="#d4a23a"/></g></g>';}return s;}};
+  var LOOK={xmas:['lights','snow'],ny:['lights','spark'],diya:['toran','ember'],in:[HANG.bunting(['#FF9933','#ffffff','#138808']),'confetti'],eid:['lanterns','star'],
+    holi:[HANG.bunting(['#ec4899','#facc15','#22c55e','#3b82f6','#a855f7','#fb923c']),'powder'],rakhi:['toran','petal'],krishna:['toran','star'],ganesh:['toran','petal'],dussehra:['toran','ember']};
+  var COL={ny:['#ffd166','#ffffff','#f472b6','#60a5fa','#fbbf24'],in:['#FF9933','#ffffff','#138808'],eid:['#fde68a','#ffffff','#f2c14e'],
+    holi:['#ec4899','#f59e0b','#22c55e','#3b82f6','#a855f7','#facc15'],rakhi:['#fbcfe8','#f9a8d4','#fde68a','#ffffff'],krishna:['#fde68a','#67e8f9','#ffffff','#86efac'],
+    ganesh:['#fb923c','#facc15','#fdba74','#ef4444'],dussehra:['#fde047','#fb923c','#f97316','#fff7ed'],diya:['#fde68a','#fbbf24','#f59e0b','#fff7d6'],xmas:['#ffffff','#fff5f5','#fefce8']};
+  /* ---- moving lights (canvas): in the top bar and behind the wish. About 30 pictures a second, nothing when the tab is
+     hidden or the device asks for less motion ---- */
+  var FX=[],raf=0,lastT=0;
+  function lessMotion(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
+  function effect(cv,kind,cols,dense){var o={cv:cv,kind:kind,C:cols,P:[],t:0,next:0,dense:dense||1};FX.push(o);return o;}
+  function sizeFx(o){var r=o.cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);
+    if(o.W===W&&o.H===H)return W&&H;o.W=W;o.H=H;o.cv.width=Math.max(1,Math.round(W*dpr));o.cv.height=Math.max(1,Math.round(H*dpr));o.x=o.cv.getContext&&o.cv.getContext('2d');
+    if(o.x)o.x.setTransform(dpr,0,0,dpr,0,0);o.P=[];var N=Math.round({snow:.05,confetti:.025,petal:.018,ember:.035,powder:.012,star:.022,spark:0}[o.kind]*W*o.dense*(H>80?1.6:1));for(var i=0;i<N;i++)amb(o,true);return W&&H;}
+  function amb(o,fresh){var R=Math.random,W=o.W,H=o.H,c=o.C[(R()*o.C.length)|0],y=fresh?R()*H:-6,k=o.kind,p;
+    if(k==='snow')p={k:'dot',x:R()*W,y:y,r:.8+R()*1.8,vx:0,vy:.25+R()*.45,w:R()*6,a:.55+R()*.45};
+    else if(k==='confetti')p={k:'rect',x:R()*W,y:y,r:1.4+R()*1.4,vx:(R()-.5)*.4,vy:.4+R()*.6,rot:R()*6,vr:(R()-.5)*.15,a:.9};
+    else if(k==='petal')p={k:'petal',x:R()*W,y:y,r:2+R()*1.6,vx:(R()-.5)*.4,vy:.3+R()*.4,rot:R()*6,vr:(R()-.5)*.06,a:.85};
+    else if(k==='ember')p={k:'glow',x:R()*W,y:fresh?R()*H:H+4,r:.7+R()*1.5,vx:(R()-.5)*.25,vy:-(.25+R()*.55),a:.9,fade:H};
+    else if(k==='powder')p={k:'puff',x:R()*W,y:R()*H,r:Math.min(H*.6,10+R()*22),vx:(R()-.5)*.35,vy:(R()-.5)*.15,a:0,life:0,max:170+R()*150};
+    else p={k:'star',x:R()*W,y:3+R()*(H-6),r:1+R()*1.8,ph:R()*6,sp:.03+R()*.05,vx:0,vy:0,a:1};
+    p.c=c;o.P.push(p);}
+  function burst(o,bx,by,n,sp){var R=Math.random;for(var i=0;i<n;i++){var g=R()*Math.PI*2,v=sp*(.45+R()*.75);
+    o.P.push({k:'glow',x:bx,y:by,r:1+R()*1.5,vx:Math.cos(g)*v,vy:Math.sin(g)*v,g:.035,a:1,life:0,max:45+R()*30,once:1,c:o.C[(R()*o.C.length)|0]});}}
+  function draw(o){if(!o.cv.isConnected)return false;if(o.lk===undefined)o.lk=o.cv.closest&&o.cv.closest('#idleLock')||null;if(o.lk&&!o.lk.classList.contains('show'))return true;if(!sizeFx(o)||!o.x)return true;var x=o.x,W=o.W,H=o.H,P=o.P;o.t++;x.clearRect(0,0,W,H);
+    if(o.kind==='spark'&&o.t>=o.next){burst(o,20+Math.random()*(W-40),H*(.25+Math.random()*.4),22,1.6);o.next=o.t+20+((Math.random()*30)|0);}
+    for(var i=P.length-1;i>=0;i--){var p=P[i];
+      if(p.g)p.vy+=p.g;p.x+=p.vx+(p.k==='dot'?Math.sin((o.t+p.w*20)/30)*.3:0);p.y+=p.vy;if(p.vr)p.rot+=p.vr;
+      if(p.max){p.life++;p.a=p.k==='puff'?Math.sin(Math.PI*p.life/p.max)*.5:1-p.life/p.max;if(p.life>=p.max){P.splice(i,1);if(!p.once)amb(o,true);continue;}}
+      if(!p.once&&(p.y>H+6||p.y<-8||p.x<-10||p.x>W+10)){P.splice(i,1);amb(o,false);continue;}
+      if(p.fade&&p.vy<0)p.a=Math.max(0,Math.min(.95,p.y/p.fade+.1));
+      x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;
+      if(p.k==='rect'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*1.6,p.r*2,p.r*3.2);x.restore();}
+      else if(p.k==='petal'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.beginPath();x.ellipse(0,0,p.r*.7,p.r*1.6,0,0,Math.PI*2);x.fill();x.restore();}
+      else if(p.k==='puff'){var gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,p.c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}
+      else if(p.k==='star'){x.globalAlpha=.25+.75*Math.abs(Math.sin(o.t*p.sp+p.ph));x.beginPath();for(var j=0;j<8;j++){var rr=j%2?p.r*.6:p.r*1.6,g2=j*Math.PI/4;x.lineTo(p.x+Math.cos(g2)*rr,p.y+Math.sin(g2)*rr);}x.closePath();x.fill();}
+      else{if(p.k==='glow'){x.shadowColor=p.c;x.shadowBlur=6;}x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();x.shadowBlur=0;}}
+    x.globalAlpha=1;return true;}
+  function loop(ts){raf=0;if(!FX.length)return;if(ts-lastT>=32){lastT=ts;FX=FX.filter(draw);}if(FX.length)raf=requestAnimationFrame(loop);}
+  function run(){if(!raf&&FX.length&&!lessMotion()&&window.requestAnimationFrame)raf=requestAnimationFrame(loop);}
+  /* ---- putting it into the website ---- */
+  var fontAsked=false;
+  function askFont(){if(fontAsked)return;fontAsked=true;try{document.fonts.load('34px "Great Vibes"').then(fitAll,fitAll);}catch(e){}}
+  function fit(b,room){if(!b)return;b.style.fontSize='';var fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>room&&fs>18&&n++<30){fs-=1;b.style.fontSize=fs+'px';}}
+  function fitAll(){[].forEach.call(document.querySelectorAll('.fx-hero'),function(h){var tx=h.querySelector('.fx-hx');fit(h.querySelector('b'),tx?tx.clientWidth:300);});}
+  function clean(){[].forEach.call(document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge'),function(e){e.remove();});
+    [].forEach.call(document.querySelectorAll('.fx-dressed'),function(e){e.classList.remove('fx-dressed');e.className=e.className.replace(/\bfx-c-\w+/g,'').trim();});FX=[];}
+  function hdW(h){return Math.max(320,Math.round(h.getBoundingClientRect().width)||window.innerWidth);}
+  /* Christmas top bar (owner chose "Design 2 Gold Stars", 24 Dec 2026): a gold fringe along the bar's lower edge and gold
+     stars hanging on thin cords, twinkling (no swinging: nested moving groups crashed Safari's engine more often in tests). Gold = fx-gf / fx-gs, so the theme recolours it. */
+  function goldStars(W){var s='<path class="fx-gs" d="M0 3H'+W+'" stroke-width="1.6" fill="none"/>';
+    for(var x=0;x<W;x+=36)s+='<path class="fx-gs" d="M'+x+' 3Q'+(x+18)+' 13 '+(x+36)+' 3" fill="none" stroke-width="1.1" opacity=".9"/><path class="fx-gf" d="M'+x+' 0.5l2.5 2.5-2.5 2.5-2.5-2.5z"/>';
+    for(var x2=40,i=0;x2<W;x2+=80,i++){var L=6+(i%3)*8;s+='<line x1="'+x2+'" y1="3" x2="'+x2+'" y2="'+(3+L)+'" class="fx-gs" stroke-width=".8"/><path class="fx-gf fx-bulb" style="animation-delay:-'+(i*.5%1.6).toFixed(1)+'s" transform="translate('+x2+','+(9+L)+') scale(.85)" d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9-5.9 8 -4.7 1.5-9.5-3.1-2.9-4z"/>';}
+    return s;}
+  function pineBar(W){var s='',P=Math.max(150,W/Math.max(3,Math.round(W/190)));function y(x){return 4+5*Math.abs(Math.sin(Math.PI*x/P));}
+    var rp='M0 '+y(0).toFixed(1);for(var x0=3;x0<=W+3;x0+=3)rp+=' L'+x0+' '+y(x0).toFixed(1);
+    s+='<path d="'+rp+'" fill="none" stroke="#174f31" stroke-width="7" stroke-linecap="round"/>';
+    var nd=['','',''];for(var x=0;x<=W;x+=3.2){var yy=y(x),k=Math.round(x/3.2)%3,up=Math.round(x/3.2)%2;
+      nd[k]+='M'+x.toFixed(1)+' '+yy.toFixed(1)+'L'+(x+3.2).toFixed(1)+' '+(yy+(up?-4.2:4.6)).toFixed(1);}
+    ['#2a7d4c','#35965c','#1f6b3f'].forEach(function(c,k){s+='<path d="'+nd[k]+'" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round" fill="none"/>';});
+    var c=['#ffd166','#ff6b6b','#7dd3fc','#ffffff','#86efac','#f9a8d4'];
+    for(var x2=7,i=0;x2<W;x2+=15,i++)s+='<circle class="fx-bulb" style="animation-delay:-'+((i*0.37)%1.6).toFixed(2)+'s" cx="'+x2+'" cy="'+(y(x2)+(i%2?2:-1)).toFixed(1)+'" r="2.1" fill="'+c[i%c.length]+'"/>';
+    var bc=['#d62839','#E8B931','#2a6fb0','#1f9d55'];
+    for(var x3=P/2,j=0;x3<W;x3+=P,j++){var by=y(x3);s+='<g class="fx-sway" style="animation-delay:-'+(j*.7%3).toFixed(1)+'s"><line x1="'+x3+'" y1="'+by+'" x2="'+x3+'" y2="'+(by+5)+'" class="fx-gs" stroke-width="1"/><rect class="fx-gf" x="'+(x3-2)+'" y="'+(by+4)+'" width="4" height="3" rx=".8"/><circle cx="'+x3+'" cy="'+(by+11.5)+'" r="5.2" fill="'+bc[j%4]+'"/><circle cx="'+(x3-1.8)+'" cy="'+(by+9.6)+'" r="1.5" fill="#fff" opacity=".6"/></g>';}
+    for(var x4=P,k2=0;x4<W;x4+=P,k2++)s+='<g transform="translate('+x4+','+(y(x4)+1)+') scale(.8)"><path d="M0 0C-9 -7 -14 -1 -10 4C-6 7 -2 3 0 0Z" fill="#c81e32"/><path d="M0 0C9 -7 14 -1 10 4C6 7 2 3 0 0Z" fill="#c81e32"/><path d="M0 0L-5 13L-2 11L0 14Z" fill="#a3172a"/><path d="M0 0L5 13L2 11L0 14Z" fill="#a3172a"/><circle r="2.4" fill="#e03347"/></g>';
+    return s;}
+  function dressBar(h,a,side){var f=a.f,lk=LOOK[f[4]]||['lights','star'],W=hdW(h),P=Math.max(90,Math.round(W/Math.max(4,Math.round(W/150))));
+    h.classList.add('fx-dressed','fx-c-'+f[4]);
+    var hd=document.createElement('div');hd.className='fx-hd no-print';hd.setAttribute('aria-hidden','true');var cv=document.createElement('canvas');hd.appendChild(cv);h.appendChild(hd);
+    effect(cv,lk[1],COL[f[4]]||COL.ny,1);
+    var hg=document.createElement('div');hg.className='fx-hang no-print';hg.setAttribute('aria-hidden','true');hg.dataset.w=W;
+    hg.innerHTML='<svg viewBox="0 0 '+W+' 24" preserveAspectRatio="none">'+(f[4]==='xmas'?goldStars(W):(typeof lk[0]==='function'?lk[0]:HANG[lk[0]])(W,P))+'</svg>';h.appendChild(hg);
+    if(side){hg.classList.add('fx-hang-top');return;}   /* the log-in photo side: no name plate, the wish is right there */
+    var pl=document.createElement('div');pl.className='fx-plate no-print fx-c-'+f[4];pl.setAttribute('role','note');pl.setAttribute('aria-label',title(a)+' from Team Hippo Travel');
+    pl.innerHTML='<span class="fx-cd l" aria-hidden="true"></span><span class="fx-cd r" aria-hidden="true"></span><span class="fx-pi" aria-hidden="true"><svg viewBox="0 0 80 90">'+(ART[f[4]]||ART.ny)+'</svg></span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
+  /* ---- the festival pictures beside the wish (SVG, sharp everywhere). Gold parts use the classes fx-gf / fx-gs, so a theme
+     colour changes them like the rest of the website; the rest keeps its festival colours. ---- */
+  function bulbs(pts,cols){return pts.map(function(q,i){return '<circle class="fx-bulb" style="animation-delay:-'+((i*0.47)%1.6).toFixed(2)+'s" cx="'+q[0]+'" cy="'+q[1]+'" r="2.3" fill="'+cols[i%cols.length]+'"/>';}).join('');}
+  function boom(cx,cy,r,col,d){var s='<g class="fx-boom" style="animation-delay:'+d+'s">';for(var k=0;k<12;k++){var g=k*Math.PI/6,c=Math.cos(g),n=Math.sin(g);
+      s+='<line x1="'+(cx+c*r*.35).toFixed(1)+'" y1="'+(cy+n*r*.35).toFixed(1)+'" x2="'+(cx+c*r).toFixed(1)+'" y2="'+(cy+n*r).toFixed(1)+'" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"/><circle cx="'+(cx+c*r*1.15).toFixed(1)+'" cy="'+(cy+n*r*1.15).toFixed(1)+'" r="1.3" fill="'+col+'"/>';}
+    return s+'<circle cx="'+cx+'" cy="'+cy+'" r="2.2" fill="#fff"/></g>';}
+  function petals(cx,cy,n,rx,ry,col,off){var s='';for(var k=0;k<n;k++)s+='<ellipse cx="'+cx+'" cy="'+(cy-ry)+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'" transform="rotate('+((360/n)*k+(off||0))+' '+cx+' '+cy+')"/>';return s;}
+  var STAR='M40 3l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L40 19.8l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z';
+  var ART={
+    xmas:'<g class="fx-star"><path class="fx-gf" d="'+STAR+'"/></g>'
+      +'<path d="M40 19C44 26 50 33 57 40C50 43 30 43 23 40C30 33 36 26 40 19Z" fill="#2f8f5b"/>'
+      +'<path d="M40 31C46 40 53 48 63 57C52 61 28 61 17 57C27 48 34 40 40 31Z" fill="#25794b"/>'
+      +'<path d="M40 45C47 55 56 64 69 74C55 79 25 79 11 74C24 64 33 55 40 45Z" fill="#1c663d"/>'
+      +'<path class="fx-gs" d="M28 39Q40 45 53 37M22 55Q40 62 59 53M17 71Q40 79 64 69" fill="none" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'
+      +bulbs([[33,33],[46,35],[27,47],[40,50],[53,47],[22,63],[34,66],[47,64],[59,61],[18,73],[30,76],[52,75],[63,72]],['#ff6b6b','#ffd166','#7dd3fc','#ffffff','#f472b6'])
+      +'<rect x="35.5" y="77" width="9" height="9" rx="1.5" fill="#7c4a26"/>'
+      +'<rect x="52" y="76" width="16" height="12" rx="1.8" fill="#d6455d"/><rect class="fx-gf" x="58.8" y="76" width="2.4" height="12"/><rect class="fx-gf" x="52" y="80.8" width="16" height="2.2"/>'
+      +'<rect x="13" y="79" width="13" height="9" rx="1.6" fill="#3b82c4"/><rect x="18.4" y="79" width="2.2" height="9" fill="#fff"/>',
+    ny:boom(40,28,20,'#ffd166',0)+boom(19,52,13,'#f472b6',.9)+boom(61,55,14,'#7dd3fc',1.7)
+      +'<g class="fx-star"><path class="fx-gf" d="M40 72l2 4.2 4.6.7-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.7z"/></g>',
+    diya:'<ellipse cx="40" cy="48" rx="30" ry="22" fill="#fbbf24" opacity=".16"/>'
+      +'<g class="fx-flame"><path d="M40 14C48 27 50 38 40 47C30 38 32 27 40 14Z" fill="#f59e0b"/><path d="M40 27C45 34 45 41 40 46C35 41 35 34 40 27Z" fill="#fde68a"/><path d="M40 36C42 39 42 43 40 45C38 43 38 39 40 36Z" fill="#fff"/></g>'
+      +'<rect x="39" y="45" width="2" height="6" fill="#4b2e14"/>'
+      +'<path d="M10 52Q40 49 70 52Q66 74 40 77Q14 74 10 52Z" fill="#c2410c"/><path d="M14 58Q40 61 66 58" fill="none" stroke="#9a3412" stroke-width="1.2"/>'
+      +'<ellipse cx="40" cy="52" rx="30" ry="5.5" fill="#9a3412"/><ellipse cx="40" cy="52" rx="25" ry="3.4" fill="#f59e0b"/>'
+      +'<g class="fx-gf"><circle cx="22" cy="65" r="1.8"/><circle cx="31" cy="68" r="1.8"/><circle cx="40" cy="69" r="1.8"/><circle cx="49" cy="68" r="1.8"/><circle cx="58" cy="65" r="1.8"/></g>'
+      +'<ellipse cx="40" cy="80" rx="15" ry="3" fill="#7c2d12"/>',
+    'in':'<rect x="13" y="8" width="3.4" height="80" rx="1.7" fill="#cbd5e1"/><circle class="fx-gf" cx="14.7" cy="7" r="3.2"/>'
+      +'<g class="fx-wave"><path d="M16.4 12C31 7 46 17 74 12V24C46 29 31 19 16.4 24Z" fill="#FF9933"/><path d="M16.4 24C31 19 46 29 74 24V36C46 41 31 31 16.4 36Z" fill="#ffffff"/>'
+      +'<path d="M16.4 36C31 31 46 41 74 36V48C46 53 31 43 16.4 48Z" fill="#138808"/><g class="fx-spin"><circle cx="45" cy="30" r="4.6" fill="none" stroke="#000080" stroke-width="1"/>'
+      +'<path d="M45 25.4V34.6M40.4 30H49.6M41.7 26.7L48.3 33.3M48.3 26.7L41.7 33.3" stroke="#000080" stroke-width=".6"/></g></g>',
+    eid:'<path class="fx-gf" d="M44 12A27 27 0 1 0 44 66A21 21 0 1 1 44 12Z"/>'
+      +'<g class="fx-star"><path class="fx-gf" d="M50 30l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z"/></g>'
+      +'<g class="fx-sway"><line x1="66" y1="0" x2="66" y2="40" class="fx-gs" stroke-width="1"/><g transform="translate(66,40)"><circle cx="0" cy="14" r="15" fill="#fde68a" opacity=".22"/>'
+      +'<path class="fx-gf" d="M-4 0H4L6 3H-6Z"/><path d="M-6 3Q-10 13 -6 23H6Q10 13 6 3Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1.2"/><path d="M0 3V23M-3.5 4Q-6 13 -3.5 22M3.5 4Q6 13 3.5 22" stroke="#d4a23a" stroke-width=".7" fill="none"/>'
+      +'<path class="fx-gf" d="M-4 23H4L2 26H-2Z"/><line x1="0" y1="26" x2="0" y2="31" class="fx-gs" stroke-width="1"/></g></g>',
+    holi:'<g class="fx-pop"><circle cx="30" cy="34" r="17" fill="#ec4899" opacity=".9"/><circle cx="18" cy="22" r="5" fill="#ec4899" opacity=".9"/><circle cx="10" cy="36" r="3" fill="#ec4899"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-1s"><circle cx="52" cy="40" r="16" fill="#facc15" opacity=".9"/><circle cx="66" cy="28" r="4.5" fill="#facc15"/><circle cx="70" cy="44" r="2.6" fill="#facc15"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-2s"><circle cx="38" cy="60" r="15" fill="#22c55e" opacity=".88"/><circle cx="22" cy="72" r="4" fill="#22c55e"/></g>'
+      +'<g class="fx-pop" style="animation-delay:-1.5s"><circle cx="58" cy="66" r="10" fill="#3b82f6" opacity=".88"/><circle cx="70" cy="76" r="3" fill="#3b82f6"/></g>'
+      +'<circle cx="44" cy="46" r="6" fill="#a855f7" opacity=".85"/>',
+    rakhi:'<path d="M2 50Q40 60 78 50" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><path class="fx-gs" d="M2 50Q40 60 78 50" fill="none" stroke-width="1" stroke-dasharray="2 3"/>'
+      +'<g class="fx-spin">'+petals(40,50,10,5,11,'#f43f5e')+petals(40,50,10,3.4,7,'#fbbf24',18)+'</g><circle class="fx-gf" cx="40" cy="50" r="7"/><circle cx="40" cy="50" r="3.2" fill="#dc2626"/>'
+      +'<g class="fx-gf"><circle cx="16" cy="54" r="2.4"/><circle cx="64" cy="54" r="2.4"/></g><path d="M78 50l-2 10M2 50l2 10" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>',
+    krishna:'<line x1="18" y1="86" x2="62" y2="20" stroke="#7c4a26" stroke-width="5" stroke-linecap="round"/><g fill="#3b2412"><circle cx="30" cy="68" r="1.4"/><circle cx="35" cy="60.5" r="1.4"/><circle cx="40" cy="53" r="1.4"/><circle cx="45" cy="45.5" r="1.4"/></g>'
+      +'<path class="fx-gs" d="M21 82l3-4.5M56 29l3-4.5" stroke-width="5"/>'
+      +'<g class="fx-sway"><path d="M52 86Q50 50 54 14" fill="none" stroke="#65a30d" stroke-width="1.4"/><ellipse cx="54" cy="30" rx="13" ry="22" fill="#15803d" opacity=".9"/>'
+      +'<ellipse cx="54" cy="26" rx="8" ry="11" fill="#0d9488"/><ellipse cx="54" cy="25" rx="5" ry="7" fill="#1e3a8a"/><ellipse class="fx-gf" cx="54" cy="27" rx="2.6" ry="3.6"/></g>',
+    ganesh:'<path d="M6 30Q40 50 74 30" fill="none" stroke="#3f8f3a" stroke-width="1.4"/>'
+      +[[14,35],[27,41],[40,43],[53,41],[66,35]].map(function(q,i){return '<g class="fx-pop" style="animation-delay:-'+(i*.6)+'s">'+petals(q[0],q[1],10,2.6,5,i%2?'#facc15':'#fb923c')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="#c2410c"/></g>';}).join('')
+      +'<g transform="translate(40,66)">'+petals(0,0,12,4,10,'#f97316')+petals(0,0,12,3,6.5,'#fbbf24',15)+'<circle r="4" fill="#c2410c"/></g>'
+      +'<path d="M24 74C18 70 14 76 20 80Z" fill="#2f7a2c"/><path d="M56 74C62 70 66 76 60 80Z" fill="#2f7a2c"/>',
+    dussehra:'<path class="fx-gs" d="M24 8Q66 44 24 84" fill="none" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="8" x2="24" y2="84" stroke="#fde68a" stroke-width="1"/>'
+      +'<line x1="10" y1="46" x2="70" y2="46" stroke="#e5e7eb" stroke-width="2"/><path class="fx-gf" d="M70 46l-9-5v10z"/><path d="M10 46l-5-5h7l4 5-4 5h-7z" fill="#ef4444"/>'
+      +'<g class="fx-flame"><path d="M76 46C80 38 78 32 74 28C75 35 70 37 72 44Z" fill="#f97316"/></g>'};
+  var FLOUR='<svg class="fx-flour" viewBox="0 0 240 14" aria-hidden="true"><path class="fx-gs" d="M2 7H100M140 7H238" fill="none" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>'
+    +'<path class="fx-gs" d="M100 7C106 1 113 1 116 7M140 7C134 13 127 13 124 7" fill="none" stroke-width="1.2"/><path class="fx-gf" d="M120 1.5l4.5 5.5-4.5 5.5-4.5-5.5z"/>'
+    +'<circle class="fx-gf" cx="94" cy="7" r="1.6"/><circle class="fx-gf" cx="146" cy="7" r="1.6"/></svg>';
+  /* a decoration hanging over the wish (build 99, owner wanted it richer): Christmas = pine garland with swinging baubles and
+     red bows; the other festivals use their own top-bar decoration (marigold toran, flags, lanterns …), drawn bigger */
+  function pine(W){var n=Math.max(2,Math.round(W/230)),P=W/n,D=12,sm=W<520,s='',cols=['#d62839','#E8B931','#1f7a4d','#2a6fb0','#d62839','#E8B931'];
+    function y(x){return 6+D*Math.abs(Math.sin(Math.PI*x/P));}
+    var nd={};for(var x=0;x<=W;x+=2.2){var yy=y(x),k=(x*7)%3,c=k?'#1f6b3f':'#2f8f5b';nd[c]=(nd[c]||'')+'M'+x.toFixed(1)+' '+yy.toFixed(1)+'L'+(x+(k-1)*3).toFixed(1)+' '+(yy+((x*13)%2?8:-7)).toFixed(1);}
+    for(var c0 in nd)s+='<path d="'+nd[c0]+'" stroke="'+c0+'" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+    for(var i=0;i<n;i++){var lx=(i+.5)*P,len=sm?3+(i%2)*5:4+(i%2)*7,col=cols[i%cols.length];
+      s+='<g class="fx-sway" style="animation-delay:-'+(i*.9%3).toFixed(1)+'s"><line x1="'+lx+'" y1="'+y(lx)+'" x2="'+lx+'" y2="'+(y(lx)+len)+'" class="fx-gs" stroke-width="1"/>'
+        +'<rect class="fx-gf" x="'+(lx-3)+'" y="'+(y(lx)+len)+'" width="6" height="4" rx="1"/><circle cx="'+lx+'" cy="'+(y(lx)+len+12)+'" r="'+(sm?7:8)+'" fill="'+col+'"/>'
+        +'<circle cx="'+(lx-3)+'" cy="'+(y(lx)+len+8.5)+'" r="2.6" fill="#fff" opacity=".55"/><path class="fx-gs" d="M'+(lx-9)+' '+(y(lx)+len+12)+'Q'+lx+' '+(y(lx)+len+16)+' '+(lx+9)+' '+(y(lx)+len+12)+'" fill="none" stroke-width="1"/></g>';
+      if(i%2===0){var qx=(i+1)*P*.5+i*P*.5,sx=i*P+P*.25,sy=y(sx);
+        s+='<g class="fx-sway" style="animation-delay:-'+(i*.5)+'s"><circle cx="'+sx+'" cy="'+(sy+9)+'" r="5" fill="'+cols[(i+1)%cols.length]+'"/><circle cx="'+(sx-1.5)+'" cy="'+(sy+7.5)+'" r="1.4" fill="#fff" opacity=".55"/></g>';}}
+    for(var j=0;j<=n;j++){var bx=j*P,by=y(bx);if(j===0)bx+=8;if(j===n)bx-=8;
+      s+='<g transform="translate('+bx.toFixed(1)+','+(by+2)+')"><path d="M0 0C-9 -7 -14 -1 -10 4C-6 7 -2 3 0 0Z" fill="#c81e32"/><path d="M0 0C9 -7 14 -1 10 4C6 7 2 3 0 0Z" fill="#c81e32"/>'
+        +'<path d="M0 0L-5 14L-2 12L0 15Z" fill="#a3172a"/><path d="M0 0L5 14L2 12L0 15Z" fill="#a3172a"/><circle r="2.6" fill="#e03347"/></g>';}
+    return s;}
+  function swag(f,W){if(f[4]==='xmas')return pine(W);var lk=LOOK[f[4]]||['lights'],h=typeof lk[0]==='function'?lk[0]:HANG[lk[0]];
+    return '<g transform="scale(1,1.6)">'+h(W,Math.max(110,Math.round(W/Math.max(2,Math.round(W/200)))))+'</g>';}
+  function art(f){var k=f[4],a=ART[k]||ART.ny;return '<div class="fx-art fx-ic" aria-hidden="true"><svg viewBox="0 0 80 90">'+a+'</svg></div>';}
+  function heroHtml(){var a=cur[0],f=a.f;
+    var when=!a.on&&f[5].some(function(r){return /^\d\d-\d\d$/.test(r);})?'<em class="fx-when">On '+esc(nice(a.s))+'</em>':'';
+    var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
+    return '<canvas aria-hidden="true"></canvas>'+art(f)+'<div class="fx-hx"><b>'+esc(title(a))+'</b>'+FLOUR+'<span>'+esc(f[3])+'</span>'
+      +'<div class="fx-sig"><i>With warm wishes, <span class="fx-nw">Team Hippo Travel</span></i>'+when+'</div>'+more+'</div>';}
+  function dressHero(where,before,par,ref){if(!where&&!par)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
+    d.innerHTML=heroHtml();if(par)par.insertBefore(d,ref||null);else if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
+    effect(d.querySelector('canvas'),(LOOK[a.f[4]]||[])[1]||'star',COL[a.f[4]]||COL.ny,1.4);}
+  function badge(h){if(!h)return;var b=document.createElement('span');b.className='fx-badge no-print';b.setAttribute('aria-hidden','true');var ic=cur[0].f[1];
+    if(/^<svg/.test(ic))b.innerHTML=ic;else b.setAttribute('data-e',ic);h.classList.add('fx-host');h.appendChild(b);}
+  function dress(){clean();if(!cur.length)return;var a=cur[0];
+    [document.querySelector('header.topbar'),document.querySelector('#loginGate .ld-top')].forEach(function(h){if(h)dressBar(h,a);});
+    dressHero(document.querySelector('#home .dash-head-text'));
+    var ac=document.querySelector('#loginGate .ld-hero .ld-hero-acts');if(ac)dressHero(ac.parentNode);   /* after Sign up / Log in: those stay where they were */
+    /* the log-in screen (photo side): moving lights, a decoration hanging from its top edge, the wish under the text */
+    var sd=document.querySelector('#loginGate .lg-side');if(sd){dressBar(sd,a,true);var st=sd.querySelector('.lg-side-text')||sd.querySelector('.lg-side-title');if(st)dressHero(st.nextSibling?st.nextSibling:null,false,st.parentNode,st.nextSibling);}
+    /* the lock screen (build 101, owner: "Screen Lock pr Q nhi aatha"): stars on its top edge, snow, the wish in the card */
+    var lk=document.getElementById('idleLock'),lc=lk&&lk.querySelector('.lk-card');if(lc){dressBar(lk,a,true);dressHero(null,false,lc,lc.querySelector('.idle-lock-sub'));}
+    badge(document.querySelector('header.topbar .brand-logo'));badge(document.querySelector('#loginGate .ld-brand'));badge(document.querySelector('#loginGate .lg-side-brand'));
+    askFont();fitAll();run();}
+  /* the top bar's drawing is made for its width: remake it when the width changes a lot (turning a phone, resizing) */
+  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var hg=document.querySelector('.fx-hang');
+    if(cur.length&&hg&&Math.abs(+hg.dataset.w-hdW(hg.parentNode))>40)dress();else fitAll();},250);});
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)run();});
+  function check(first){var t=ymd(new Date());if(t===today&&!first)return;today=t;cur=active(today);var k=cur.map(function(o){return o.id;}).join();
+    if(k===key&&!first)return;key=k;dress();}
+  window.hxFestive={active:active,list:F,check:function(){today='';check(true);}};
+  function start(){check(true);setInterval(function(){check(false);},60000);}
+  /* build 101 (owner: "refresh krte hai to late se Q aata hai"): start as soon as the page's parts exist, not after every photo has
+     loaded; after loading, put back anything another script replaced meanwhile */
+  function gone(){if(!cur.length)return false;var h=document.querySelector('header.topbar'),d=document.querySelector('#home .dash-head-text');
+    var g=h&&h.querySelector('.brand-logo');return !!(h&&!h.querySelector('.fx-hang'))||!!(d&&!document.querySelector('#home .fx-hero'))||!!(g&&!g.querySelector('.fx-badge'));}
+  function again(){if(gone())check(true);}
+  /* the script sits right after the Home part (build 101), so the top bar, Home, log-in and lock screens already exist: start now */
+  if(document.querySelector('header.topbar')||document.readyState!=='loading')start();else document.addEventListener('DOMContentLoaded',start);
+  window.addEventListener('load',function(){again();setTimeout(again,700);});
+})();}catch(e){console.error('Festival wishes could not start:',e);}
+</script>
 <section id="dashboard" class="page">
 <div class="page-header dash-header"><div aria-hidden="true" class="ph-icon navy">🧮</div>
 <div class="dash-head-text"><div class="ph-eyebrow" id="heroHello">Welcome</div><h1 class="ph-title" tabindex="-1">Costing</h1><div class="ph-sub">Fill in the boxes, add transfers or services, then press <b>💾 Save Costing</b>.</div></div>
@@ -26822,7 +27066,7 @@ try{(function(){
 /* the script letters (Great Vibes, SIL Open Font License, assets/fonts): downloaded only on festival days, when used */
 @font-face{font-family:"Great Vibes";font-style:normal;font-weight:400;font-display:swap;src:url(assets/fonts/great-vibes-latin.woff2) format("woff2")}
 .fx-hd{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
-.fx-hd canvas{position:absolute;inset:0;width:100%;height:100%}
+.fx-hd canvas{position:absolute;inset:0;width:100%;height:100%;/* build 101: soft edges, no straight line where the layer ends */-webkit-mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent),linear-gradient(transparent,#000 6px,#000 calc(100% - 6px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 24px,#000 calc(100% - 24px),transparent),linear-gradient(transparent,#000 6px,#000 calc(100% - 6px),transparent);mask-composite:intersect}
 .fx-hd::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.07) 50%,transparent)}
 .fx-hang{position:absolute;left:0;right:0;top:calc(100% - 7px);height:24px;z-index:3;pointer-events:none;overflow:visible}
 .fx-hang svg{display:block;width:100%;height:100%;overflow:visible}
@@ -26925,241 +27169,10 @@ body.dark .fx-badge{background:#163A2F;border-color:#0F2C23}
   .fx-plate,.fx-hero,.fx-hero b,.fx-art::before,.fx-bulb,.fx-sway,.fx-star,.fx-flame,.fx-boom,.fx-wave,.fx-pop,.fx-spin{animation:none!important}}
 @media print{.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge{display:none!important}}
 header.fx-c-xmas .fx-plate,.fx-c-xmas>.fx-plate{top:calc(100% + 14px)}
+/* build 101: the wish on the lock screen sits inside its card */
+.lk-card .fx-hero{align-self:stretch;max-width:100%;margin:2px 0 4px;gap:12px;animation:none}.lk-card .fx-hero::before{display:none}
+.lk-card .fx-art{width:72px;height:80px}.lk-card .fx-hero b{font-size:42px}.lk-card .fx-hx>span{font-size:14.5px}.lk-card .fx-hero i{font-size:21px}
 </style>
-<script id="festive94">
-/* Build 94: festival wishes. Shown on every page from 2 days before the festival until the festival day is over (visitor's
-   own date). Only the famous ones (owner: "sare ko nhi le lna"). Festivals that follow the moon move every year; when the
-   calendars disagree by a day both days are given (a range), so the wish is never late. EXTEND THE YEARS BELOW EVERY YEAR. */
-try{(function(){
-  var IN='<svg class="fx-flag" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="10" fill="#FF9933"/><rect y="10" width="30" height="10" fill="#fff"/><rect y="20" width="30" height="10" fill="#138808"/><circle cx="15" cy="15" r="3.4" fill="none" stroke="#000080" stroke-width="1"/><circle cx="15" cy="15" r="1" fill="#000080"/></svg>';
-  var F=[
-    /* key, emoji (or svg), title, wish, colour, dates: 'MM-DD' = every year, otherwise 'YYYY-MM-DD' or 'YYYY-MM-DD/YYYY-MM-DD' */
-    ['newyear','🎆','Happy New Year','May the new year bring you happy journeys and many new trips.','ny',['01-01']],
-    ['republic',IN,'Happy Republic Day','Proud to be Indian. Jai Hind!','in',['01-26']],
-    ['eid','🌙','Eid Mubarak','Wishing you and your family peace, joy and happiness.','eid',['2027-03-10/2027-03-11','2028-02-26/2028-02-27','2029-02-15/2029-02-16','2030-02-05/2030-02-06']],
-    ['holi','🎨','Happy Holi','May your life be as bright as the colours of Holi.','holi',['2027-03-22/2027-03-23','2028-03-10/2028-03-11','2029-03-01','2030-03-20']],
-    ['independence',IN,'Happy Independence Day','Celebrating the freedom we all share. Jai Hind!','in',['08-15']],
-    ['rakhi','🎀','Happy Raksha Bandhan','A thread of love and care: happy Rakhi to you and your family.','rakhi',['2027-08-17','2028-08-05','2029-08-23/2029-08-24','2030-08-13']],
-    ['janmashtami','🦚','Happy Janmashtami','May Lord Krishna fill your home with love and joy.','krishna',['2027-08-25','2028-08-13/2028-08-14','2029-08-31/2029-09-01','2030-08-21']],
-    ['ganesh','🌺','Happy Ganesh Chaturthi','Ganpati Bappa Morya! May every new start be smooth.','ganesh',['2027-09-03/2027-09-04','2028-08-23','2029-09-11/2029-09-12','2030-08-31/2030-09-01']],
-    ['dussehra','🏹','Happy Dussehra','May good always win over evil.','dussehra',['2027-10-09','2028-09-27','2029-10-16','2030-10-06']],
-    /* Diwali day … Bhai Dooj (2 days later); the wish starts on Dhanteras, 2 days before Diwali */
-    ['diwali','🪔','Happy Diwali','May the festival of lights bring happiness and wealth to your home.','diya',['2027-10-29/2027-10-31','2028-10-17/2028-10-19','2029-11-05/2029-11-07','2030-10-26/2030-10-28']],
-    ['christmas','🎄','Merry Christmas','Joy, peace and happy travels to you and your family.','xmas',['12-25']]
-  ];
-  var DAY=864e5,LEAD=2;
-  function ymd(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-  function at(s){var p=s.split('-');return new Date(+p[0],+p[1]-1,+p[2]);}
-  function shift(s,n){var d=at(s);d.setDate(d.getDate()+n);return ymd(d);}
-  /* the festivals whose wish is on today (today's festival first) */
-  function active(today){var y=+today.slice(0,4),out=[];
-    F.forEach(function(f){f[5].forEach(function(r){
-      var list=/^\d\d-\d\d$/.test(r)?[(y)+'-'+r,(y+1)+'-'+r]:[r];
-      list.forEach(function(x){var a=x.split('/'),s=a[0],e=a[1]||a[0];
-        if(today>=shift(s,-LEAD)&&today<=e&&!out.some(function(o){return o.f===f;}))out.push({f:f,s:s,e:e,id:f[0]+'-'+s.slice(0,4),on:today>=s});});});});
-    out.sort(function(a,b){return (b.on-a.on)||(a.s<b.s?-1:a.s>b.s?1:0);});return out;}
-  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-  function nice(s){try{return at(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}catch(e){return s;}}
-  function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
-  var cur=[],today='',key='';
-  /* ---- drawings for the top bar, made for its real width (SVG, sharp on every screen) ---- */
-  function sag(x,d,p){return 3+d*Math.abs(Math.sin(Math.PI*x/p));}
-  function rope(W,d,p){var s='M0,'+sag(0,d,p).toFixed(1);for(var x=4;x<=W;x+=4)s+=' L'+x+','+sag(x,d,p).toFixed(1);return '<path d="'+s+'" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1"/>';}
-  var HANG={
-    lights:function(W,P){var s=rope(W,8,P),c=['#fde68a','#fca5a5','#86efac','#93c5fd','#fdba74'];
-      for(var x=9,i=0;x<W;x+=17,i++){var y=sag(x,8,P)+3,col=c[i%5];
-        s+='<g class="fx-bulb" style="animation-delay:-'+((i*0.37)%1.6).toFixed(2)+'s"><circle cx="'+x+'" cy="'+(y+1)+'" r="6" fill="'+col+'" opacity=".3"/><rect x="'+(x-1.3)+'" y="'+(y-3.8)+'" width="2.6" height="2.2" fill="#9ca3af"/><ellipse cx="'+x+'" cy="'+(y+1.5)+'" rx="3" ry="4.3" fill="'+col+'"/></g>';}
-      return s;},
-    toran:function(W,P){var s=rope(W,7,P),c=['#f59e0b','#fb923c','#facc15'];
-      for(var x=P/2;x<W;x+=P)s+='<g class="fx-sway" style="animation-delay:-'+(x/97%3).toFixed(2)+'s"><g transform="translate('+x+','+(sag(x,7,P)+2)+')"><path d="M0,0 C3,4 3,10 0,15 C-3,10 -3,4 0,0" fill="#3f8f3a"/><path d="M0,0 C6,3 8,8 9,13 C4,10 1,6 0,0" fill="#2f7a2c"/><path d="M0,0 C-6,3 -8,8 -9,13 C-4,10 -1,6 0,0" fill="#2f7a2c"/></g></g>';
-      for(var x2=5,i=0;x2<W;x2+=10,i++){var y=sag(x2,7,P).toFixed(1);s+='<circle cx="'+x2+'" cy="'+y+'" r="4.6" fill="'+c[i%3]+'" stroke="#c2410c" stroke-width="1" stroke-dasharray="1.8 1.4"/><circle cx="'+x2+'" cy="'+y+'" r="1.5" fill="#9a3412"/>';}
-      return s;},
-    bunting:function(c){return function(W,P){var s=rope(W,6,P);
-      for(var x=8,i=0;x<W;x+=17,i++){var y=sag(x,6,P);s+='<g class="fx-sway" style="animation-delay:-'+((i*0.3)%3).toFixed(2)+'s"><polygon points="'+(x-6.5)+','+y.toFixed(1)+' '+(x+6.5)+','+sag(x+6.5,6,P).toFixed(1)+' '+x+','+(y+13).toFixed(1)+'" fill="'+c[i%c.length]+'"/></g>';}
-      return s;};},
-    lanterns:function(W){var s='',n=Math.max(4,Math.round(W/170));for(var i=0;i<n;i++){var x=Math.round(W*(i+.5)/n),h=i%2?10:4;
-      s+='<g class="fx-sway" style="animation-delay:-'+(i*0.8%3).toFixed(1)+'s"><line x1="'+x+'" y1="-6" x2="'+x+'" y2="'+h+'" stroke="#f2c14e" stroke-width="1"/><g transform="translate('+x+','+h+')">'
-        +'<circle cx="0" cy="8" r="10" fill="#ffd27a" opacity=".25"/><path d="M-3,0 L3,0 L4.5,2 L-4.5,2Z" fill="#d4a23a"/><path d="M-4.5,2 Q-7,8 -4.5,14 L4.5,14 Q7,8 4.5,2Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1"/>'
-        +'<path d="M-3,14 L3,14 L1.5,16 L-1.5,16Z" fill="#d4a23a"/></g></g>';}return s;}};
-  var LOOK={xmas:['lights','snow'],ny:['lights','spark'],diya:['toran','ember'],in:[HANG.bunting(['#FF9933','#ffffff','#138808']),'confetti'],eid:['lanterns','star'],
-    holi:[HANG.bunting(['#ec4899','#facc15','#22c55e','#3b82f6','#a855f7','#fb923c']),'powder'],rakhi:['toran','petal'],krishna:['toran','star'],ganesh:['toran','petal'],dussehra:['toran','ember']};
-  var COL={ny:['#ffd166','#ffffff','#f472b6','#60a5fa','#fbbf24'],in:['#FF9933','#ffffff','#138808'],eid:['#fde68a','#ffffff','#f2c14e'],
-    holi:['#ec4899','#f59e0b','#22c55e','#3b82f6','#a855f7','#facc15'],rakhi:['#fbcfe8','#f9a8d4','#fde68a','#ffffff'],krishna:['#fde68a','#67e8f9','#ffffff','#86efac'],
-    ganesh:['#fb923c','#facc15','#fdba74','#ef4444'],dussehra:['#fde047','#fb923c','#f97316','#fff7ed'],diya:['#fde68a','#fbbf24','#f59e0b','#fff7d6'],xmas:['#ffffff','#fff5f5','#fefce8']};
-  /* ---- moving lights (canvas): in the top bar and behind the wish. About 30 pictures a second, nothing when the tab is
-     hidden or the device asks for less motion ---- */
-  var FX=[],raf=0,lastT=0;
-  function lessMotion(){try{return window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
-  function effect(cv,kind,cols,dense){var o={cv:cv,kind:kind,C:cols,P:[],t:0,next:0,dense:dense||1};FX.push(o);return o;}
-  function sizeFx(o){var r=o.cv.getBoundingClientRect(),dpr=Math.min(2,window.devicePixelRatio||1),W=Math.round(r.width),H=Math.round(r.height);
-    if(o.W===W&&o.H===H)return W&&H;o.W=W;o.H=H;o.cv.width=Math.max(1,Math.round(W*dpr));o.cv.height=Math.max(1,Math.round(H*dpr));o.x=o.cv.getContext&&o.cv.getContext('2d');
-    if(o.x)o.x.setTransform(dpr,0,0,dpr,0,0);o.P=[];var N=Math.round({snow:.05,confetti:.025,petal:.018,ember:.035,powder:.012,star:.022,spark:0}[o.kind]*W*o.dense*(H>80?1.6:1));for(var i=0;i<N;i++)amb(o,true);return W&&H;}
-  function amb(o,fresh){var R=Math.random,W=o.W,H=o.H,c=o.C[(R()*o.C.length)|0],y=fresh?R()*H:-6,k=o.kind,p;
-    if(k==='snow')p={k:'dot',x:R()*W,y:y,r:.8+R()*1.8,vx:0,vy:.25+R()*.45,w:R()*6,a:.55+R()*.45};
-    else if(k==='confetti')p={k:'rect',x:R()*W,y:y,r:1.4+R()*1.4,vx:(R()-.5)*.4,vy:.4+R()*.6,rot:R()*6,vr:(R()-.5)*.15,a:.9};
-    else if(k==='petal')p={k:'petal',x:R()*W,y:y,r:2+R()*1.6,vx:(R()-.5)*.4,vy:.3+R()*.4,rot:R()*6,vr:(R()-.5)*.06,a:.85};
-    else if(k==='ember')p={k:'glow',x:R()*W,y:fresh?R()*H:H+4,r:.7+R()*1.5,vx:(R()-.5)*.25,vy:-(.25+R()*.55),a:.9,fade:H};
-    else if(k==='powder')p={k:'puff',x:R()*W,y:R()*H,r:Math.min(H*.6,10+R()*22),vx:(R()-.5)*.35,vy:(R()-.5)*.15,a:0,life:0,max:170+R()*150};
-    else p={k:'star',x:R()*W,y:3+R()*(H-6),r:1+R()*1.8,ph:R()*6,sp:.03+R()*.05,vx:0,vy:0,a:1};
-    p.c=c;o.P.push(p);}
-  function burst(o,bx,by,n,sp){var R=Math.random;for(var i=0;i<n;i++){var g=R()*Math.PI*2,v=sp*(.45+R()*.75);
-    o.P.push({k:'glow',x:bx,y:by,r:1+R()*1.5,vx:Math.cos(g)*v,vy:Math.sin(g)*v,g:.035,a:1,life:0,max:45+R()*30,once:1,c:o.C[(R()*o.C.length)|0]});}}
-  function draw(o){if(!o.cv.isConnected)return false;if(!sizeFx(o)||!o.x)return true;var x=o.x,W=o.W,H=o.H,P=o.P;o.t++;x.clearRect(0,0,W,H);
-    if(o.kind==='spark'&&o.t>=o.next){burst(o,20+Math.random()*(W-40),H*(.25+Math.random()*.4),22,1.6);o.next=o.t+20+((Math.random()*30)|0);}
-    for(var i=P.length-1;i>=0;i--){var p=P[i];
-      if(p.g)p.vy+=p.g;p.x+=p.vx+(p.k==='dot'?Math.sin((o.t+p.w*20)/30)*.3:0);p.y+=p.vy;if(p.vr)p.rot+=p.vr;
-      if(p.max){p.life++;p.a=p.k==='puff'?Math.sin(Math.PI*p.life/p.max)*.5:1-p.life/p.max;if(p.life>=p.max){P.splice(i,1);if(!p.once)amb(o,true);continue;}}
-      if(!p.once&&(p.y>H+6||p.y<-8||p.x<-10||p.x>W+10)){P.splice(i,1);amb(o,false);continue;}
-      if(p.fade&&p.vy<0)p.a=Math.max(0,Math.min(.95,p.y/p.fade+.1));
-      x.globalAlpha=Math.max(0,p.a);x.fillStyle=p.c;
-      if(p.k==='rect'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.fillRect(-p.r,-p.r*1.6,p.r*2,p.r*3.2);x.restore();}
-      else if(p.k==='petal'){x.save();x.translate(p.x,p.y);x.rotate(p.rot);x.beginPath();x.ellipse(0,0,p.r*.7,p.r*1.6,0,0,Math.PI*2);x.fill();x.restore();}
-      else if(p.k==='puff'){var gr=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);gr.addColorStop(0,p.c);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();}
-      else if(p.k==='star'){x.globalAlpha=.25+.75*Math.abs(Math.sin(o.t*p.sp+p.ph));x.beginPath();for(var j=0;j<8;j++){var rr=j%2?p.r*.6:p.r*1.6,g2=j*Math.PI/4;x.lineTo(p.x+Math.cos(g2)*rr,p.y+Math.sin(g2)*rr);}x.closePath();x.fill();}
-      else{if(p.k==='glow'){x.shadowColor=p.c;x.shadowBlur=6;}x.beginPath();x.arc(p.x,p.y,p.r,0,Math.PI*2);x.fill();x.shadowBlur=0;}}
-    x.globalAlpha=1;return true;}
-  function loop(ts){raf=0;if(!FX.length)return;if(ts-lastT>=32){lastT=ts;FX=FX.filter(draw);}if(FX.length)raf=requestAnimationFrame(loop);}
-  function run(){if(!raf&&FX.length&&!lessMotion()&&window.requestAnimationFrame)raf=requestAnimationFrame(loop);}
-  /* ---- putting it into the website ---- */
-  var fontAsked=false;
-  function askFont(){if(fontAsked)return;fontAsked=true;try{document.fonts.load('34px "Great Vibes"').then(fitAll,fitAll);}catch(e){}}
-  function fit(b,room){if(!b)return;b.style.fontSize='';var fs=parseFloat(getComputedStyle(b).fontSize),n=0;while(b.scrollWidth>room&&fs>18&&n++<30){fs-=1;b.style.fontSize=fs+'px';}}
-  function fitAll(){[].forEach.call(document.querySelectorAll('.fx-hero'),function(h){var tx=h.querySelector('.fx-hx');fit(h.querySelector('b'),tx?tx.clientWidth:300);});}
-  function clean(){[].forEach.call(document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge'),function(e){e.remove();});
-    [].forEach.call(document.querySelectorAll('.fx-dressed'),function(e){e.classList.remove('fx-dressed');e.className=e.className.replace(/\bfx-c-\w+/g,'').trim();});FX=[];}
-  function hdW(h){return Math.max(320,Math.round(h.getBoundingClientRect().width)||window.innerWidth);}
-  /* Christmas top bar (owner chose "Design 2 Gold Stars", 24 Dec 2026): a gold fringe along the bar's lower edge and gold
-     stars hanging on thin cords, twinkling (no swinging: nested moving groups crashed Safari's engine more often in tests). Gold = fx-gf / fx-gs, so the theme recolours it. */
-  function goldStars(W){var s='<path class="fx-gs" d="M0 3H'+W+'" stroke-width="1.6" fill="none"/>';
-    for(var x=0;x<W;x+=36)s+='<path class="fx-gs" d="M'+x+' 3Q'+(x+18)+' 13 '+(x+36)+' 3" fill="none" stroke-width="1.1" opacity=".9"/><path class="fx-gf" d="M'+x+' 0.5l2.5 2.5-2.5 2.5-2.5-2.5z"/>';
-    for(var x2=40,i=0;x2<W;x2+=80,i++){var L=6+(i%3)*8;s+='<line x1="'+x2+'" y1="3" x2="'+x2+'" y2="'+(3+L)+'" class="fx-gs" stroke-width=".8"/><path class="fx-gf fx-bulb" style="animation-delay:-'+(i*.5%1.6).toFixed(1)+'s" transform="translate('+x2+','+(9+L)+') scale(.85)" d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9-5.9 8 -4.7 1.5-9.5-3.1-2.9-4z"/>';}
-    return s;}
-  function pineBar(W){var s='',P=Math.max(150,W/Math.max(3,Math.round(W/190)));function y(x){return 4+5*Math.abs(Math.sin(Math.PI*x/P));}
-    var rp='M0 '+y(0).toFixed(1);for(var x0=3;x0<=W+3;x0+=3)rp+=' L'+x0+' '+y(x0).toFixed(1);
-    s+='<path d="'+rp+'" fill="none" stroke="#174f31" stroke-width="7" stroke-linecap="round"/>';
-    var nd=['','',''];for(var x=0;x<=W;x+=3.2){var yy=y(x),k=Math.round(x/3.2)%3,up=Math.round(x/3.2)%2;
-      nd[k]+='M'+x.toFixed(1)+' '+yy.toFixed(1)+'L'+(x+3.2).toFixed(1)+' '+(yy+(up?-4.2:4.6)).toFixed(1);}
-    ['#2a7d4c','#35965c','#1f6b3f'].forEach(function(c,k){s+='<path d="'+nd[k]+'" stroke="'+c+'" stroke-width="1.6" stroke-linecap="round" fill="none"/>';});
-    var c=['#ffd166','#ff6b6b','#7dd3fc','#ffffff','#86efac','#f9a8d4'];
-    for(var x2=7,i=0;x2<W;x2+=15,i++)s+='<circle class="fx-bulb" style="animation-delay:-'+((i*0.37)%1.6).toFixed(2)+'s" cx="'+x2+'" cy="'+(y(x2)+(i%2?2:-1)).toFixed(1)+'" r="2.1" fill="'+c[i%c.length]+'"/>';
-    var bc=['#d62839','#E8B931','#2a6fb0','#1f9d55'];
-    for(var x3=P/2,j=0;x3<W;x3+=P,j++){var by=y(x3);s+='<g class="fx-sway" style="animation-delay:-'+(j*.7%3).toFixed(1)+'s"><line x1="'+x3+'" y1="'+by+'" x2="'+x3+'" y2="'+(by+5)+'" class="fx-gs" stroke-width="1"/><rect class="fx-gf" x="'+(x3-2)+'" y="'+(by+4)+'" width="4" height="3" rx=".8"/><circle cx="'+x3+'" cy="'+(by+11.5)+'" r="5.2" fill="'+bc[j%4]+'"/><circle cx="'+(x3-1.8)+'" cy="'+(by+9.6)+'" r="1.5" fill="#fff" opacity=".6"/></g>';}
-    for(var x4=P,k2=0;x4<W;x4+=P,k2++)s+='<g transform="translate('+x4+','+(y(x4)+1)+') scale(.8)"><path d="M0 0C-9 -7 -14 -1 -10 4C-6 7 -2 3 0 0Z" fill="#c81e32"/><path d="M0 0C9 -7 14 -1 10 4C6 7 2 3 0 0Z" fill="#c81e32"/><path d="M0 0L-5 13L-2 11L0 14Z" fill="#a3172a"/><path d="M0 0L5 13L2 11L0 14Z" fill="#a3172a"/><circle r="2.4" fill="#e03347"/></g>';
-    return s;}
-  function dressBar(h,a,side){var f=a.f,lk=LOOK[f[4]]||['lights','star'],W=hdW(h),P=Math.max(90,Math.round(W/Math.max(4,Math.round(W/150))));
-    h.classList.add('fx-dressed','fx-c-'+f[4]);
-    var hd=document.createElement('div');hd.className='fx-hd no-print';hd.setAttribute('aria-hidden','true');var cv=document.createElement('canvas');hd.appendChild(cv);h.appendChild(hd);
-    effect(cv,lk[1],COL[f[4]]||COL.ny,1);
-    var hg=document.createElement('div');hg.className='fx-hang no-print';hg.setAttribute('aria-hidden','true');hg.dataset.w=W;
-    hg.innerHTML='<svg viewBox="0 0 '+W+' 24" preserveAspectRatio="none">'+(f[4]==='xmas'?goldStars(W):(typeof lk[0]==='function'?lk[0]:HANG[lk[0]])(W,P))+'</svg>';h.appendChild(hg);
-    if(side){hg.classList.add('fx-hang-top');return;}   /* the log-in photo side: no name plate, the wish is right there */
-    var pl=document.createElement('div');pl.className='fx-plate no-print fx-c-'+f[4];pl.setAttribute('role','note');pl.setAttribute('aria-label',title(a)+' from Team Hippo Travel');
-    pl.innerHTML='<span class="fx-cd l" aria-hidden="true"></span><span class="fx-cd r" aria-hidden="true"></span><span class="fx-pi" aria-hidden="true"><svg viewBox="0 0 80 90">'+(ART[f[4]]||ART.ny)+'</svg></span><span class="fx-pt" aria-hidden="true">'+esc(title(a))+'</span><span class="fx-ps" aria-hidden="true">from Team Hippo Travel</span>';h.appendChild(pl);}
-  /* ---- the festival pictures beside the wish (SVG, sharp everywhere). Gold parts use the classes fx-gf / fx-gs, so a theme
-     colour changes them like the rest of the website; the rest keeps its festival colours. ---- */
-  function bulbs(pts,cols){return pts.map(function(q,i){return '<circle class="fx-bulb" style="animation-delay:-'+((i*0.47)%1.6).toFixed(2)+'s" cx="'+q[0]+'" cy="'+q[1]+'" r="2.3" fill="'+cols[i%cols.length]+'"/>';}).join('');}
-  function boom(cx,cy,r,col,d){var s='<g class="fx-boom" style="animation-delay:'+d+'s">';for(var k=0;k<12;k++){var g=k*Math.PI/6,c=Math.cos(g),n=Math.sin(g);
-      s+='<line x1="'+(cx+c*r*.35).toFixed(1)+'" y1="'+(cy+n*r*.35).toFixed(1)+'" x2="'+(cx+c*r).toFixed(1)+'" y2="'+(cy+n*r).toFixed(1)+'" stroke="'+col+'" stroke-width="1.8" stroke-linecap="round"/><circle cx="'+(cx+c*r*1.15).toFixed(1)+'" cy="'+(cy+n*r*1.15).toFixed(1)+'" r="1.3" fill="'+col+'"/>';}
-    return s+'<circle cx="'+cx+'" cy="'+cy+'" r="2.2" fill="#fff"/></g>';}
-  function petals(cx,cy,n,rx,ry,col,off){var s='';for(var k=0;k<n;k++)s+='<ellipse cx="'+cx+'" cy="'+(cy-ry)+'" rx="'+rx+'" ry="'+ry+'" fill="'+col+'" transform="rotate('+((360/n)*k+(off||0))+' '+cx+' '+cy+')"/>';return s;}
-  var STAR='M40 3l3.3 6.7 7.4 1.1-5.4 5.2 1.3 7.3L40 19.8l-6.6 3.5 1.3-7.3-5.4-5.2 7.4-1.1z';
-  var ART={
-    xmas:'<g class="fx-star"><path class="fx-gf" d="'+STAR+'"/></g>'
-      +'<path d="M40 19C44 26 50 33 57 40C50 43 30 43 23 40C30 33 36 26 40 19Z" fill="#2f8f5b"/>'
-      +'<path d="M40 31C46 40 53 48 63 57C52 61 28 61 17 57C27 48 34 40 40 31Z" fill="#25794b"/>'
-      +'<path d="M40 45C47 55 56 64 69 74C55 79 25 79 11 74C24 64 33 55 40 45Z" fill="#1c663d"/>'
-      +'<path class="fx-gs" d="M28 39Q40 45 53 37M22 55Q40 62 59 53M17 71Q40 79 64 69" fill="none" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>'
-      +bulbs([[33,33],[46,35],[27,47],[40,50],[53,47],[22,63],[34,66],[47,64],[59,61],[18,73],[30,76],[52,75],[63,72]],['#ff6b6b','#ffd166','#7dd3fc','#ffffff','#f472b6'])
-      +'<rect x="35.5" y="77" width="9" height="9" rx="1.5" fill="#7c4a26"/>'
-      +'<rect x="52" y="76" width="16" height="12" rx="1.8" fill="#d6455d"/><rect class="fx-gf" x="58.8" y="76" width="2.4" height="12"/><rect class="fx-gf" x="52" y="80.8" width="16" height="2.2"/>'
-      +'<rect x="13" y="79" width="13" height="9" rx="1.6" fill="#3b82c4"/><rect x="18.4" y="79" width="2.2" height="9" fill="#fff"/>',
-    ny:boom(40,28,20,'#ffd166',0)+boom(19,52,13,'#f472b6',.9)+boom(61,55,14,'#7dd3fc',1.7)
-      +'<g class="fx-star"><path class="fx-gf" d="M40 72l2 4.2 4.6.7-3.3 3.2.8 4.6-4.1-2.2-4.1 2.2.8-4.6-3.3-3.2 4.6-.7z"/></g>',
-    diya:'<ellipse cx="40" cy="48" rx="30" ry="22" fill="#fbbf24" opacity=".16"/>'
-      +'<g class="fx-flame"><path d="M40 14C48 27 50 38 40 47C30 38 32 27 40 14Z" fill="#f59e0b"/><path d="M40 27C45 34 45 41 40 46C35 41 35 34 40 27Z" fill="#fde68a"/><path d="M40 36C42 39 42 43 40 45C38 43 38 39 40 36Z" fill="#fff"/></g>'
-      +'<rect x="39" y="45" width="2" height="6" fill="#4b2e14"/>'
-      +'<path d="M10 52Q40 49 70 52Q66 74 40 77Q14 74 10 52Z" fill="#c2410c"/><path d="M14 58Q40 61 66 58" fill="none" stroke="#9a3412" stroke-width="1.2"/>'
-      +'<ellipse cx="40" cy="52" rx="30" ry="5.5" fill="#9a3412"/><ellipse cx="40" cy="52" rx="25" ry="3.4" fill="#f59e0b"/>'
-      +'<g class="fx-gf"><circle cx="22" cy="65" r="1.8"/><circle cx="31" cy="68" r="1.8"/><circle cx="40" cy="69" r="1.8"/><circle cx="49" cy="68" r="1.8"/><circle cx="58" cy="65" r="1.8"/></g>'
-      +'<ellipse cx="40" cy="80" rx="15" ry="3" fill="#7c2d12"/>',
-    'in':'<rect x="13" y="8" width="3.4" height="80" rx="1.7" fill="#cbd5e1"/><circle class="fx-gf" cx="14.7" cy="7" r="3.2"/>'
-      +'<g class="fx-wave"><path d="M16.4 12C31 7 46 17 74 12V24C46 29 31 19 16.4 24Z" fill="#FF9933"/><path d="M16.4 24C31 19 46 29 74 24V36C46 41 31 31 16.4 36Z" fill="#ffffff"/>'
-      +'<path d="M16.4 36C31 31 46 41 74 36V48C46 53 31 43 16.4 48Z" fill="#138808"/><g class="fx-spin"><circle cx="45" cy="30" r="4.6" fill="none" stroke="#000080" stroke-width="1"/>'
-      +'<path d="M45 25.4V34.6M40.4 30H49.6M41.7 26.7L48.3 33.3M48.3 26.7L41.7 33.3" stroke="#000080" stroke-width=".6"/></g></g>',
-    eid:'<path class="fx-gf" d="M44 12A27 27 0 1 0 44 66A21 21 0 1 1 44 12Z"/>'
-      +'<g class="fx-star"><path class="fx-gf" d="M50 30l1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z"/></g>'
-      +'<g class="fx-sway"><line x1="66" y1="0" x2="66" y2="40" class="fx-gs" stroke-width="1"/><g transform="translate(66,40)"><circle cx="0" cy="14" r="15" fill="#fde68a" opacity=".22"/>'
-      +'<path class="fx-gf" d="M-4 0H4L6 3H-6Z"/><path d="M-6 3Q-10 13 -6 23H6Q10 13 6 3Z" fill="#fff1c1" stroke="#d4a23a" stroke-width="1.2"/><path d="M0 3V23M-3.5 4Q-6 13 -3.5 22M3.5 4Q6 13 3.5 22" stroke="#d4a23a" stroke-width=".7" fill="none"/>'
-      +'<path class="fx-gf" d="M-4 23H4L2 26H-2Z"/><line x1="0" y1="26" x2="0" y2="31" class="fx-gs" stroke-width="1"/></g></g>',
-    holi:'<g class="fx-pop"><circle cx="30" cy="34" r="17" fill="#ec4899" opacity=".9"/><circle cx="18" cy="22" r="5" fill="#ec4899" opacity=".9"/><circle cx="10" cy="36" r="3" fill="#ec4899"/></g>'
-      +'<g class="fx-pop" style="animation-delay:-1s"><circle cx="52" cy="40" r="16" fill="#facc15" opacity=".9"/><circle cx="66" cy="28" r="4.5" fill="#facc15"/><circle cx="70" cy="44" r="2.6" fill="#facc15"/></g>'
-      +'<g class="fx-pop" style="animation-delay:-2s"><circle cx="38" cy="60" r="15" fill="#22c55e" opacity=".88"/><circle cx="22" cy="72" r="4" fill="#22c55e"/></g>'
-      +'<g class="fx-pop" style="animation-delay:-1.5s"><circle cx="58" cy="66" r="10" fill="#3b82f6" opacity=".88"/><circle cx="70" cy="76" r="3" fill="#3b82f6"/></g>'
-      +'<circle cx="44" cy="46" r="6" fill="#a855f7" opacity=".85"/>',
-    rakhi:'<path d="M2 50Q40 60 78 50" fill="none" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/><path class="fx-gs" d="M2 50Q40 60 78 50" fill="none" stroke-width="1" stroke-dasharray="2 3"/>'
-      +'<g class="fx-spin">'+petals(40,50,10,5,11,'#f43f5e')+petals(40,50,10,3.4,7,'#fbbf24',18)+'</g><circle class="fx-gf" cx="40" cy="50" r="7"/><circle cx="40" cy="50" r="3.2" fill="#dc2626"/>'
-      +'<g class="fx-gf"><circle cx="16" cy="54" r="2.4"/><circle cx="64" cy="54" r="2.4"/></g><path d="M78 50l-2 10M2 50l2 10" stroke="#dc2626" stroke-width="2" stroke-linecap="round"/>',
-    krishna:'<line x1="18" y1="86" x2="62" y2="20" stroke="#7c4a26" stroke-width="5" stroke-linecap="round"/><g fill="#3b2412"><circle cx="30" cy="68" r="1.4"/><circle cx="35" cy="60.5" r="1.4"/><circle cx="40" cy="53" r="1.4"/><circle cx="45" cy="45.5" r="1.4"/></g>'
-      +'<path class="fx-gs" d="M21 82l3-4.5M56 29l3-4.5" stroke-width="5"/>'
-      +'<g class="fx-sway"><path d="M52 86Q50 50 54 14" fill="none" stroke="#65a30d" stroke-width="1.4"/><ellipse cx="54" cy="30" rx="13" ry="22" fill="#15803d" opacity=".9"/>'
-      +'<ellipse cx="54" cy="26" rx="8" ry="11" fill="#0d9488"/><ellipse cx="54" cy="25" rx="5" ry="7" fill="#1e3a8a"/><ellipse class="fx-gf" cx="54" cy="27" rx="2.6" ry="3.6"/></g>',
-    ganesh:'<path d="M6 30Q40 50 74 30" fill="none" stroke="#3f8f3a" stroke-width="1.4"/>'
-      +[[14,35],[27,41],[40,43],[53,41],[66,35]].map(function(q,i){return '<g class="fx-pop" style="animation-delay:-'+(i*.6)+'s">'+petals(q[0],q[1],10,2.6,5,i%2?'#facc15':'#fb923c')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="2.6" fill="#c2410c"/></g>';}).join('')
-      +'<g transform="translate(40,66)">'+petals(0,0,12,4,10,'#f97316')+petals(0,0,12,3,6.5,'#fbbf24',15)+'<circle r="4" fill="#c2410c"/></g>'
-      +'<path d="M24 74C18 70 14 76 20 80Z" fill="#2f7a2c"/><path d="M56 74C62 70 66 76 60 80Z" fill="#2f7a2c"/>',
-    dussehra:'<path class="fx-gs" d="M24 8Q66 44 24 84" fill="none" stroke-width="4" stroke-linecap="round"/><line x1="24" y1="8" x2="24" y2="84" stroke="#fde68a" stroke-width="1"/>'
-      +'<line x1="10" y1="46" x2="70" y2="46" stroke="#e5e7eb" stroke-width="2"/><path class="fx-gf" d="M70 46l-9-5v10z"/><path d="M10 46l-5-5h7l4 5-4 5h-7z" fill="#ef4444"/>'
-      +'<g class="fx-flame"><path d="M76 46C80 38 78 32 74 28C75 35 70 37 72 44Z" fill="#f97316"/></g>'};
-  var FLOUR='<svg class="fx-flour" viewBox="0 0 240 14" aria-hidden="true"><path class="fx-gs" d="M2 7H100M140 7H238" fill="none" stroke-width="1.2" stroke-linecap="round" opacity=".85"/>'
-    +'<path class="fx-gs" d="M100 7C106 1 113 1 116 7M140 7C134 13 127 13 124 7" fill="none" stroke-width="1.2"/><path class="fx-gf" d="M120 1.5l4.5 5.5-4.5 5.5-4.5-5.5z"/>'
-    +'<circle class="fx-gf" cx="94" cy="7" r="1.6"/><circle class="fx-gf" cx="146" cy="7" r="1.6"/></svg>';
-  /* a decoration hanging over the wish (build 99, owner wanted it richer): Christmas = pine garland with swinging baubles and
-     red bows; the other festivals use their own top-bar decoration (marigold toran, flags, lanterns …), drawn bigger */
-  function pine(W){var n=Math.max(2,Math.round(W/230)),P=W/n,D=12,sm=W<520,s='',cols=['#d62839','#E8B931','#1f7a4d','#2a6fb0','#d62839','#E8B931'];
-    function y(x){return 6+D*Math.abs(Math.sin(Math.PI*x/P));}
-    var nd={};for(var x=0;x<=W;x+=2.2){var yy=y(x),k=(x*7)%3,c=k?'#1f6b3f':'#2f8f5b';nd[c]=(nd[c]||'')+'M'+x.toFixed(1)+' '+yy.toFixed(1)+'L'+(x+(k-1)*3).toFixed(1)+' '+(yy+((x*13)%2?8:-7)).toFixed(1);}
-    for(var c0 in nd)s+='<path d="'+nd[c0]+'" stroke="'+c0+'" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-    for(var i=0;i<n;i++){var lx=(i+.5)*P,len=sm?3+(i%2)*5:4+(i%2)*7,col=cols[i%cols.length];
-      s+='<g class="fx-sway" style="animation-delay:-'+(i*.9%3).toFixed(1)+'s"><line x1="'+lx+'" y1="'+y(lx)+'" x2="'+lx+'" y2="'+(y(lx)+len)+'" class="fx-gs" stroke-width="1"/>'
-        +'<rect class="fx-gf" x="'+(lx-3)+'" y="'+(y(lx)+len)+'" width="6" height="4" rx="1"/><circle cx="'+lx+'" cy="'+(y(lx)+len+12)+'" r="'+(sm?7:8)+'" fill="'+col+'"/>'
-        +'<circle cx="'+(lx-3)+'" cy="'+(y(lx)+len+8.5)+'" r="2.6" fill="#fff" opacity=".55"/><path class="fx-gs" d="M'+(lx-9)+' '+(y(lx)+len+12)+'Q'+lx+' '+(y(lx)+len+16)+' '+(lx+9)+' '+(y(lx)+len+12)+'" fill="none" stroke-width="1"/></g>';
-      if(i%2===0){var qx=(i+1)*P*.5+i*P*.5,sx=i*P+P*.25,sy=y(sx);
-        s+='<g class="fx-sway" style="animation-delay:-'+(i*.5)+'s"><circle cx="'+sx+'" cy="'+(sy+9)+'" r="5" fill="'+cols[(i+1)%cols.length]+'"/><circle cx="'+(sx-1.5)+'" cy="'+(sy+7.5)+'" r="1.4" fill="#fff" opacity=".55"/></g>';}}
-    for(var j=0;j<=n;j++){var bx=j*P,by=y(bx);if(j===0)bx+=8;if(j===n)bx-=8;
-      s+='<g transform="translate('+bx.toFixed(1)+','+(by+2)+')"><path d="M0 0C-9 -7 -14 -1 -10 4C-6 7 -2 3 0 0Z" fill="#c81e32"/><path d="M0 0C9 -7 14 -1 10 4C6 7 2 3 0 0Z" fill="#c81e32"/>'
-        +'<path d="M0 0L-5 14L-2 12L0 15Z" fill="#a3172a"/><path d="M0 0L5 14L2 12L0 15Z" fill="#a3172a"/><circle r="2.6" fill="#e03347"/></g>';}
-    return s;}
-  function swag(f,W){if(f[4]==='xmas')return pine(W);var lk=LOOK[f[4]]||['lights'],h=typeof lk[0]==='function'?lk[0]:HANG[lk[0]];
-    return '<g transform="scale(1,1.6)">'+h(W,Math.max(110,Math.round(W/Math.max(2,Math.round(W/200)))))+'</g>';}
-  function art(f){var k=f[4],a=ART[k]||ART.ny;return '<div class="fx-art fx-ic" aria-hidden="true"><svg viewBox="0 0 80 90">'+a+'</svg></div>';}
-  function heroHtml(){var a=cur[0],f=a.f;
-    var when=!a.on&&f[5].some(function(r){return /^\d\d-\d\d$/.test(r);})?'<em class="fx-when">On '+esc(nice(a.s))+'</em>':'';
-    var more=cur.slice(1).map(function(o){return '<div class="fx-more">'+o.f[1]+' '+esc(title(o))+'</div>';}).join('');
-    return '<canvas aria-hidden="true"></canvas>'+art(f)+'<div class="fx-hx"><b>'+esc(title(a))+'</b>'+FLOUR+'<span>'+esc(f[3])+'</span>'
-      +'<div class="fx-sig"><i>With warm wishes, <span class="fx-nw">Team Hippo Travel</span></i>'+when+'</div>'+more+'</div>';}
-  function dressHero(where,before,par,ref){if(!where&&!par)return;var a=cur[0],d=document.createElement('div');d.className='fx-hero no-print fx-c-'+a.f[4];d.setAttribute('role','note');
-    d.innerHTML=heroHtml();if(par)par.insertBefore(d,ref||null);else if(before)where.parentNode.insertBefore(d,where);else where.appendChild(d);
-    effect(d.querySelector('canvas'),(LOOK[a.f[4]]||[])[1]||'star',COL[a.f[4]]||COL.ny,1.4);}
-  function badge(h){if(!h)return;var b=document.createElement('span');b.className='fx-badge no-print';b.setAttribute('aria-hidden','true');var ic=cur[0].f[1];
-    if(/^<svg/.test(ic))b.innerHTML=ic;else b.setAttribute('data-e',ic);h.classList.add('fx-host');h.appendChild(b);}
-  function dress(){clean();if(!cur.length)return;var a=cur[0];
-    [document.querySelector('header.topbar'),document.querySelector('#loginGate .ld-top')].forEach(function(h){if(h)dressBar(h,a);});
-    dressHero(document.querySelector('#home .dash-head-text'));
-    var ac=document.querySelector('#loginGate .ld-hero .ld-hero-acts');if(ac)dressHero(ac.parentNode);   /* after Sign up / Log in: those stay where they were */
-    /* the log-in screen (photo side): moving lights, a decoration hanging from its top edge, the wish under the text */
-    var sd=document.querySelector('#loginGate .lg-side');if(sd){dressBar(sd,a,true);var st=sd.querySelector('.lg-side-text')||sd.querySelector('.lg-side-title');if(st)dressHero(st.nextSibling?st.nextSibling:null,false,st.parentNode,st.nextSibling);}
-    badge(document.querySelector('header.topbar .brand-logo'));badge(document.querySelector('#loginGate .ld-brand'));badge(document.querySelector('#loginGate .lg-side-brand'));
-    askFont();fitAll();run();}
-  /* the top bar's drawing is made for its width: remake it when the width changes a lot (turning a phone, resizing) */
-  var rz=0;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(function(){var hg=document.querySelector('.fx-hang');
-    if(cur.length&&hg&&Math.abs(+hg.dataset.w-hdW(hg.parentNode))>40)dress();else fitAll();},250);});
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)run();});
-  function check(first){var t=ymd(new Date());if(t===today&&!first)return;today=t;cur=active(today);var k=cur.map(function(o){return o.id;}).join();
-    if(k===key&&!first)return;key=k;dress();}
-  window.hxFestive={active:active,list:F,check:function(){today='';check(true);}};
-  function start(){check(true);setInterval(function(){check(false);},60000);}
-  if(document.readyState==='complete')setTimeout(start,600);else window.addEventListener('load',function(){setTimeout(start,600);});
-})();}catch(e){console.error('Festival wishes could not start:',e);}
-</script>
+
 </body>
 </html>

@@ -45,6 +45,8 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   let l=await look(p);ok(l.hero&&l.title==='Merry Christmas'&&/25 Dec/.test(l.when||''),'23 Dec, Home: the wish "Merry Christmas" with "On Fri, 25 Dec" inside the photo heading ('+l.title+', '+l.when+')');
   ok(l.plate&&l.hang&&l.plateText==='Merry Christmas','the top bar has the Christmas lights and the "Merry Christmas" name plate');
   ok(l.badge,'the Christmas sign is on the logo');
+  const te=await p.evaluate(()=>{const c=document.querySelector('header.topbar .fx-hd canvas');if(!c)return 'no canvas';const s=getComputedStyle(c);return ((s.maskImage||s.webkitMaskImage||'').match(/gradient/g)||[]).length>=2?'ok':'no soft edge';});
+  ok(te==='ok','the moving lights in the top bar fade out at its edges (no white line under the green bar, owner screenshot) '+te);
   ok(!(await p.$('.fx-card')),'no floating card any more (owner: "card jese nhi rhe")');
   ok(l.noClick,'the decoration and the plate cannot catch a click');
   /* the effects really move (owner: "effect chle ga bhi na"): the pictures of the moving lights change */
@@ -81,11 +83,20 @@ await at('2026-12-23T10:00:00',async()=>{const A=await L.admin(b,LAP);const p=A.
   /* print: nothing of it on paper */
   await p.emulateMedia({media:'print'});const pr=await p.evaluate(()=>[...document.querySelectorAll('.fx-hd,.fx-hang,.fx-plate,.fx-hero,.fx-badge')].every(e=>getComputedStyle(e).display==='none'));
   ok(pr,'print / PDF: no festival decoration on paper');await p.emulateMedia({media:'screen'});
+  /* the lock screen (owner: "Screen Lock pr Q nhi aatha") */
+  await p.evaluate(()=>{const e=document.getElementById('idleLock');e.classList.add('show');e.setAttribute('aria-hidden','false');});await p.waitForTimeout(1500);
+  const lk=await p.evaluate(()=>{const c=document.querySelector('#idleLock .lk-card'),h=c&&c.querySelector('.fx-hero'),r=c&&c.getBoundingClientRect(),q=h&&h.querySelector('.fx-hx').getBoundingClientRect();
+    return {title:h&&h.querySelector('b').textContent,inside:!!(q&&q.left>=r.left&&q.right<=r.right+1),hang:!!document.querySelector('#idleLock .fx-hang'),
+      sub:!!c.querySelector('.idle-lock-sub')&&c.querySelector('.idle-lock-sub').getBoundingClientRect().height>0};});
+  ok(lk.title==='Merry Christmas'&&lk.inside&&lk.hang&&lk.sub,'lock screen: gold stars on top, the "Merry Christmas" wish inside the card, "Move the Mouse" still there '+JSON.stringify(lk));
+  await p.mouse.move(30,30);await p.mouse.move(60,60);await p.waitForTimeout(600);
   ok(!A.errs.length,'no page errors (Christmas, laptop) '+A.errs.join(' | '));await A.ctx.close();});
 /* 23 Dec, logged out: landing page */
 await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.assign({viewport:{width:1366,height:768}},/^https/.test(L.U)?{ignoreHTTPSErrors:true}:{}));
   await ctx.clock.install({time:new Date(process.env.FX_TIME)});await ctx.clock.resume();const p=await ctx.newPage();const errs=[];p.on('pageerror',e=>errs.push(e.message));
+  await ctx.addInitScript(()=>{window.addEventListener('load',()=>{window.__fxAtLoad=!!document.querySelector('.fx-hang');},true);});
   await p.goto(L.U+'/index.html');await p.waitForTimeout(2200);
+  ok(await p.evaluate(()=>window.__fxAtLoad),'the decoration is already there when the page has loaded (not late, owner: "late se Q aata hai")');
   const l=await look(p,'#loginGate .ld-top');ok(l.hero&&l.title==='Merry Christmas','logged out (landing page): the wish is inside the big photo heading');
   ok(l.plate&&l.hang&&l.badge,'landing page: lights, name plate and logo sign in its top bar');
   const me=await p.evaluate(()=>{const c=document.querySelector('#loginGate .fx-hero canvas');if(!c)return 'no canvas';const s=getComputedStyle(c),m=s.maskImage||s.webkitMaskImage||'';return /gradient/.test(m)&&(m.match(/gradient/g)||[]).length>=2?'ok':'mask: '+m.slice(0,60);});
