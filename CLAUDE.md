@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 99 IN WORK (23 Dec 2026): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
+- Build 99 IN WORK (23-24 Dec 2026, regression running): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
   raha hai ... sab ka thik kro ... sabhi jgh". Done (preview shown, waiting for owner's OK before the regression): the wish
   (Home, landing, log-in photo side) is NO box any more: a drawn festival picture per festival (Christmas tree with twinkling
   lights + glowing star + gifts, New Year fireworks, Diwali diya with a flickering flame, waving tricolour, Eid moon + lantern,
@@ -84,6 +84,8 @@ Read this before every change. The owner should not have to repeat these.
   (twinkling lights, small swinging baubles, red bows; other festivals keep their toran / flags / lanterns) and the middle
   sign is a gold-framed board hanging on two gold cords, swinging softly, with the small drawn festival picture.
   WebKit crash check: the known OPEN tab crash happened equally on build 98 and the new design (alternating 6+6: 1 each).
+  Owner: "Haan live karo" + (screenshot of the garland over the wish) "ish wale me kya upr me degine de thiye ho ishko hato":
+  the garland OVER THE WISH (Home / landing) was removed; the top-bar garland + hanging sign stay. Build 2026-12-24-99.
 - Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
   and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
   live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit
