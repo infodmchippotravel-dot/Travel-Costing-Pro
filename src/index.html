@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-24-99';   /* change with every new version */
+window.SITE_BUILD='2026-12-24-100';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -26856,7 +26856,7 @@ try{(function(){
   isolation:isolate;animation:fxRise .8s .4s ease-out both}
 .fx-hero::before{content:"";position:absolute;z-index:-2;left:-40px;top:-26px;right:-10%;bottom:-26px;pointer-events:none;
   background:radial-gradient(ellipse 60% 70% at 32% 50%,rgba(15,51,40,.62),rgba(15,51,40,0) 72%)}
-.fx-hero canvas{position:absolute;z-index:-1;left:-30px;top:-22px;width:calc(100% + 60px);height:calc(100% + 44px);pointer-events:none}
+.fx-hero canvas{position:absolute;z-index:-1;left:-30px;top:-22px;width:calc(100% + 60px);height:calc(100% + 44px);pointer-events:none;/* build 100: soft edges, so no straight line shows where the snow layer ends (owner saw a white line in front of the photo) */-webkit-mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent),linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 48px,#000 calc(100% - 48px),transparent),linear-gradient(transparent,#000 18px,#000 calc(100% - 18px),transparent);mask-composite:intersect}
 .fx-art{flex:none;position:relative;width:124px;height:138px}
 .fx-art::before{content:"";position:absolute;inset:-14px;border-radius:50%;z-index:-1;background:radial-gradient(circle,rgba(226,194,122,.42),rgba(226,194,122,0) 66%);
   animation:fxGlow 3.2s ease-in-out infinite alternate}

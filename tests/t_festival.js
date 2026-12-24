@@ -88,6 +88,8 @@ await at('2026-12-23T10:00:00',async()=>{const ctx=await b.newContext(Object.ass
   await p.goto(L.U+'/index.html');await p.waitForTimeout(2200);
   const l=await look(p,'#loginGate .ld-top');ok(l.hero&&l.title==='Merry Christmas','logged out (landing page): the wish is inside the big photo heading');
   ok(l.plate&&l.hang&&l.badge,'landing page: lights, name plate and logo sign in its top bar');
+  const me=await p.evaluate(()=>{const c=document.querySelector('#loginGate .fx-hero canvas');if(!c)return 'no canvas';const s=getComputedStyle(c),m=s.maskImage||s.webkitMaskImage||'';return /gradient/.test(m)&&(m.match(/gradient/g)||[]).length>=2?'ok':'mask: '+m.slice(0,60);});
+  ok(me==='ok','the snow behind the wish fades out at its edges (no straight white line in front of the photo) '+me);
   const fr=await free(p,'#loginGate .ld-top button, #loginGate .ld-hero button');ok(!fr.length,'landing: "Sign up" / "Log in" are free '+fr.join(' | '));
   /* the log-in screen (owner: "Lock screen pr bhi aaye ga na") */
   await p.click('#loginGate .ld-top [data-ld-open="login"]');await p.waitForTimeout(1500);

@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 100 IN WORK (24 Dec 2026, regression running): owner screenshot (couple on the Krabi beach, Overview photo): "ye white
+  line Q aa raha hai deko or thik kro aacha se kro". Found: a thin straight line exactly where the snow layer behind the wish
+  (`.fx-hero canvas`, 60px wider than the wish) ends, in front of the woman. Not visible in the test browsers (Chrome / WebKit,
+  zoom 100/125/150/200%), so most likely the owner's graphics card draws the edge of that layer. Done: the layer fades out at
+  all four edges (CSS mask, 48px sides / 18px top-bottom), so there is no straight edge left to show as a line (Home, landing,
+  log-in side). t_festival 43 (+1 mask check), WebKit t_festival 43, t_iphone 30, WebKit page loads 0/40 crashes.
+  Backup: scratchpad bak_src_v99_before_edgefade.html. Not provable from the cloud: that the owner's own screen is now clean.
 - Build 99 LIVE (24 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only the top-bar decoration band y60-121 (pine garland -> gold stars, sign 14px lower) + PDF time stamp; live Chrome t_festival 42, t_noshake 23, t_firstpaint 5, t_theme 40, t_print 12, t_tickets 36; live WebKit t_festival 42, t_iphone 30; live screenshots 1366 + phone looked at): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
   raha hai ... sab ka thik kro ... sabhi jgh". Done (preview shown, waiting for owner's OK before the regression): the wish
   (Home, landing, log-in photo side) is NO box any more: a drawn festival picture per festival (Christmas tree with twinkling
@@ -262,6 +269,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A moving layer (canvas) that ends with a hard edge in front of a photo can show as a thin white line on some
+  graphics cards, even when the test browsers look clean → give such layers soft (masked) edges.
 - "Aacha design" for a festive / celebration item = rich and celebratory (decoration, script title, movement), MERGED
   into the website (top bar + page heading), in the website's own theme colours, not a floating card or a separate colour
   scheme. Three versions were refused on 22 Dec 2026 (plain card, coloured card, festival-coloured card). Show the owner
