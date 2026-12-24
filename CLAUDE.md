@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 99 IN WORK (23-24 Dec 2026, regression running): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
+- Build 99 LIVE (24 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only the top-bar decoration band y60-121 (pine garland -> gold stars, sign 14px lower) + PDF time stamp; live Chrome t_festival 42, t_noshake 23, t_firstpaint 5, t_theme 40, t_print 12, t_tickets 36; live WebKit t_festival 42, t_iphone 30; live screenshots 1366 + phone looked at): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
   raha hai ... sab ka thik kro ... sabhi jgh". Done (preview shown, waiting for owner's OK before the regression): the wish
   (Home, landing, log-in photo side) is NO box any more: a drawn festival picture per festival (Christmas tree with twinkling
   lights + glowing star + gifts, New Year fireworks, Diwali diya with a flickering flame, waving tricolour, Eid moon + lantern,
