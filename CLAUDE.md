@@ -90,6 +90,8 @@ Read this before every change. The owner should not have to repeat these.
   icicles tried, looked bad on phone). Owner chose "Design 2 Gold Stars": Christmas top bar = gold fringe + gold stars
   hanging on thin cords, swinging + twinkling (`goldStars(W)`, fx-gf/fx-gs so themes recolour it); sign hangs 14px below.
   Other festivals unchanged. Backup: scratchpad bak_src_v99_before_goldstars.html.
+  First regression: WebKit start-up crashed more often with SWINGING stars (nested animated <g>: 5/48 page loads vs live 2/48,
+  pine 0/48) → stars only twinkle now (no nested animation): 2/48 vs live 2/40. Lesson: no animated SVG group inside another.
 - Build 97 LIVE (23 Dec 2026; regression all passed except WebKit t_theme 39/40 (festival-day delay, same on build 96, see OPEN)
   and 1 WebKit start-up hiccup in t_sameprefs (re-run 33 x3); screenshot diffs only text-edge pixels (Services) + PDF time stamp;
   live Chrome t_tickets 36, t_noshake 23, t_dup 48, t_preview 27, t_firstpaint 5, t_festival 41, t_print 12; live WebKit

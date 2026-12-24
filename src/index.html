@@ -27029,10 +27029,10 @@ try{(function(){
     [].forEach.call(document.querySelectorAll('.fx-dressed'),function(e){e.classList.remove('fx-dressed');e.className=e.className.replace(/\bfx-c-\w+/g,'').trim();});FX=[];}
   function hdW(h){return Math.max(320,Math.round(h.getBoundingClientRect().width)||window.innerWidth);}
   /* Christmas top bar (owner chose "Design 2 Gold Stars", 24 Dec 2026): a gold fringe along the bar's lower edge and gold
-     stars hanging on thin cords, swinging and twinkling. Gold = fx-gf / fx-gs, so the theme recolours it. */
+     stars hanging on thin cords, twinkling (no swinging: nested moving groups crashed Safari's engine more often in tests). Gold = fx-gf / fx-gs, so the theme recolours it. */
   function goldStars(W){var s='<path class="fx-gs" d="M0 3H'+W+'" stroke-width="1.6" fill="none"/>';
     for(var x=0;x<W;x+=36)s+='<path class="fx-gs" d="M'+x+' 3Q'+(x+18)+' 13 '+(x+36)+' 3" fill="none" stroke-width="1.1" opacity=".9"/><path class="fx-gf" d="M'+x+' 0.5l2.5 2.5-2.5 2.5-2.5-2.5z"/>';
-    for(var x2=40,i=0;x2<W;x2+=80,i++){var L=6+(i%3)*8;s+='<g class="fx-sway" style="animation-delay:-'+(i*.6%3).toFixed(1)+'s"><line x1="'+x2+'" y1="3" x2="'+x2+'" y2="'+(3+L)+'" class="fx-gs" stroke-width=".8"/><g class="fx-bulb" style="animation-delay:-'+(i*.5%1.6).toFixed(1)+'s"><path class="fx-gf" transform="translate('+x2+','+(9+L)+') scale(.85)" d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9-5.9 8 -4.7 1.5-9.5-3.1-2.9-4z"/></g></g>';}
+    for(var x2=40,i=0;x2<W;x2+=80,i++){var L=6+(i%3)*8;s+='<line x1="'+x2+'" y1="3" x2="'+x2+'" y2="'+(3+L)+'" class="fx-gs" stroke-width=".8"/><path class="fx-gf fx-bulb" style="animation-delay:-'+(i*.5%1.6).toFixed(1)+'s" transform="translate('+x2+','+(9+L)+') scale(.85)" d="M0-10l2.9 6 6.6.9-4.8 4.6 1.2 6.5L0 4.9-5.9 8 -4.7 1.5-9.5-3.1-2.9-4z"/>';}
     return s;}
   function pineBar(W){var s='',P=Math.max(150,W/Math.max(3,Math.round(W/190)));function y(x){return 4+5*Math.abs(Math.sin(Math.PI*x/P));}
     var rp='M0 '+y(0).toFixed(1);for(var x0=3;x0<=W+3;x0+=3)rp+=' L'+x0+' '+y(x0).toFixed(1);
