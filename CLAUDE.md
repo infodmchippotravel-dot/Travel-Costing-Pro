@@ -148,10 +148,18 @@ Read this before every change. The owner should not have to repeat these.
   = instant). Done: `hxTheme.choose/preview` swap the colour inside `snap()` (style `themeSnap98` = transitions off for two
   frames) → the whole page changes in ONE frame, every day, every browser. WebKit t_theme 40 x3 on the festival day + 40 on a
   normal day, Chrome 40 both days. Backup: scratchpad bak_src_v97_before98.html.
-- OPEN (found 22 Dec 2026, not caused by build 94): the WebKit test browser (Linux) crashes the tab in ~25-50% of runs
-  when switching home/dashboard/mylists/rates/help/settings 3 times quickly (also on live build 93, no greeting); never with
-  home/itinerary/mylists only. Find out if a page (help? rates? settings?) leaks memory or uses something WebKit dislikes:
-  could matter on real iPhones. Tests that switch many pages in WebKit use a new tab meanwhile.
+- DONE 25 Dec 2026 (owner: "iPhone crash wala thik kro"): the WebKit test-browser crash (found 22 Dec) was investigated.
+  Result: it is a crash INSIDE the Linux test browser (Playwright WPE WebKit 2359), not in our page code: a core dump showed a
+  SIGSEGV (bad memory read) deep inside libWPEWebKit, in its own drawing/compositing thread (a recursive layer walk, ~30 levels),
+  started from its event loop, not from JavaScript. Not out of memory (page ~0.9 GB of 16 GB, images ~24 MB decoded), not the
+  sounds (AudioContext switched off: same crash rate), not one page (happens on Settings, Help, Dashboard, Home, and also on
+  build 93 without festival). Rate ~5-10% per 3 page cycles when the computer is busy, ~0% when it runs alone. Real iPhones /
+  iPads draw with Apple's own engine (Core Animation), not WPE, so this crash most likely does not happen there (not tested on a
+  real device). Website NOT changed. Tests made robust: `tests/run.sh` check_count repeats a WebKit test ONCE only when its
+  output shows a browser crash ("Page crashed" / "internal error" / "browser has been closed"), prints RETRY, keeps the first
+  run as tests/out/<name>.crash1.txt; a normal failing check is never repeated. `tests/lib.js` fresh(): in WebKit a reload that
+  reports "internal error" while the page did load goes on (prints NOTE), otherwise fails as before. If a real customer ever
+  reports Safari closing the page, look at it again (e.g. fewer moving layers on Settings/Help).
 - Build 95 LIVE (21 Dec 2026; regression: all passed except 1 WebKit tab crash in iphone-engine-main-flows (the known OPEN crash
   above, no festival active that day; the same test then passed 4 of 4 runs); screenshot diffs only Services text-edge pixels +
   the known tablet dark settings flake. Live: Chrome + WebKit t_festival 41, WebKit t_iphone 30 (festival day and normal day),
@@ -283,6 +291,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A rare crash was chased for days by changing settings one at a time. Faster: enable core dumps (`ulimit -c unlimited`) and
+  read the crashing thread with gdb first; it shows at once whether the crash is in our JavaScript or inside the browser.
 - A moving layer (canvas) that ends with a hard edge in front of a photo can show as a thin white line on some
   graphics cards, even when the test browsers look clean → give such layers soft (masked) edges.
 - "Aacha design" for a festive / celebration item = rich and celebratory (decoration, script title, movement), MERGED
