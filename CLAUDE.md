@@ -67,12 +67,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 102 IN PROGRESS, NOT LIVE (25 Dec 2026): owner screenshot of the costing service buttons: "ish sab ko tora bara kr do
-  chota lg raha hai". Done in src (style at the end of hxOneCss, "Build 102"): the 6 service buttons 36px tall (css), 13.5px
+- Build 102 LIVE (25 Dec 2026; regression ALL CHECKS PASSED (1 WebKit test-browser crash in t_tickets, auto RETRY 36/36);
+  screenshot diffs only the costing Add Items area on 1366/1920 dashboard (bigger buttons) + known tablet Help text-edge pixels):
+  owner screenshot of the costing service buttons: "ish sab ko tora bara kr do chota lg raha hai" + "Haan live karo".
+  Done in src (style at the end of hxOneCss, "Build 102"): the 6 service buttons 36px tall (css), 13.5px
   (13px + less padding below 1366 so they stay on ONE line); Route / Ticket / Type / Meal choices 34px, 14px. Phone unchanged.
-  Measured: same number of button lines as before at 1366x657, 1280x720, 1440x900, 1920, 1024, 1093x526; no text cut. Before/after
-  screenshots sent. NOT yet run: quick tests (t_workspace, t_onescreen, t_noshake, t_tickets...), regression, WebKit, deploy
-  (owner stopped the test run and asked "live hua kya" -> waiting for his OK). Backup: scratchpad bak_src_v101_before102.html.
+  Measured: same number of button lines as before at 1366x657, 1280x720, 1440x900, 1920, 1024, 1093x526; no text cut.
+  Quick tests: t_workspace 174, t_dup 48, t_preview 27, t_noshake 23, t_tickets 36, t_onescreen 3 sizes; WebKit t_iphone 30,
+  t_tickets 36. Backup: scratchpad bak_src_v101_before102.html.
 - Build 101 LIVE (24 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only snow + known Services text-edge pixels at 1920;
   live Chrome t_festival 46, t_noshake 23, t_firstpaint 5, t_theme 40; live WebKit t_festival 46, t_iphone 30; live Home + lock
   screen screenshots looked at): owner: "Screen Lock pr Q nhi aatha ye" + "Jb bhi website ko Opne krte hai ya
