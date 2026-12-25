@@ -87,7 +87,7 @@ Read this before every change. The owner should not have to repeat these.
   zoom 100/125/150/200%), so most likely the owner's graphics card draws the edge of that layer. Done: the layer fades out at
   all four edges (CSS mask, 48px sides / 18px top-bottom), so there is no straight edge left to show as a line (Home, landing,
   log-in side). t_festival 43 (+1 mask check), WebKit t_festival 43, t_iphone 30, WebKit page loads 0/40 crashes.
-  Backup: scratchpad bak_src_v99_before_edgefade.html. Not provable from the cloud: that the owner's own screen is now clean.
+  Backup: scratchpad bak_src_v99_before_edgefade.html. Owner confirmed after build 101 (25 Dec 2026): "Line chali gayi" (photo line + top-bar line gone on his screen).
 - Build 99 LIVE (24 Dec 2026; regression ALL CHECKS PASSED, screenshot diffs only the top-bar decoration band y60-121 (pine garland -> gold stars, sign 14px lower) + PDF time stamp; live Chrome t_festival 42, t_noshake 23, t_firstpaint 5, t_theme 40, t_print 12, t_tickets 36; live WebKit t_festival 42, t_iphone 30; live screenshots 1366 + phone looked at): owner screenshot of the Home wish box: "ye design aacha wala dalo ... sab se jada to yhi bekar lg
   raha hai ... sab ka thik kro ... sabhi jgh". Done (preview shown, waiting for owner's OK before the regression): the wish
   (Home, landing, log-in photo side) is NO box any more: a drawn festival picture per festival (Christmas tree with twinkling
