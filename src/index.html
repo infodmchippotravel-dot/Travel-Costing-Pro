@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-24-101';   /* change with every new version */
+window.SITE_BUILD='2026-12-25-102';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -25094,6 +25094,19 @@ html.hx1 body #dashboard #livePreview .hx1-acts button:hover{border-color:#127C5
 html.hx1 body #dashboard #livePreview .hx1-acts button[data-hx1-del]:hover{border-color:#DC2626!important;background:#FEF2F2!important}
 html.hx1 body #dashboard #livePreview tr.hx1-lit td{background:rgba(16,185,129,.14)!important;transition:background .6s}
 @media print{.hx1-acts{display:none!important}}
+/* Build 102 (owner, 25 Dec 2026: "ish sab ko tora bara kr do chota lg raha hai"): the service buttons (Transfer, SIC Transfer,
+   Entry Ticket, Hotel, Other, Meal) and the Route / Ticket / Type / Meal choices are a little bigger on laptops and tablets.
+   Phones keep their own (already big) size. */
+@media (min-width:641px){
+html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom){height:36px!important;min-height:36px!important;font-size:13.5px!important;padding:0 9px!important;gap:5px!important}
+html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom)::before{width:15px!important;height:15px!important}
+html.cx body #main #dashboard#dashboard.sheet-page #entryForm .ef-svcbar .svb-btn{height:34px!important;min-height:34px!important;font-size:14px!important;padding:0 18px!important}
+html.cx body #main #dashboard#dashboard.sheet-page #entryForm .ef-svcbar .svb-lbl{font-size:13.5px!important}
+}
+/* narrower laptops: the six buttons must stay on ONE line (the costing fits one screen) */
+@media (min-width:641px) and (max-width:1365.98px){
+html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom){font-size:13px!important;padding:0 7px!important}
+}
 </style>
 <script id="hxOneJs">
 try{(function(){
