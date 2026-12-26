@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 105 IN PROGRESS, NOT LIVE (26 Dec 2026): owner screenshot of the Live quotation: "edar ka bhi font style aacha kro or edit
+  wala bhi aacha kro ... jese hi hum edit ka butten daye to wo waha pr hi le kr chle jae or hum edit kr de". Done (laptop one-screen,
+  hx1): ✎ Edit on a detail (client, phone, destination, date, nights, travellers, currency, margin) or a click on it puts the cursor
+  in that field on the LEFT and lights it up (if a big form window is open, Client & trip opens over it, Done closes); ✎ Edit on an
+  item opens it in the form on the left ("✏️ Change item no. X" strip, 💾 Save change / Cancel), its quotation line stays marked.
+  The old in-quotation edit boxes (hx1-ie, since build ~50) are no longer opened (code kept, unused). Phone / tablet unchanged
+  (details: small bottom window; items: Costing editor tab) — tell the owner, ask if he wants the same there.
+  Letters: quotation + PDF headings / costing no. / totals in Playfair Display, the rest Inter (both already loaded; Space Grotesk
+  was the old quotation font); ✎ buttons are pills with a pencil icon + "Edit". Tests rewritten for the new edit: t_inline 35,
+  t_studio 36 / phone 27, t_dateflow 19/18/15, t_onescreen. NOTE: the WebKit test browser cannot type into a date box (WPE), so
+  t_inline stays Chrome-only. Backup: scratchpad bak_src_v104_before105.html.
 - Build 104 LIVE (26 Dec 2026; regression ALL CHECKS PASSED (1 WebKit t_tickets browser crash, auto RETRY 36/36); screenshot diffs
   only the Home greeting time of day + Services text-edge pixels): owner: "Entry ticket me Add another ticket wala close butten nhi kaam kr raha hai".
   Found (live 103, 4 of 6 laptop sizes, e.g. 1536x730, 1280x720): "+ Add another ticket" made the form grow into the big window

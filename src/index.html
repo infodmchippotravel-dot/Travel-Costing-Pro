@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-26-104';   /* change with every new version */
+window.SITE_BUILD='2026-12-26-105';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -25107,6 +25107,34 @@ html.cx body #main #dashboard#dashboard.sheet-page #entryForm .ef-svcbar .svb-lb
    screen, only the left column scrolls (it used to fold Client & trip into a "… Change" line) */
 html.hx1 body #dashboard .lr-grid>.lr-main.hx1-lscroll{overflow-y:auto!important;overscroll-behavior:auto!important;scrollbar-width:thin}
 html.hx1 body #dashboard .lr-grid>.lr-main.hx1-lscroll>#sheetTotals{position:relative!important;bottom:auto!important}
+/* Build 105 (owner, 26 Dec 2026: "edar ka bhi font style aacha kro or edit wala bhi aacha kro"): the quotation gets proper
+   letters (headings, costing no. and totals in Playfair Display, everything else in Inter; both were already loaded) and the
+   ✎ buttons become clear "Edit" buttons. The PDF uses the same letters. */
+html.cx body{--cx-doc:"Playfair Display",Georgia,"Times New Roman",serif}
+html body #dashboard #livePreview{font-family:Inter,"Segoe UI",Arial,sans-serif}
+html body .lp-co,html.cx body #dashboard #livePreview .lp-co{font-family:"Playfair Display",Georgia,serif!important;font-weight:700!important;letter-spacing:.005em!important}
+html.cx body #dashboard #livePreview .lp-no b,html.cx body #dashboard #livePreview .lp-sum .lp-final b,html.cx body #dashboard .lps-foot b{font-variant-numeric:lining-nums tabular-nums;font-weight:700!important}
+html.cx body #dashboard #livePreview .lp-h{font-weight:700!important;font-size:18px!important}
+html.cx body #dashboard #livePreview .lp-empty{font-family:Inter,"Segoe UI",Arial,sans-serif!important;font-size:14.5px!important;font-weight:500}
+html.cx body #dashboard #livePreview .lp-client b{font-family:Inter,"Segoe UI",Arial,sans-serif!important;font-size:15.5px!important;font-weight:600!important;letter-spacing:-.005em}
+html.cx body #dashboard #livePreview .lp-client span{font-family:Inter,"Segoe UI",Arial,sans-serif!important;font-size:11px!important;letter-spacing:.12em!important}
+html.cx body #dashboard #livePreview .lp-tbl{font-family:Inter,"Segoe UI",Arial,sans-serif}
+html body #pdf .pdf-page .pdf-company,html body #pdf .pdf-page .quotation h2,html body #pdf .pdf-page .section-title,html body #pdf .pdf-page .pdf-number,html body #pdf .pdf-page .pdf-final>.stat strong{font-family:"Playfair Display",Georgia,serif!important;font-variant-numeric:lining-nums}
+/* the Edit buttons */
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen{display:inline-flex!important;align-items:center;gap:4px;width:auto!important;min-width:0!important;height:24px!important;min-height:24px!important;padding:0 9px 0 7px!important;border-radius:999px!important;border:1px solid #C9DFD7!important;background:#EEF6F3!important;color:#174C3C!important;font:600 11.5px/1 Inter,"Segoe UI",Arial,sans-serif!important;letter-spacing:0!important;text-transform:none!important;white-space:nowrap;box-shadow:none!important;transition:background-color .15s,color .15s,border-color .15s}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen::before{content:""!important;width:12px;height:12px;flex:none;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20h9'/%3E%3Cpath d='M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z'/%3E%3C/svg%3E") center/contain no-repeat}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen::after{content:"Edit"}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen:hover,html body #dashboard#dashboard.lp-edit #livePreview#livePreview [data-lp-f]:hover .lp-pen{background:#174C3C!important;border-color:#174C3C!important;color:#fff!important}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen:focus-visible{outline:3px solid #C6A76B!important;outline-offset:1px}
+html body.dark #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen{background:#112821!important;border-color:#325148!important;color:#9FE3CC!important}
+html body.dark #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-pen:hover,html body.dark #dashboard#dashboard.lp-edit #livePreview#livePreview [data-lp-f]:hover .lp-pen{background:#9FE3CC!important;border-color:#9FE3CC!important;color:#0B1D18!important}
+/* while an item is being changed, the form says so on top ("✏️ Change item no. 2") */
+html.cx body #main #dashboard#dashboard #entryForm.is-editing>.ef-head{display:flex!important;align-items:center;margin:0 0 6px!important;padding:5px 10px;border-radius:9px;background:#FBF5E8;border:1px solid #E8D6AE}
+html.cx body #main #dashboard#dashboard #entryForm.is-editing>.ef-head b{font:700 13.5px/1.3 Inter,"Segoe UI",Arial,sans-serif!important;color:#174C3C}
+html.cx body.dark #main #dashboard#dashboard #entryForm.is-editing>.ef-head{background:#1E2A1F;border-color:#4A5A3A}
+html.cx body.dark #main #dashboard#dashboard #entryForm.is-editing>.ef-head b{color:#F3E3BE}
+/* ✎ took you to the form: the detail in the quotation lights up softly for a moment */
+html body #dashboard #livePreview [data-lp-f].hx1-went{background:rgba(198,167,107,.22)!important;border-radius:8px;transition:background-color .6s}
 /* narrower laptops: the six buttons must stay on ONE line (the costing fits one screen) */
 @media (min-width:641px) and (max-width:1365.98px){
 html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom){font-size:13px!important;padding:0 7px!important}
@@ -25361,12 +25389,44 @@ try{(function(){
       ie={kind:'item',key:i,box:tr,maps:maps,row:row};amt();focusFirst(maps);
     },150);
   }
+  /* Build 105 (owner, 26 Dec 2026: "jese hi hum edit ka butten daye to wo waha pr hi le kr chle jae or hum edit kr de"):
+     ✎ Edit in the quotation takes you to the place where that detail / item is entered on the left: the field gets the cursor
+     and lights up; an item opens in the form ("✏️ Change item no. X", 💾 Save change / Cancel) and its line stays marked. */
+  function showIn(x){
+    if(!main||!x||!(main.classList.contains('hx1-lscroll')||hold!==null))return;
+    var r=x.getBoundingClientRect(),m=main.getBoundingClientRect();
+    if(r.top<m.top+6||r.bottom>m.bottom-6)main.scrollTo({top:Math.max(0,main.scrollTop+r.top-m.top-12),behavior:'smooth'});
+  }
+  function goField(k,cell){
+    var spec=FLD[k];if(!spec)return;ieClose();
+    var src=$(k==='phone'?'taglineNumber':spec[0][0]);if(!src)return;
+    if(dc0&&dc0.contains(src)&&st&&st.classList.contains('hx1-pop'))dc0.classList.add('hx1-dpop');   // a big form window is open: the client card opens over it
+    showIn(src);
+    try{src.focus({preventScroll:true});if(src.select&&/^(text|tel|number|search)$/.test(src.type||''))src.select();}catch(e){}
+    flashEl(src);
+    if(cell){cell.classList.remove('hx1-went');void cell.offsetWidth;cell.classList.add('hx1-went');setTimeout(function(){cell.classList.remove('hx1-went');},1400);}
+  }
+  function goItem(i){
+    var b=document.querySelector('#stmtBody [data-st-edit="'+i+'"]');if(!b)return;
+    ieClose();
+    lastEdit=i;window.__lpDirect=1;try{b.click();}finally{window.__lpDirect=0;}
+    setTimeout(function(){
+      rows();
+      var row=lpE&&lpE.querySelector('tr[data-lp-i="'+i+'"]');if(row)row.classList.add('hx1-ie-on');
+      ie={kind:'item',key:i,box:null,row:row,left:true};
+      if(!form)return;
+      showIn(st);
+      var f0=[].filter.call(form.querySelectorAll('.ef-grid input,.ef-grid select'),function(x){return x.id!=='efCat'&&x.type!=='hidden'&&!x.readOnly&&!x.disabled&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden';})[0];
+      if(f0){try{f0.focus({preventScroll:true});}catch(e){}flashEl(f0);}
+    },150);
+  }
   /* something else opened, or the item was saved / cancelled in the form on the left → close it here */
   function ieClose(){if(!ie)return;if(ie.kind==='item'){var cb=$('efCancel');var c=ie;ieEnd();if(cb&&!cb.hidden)cb.click();}else ieEnd();}
   var efc0=$('efCancel');
   if(efc0)new MutationObserver(function(){if(ie&&ie.kind==='item'&&efc0.hidden)ieEnd();}).observe(efc0,{attributes:true,attributeFilter:['hidden']});
   /* the quotation is drawn again after a change → our box is gone: forget it */
   if(lpE)new MutationObserver(function(){
+    if(ie&&ie.left&&ie.kind==='item'){var r0=lpE.querySelector('tr[data-lp-i="'+ie.key+'"]');if(r0&&r0!==ie.row){ie.row=r0;r0.classList.add('hx1-ie-on');}return;}   // build 105
     if(!ie||!ie.box||lpE.contains(ie.box))return;
     var fa=document.activeElement,keep=ie.box.contains(fa)?fa:null;
     if(ie.kind==='item'){var r=lpE.querySelector('tr[data-lp-i="'+ie.key+'"]');if(!r){ieEnd();return;}r.classList.add('hx1-ie-on');ie.row=r;r.style.display='none';r.parentNode.insertBefore(ie.box,r.nextSibling);}
@@ -25405,9 +25465,8 @@ try{(function(){
     if(!p){var f=t.closest('[data-lp-f],tr[data-lp-i]');if(f)p=f.querySelector('[data-lp-ed],[data-lp-item]');}
     if(!p)return;
     e.preventDefault();e.stopPropagation();
-    if(p.hasAttribute('data-lp-item')){var i=+p.getAttribute('data-lp-item');if(ie&&ie.kind==='item'&&ie.key===i)return;editItem(i);return;}
-    var k=p.getAttribute('data-lp-ed');if(ie&&ie.kind==='field'&&ie.key===k)return;
-    editField(k,p.closest('[data-lp-f]'));
+    if(p.hasAttribute('data-lp-item')){var i=+p.getAttribute('data-lp-item');if(ie&&ie.kind==='item'&&ie.key===i){showIn(st);return;}goItem(i);return;}   // build 105: to the form (was: a line inside the quotation)
+    goField(p.getAttribute('data-lp-ed'),p.closest('[data-lp-f]'));
   },true);
   /* the View / Edit switch is not needed any more: always in this mode */
   function oneMode(){var eb=document.querySelector('#lpBar [data-mode="edit"]');if(on&&eb&&!page.classList.contains('lp-edit'))eb.click();}

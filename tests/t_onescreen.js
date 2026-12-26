@@ -69,9 +69,10 @@ function check(m,needRows){
   await p.click('#entryForm .efc[data-cat=transfer]');await p.waitForTimeout(500);
   await p.click('#livePreview tr[data-lp-i="1"] .lp-pen[data-lp-item]');await p.waitForTimeout(800);
   const me=await measure(p,'editing item 2');check(me,null);
-  ok(await p.isVisible('#livePreview tr.hx1-ier')&&!await p.isVisible('#efA')&&await p.isVisible('#hx1IeLock'),'✎ opens item 2 in one line inside the quotation; the left form folds to a note');
+  ok(/Save change/.test(await p.textContent('#efAdd'))&&await p.evaluate(()=>!!document.querySelector('#livePreview tr.hx1-ie-on[data-lp-i="1"]')&&!document.querySelector('#livePreview .hx1-ie')),'✎ Edit on item 2 opens it in the form on the left (Save change), its line is marked (build 105)');
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_edit.png`});
-  await p.click('#livePreview tr.hx1-ier .hx1-ie-no');await p.waitForTimeout(400);ok(!await p.isVisible('#livePreview tr.hx1-ier')&&await p.evaluate(()=>document.getElementById('efCancel').hidden),'✕ closes it, nothing changed');
+  if(await p.evaluate(()=>document.getElementById('sheetStatement').classList.contains('hx1-pop')))await p.click('#sheetStatement .hx1-pop-x');else await p.click('#efCancel');
+  await p.waitForTimeout(500);ok(await p.evaluate(()=>document.getElementById('efCancel').hidden&&!document.querySelector('#livePreview tr.hx1-ie-on')),'Cancel / Close: nothing changed, the line is not marked any more');
   ok(errs.length===0,'no page errors '+errs.join(' | '));
   console.log(`${BRN} ${W}x${H}: ${passes} passed, ${fails} failed`);
   await b.close();process.exit(fails?1:0);
