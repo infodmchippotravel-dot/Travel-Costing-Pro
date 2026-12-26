@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 103 IN PROGRESS, NOT LIVE (26 Dec 2026): owner screenshot of the costing (Entry Ticket open, on top "Client name missing ·
+  1 adult · THB  [Change]"): "upr me change Q aa raha hai us bar bhi aa raha tha ... thik kro na bar bar whi bolna prta hai".
+  Cause: on short screens (one-screen costing, hx1) a long form (Entry Ticket with "+ Add another ticket", Meal, Transfer at
+  1366x657 ...) folded Client & trip into that one "… Change" line (since build 49/53, also on build 101). Owner said on 13 Dec:
+  "ish side wala scroll bhi krna pre to koi dikat nhi". Done: Client & trip is NEVER folded (NOFOLD=true, check() only
+  measures the folded height); when the form fits only that way, the left column may scroll (class hx1-lscroll on .lr-main,
+  totals box not sticky then, wheel goes on to the page at the end). Forms that did not fit even folded still open as before
+  (hx1-pop, e.g. Hotel). t_onescreen updated (left scroll allowed only with hx1-lscroll, new check "never folded").
+  Backup: scratchpad bak_src_v102_before103.html.
 - Build 102 LIVE (25 Dec 2026; regression ALL CHECKS PASSED (1 WebKit test-browser crash in t_tickets, auto RETRY 36/36);
   screenshot diffs only the costing Add Items area on 1366/1920 dashboard (bigger buttons) + known tablet Help text-edge pixels):
   owner screenshot of the costing service buttons: "ish sab ko tora bara kr do chota lg raha hai" + "Haan live karo".
@@ -299,6 +308,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A space-saving trick (folding Client & trip into a "… Change" line) hid what the owner wants to see. Do not hide
+  or fold the owner's main fields to fit one screen; a little scroll in the side column is OK (owner 13 Dec).
 - A rare crash was chased for days by changing settings one at a time. Faster: enable core dumps (`ulimit -c unlimited`) and
   read the crashing thread with gdb first; it shows at once whether the crash is in our JavaScript or inside the browser.
 - A moving layer (canvas) that ends with a hard edge in front of a photo can show as a thin white line on some

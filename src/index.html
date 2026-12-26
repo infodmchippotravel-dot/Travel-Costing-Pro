@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-25-102';   /* change with every new version */
+window.SITE_BUILD='2026-12-26-103';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -25103,6 +25103,10 @@ html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-cust
 html.cx body #main #dashboard#dashboard.sheet-page #entryForm .ef-svcbar .svb-btn{height:34px!important;min-height:34px!important;font-size:14px!important;padding:0 18px!important}
 html.cx body #main #dashboard#dashboard.sheet-page #entryForm .ef-svcbar .svb-lbl{font-size:13.5px!important}
 }
+/* Build 103: Client & trip stays open; when a long form (Entry Ticket, Meal ...) needs a little more room on a short
+   screen, only the left column scrolls (it used to fold Client & trip into a "… Change" line) */
+html.hx1 body #dashboard .lr-grid>.lr-main.hx1-lscroll{overflow-y:auto!important;overscroll-behavior:auto!important;scrollbar-width:thin}
+html.hx1 body #dashboard .lr-grid>.lr-main.hx1-lscroll>#sheetTotals{position:relative!important;bottom:auto!important}
 /* narrower laptops: the six buttons must stay on ONE line (the costing fits one screen) */
 @media (min-width:641px) and (max-width:1365.98px){
 html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom){font-size:13px!important;padding:0 7px!important}
@@ -25189,7 +25193,7 @@ try{(function(){
 
   /* ---------- short screens: fold Client & trip into one line ---------- */
   var dc0=$('detailsCard'),dsum=null,dfold=false,dpopX=null;
-  var NOFOLD=false;
+  var NOFOLD=true;   // build 103: Client & trip is never folded into the "… Change" line
   if(dc0){
     dsum=document.createElement('div');dsum.className='hx1-dsum no-print';
     dsum.innerHTML='<p id="hx1DsumT" aria-live="off"></p><button type="button" aria-controls="detailsCard">Change</button>';
@@ -25471,13 +25475,18 @@ try{(function(){
     var room=function(d){return mh-d-th-16-(LISTOFF?0:(nIt?130:40));};   // keep room for at least ~3 item rows (just the empty note when there are none)
     var big=sh>room(dh);
     /* not enough room: first fold the client card into one line, pop the form out only if that is still not enough */
+    /* Build 103 (owner, 26 Dec 2026: "upr me change Q aa raha hai ... thik kro"): Client & trip is NEVER folded into the
+       "… Change" line any more. A form that fits when only the client card would have been one line stays in place and the
+       left column may scroll a little (class hx1-lscroll); a form that does not fit even then opens as before (hx1-pop). */
+    var lsc=false;
     if(dc0&&!dc0.classList.contains('hx1-dpop')){
-      var shut=dc0.classList.contains('hx1-dshut');
-      if(!NOFOLD&&big&&!shut&&!dc0.contains(document.activeElement)){
-        dc0.classList.add('hx1-dshut');dText();var d2=dc0.getBoundingClientRect().height;
-        if(sh<=room(d2)){big=false;dneed=true;dfold=dh;}else dc0.classList.remove('hx1-dshut');
-      }else if(!big&&shut&&dneed&&sh<=room(dfold||170)){dneed=false;dc0.classList.remove('hx1-dshut');}   // the form is small again: open the client card again
+      if(dc0.classList.contains('hx1-dshut')){dc0.classList.remove('hx1-dshut');dneed=false;}
+      if(big){
+        dc0.classList.add('hx1-dshut');var d2=dc0.getBoundingClientRect().height;dc0.classList.remove('hx1-dshut');   // measured only, same frame (nothing is drawn folded)
+        if(sh<=room(d2)){big=false;lsc=true;}
+      }
     }
+    if(main.classList.contains('hx1-lscroll')!==lsc){main.classList.toggle('hx1-lscroll',lsc);if(!lsc)main.scrollTop=0;}
     if(big)st.classList.add('hx1-pop');else if(!dneed)lastSmall=curCat()||lastSmall;   // a form that only fits with the client card folded counts as big
     if(big){var b=form.querySelector('.efc[data-cat="'+curCat()+'"]'),t=$('hx1PopT');if(t)t.textContent=(b?b.textContent.trim():'Item')+' — fill in the details';}
     if(big&&!was){var f=st.querySelector('.ef-grid input:not([type=hidden]),.ef-grid select');if(f&&!st.contains(document.activeElement))f.focus();}
@@ -25537,7 +25546,7 @@ try{(function(){
     if(Date.now()-userAt<900)keepY=window.scrollY;else if(window.scrollY!==keepY)window.scrollTo({left:0,top:keepY,behavior:'instant'});   // instant: the site scrolls smoothly, a slow undo could stop a pixel short
   },{passive:true});
   ['main'].forEach(function(id){var m=$(id);if(m)m.addEventListener('scroll',function(){if(on&&m.scrollTop)m.scrollTop=0;},{passive:true});});
-  if(main)main.addEventListener('scroll',function(){if(on&&main.scrollTop&&hold===null)main.scrollTop=0;},{passive:true});   // a form that grew in place (hold) may move the column so its Add button shows
+  if(main)main.addEventListener('scroll',function(){if(on&&main.scrollTop&&hold===null&&!main.classList.contains('hx1-lscroll'))main.scrollTop=0;},{passive:true});   // build 103: a long form may scroll the column (hx1-lscroll)   // a form that grew in place (hold) may move the column so its Add button shows
 
   /* ---------- size the workspace to the screen ---------- */
   var lg=page.querySelector('.lr-grid');
