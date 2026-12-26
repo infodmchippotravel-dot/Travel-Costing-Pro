@@ -67,6 +67,21 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 106 IN PROGRESS, NOT LIVE (26 Dec 2026): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi
+  type kr rate ko save kr skta hai ... costing bhi thik se ho jaye ... agr koi user costing kr tha na to uska rate na save bs wo ushi
+  costing ke liye rate le ... khi pr koi error nhi aana chaiye". Done: in the costing search lists (Transfer, SIC, Private, Entry
+  Ticket, Meal; also the ticket of "With Ticket" and "+ Add another ticket") a name that is not in the list shows
+  "✏️ Use “name” — type the price" (click or Enter): the name goes in the name box, the cursor in the price. "Type my own" is now
+  for users too (before: admin only). Admin: a ticked box "💾 Also save this rate in Saved Rates" → on Add to Costing the rate is
+  written in the same records as the Saved Rates page (ticket {adult,child}; SIC/private/meal {category,adult,child}; transfer
+  {name,adult,child} = one price per person) and shared to every device by the shared-data script; a name already saved is never
+  changed (toast says so); an item that is refused (no price) saves nothing. User: note "Your own price — used only for this
+  costing", nothing saved. Typed lines are ownPrice (users see their own price; saved-rate prices stay hidden as before).
+  The transfer of a Meal / Entry Ticket "With Transfer" (one price for the whole transfer) also takes "Use “…”", but only for
+  that costing (Saved Rates transfers are per person or per vehicle, so it is not saved).
+  Not done: Custom Transfer / Custom Service / Hotel / Other have no Saved Rates record of that kind → unchanged.
+  Test `tests/t_ownrate.js` 43 (laptop, phone, WebKit phone; build 105 fails it), t_noshake 25 (+2). Also fixed the old hint
+  "✏️ Edit opens right here" (1024 Costing details) → "opens it in the form". Backup: scratchpad bak_src_v105_before106.html.
 - Build 105 LIVE (26 Dec 2026; regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY 36/36 + 32/32); screenshot diffs
   only the quotation letters + ✎ buttons (dashboard) and PDF headings (Playfair), plus known Services / tablet settings pixels): owner screenshot of the Live quotation: "edar ka bhi font style aacha kro or edit
   wala bhi aacha kro ... jese hi hum edit ka butten daye to wo waha pr hi le kr chle jae or hum edit kr de". Done (laptop one-screen,

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-26-105';   /* change with every new version */
+window.SITE_BUILD='2026-12-26-106';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10613,6 +10613,7 @@ try{(function(){
    +vehBoxHtml('efMV_','data-mveh')
    +'<div class="ef-f ef-tkname" data-mt="1" hidden><label for="efMtName">Transfer name</label><input type="text" id="efMtName" autocomplete="off" placeholder="e.g. Hotel to restaurant"></div>'
    +'<div class="ef-f ef-rate" data-mt="1" hidden><label for="efMtPrice">Transfer price</label><input type="number" id="efMtPrice" min="0" step="any" inputmode="decimal" placeholder="0"></div>'
+   +'<div class="ef-ownrate" id="efOwnRate" hidden></div>'
    +'<div class="ef-f ef-amt"><span class="ef-lbl" id="efAmtLabel">Total for this item</span><output id="efAmt" aria-labelledby="efAmtLabel">—</output></div>'
    +'<div class="ef-f ef-act"><button type="submit" class="green" id="efAdd">＋ Add to Costing</button><button type="button" class="btn-ghost" id="efCancel" hidden>Cancel</button></div>'
    +'</div>'
@@ -10859,7 +10860,7 @@ try{(function(){
       var opts=savedOptions(cat),keepPick=resetValues?'':pick.value;
       pick.innerHTML='<option value="">'+(opts.length?'Select '+(info.noun||'item'):'Nothing saved yet')+'</option>'
         +opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>';}).join('')
-        +(admin()?'<option value="'+CUSTOM+'">✏️ Type my own (not in the list)</option>':'');
+        +'<option value="'+CUSTOM+'">✏️ Type my own (not in the list)</option>';   // build 106: users too (only for this costing); the admin can also save it in Saved Rates
       pick.hidden=false;
       if(keepPick){pick.value=keepPick;if(pick.value!==keepPick)pick.value='';}
     }else{
@@ -11153,7 +11154,7 @@ try{(function(){
     }
     if(date)line.date=date;
     line.sheet=true;
-    if(info.saved){line.savedKey=custom?CUSTOM:key;}
+    if(info.saved){line.savedKey=custom?CUSTOM:key;if(custom)line.ownPrice=true;}   /* build 106: a price typed in the costing (users too) is their own: they always see it */
     return line;
   }
   function updateAmount(){
@@ -11163,7 +11164,84 @@ try{(function(){
     if(line&&line._extraTickets)tks=tks.concat(line._extraTickets);
     var amt=line?lineTotal(line)+tks.reduce(function(a2,t){return a2+lineTotal(t);},0):0;
     el('efAmt').textContent=line?money(amt)+' '+cur():'—';   // everyone sees the total for this item
+    ownRateSync();
   }
+  /* ---- build 106: a rate that is not saved yet, typed in the costing ----
+     Everyone may type their own price (only for this costing). The admin may also keep it in Saved Rates
+     (same records as the Saved Rates page; the shared-data script then shares them with every device). */
+  function vis(n){return !!n&&!n.hidden&&!n.closest('[hidden]');}
+  function ownRates(){
+    var out=[],cat=el('efCat').value,info=CATS[cat],pk=el('efPick');
+    if(info&&info.saved&&pk.value===CUSTOM){
+      var a=el('efRA').value,c=info.rate==='one'?a:el('efRC').value;
+      out.push({cat:cat,name:el('efName').value.trim(),a:a,c:c});
+    }
+    var tp=el('efTkPick');
+    if(tp&&tp.value===CUSTOM&&vis(tp.closest('[data-tkp]')))out.push({cat:'ticket',name:el('efTkName').value.trim(),a:el('efTkA').value,c:el('efTkC').value});
+    var mo=el('efTkMore');
+    if(mo&&!mo.hidden)[].forEach.call(el('efTkRows').querySelectorAll('.tkx-row'),function(r){
+      if(r.querySelector('.tkx-pick').value===CUSTOM)out.push({cat:'ticket',name:r.querySelector('.tkx-name').value.trim(),a:r.querySelector('.tkx-a').value,c:r.querySelector('.tkx-c').value});
+    });
+    return out;
+  }
+  var ownWas='';
+  function ownRateSync(){
+    var box=el('efOwnRate');if(!box)return;
+    var n=ownRates().length,adm=admin(),k=n?(adm?'a':'u'):'';
+    if(k===ownWas)return;   /* write only when it changes (no shaking) */
+    ownWas=k;
+    if(!k){box.hidden=true;box.innerHTML='';return;}
+    box.innerHTML=adm
+      ?'<label class="ef-own-chk"><input type="checkbox" id="efSaveRate" checked> <span><b>💾 Also save this rate in Saved Rates</b><small>Next time everyone can simply choose it from the list.</small></span></label>'
+      :'<p class="ef-own-note">✏️ <b>Your own price</b> — used only for this costing. It is not saved in Saved Rates.</p>';
+    box.hidden=false;
+  }
+  function same(a,b){return String(a).trim().toLowerCase()===String(b).trim().toLowerCase();}
+  /* keep the typed rates in Saved Rates (admin only). A name that is already saved is never changed. */
+  function saveOwnRates(list){
+    if(!admin()||!list.length)return;
+    var saved=[],skipped=[];
+    list.forEach(function(r){
+      var a=num(r.a),c=r.c===''||r.c==null?0:num(r.c);
+      if(!r.name||!(a>0)||c<0||!isFinite(a)||!isFinite(c)){skipped.push(r.name||'(no name)');return;}
+      try{
+        if(r.cat==='ticket'){
+          var t=getTickets();if(Object.keys(t).some(function(k){return same(k,r.name);})){skipped.push(r.name);return;}
+          t[r.name]={adult:a,child:c};saveJSON('travelTickets',t);
+        }else if(r.cat==='transfer'){
+          var tr=typeof transfers!=='undefined'&&Array.isArray(transfers)?transfers:null;if(!tr){skipped.push(r.name);return;}
+          if(tr.some(function(x){return x&&same(x.name,r.name);})){skipped.push(r.name);return;}
+          tr.push({name:r.name,adult:a,child:a});   // like the Saved Rates page: one price per person
+          if(typeof saveTransfers==='function')saveTransfers();
+          try{if(typeof loadTransfers==='function')loadTransfers();}catch(e){}
+        }else if(r.cat==='sic'||r.cat==='private'||r.cat==='meal'){
+          var o=getOther();if(Object.keys(o).some(function(k){return same(k,r.name);})){skipped.push(r.name);return;}
+          o[r.name]={category:r.cat,adult:a,child:c};saveJSON('travelOtherTransfers',o);
+        }else return;
+        saved.push(r.name);
+      }catch(e){skipped.push(r.name);}
+    });
+    try{if(typeof fillLists==='function')fillLists();}catch(e){}
+    try{if(typeof renderServiceManager==='function')renderServiceManager();}catch(e){}
+    try{if(typeof renderRateList==='function')renderRateList();}catch(e){}
+    if(window.showToast){
+      if(saved.length)showToast('💾 Saved in Saved Rates: '+saved.join(', '),'success');
+      if(skipped.length)showToast('ℹ️ Not added to Saved Rates (already there, or no price): '+skipped.join(', '),'info');
+    }
+  }
+  /* "Use “…”" in a search list: the typed name goes into the name box, the cursor into the price */
+  el('entryForm').addEventListener('change',function(e){
+    var s=e.target;if(!s||s.tagName!=='SELECT'||!s.dataset.typed)return;
+    var t=s.dataset.typed;delete s.dataset.typed;if(s.value!==CUSTOM)return;
+    var nm=null,pr=null;
+    if(s.id==='efPick'){nm=el('efName');pr=el('efRA');}
+    else if(s.id==='efTkPick'){nm=el('efTkName');pr=el('efTkA');}
+    else if(s.id==='efMtPick'){nm=el('efMtName');pr=el('efMtPrice');}   /* the transfer of a meal / ticket "With Transfer": only for this costing */
+    else if(s.classList.contains('tkx-pick')){var row=s.closest('.tkx-row');nm=row&&row.querySelector('.tkx-name');pr=row&&row.querySelector('.tkx-a');}
+    if(nm){nm.value=t;nm.dispatchEvent(new Event('input',{bubbles:true}));}
+    if(pr&&vis(pr))setTimeout(function(){try{pr.focus({preventScroll:true});pr.select();}catch(er){}},0);
+    updateAmount();
+  });
   function clearErr(){
     el('efError').textContent='';
     page.querySelectorAll('#entryForm .v-invalid,#entryForm .cb-input.v-invalid').forEach(function(n){n.classList.remove('v-invalid');n.removeAttribute('aria-invalid');});
@@ -11273,7 +11351,9 @@ try{(function(){
   el('entryForm').addEventListener('submit',function(e){
     e.preventDefault();
     clearErr();
+    var own=ownRates(),keep=admin()&&el('efSaveRate')&&el('efSaveRate').checked;
     var line=readLine(true);if(!line)return;
+    if(keep)saveOwnRates(own);   /* build 106: the admin's typed rate also goes into Saved Rates */
     if(line.type==='Hotel'){rememberHotel(line.name);if(ntsTyped)typedHotels.add(line);}
     var tks=line._tickets||(line._ticket?[line._ticket]:[]);delete line._ticket;delete line._tickets;
     var xtk=line._extraTickets||[];delete line._extraTickets;
@@ -11730,6 +11810,12 @@ try{(function(){
         var on=o.value===sel.value;
         return '<li role="option" id="'+id+'-o'+i+'" data-v="'+esc(o.value)+'" class="cb-opt'+(on?' is-sel':'')+'" aria-selected="'+(on?'true':'false')+'">'+esc(o.textContent)+'</li>';
       }).join(''):'<li class="cb-none" aria-disabled="true">Nothing found'+(all.some(function(o){return o.value===CUSTOM;})?'':'')+'</li>';
+      /* build 106: the typed name is not in the list → offer it straight away ("Use “…”"), price typed below */
+      var typed=input.value.trim(),hasOwn=all.some(function(o){return o.value===CUSTOM;});
+      if(q&&typed&&hasOwn&&!all.some(function(o){return o.value!==CUSTOM&&o.textContent.trim().toLowerCase()===q;})){
+        if(!hits.length)list.innerHTML='';
+        list.insertAdjacentHTML('beforeend','<li role="option" id="'+id+'-ot" data-v="'+CUSTOM+'" data-typed="'+esc(typed)+'" class="cb-opt cb-typed" aria-selected="false">✏️ Use “'+esc(typed)+'” — type the price</li>');
+      }
       cb.active=-1;
     }
     function raise(on){var c=wrap.closest('.card')||wrap.closest('.entry-form');if(c)c.classList.toggle('cb-raise',on);}
@@ -11772,7 +11858,7 @@ try{(function(){
     input.addEventListener('keydown',function(e){
       if(e.key==='ArrowDown'){if(list.hidden){render('');open();}move(1);e.preventDefault();}
       else if(e.key==='ArrowUp'){move(-1);e.preventDefault();}
-      else if(e.key==='Enter'){var a=list.querySelectorAll('.cb-opt')[cb.active];if(!list.hidden&&a){choose(a.getAttribute('data-v'));e.preventDefault();}}
+      else if(e.key==='Enter'){var a=list.querySelectorAll('.cb-opt')[cb.active];if(!a&&!list.hidden){var on=list.querySelectorAll('.cb-opt');if(on.length===1&&on[0].hasAttribute('data-typed'))a=on[0];}if(!list.hidden&&a){if(a.hasAttribute('data-typed'))sel.dataset.typed=a.getAttribute('data-typed');choose(a.getAttribute('data-v'));e.preventDefault();}}
       else if(e.key==='Escape'){if(!list.hidden){close();e.preventDefault();e.stopPropagation();}}
       else if(e.key==='Tab'){if(!list.hidden)close();}
     });
@@ -11780,7 +11866,7 @@ try{(function(){
     clr.addEventListener('mousedown',function(e){e.preventDefault();});
     clr.addEventListener('click',function(){input.value='';valDesc.set.call(sel,'');sel.dispatchEvent(new Event('change',{bubbles:true}));sync();cb.quiet=true;input.focus();cb.quiet=false;render('');open();});
     list.addEventListener('mousedown',function(e){e.preventDefault();});
-    list.addEventListener('click',function(e){var li=e.target.closest('.cb-opt');if(li)choose(li.getAttribute('data-v'));});
+    list.addEventListener('click',function(e){var li=e.target.closest('.cb-opt');if(li){if(li.hasAttribute('data-typed'))sel.dataset.typed=li.getAttribute('data-typed');choose(li.getAttribute('data-v'));}});
     // keep the box in step when the code changes the list or the value
     Object.defineProperty(sel,'value',{configurable:true,get:function(){return valDesc.get.call(this);},set:function(v){valDesc.set.call(this,v);sync();}});
     Object.defineProperty(sel,'selectedIndex',{configurable:true,get:function(){return idxDesc.get.call(this);},set:function(v){idxDesc.set.call(this,v);sync();}});
@@ -18781,7 +18867,7 @@ try{(function(){
   var t4=$('stmtTitle');
   if(t4){var cnt=$('stmtCount');t4.innerHTML=sh('04','Select services','Pick a service, fill in the details, add it');if(cnt)t4.firstChild.appendChild(cnt);}
   /* 05 — Costing details (the added items) */
-  var t5=$('lrTitle');if(t5)t5.innerHTML='<span class="cx-sh"><span class="cx-tt">Costing details<span class="cx-sub">Every item · ✏️ Edit opens right here · ⧉ Copy · 🗑️ Delete</span></span></span>';
+  var t5=$('lrTitle');if(t5)t5.innerHTML='<span class="cx-sh"><span class="cx-tt">Costing details<span class="cx-sub">Every item · ✏️ Edit opens it in the form · ⧉ Copy · 🗑️ Delete</span></span></span>';
   /* big screens: Costing details sit on the right, above the quotation; phones/tablets: back in the editor */
   var items=page.querySelector('.lr-side'),stm=$('sheetStatement');
   function placeItems(){
@@ -25178,6 +25264,22 @@ html body #main#main #dashboard#dashboard#dashboard [data-lp-go="2"][data-lp-go=
 html body.dark #main#main #dashboard#dashboard#dashboard [data-lp-go][data-lp-go]{border-color:#E3C98E!important}
 /* ✎ took you to the form: the detail in the quotation lights up softly for a moment */
 html body #dashboard #livePreview [data-lp-f].hx1-went{background:rgba(198,167,107,.22)!important;border-radius:8px;transition:background-color .6s}
+/* Build 106: a rate typed in the costing (not in Saved Rates yet) */
+html body #entryForm .ef-ownrate{grid-column:1/-1;flex:1 1 100%;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:2px 0 0}
+html body #entryForm .ef-ownrate[hidden]{display:none!important}
+html body #entryForm .ef-own-chk{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border:1px solid #E8D6AE;background:#FBF5E8;border-radius:10px;cursor:pointer;font:500 13.5px/1.35 Inter,system-ui,sans-serif;color:#3A3226}
+html body #entryForm .ef-own-chk input{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:#174C3C;cursor:pointer}
+html body #entryForm .ef-own-chk b{display:block;font-weight:700;color:#174C3C}
+html body #entryForm .ef-own-chk small{display:block;font-size:12.5px;color:#6B5E48;margin-top:1px}
+html body #entryForm .ef-own-note{margin:0;padding:8px 12px;border:1px dashed #C9D8D1;background:#F3F8F6;border-radius:10px;font:500 13px/1.35 Inter,system-ui,sans-serif;color:#33483F}
+html body #entryForm .ef-own-note b{color:#174C3C}
+html body.dark #entryForm .ef-own-chk{background:#2A251C;border-color:#5A4A2C;color:#E9E1D2}
+html body.dark #entryForm .ef-own-chk b{color:#E3C98E}
+html body.dark #entryForm .ef-own-chk small{color:#C9BC9F}
+html body.dark #entryForm .ef-own-note{background:#1C2925;border-color:#38524A;color:#D5E2DC}
+html body.dark #entryForm .ef-own-note b{color:#9FD3BF}
+html body .cb-list .cb-opt.cb-typed{font-weight:600;color:#174C3C;border-top:1px dashed #D9E4DF}
+html body.dark .cb-list .cb-opt.cb-typed{color:#9FD3BF;border-top-color:#38524A}
 /* narrower laptops: the six buttons must stay on ONE line (the costing fits one screen) */
 @media (min-width:641px) and (max-width:1365.98px){
 html.cx body #main #dashboard#dashboard.sheet-page #entryForm .efc:not(.efc-custom){font-size:13px!important;padding:0 7px!important}

@@ -75,5 +75,12 @@ const say=(ok,msg)=>console.log((ok?'PASS':'FAIL')+' '+msg);
    r=await p.evaluate(()=>window.__fr);
    if(name!=='1366x657')say(changes(r)===0,name+' typing in "'+box+'": the page does not move (changes '+changes(r)+')');
    await p.keyboard.press('Enter');await p.waitForTimeout(600);}
+  if(name!=='1366x657'){   /* build 106: a name that is not saved → "Use “…”": the own-rate box comes in once, nothing jumps */
+   await p.locator('.efc[data-cat="sic"]').filter({visible:true}).first().click();await p.waitForTimeout(900);
+   const inp=p.locator('#'+await p.evaluate(()=>document.getElementById('efPick')._combo.input.id));await inp.scrollIntoViewIfNeeded();await inp.click();
+   await p.keyboard.type('Zz Typed Tour',{delay:60});await p.waitForTimeout(500);
+   await p.evaluate(POS);await p.locator('.cb-typed').filter({visible:true}).first().click();await p.waitForTimeout(900);
+   r=await p.evaluate(()=>window.__fr);
+   say(changes(r)<=1,name+' choosing “Use …” for a name that is not saved: the form changes once (changes '+changes(r)+')');}
   await p.context().close();}
  await b.close();})();
