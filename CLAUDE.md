@@ -67,7 +67,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 105 IN PROGRESS, NOT LIVE (26 Dec 2026): owner screenshot of the Live quotation: "edar ka bhi font style aacha kro or edit
+- Build 105 LIVE (26 Dec 2026; regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY 36/36 + 32/32); screenshot diffs
+  only the quotation letters + ✎ buttons (dashboard) and PDF headings (Playfair), plus known Services / tablet settings pixels): owner screenshot of the Live quotation: "edar ka bhi font style aacha kro or edit
   wala bhi aacha kro ... jese hi hum edit ka butten daye to wo waha pr hi le kr chle jae or hum edit kr de". Done (laptop one-screen,
   hx1): ✎ Edit on a detail (client, phone, destination, date, nights, travellers, currency, margin) or a click on it puts the cursor
   in that field on the LEFT and lights it up (if a big form window is open, Client & trip opens over it, Done closes); ✎ Edit on an
