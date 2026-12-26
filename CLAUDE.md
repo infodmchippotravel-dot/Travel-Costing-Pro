@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 103 IN PROGRESS, NOT LIVE (26 Dec 2026): owner screenshot of the costing (Entry Ticket open, on top "Client name missing ·
+- Build 103 LIVE (26 Dec 2026; regression all passed except 2 WebKit flakes under load: t_theme phone (cookie note covered
+  Done after a reload hiccup) and t_tickets (Saved Rates tab "not stable", also on the retry); both re-run 2x each = 40/40 and
+  36/36; screenshot diffs only PDF time stamp + known tablet dark help/settings flake): owner screenshot of the costing (Entry Ticket open, on top "Client name missing ·
   1 adult · THB  [Change]"): "upr me change Q aa raha hai us bar bhi aa raha tha ... thik kro na bar bar whi bolna prta hai".
   Cause: on short screens (one-screen costing, hx1) a long form (Entry Ticket with "+ Add another ticket", Meal, Transfer at
   1366x657 ...) folded Client & trip into that one "… Change" line (since build 49/53, also on build 101). Owner said on 13 Dec:
