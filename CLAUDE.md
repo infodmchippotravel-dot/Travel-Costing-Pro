@@ -67,7 +67,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 104 IN PROGRESS, NOT LIVE (26 Dec 2026): owner: "Entry ticket me Add another ticket wala close butten nhi kaam kr raha hai".
+- Build 104 LIVE (26 Dec 2026; regression ALL CHECKS PASSED (1 WebKit t_tickets browser crash, auto RETRY 36/36); screenshot diffs
+  only the Home greeting time of day + Services text-edge pixels): owner: "Entry ticket me Add another ticket wala close butten nhi kaam kr raha hai".
   Found (live 103, 4 of 6 laptop sizes, e.g. 1536x730, 1280x720): "+ Add another ticket" made the form grow into the big window
   (hx1-pop, Client & trip hidden); its "Close" went back to the last small form = Entry Ticket itself → check() opened the window
   again at once, so Close looked dead. Done: "+ Add another ticket" / "✕ Remove" keep the form in place (hold, like Route / With
