@@ -35,6 +35,14 @@ ok(await p.evaluate(()=>services.length)===n0+1,T+'an item is added with a tap (
 await p.evaluate(()=>{const c=document.getElementById('efCancel');if(c&&!c.hidden)c.click();window.hxDayPlan&&hxDayPlan.close();});await p.waitForTimeout(300);
 await p.fill('#sheetMargin','0').catch(()=>{});await p.dispatchEvent('#sheetMargin','input').catch(()=>{});await p.waitForTimeout(400);
 ok(n(await p.textContent('#sheetFinal'))===800,T+'the total is right: 800 ('+(await p.textContent('#sheetFinal')).trim()+')');
+/* build 105: ✎ Edit in the quotation takes you to the box in the Costing editor (no small window) */
+await p.tap('#cwTabPv').catch(()=>p.click('#cwTabPv'));await p.waitForTimeout(600);
+await p.locator('#livePreview [data-lp-ed="dest"]').scrollIntoViewIfNeeded();await p.tap('#livePreview [data-lp-ed="dest"]').catch(()=>p.click('#livePreview [data-lp-ed="dest"]'));await p.waitForTimeout(700);
+ok(await p.evaluate(()=>{const a=document.activeElement,e=document.getElementById('lpEd'),r=a&&a.getBoundingClientRect();return !!a&&a.id==='sheetDestination'&&(!e||e.hidden)&&!document.getElementById('dashboard').classList.contains('cw-prev')&&r.top>=0&&r.bottom<=innerHeight;}),T+'✎ Edit destination: the Costing editor opens with the cursor in Destination, on screen');
+await p.tap('#cwTabPv').catch(()=>p.click('#cwTabPv'));await p.waitForTimeout(600);
+await p.locator('#livePreview tr[data-lp-i] [data-lp-item]').first().scrollIntoViewIfNeeded();await p.locator('#livePreview tr[data-lp-i] [data-lp-item]').first().tap().catch(()=>p.locator('#livePreview tr[data-lp-i] [data-lp-item]').first().click());await p.waitForTimeout(900);
+ok(/Save change/.test(await p.textContent('#efAdd'))&&await p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;}),T+'✎ Edit on the item: it opens in the form, ready to change');
+await p.evaluate(()=>{const c=document.getElementById('efCancel');if(c&&!c.hidden)c.click();window.hxDayPlan&&hxDayPlan.close();});await p.waitForTimeout(400);
 await p.evaluate(()=>showPage('pdf'));await p.waitForTimeout(900);
 ok(await p.evaluate(()=>{const a=document.querySelector('.page.active');return a&&a.id==='pdf'&&/800/.test(a.innerText);}),T+'Print / PDF page opens with the total opens with the total');
 await p.evaluate(()=>showPage('dashboard'));await p.waitForTimeout(700);

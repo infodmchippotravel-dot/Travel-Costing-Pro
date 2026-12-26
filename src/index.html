@@ -18259,7 +18259,7 @@ try{(function(){
     side.appendChild(foot);
   }
   function placeBar(){
-    hint.textContent=isBig()?'✎ Click any detail or ✏️ on an item to change it.':'✎ Tap ✎ to change a detail. Items open in the Costing editor tab.';
+    hint.textContent=isBig()?'✎ Click a detail or its ✎ Edit: it takes you to that box in the form. Change it there.':'✎ Tap a detail or its ✎: it takes you to that box in the Costing editor. Change it there.';
     if(isBig()){var h=side.querySelector('.lps-head'),lv=h&&h.querySelector('.lps-live'),b=$('lpsBody');if(h&&bar.parentNode!==h)h.insertBefore(bar,lv);if(b&&hint.nextSibling!==b)side.insertBefore(hint,b);}
     else{var s=card.querySelector('summary');var at=s?s.nextSibling:card.firstChild;if(at!==bar)card.insertBefore(bar,at);if(bar.nextSibling!==hint)card.insertBefore(hint,bar.nextSibling);}
   }
@@ -18411,6 +18411,35 @@ try{(function(){
       show('Edit item: '+nm,maps,(fixed?'The price of this item comes from Saved Rates. ':'')+'More choices (route, vehicle, ticket) are in the form on the left — it is open for this item.');
     },120);
   }
+  /* Build 105 (owner, 26 Dec 2026: "haa ... kishi ko kuch problumen na ho"): on phones and tablets too, ✎ Edit takes you to the
+     field in the form (Costing editor), puts the cursor there and lights it up; an item opens in the form (Save change / Cancel).
+     The small edit window (lpEd) is not opened any more. */
+  function goMark(x){if(!x)return;clearTimeout(x.__go);clearTimeout(x.__go2);x.setAttribute('data-lp-go','1');x.__go2=setTimeout(function(){x.setAttribute('data-lp-go','2');},700);x.__go=setTimeout(function(){x.removeAttribute('data-lp-go');},2800);}   // big gold ring, then a smaller one, then gone
+  window.hxLpGoMark=goMark;
+  function goTo(src){
+    if(!src)return;
+    if(!isBig())setView(false);
+    var dd=src.closest('details');if(dd&&!dd.open)dd.open=true;
+    try{src.focus({preventScroll:true});}catch(e){}   // at once, inside the tap: the phone keyboard opens
+    if(src.select&&/^(text|tel|search)$/.test(src.type||''))try{src.select();}catch(e){}
+    try{src.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){try{src.scrollIntoView();}catch(e2){}}
+    goMark(src);
+  }
+  function goField(k){
+    var f=FIELDS[k];if(!f)return;if(cur)close(cur.kind==='field');
+    goTo($(k==='phone'?'taglineNumber':f[1][0][0]));
+  }
+  function goItem(i){
+    if(cur)close(cur.kind==='field');
+    if(!isBig())setView(false);
+    var d=(!isBig()&&document.querySelector('#dpDays [data-st-edit="'+i+'"]'))||document.querySelector('#stmtBody [data-st-edit="'+i+'"]');if(!d)return;
+    window.__lpDirect=1;try{d.click();}finally{window.__lpDirect=0;}
+    setTimeout(function(){
+      var form=$('entryForm');if(!form)return;
+      var f0=[].filter.call(form.querySelectorAll('.ef-grid input,.ef-grid select'),function(x){return x.id!=='efCat'&&x.type!=='hidden'&&!x.readOnly&&!x.disabled&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden';})[0];
+      if(f0){try{f0.focus({preventScroll:true});}catch(e){}try{f0.scrollIntoView({block:'center',behavior:'smooth'});}catch(e){}goMark(f0);}
+    },150);
+  }
   page.addEventListener('click',function(e){
     var t=e.target;if(!t.closest||!t.closest('#livePreview'))return;
     var p=t.closest('[data-lp-ed],[data-lp-item]');
@@ -18418,14 +18447,14 @@ try{(function(){
     if(!p)return;
     e.preventDefault();
     if(!page.classList.contains('lp-edit'))setMode('edit');
-    if(p.dataset.lpEd)openField(p.dataset.lpEd);else openItem(+p.dataset.lpItem);
+    if(p.dataset.lpEd)goField(p.dataset.lpEd);else goItem(+p.dataset.lpItem);
   });
   /* leaving the costing page or a big ↔ small switch closes the drawer (keeps what was saved) */
   new MutationObserver(function(){if(cur&&!page.classList.contains('active'))close(false);}).observe(page,{attributes:true,attributeFilter:['class']});
   function placeAll(){placeBar();if(cur)close(false);if(isBig())page.classList.remove('cw-prev');else setView(page.classList.contains('cw-prev'));}
   if(big.addEventListener)big.addEventListener('change',function(){setTimeout(placeAll,20);});
   setMode(store('hxLpMode')||'edit');setZoom(zi);placeAll();sumFoot();
-  window.hxStudio={mode:setMode,view:setView,openField:openField,openItem:openItem,close:close};
+  window.hxStudio={mode:setMode,view:setView,openField:goField,openItem:goItem,close:close};   // build 105: to the field in the form (was: the small edit window)
 })();}catch(err){console.error('Costing studio failed to start:',err);}
 </script>
 <style id="cxCss">
@@ -25133,6 +25162,20 @@ html.cx body #main #dashboard#dashboard #entryForm.is-editing>.ef-head{display:f
 html.cx body #main #dashboard#dashboard #entryForm.is-editing>.ef-head b{font:700 13.5px/1.3 Inter,"Segoe UI",Arial,sans-serif!important;color:#174C3C}
 html.cx body.dark #main #dashboard#dashboard #entryForm.is-editing>.ef-head{background:#1E2A1F;border-color:#4A5A3A}
 html.cx body.dark #main #dashboard#dashboard #entryForm.is-editing>.ef-head b{color:#F3E3BE}
+/* narrow quotation (tablet, small laptop window) with 4 details in a row: the Edit buttons show only the pencil so they never overlap */
+html body #dashboard #livePreview .lp-client>[data-lp-f]{container-type:inline-size;container-name:lpcf}
+@container lpcf (max-width:140px){
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-client .lp-pen{width:24px!important;height:22px!important;min-height:22px!important;padding:0!important;justify-content:center;flex:0 0 auto}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-client .lp-pen::after{content:none!important}
+html.cx body #dashboard #livePreview .lp-client>[data-lp-f]>span{font-size:10px!important;letter-spacing:.06em!important;min-width:0}
+}
+/* item lines on tablets / phones (the ✎ floats next to the name): only the pencil, so the name keeps its room */
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-tbl td>.lp-pen{width:26px!important;padding:0!important;justify-content:center}
+html body #dashboard#dashboard.lp-edit #livePreview#livePreview .lp-tbl td>.lp-pen::after{content:none!important}
+/* ✎ Edit took you here: the box glows gold for a moment (every screen size) so it is easy to see where to type */
+html body #main#main #dashboard#dashboard#dashboard [data-lp-go][data-lp-go]{border-color:#C6A76B!important;outline:0!important;box-shadow:0 0 0 3px #C6A76B,0 0 0 10px rgba(198,167,107,.38)!important;transition:box-shadow .45s ease,border-color .3s ease!important;position:relative;z-index:2}
+html body #main#main #dashboard#dashboard#dashboard [data-lp-go="2"][data-lp-go="2"]{box-shadow:0 0 0 3px #C6A76B,0 0 0 5px rgba(198,167,107,.16)!important}
+html body.dark #main#main #dashboard#dashboard#dashboard [data-lp-go][data-lp-go]{border-color:#E3C98E!important}
 /* ✎ took you to the form: the detail in the quotation lights up softly for a moment */
 html body #dashboard #livePreview [data-lp-f].hx1-went{background:rgba(198,167,107,.22)!important;border-radius:8px;transition:background-color .6s}
 /* narrower laptops: the six buttons must stay on ONE line (the costing fits one screen) */
@@ -25403,7 +25446,7 @@ try{(function(){
     if(dc0&&dc0.contains(src)&&st&&st.classList.contains('hx1-pop'))dc0.classList.add('hx1-dpop');   // a big form window is open: the client card opens over it
     showIn(src);
     try{src.focus({preventScroll:true});if(src.select&&/^(text|tel|number|search)$/.test(src.type||''))src.select();}catch(e){}
-    flashEl(src);
+    if(window.hxLpGoMark)window.hxLpGoMark(src);else flashEl(src);
     if(cell){cell.classList.remove('hx1-went');void cell.offsetWidth;cell.classList.add('hx1-went');setTimeout(function(){cell.classList.remove('hx1-went');},1400);}
   }
   function goItem(i){
@@ -25417,7 +25460,7 @@ try{(function(){
       if(!form)return;
       showIn(st);
       var f0=[].filter.call(form.querySelectorAll('.ef-grid input,.ef-grid select'),function(x){return x.id!=='efCat'&&x.type!=='hidden'&&!x.readOnly&&!x.disabled&&x.getClientRects().length&&getComputedStyle(x).visibility!=='hidden';})[0];
-      if(f0){try{f0.focus({preventScroll:true});}catch(e){}flashEl(f0);}
+      if(f0){try{f0.focus({preventScroll:true});}catch(e){}if(window.hxLpGoMark)window.hxLpGoMark(f0);else flashEl(f0);}
     },150);
   }
   /* something else opened, or the item was saved / cancelled in the form on the left → close it here */

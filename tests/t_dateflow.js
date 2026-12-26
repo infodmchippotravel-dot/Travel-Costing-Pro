@@ -70,18 +70,15 @@ ok(qd2.join(',')==='10 Mar,10 Mar,11 Mar,13 Mar',T+'quotation dates follow: '+qd
 }else{
 /* travel date changed from the quotation ✎: 5 Mar → 10 Mar */
 if(!big){await p.click('#cwTabPv');await p.waitForTimeout(500);}
-await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(300);
-await p.fill('#lpx_travelDate','2027-03-10');await p.waitForTimeout(300);await p.click('#lpEdSave');await p.waitForTimeout(1200);
+await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(500);
+const dOk=await p.evaluate(()=>document.activeElement&&document.activeElement.id==='travelDate'&&!document.getElementById('dashboard').classList.contains('cw-prev'));const noEd=await p.evaluate(()=>{const e=document.getElementById('lpEd');return !e||e.hidden;});
+await p.keyboard.type('03102027',{delay:50});await p.waitForTimeout(1200);await p.keyboard.press('Tab');await p.waitForTimeout(800);   /* build 105: ✎ puts the cursor in Travel date in the form */
 s=await svc();
 const exp2={'Airport - Hotel':'2027-03-10','Sea View':'2027-03-10','City tour':'2027-03-11','Phi Phi tour':'2027-03-13'};
 ok(await p.inputValue('#travelDate')==='2027-03-10'&&s.every(x=>x.d===exp2[x.n]),T+'travel date changed from the quotation: form says 10 Mar and every item moved 5 days ('+s.map(x=>x.n+' '+x.d.slice(5)).join(' · ')+')');
 const qd2=await p.evaluate(()=>[...document.querySelectorAll('#livePreview tr[data-lp-i]')].map(r=>r.children[2].textContent.trim()));
 ok(qd2.join(',')==='10 Mar,10 Mar,11 Mar,13 Mar',T+'quotation dates follow: '+qd2.join(', '));
-/* changed in the quotation editor but Cancel: nothing moves */
-await p.click('#livePreview [data-lp-ed="date"]');await p.waitForTimeout(300);
-await p.fill('#lpx_travelDate','2027-03-20');await p.waitForTimeout(300);await p.click('#lpEdCancel');await p.waitForTimeout(1200);
-s=await svc();
-ok(await p.inputValue('#travelDate')==='2027-03-10'&&s.every(x=>x.d===exp2[x.n]),T+'Cancel in the quotation editor: travel date stays 10 Mar, no item moved');
+ok(dOk&&noEd,T+'✎ Travel date in the quotation: the form (Costing editor) opens with the cursor in Travel date, no small window (build 105)');
 }
 if(!big){await p.click('#cwTabEd');await p.waitForTimeout(400);}
 
@@ -98,7 +95,7 @@ if(big){
   if(await p.evaluate(()=>document.documentElement.classList.contains('hx1'))){ /* one-screen: it opens in the form on the left */
     ok(/Save change/.test(await p.textContent('#efAdd'))&&await p.isVisible('#efDate'),T+'✎ an item in the quotation: it opens in the form on the left, its date is there (build 105)');
     await p.fill('#efDate','2027-03-12');await p.dispatchEvent('#efDate','change');await p.click('#efAdd');await p.waitForTimeout(1000);
-  }else{await p.fill('#lpx_efDate','2027-03-12');await p.click('#lpEdSave');await p.waitForTimeout(1000);}
+  }else{await p.fill('#efDate','2027-03-12');await p.dispatchEvent('#efDate','change');await p.click('#efAdd');await p.waitForTimeout(1000);}   /* build 105: it opens in the form */
   s=await svc();
   ok(s.find(x=>x.n==='City tour').d==='2027-03-12'&&sorted(s)&&s[s.length-1].n==='City tour',T+'item date changed from the quotation: City tour 12 Mar, now last ('+s.map(x=>x.n+' '+x.d.slice(5)).join(' · ')+')');
   const po2=await prevOrder();ok(po2[po2.length-1]==='City tour',T+'quotation order follows: '+po2.join(' · '));

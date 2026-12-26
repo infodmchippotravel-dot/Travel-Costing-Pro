@@ -63,27 +63,22 @@ if(one){   /* one-screen, build 105: ✎ Edit takes you to the field on the left
   await p.click('#livePreview [data-lp-ed="margin"]');await p.waitForTimeout(300);
   await p.fill('#sheetMargin','98.75');await p.keyboard.press('Tab');await p.waitForTimeout(500);
   ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75 (✎ went to the margin box): final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
-}else{
-await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);
-ok(await p.isVisible('#lpEd')&&await p.inputValue('#lpx_personName')==='Test Family',T+'2. ✎ Client opens a small editor with the current name');
-await p.fill('#lpx_personName','Changed Name');await p.waitForTimeout(250);
-ok(await p.inputValue('#personName')==='Changed Name'&&await prev('[data-lp-f="name"] b')==='Changed Name',T+'2. typing in the preview changes the form on the left and the preview at once');
-await p.click('#lpEdCancel');await p.waitForTimeout(300);
-ok(await p.inputValue('#personName')==='Test Family'&&!await p.isVisible('#lpEd'),T+'2. Cancel puts the old name back everywhere');
-await p.click('#livePreview [data-lp-ed="name"]');await p.waitForTimeout(300);await p.fill('#lpx_personName','Sharma Family');await p.click('#lpEdSave');await p.waitForTimeout(300);
-ok(await p.inputValue('#personName')==='Sharma Family'&&await prev('[data-lp-f="name"] b')==='Sharma Family',T+'2. Save keeps the new name (form + preview)');
-/* travellers + phone from the preview */
-await p.click('#livePreview [data-lp-ed="phone"]');await p.waitForTimeout(300);await p.fill('#lpx_taglineNumber','9829012345');await p.click('#lpEdSave');await p.waitForTimeout(300);
-ok(await p.inputValue('#taglineNumber')==='9829012345'&&/9829012345/.test(await prev('[data-lp-f="phone"] b')),T+'2. phone number changed from the preview');
-/* the left form changes while the editor is open → the editor shows it */
-await p.click('#livePreview [data-lp-ed="dest"]');await p.waitForTimeout(300);
-await p.evaluate(()=>{const f=document.getElementById('sheetDestination');f.value='Krabi';f.dispatchEvent(new Event('input',{bubbles:true}));});await p.waitForTimeout(250);
-ok(await p.inputValue('#lpx_sheetDestination')==='Krabi',T+'2. a change on the left shows in the open editor too');
-await p.click('#lpEdSave');await p.waitForTimeout(200);
-
-/* margin from the preview */
-await p.click('#livePreview [data-lp-ed="margin"]');await p.waitForTimeout(300);await p.fill('#lpx_sheetMargin','98.75');await p.click('#lpEdSave');await p.waitForTimeout(400);
-ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75 from the preview: final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
+}else{   /* build 105: phones / tablets too — ✎ takes you to the box in the form (Costing editor), no small window */
+const pv=async()=>{if(await p.isVisible('#cwTabPv').catch(()=>false)){await p.click('#cwTabPv');await p.waitForTimeout(400);}};
+const pen=async k=>{await pv();const l=p.locator('#livePreview [data-lp-ed="'+k+'"]');await l.scrollIntoViewIfNeeded();await l.click();await p.waitForTimeout(500);};
+await pen('name');
+ok(await onLeft('personName')&&await noBox()&&await p.inputValue('#personName')==='Test Family',T+'2. ✎ Client: the cursor goes to Client name in the form (current name there), no small window');
+ok(await p.evaluate(()=>document.getElementById('personName').hasAttribute('data-lp-go'))&&await p.evaluate(()=>{const a=document.getElementById('personName').getBoundingClientRect();return a.top>=0&&a.bottom<=innerHeight;}),T+'2. the Client name box is on screen and glows');
+await p.fill('#personName','Changed Name');await p.waitForTimeout(300);
+ok(await prev('[data-lp-f="name"] b')==='Changed Name',T+'2. typing in the form changes the quotation at once');
+await p.fill('#personName','Sharma Family');await p.waitForTimeout(300);
+ok(await p.inputValue('#personName')==='Sharma Family'&&await prev('[data-lp-f="name"] b')==='Sharma Family',T+'2. new name in the form and the quotation');
+await pen('phone');ok(await onLeft('taglineNumber'),T+'2. ✎ phone: the cursor is in the phone number');
+await p.fill('#taglineNumber','9829012345');await p.waitForTimeout(300);
+await pen('dest');await p.fill('#sheetDestination','Krabi');await p.waitForTimeout(300);
+ok(await onLeft('sheetDestination')&&await p.inputValue('#sheetDestination')==='Krabi'&&/9829012345/.test(await prev('[data-lp-f="phone"] b')),T+'2. destination and phone changed in the form, phone shown in the quotation');
+await pen('margin');await p.fill('#sheetMargin','98.75');await p.keyboard.press('Tab');await p.waitForTimeout(500);
+ok(n(await p.inputValue('#sheetMargin'))===98.75&&n(await p.textContent('#sheetFinal'))===4100,T+'7. margin 98.75 (✎ went to the margin box): final price 4100 = 4001.25 + 98.75 ('+await p.textContent('#sheetFinal')+')');
 }
 
 /* 4/5. edit an item from the preview: quantity and price */
@@ -111,34 +106,35 @@ if(one){   /* build 105: an item opens in the form on the left */
   ok(/at least 1/.test(er),T+'4. a wrong change (0 people) is refused: "'+er+'"');
   await p.click('#efCancel');await p.waitForTimeout(500);
   ok(n(await p.textContent('#sheetFinal'))===4650&&!/Save change/.test(await p.textContent('#efAdd')),T+'4. Cancel: nothing changed, the form is back to Add');
-}else if(big){
-  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(500);
-  ok(await p.isVisible('#lpEd')&&await p.isVisible('#lpx_efA')&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item opens it here and in the form on the left');
-  ok(await p.inputValue('#lpx_efA')==='2'&&n(await p.inputValue('#lpx_efRA'))===400,T+'4. the item fields hold its values (2 × 400)');
-  await p.fill('#lpx_efA','3');await p.fill('#lpx_efRA','450');await p.waitForTimeout(300);
-  ok(await p.inputValue('#efA')==='3'&&n(await p.inputValue('#efRA'))===450,T+'5. the form on the left follows (3 × 450)');
-  ok(/1,?550/.test(await p.textContent('#lpEdAmt')),T+'5. item total shown while typing: '+await p.textContent('#lpEdAmt'));
-  await p.click('#lpEdSave');await p.waitForTimeout(900);
-  ok(!await p.isVisible('#lpEd'),T+'5. Save closes the editor');
+}else if(big){   /* build 105: an item opens in the form on the left, no small window */
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
+  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd'))&&await p.evaluate(()=>!!document.activeElement&&!!document.activeElement.closest('#entryForm')),T+'4. ✎ item opens it in the form on the left, the cursor is there');
+  ok(await p.inputValue('#efA')==='2'&&n(await p.inputValue('#efRA'))===400,T+'4. the item fields hold its values (2 × 400)');
+  await p.fill('#efA','3');await p.dispatchEvent('#efA','input');await p.fill('#efRA','450');await p.dispatchEvent('#efRA','input');await p.waitForTimeout(300);
+  ok(/1,?550/.test(await p.inputValue('#efAmt').catch(()=>'')+' '+await p.textContent('#efAmt')),T+'5. item total shown while typing');
+  ok(await p.isVisible('#efTitle')&&/Change item no\./.test(await p.textContent('#efTitle')),T+'5. the form says which item is being changed');
+  await p.click('#efAdd');await p.waitForTimeout(900);
+  ok(!/Save change/.test(await p.textContent('#efAdd')),T+'5. Save change: the form is back to Add');
   const t1=await p.evaluate(()=>services.reduce((a,s)=>a+(typeof lineTotal==='function'?lineTotal(s):s.price),0));
   ok(Math.abs(t1-4551.25)<0.001&&n(await prev('.lp-sum div:first-child b'))===4551.25,T+'6. totals after the change: 3×450 + 1×200 + 3001.25 = 4551.25 ('+t1+')');
   ok(n(await p.textContent('#sheetFinal'))===4650,T+'6. final price 4650 = 4551.25 + 98.75');
   ok(n(await p.textContent('#lpsFootTot'))===4650,T+'6. the total at the bottom of the preview says 4650 too');
-  /* ✏️ Edit in Costing details (right side) opens the same editor right there */
+  /* ✏️ Edit in Costing details (right side) goes to the form too */
   ok(await p.evaluate(()=>{const b=document.querySelector('#lpsBody .lr-side [data-st-edit]'),s=document.getElementById('lpSide');return !!b&&s.contains(b);}),T+'Costing details with ✏️ ⧉ 🗑️ are in the right panel');
-  await p.click('#lpsBody .lr-side [data-st-edit]');await p.waitForTimeout(600);
-  ok(await p.isVisible('#lpEd')&&await p.evaluate(()=>document.getElementById('lpSide').contains(document.getElementById('lpEd')))&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the editor on the right');
-  await p.click('#lpEdCancel');await p.waitForTimeout(500);
-  ok(!await p.isVisible('#lpEd')&&!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
+  await p.click('#lpsBody .lr-side [data-st-edit]');await p.waitForTimeout(700);
+  ok(await noBox()&&/Save change/.test(await p.textContent('#efAdd')),T+'✏️ Edit in Costing details opens the item in the form on the left');
+  await p.click('#efCancel');await p.waitForTimeout(500);
+  ok(!/Save change/.test(await p.textContent('#efAdd'))&&n(await p.textContent('#sheetFinal'))===4650,T+'Cancel there: nothing changed');
   /* a wrong edit is refused with the form's own message, nothing changes */
-  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(500);
-  await p.fill('#lpx_efA','0');await p.fill('#lpx_efC','0');await p.click('#lpEdSave');await p.waitForTimeout(600);
-  const er=await p.textContent('#lpEdErr');
-  ok(await p.isVisible('#lpEd')&&/at least 1/.test(er),T+'4. a wrong edit (0 people) is refused: "'+er+'"');
-  await p.click('#lpEdCancel');await p.waitForTimeout(500);
+  await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(700);
+  await p.fill('#efA','0');await p.dispatchEvent('#efA','input');await p.fill('#efC','0');await p.dispatchEvent('#efC','input');await p.click('#efAdd');await p.waitForTimeout(600);
+  const er=await p.textContent('#efError');
+  ok(/at least 1/.test(er),T+'4. a wrong edit (0 people) is refused: "'+er+'"');
+  await p.click('#efCancel');await p.waitForTimeout(500);
   ok(n(await p.textContent('#sheetFinal'))===4650&&!/Save change/.test(await p.textContent('#efAdd')),T+'4. Cancel: nothing changed, the form is back to Add');
 }else{
   /* phones / tablets: ✎ item opens the usual edit window in the editor tab */
+  if(await p.isVisible('#cwTabPv').catch(()=>false)){await p.click('#cwTabPv');await p.waitForTimeout(400);}   // build 105: ✎ on a detail left the editor tab open
   await p.click('#livePreview tr[data-lp-i] [data-lp-item]');await p.waitForTimeout(900);
   ok(await p.evaluate(()=>!document.getElementById('dashboard').classList.contains('cw-prev'))&&/Save change/.test(await p.textContent('#efAdd')),T+'4. ✎ item: editor tab opens with the item ready to change');
   await p.fill('#efA','3');await p.fill('#efRA','450');await p.click('#efAdd');await p.waitForTimeout(900);await closeForm();

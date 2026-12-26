@@ -72,8 +72,14 @@ Read this before every change. The owner should not have to repeat these.
   hx1): ✎ Edit on a detail (client, phone, destination, date, nights, travellers, currency, margin) or a click on it puts the cursor
   in that field on the LEFT and lights it up (if a big form window is open, Client & trip opens over it, Done closes); ✎ Edit on an
   item opens it in the form on the left ("✏️ Change item no. X" strip, 💾 Save change / Cancel), its quotation line stays marked.
-  The old in-quotation edit boxes (hx1-ie, since build ~50) are no longer opened (code kept, unused). Phone / tablet unchanged
-  (details: small bottom window; items: Costing editor tab) — tell the owner, ask if he wants the same there.
+  The old in-quotation edit boxes (hx1-ie, since build ~50) are no longer opened (code kept, unused).
+  Owner then: "haa or iska look aacha kr do ki kishi ko kuch problumen na ho" → phones / tablets the same: ✎ / a tap on a detail
+  switches to the Costing editor, cursor in that box (focus inside the tap so the phone keyboard opens), box scrolled to the middle;
+  items open in the form (phone: the day-plan sheet); ✏️ in Costing details (1024) too (hxStudio.openItem/openField → goItem/
+  goField). The small edit window (lpEd) is not opened any more. The box glows gold (data-lp-go 1 → 2 → gone, ~2.8 s; a plain
+  ring with reduced motion). Edit buttons: "✎ Edit" pill; only the pencil where a detail cell is < 140px (container query, 1024 /
+  1100 / phone) and on tablet / phone item lines, so nothing overlaps (checked: no Edit button covered at 1024, 768, 1100, 1366, 390).
+  Hint text above the quotation says what Edit does. t_iphone 32 (+2 checks, run.sh counts raised), t_studio phone 27 + 1024.
   Letters: quotation + PDF headings / costing no. / totals in Playfair Display, the rest Inter (both already loaded; Space Grotesk
   was the old quotation font); ✎ buttons are pills with a pencil icon + "Edit". Tests rewritten for the new edit: t_inline 35,
   t_studio 36 / phone 27, t_dateflow 19/18/15, t_onescreen. NOTE: the WebKit test browser cannot type into a date box (WPE), so
