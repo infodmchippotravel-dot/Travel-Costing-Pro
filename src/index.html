@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-26-103';   /* change with every new version */
+window.SITE_BUILD='2026-12-26-104';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -25452,6 +25452,7 @@ try{(function(){
     var back=form.querySelector('.efc[data-cat="'+(lastSmall||'transfer')+'"]');
     st.classList.remove('hx1-pop');
     if(back&&curCat()!==(lastSmall||'transfer'))back.click();
+    else{hold=holdKey();setTimeout(reveal,80);}   // build 104: same kind of item (e.g. Entry Ticket that grew): stay small in place, the column scrolls (it opened again at once before)
     setTimeout(function(){check();var f=form.querySelector('.efc[data-cat="'+curCat()+'"]');if(f)f.focus();},60);
   }
   /* Direct / Enroute or Without / With Ticket in the same form: keep the layout as it is (no sudden "Change" line or pop-out); the left column scrolls a little if needed.
@@ -25459,8 +25460,10 @@ try{(function(){
   var hold=null;
   function holdKey(){return curCat()+'|'+document.querySelectorAll('#stmtBody>tr[data-i]').length;}
   /* the form grew in place: move the left column just enough that its Add button is above the price box */
-  function reveal(){requestAnimationFrame(function(){var a=$('efAdd'),t=$('sheetTotals');if(!a||!t||!main||!a.offsetParent)return;var d=a.getBoundingClientRect().bottom-t.getBoundingClientRect().top+20;if(d>0)main.scrollTo({top:main.scrollTop+d,behavior:'smooth'});});}
-  if(form)form.addEventListener('click',function(e){if(e.target.closest('[data-route],[data-tkopt]')){hold=holdKey();setTimeout(reveal,80);}},true);
+  function reveal(){requestAnimationFrame(function(){var a=$('efAdd'),t=$('sheetTotals');if(!a||!t||!main||!a.offsetParent)return;var lim=main.classList.contains('hx1-lscroll')?main.getBoundingClientRect().bottom-8:t.getBoundingClientRect().top;var d=a.getBoundingClientRect().bottom-lim+20;if(d>0)main.scrollTo({top:main.scrollTop+d,behavior:'smooth'});});}
+  /* build 104 (owner, 26 Dec 2026: "Add another ticket wala close butten nhi kaam kr raha"): "+ Add another ticket" / "✕ Remove" also keep
+     the form in place (the column scrolls) instead of turning it into the big window, whose Close then opened it again at once */
+  if(form)form.addEventListener('click',function(e){if(e.target.closest('[data-route],[data-tkopt],#efTkAdd,.tkx-del')){hold=holdKey();setTimeout(reveal,80);}},true);
   addEventListener('resize',function(){hold=null;});
   function check(){
     if(!st||!form||!main)return;

@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 104 IN PROGRESS, NOT LIVE (26 Dec 2026): owner: "Entry ticket me Add another ticket wala close butten nhi kaam kr raha hai".
+  Found (live 103, 4 of 6 laptop sizes, e.g. 1536x730, 1280x720): "+ Add another ticket" made the form grow into the big window
+  (hx1-pop, Client & trip hidden); its "Close" went back to the last small form = Entry Ticket itself → check() opened the window
+  again at once, so Close looked dead. Done: "+ Add another ticket" / "✕ Remove" keep the form in place (hold, like Route / With
+  Ticket; the left column scrolls, reveal() keeps "Add to Costing" visible), and Close on the same kind of item stays small (hold)
+  instead of re-opening. t_onescreen: new check (Entry Ticket + 1/2/3 more tickets: no window or Close really closes; ✕ Remove works;
+  build 103 fails it). NOTE: t_onescreen takes W= H= (not VP=). Backup: scratchpad bak_src_v103_before104.html.
 - Build 103 LIVE (26 Dec 2026; regression all passed except 2 WebKit flakes under load: t_theme phone (cookie note covered
   Done after a reload hiccup) and t_tickets (Saved Rates tab "not stable", also on the retry); both re-run 2x each = 40/40 and
   36/36; screenshot diffs only PDF time stamp + known tablet dark help/settings flake): owner screenshot of the costing (Entry Ticket open, on top "Client name missing ·
@@ -310,6 +317,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A window's "Close" sent the form back to the "last small form", which was the same item → the window re-opened at once.
+  After any Close, check that the window is still closed a moment later (t_onescreen does it now for Entry Ticket).
 - A space-saving trick (folding Client & trip into a "… Change" line) hid what the owner wants to see. Do not hide
   or fold the owner's main fields to fit one screen; a little scroll in the side column is OK (owner 13 Dec).
 - A rare crash was chased for days by changing settings one at a time. Faster: enable core dumps (`ulimit -c unlimited`) and

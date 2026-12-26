@@ -60,6 +60,13 @@ function check(m,needRows){
   await p.click('#entryForm .efc[data-cat=hotel]');await p.waitForTimeout(500);
   await p.screenshot({path:`${__dirname}/out/v_${W}x${H}_hotel.png`});
   await p.keyboard.press('Escape');await p.waitForTimeout(400);ok(!(await measure(p,'x')).pop,'Escape closes the hotel window');
+  /* build 104 (owner 26 Dec: "Entry ticket me Add another ticket wala close butten nhi kaam kr raha"): the window's Close must really close */
+  await p.click('#entryForm .efc[data-cat=ticket]');await p.waitForTimeout(500);
+  for(let k=0;k<3;k++){if(!await p.isVisible('#efTkAdd')){await p.click('#entryForm .efc[data-cat=ticket]');await p.waitForTimeout(500);}await p.click('#efTkAdd');await p.waitForTimeout(400);
+    if(await p.evaluate(()=>document.getElementById('sheetStatement').classList.contains('hx1-pop'))){await p.click('#sheetStatement .hx1-pop-x');await p.waitForTimeout(800);}
+    ok(!(await p.evaluate(()=>document.getElementById('sheetStatement').classList.contains('hx1-pop'))),`Entry Ticket + ${k+1} more ticket(s): no window, or its Close really closes it`);}
+  if(await p.isVisible('.tkx-del')){const n=await p.locator('.tkx-row').count();await p.click('.tkx-del');await p.waitForTimeout(400);ok(await p.locator('.tkx-row').count()===n-1,'✕ Remove takes the extra ticket away');}
+  await p.click('#entryForm .efc[data-cat=transfer]');await p.waitForTimeout(500);
   await p.click('#livePreview tr[data-lp-i="1"] .lp-pen[data-lp-item]');await p.waitForTimeout(800);
   const me=await measure(p,'editing item 2');check(me,null);
   ok(await p.isVisible('#livePreview tr.hx1-ier')&&!await p.isVisible('#efA')&&await p.isVisible('#hx1IeLock'),'✎ opens item 2 in one line inside the quotation; the left form folds to a note');
