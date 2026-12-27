@@ -67,6 +67,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- 27 Dec 2026, NOT built (cancelled): owner: "jish thr se save rate wale page me child ka rate alg or adult ka rate alg aisa wala
+  kaha aa raha hai usko thik kro". A per-person Adult + Child price for Transfer was made on the test computer only, then the owner:
+  "aise kr ke nhi bano na transfer me jis thr se hai ushi thr se bano" → all of it removed (src back to build 106, nothing deployed).
+  Transfer stays EXACTLY as it is (Saved Rates: Car · SUV · Van). Still OPEN: what the owner really meant → ask for a screenshot.
 - Build 106 LIVE (27 Dec 2026, owner "ok aacha hai"; regression all passed except WebKit t_tickets: the known WPE test-browser crash at the
   very start (Saved Rates tab), crash + retry; re-runs 36/36 x4; alternating probe build 105 vs 106: 2/12 vs 1/12 crashes = not
   caused by 106; screenshot diffs only the PDF time stamp): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi
@@ -353,6 +357,9 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- An unclear owner message ("child ka rate alg ... kaha aa raha hai") was turned into a change of how Transfer is priced.
+  Owner refused: "transfer me jis thr se hai ushi thr se bano". When a message is unclear, ask for a screenshot of the exact place
+  FIRST, and never change how an existing item works (Transfer = Car · SUV · Van) without the owner asking for that change.
 - A window's "Close" sent the form back to the "last small form", which was the same item → the window re-opened at once.
   After any Close, check that the window is still closed a moment later (t_onescreen does it now for Entry Ticket).
 - A space-saving trick (folding Client & trip into a "… Change" line) hid what the owner wants to see. Do not hide
