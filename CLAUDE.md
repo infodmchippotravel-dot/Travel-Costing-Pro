@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 109 IN REGRESSION, NOT LIVE (27 Dec 2026): audit Part 3 (functions + code, read-only) reported in chat; owner: "Phone bug pehle".
+- Build 109 LIVE (27 Dec 2026; regression ALL CHECKS PASSED, no RETRY; screenshot diffs only the known Services text-edge pixels; live Chrome t_phone laptop 16 + phone 16, t_keyboard 14, t_noshake 25, t_firstpaint 5; live WebKit t_phone 16, t_iphone 32): audit Part 3 (functions + code, read-only) reported in chat; owner: "Phone bug pehle".
   Bug: a user account was found from the LAST 9 digits of the phone only (regKey / credsFor / samePhone), so 98290 77777 and
   88290 77777 were ONE account: the same name + the other number opened the first person's costings, a different person with
   that number could not sign up ("already exists"), and his own "Delete my account" could mark the first person deleted.
