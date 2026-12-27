@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 106 IN PROGRESS, NOT LIVE (26 Dec 2026): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi
+- Build 106 LIVE (27 Dec 2026, owner "ok aacha hai"; regression all passed except WebKit t_tickets: the known WPE test-browser crash at the
+  very start (Saved Rates tab), crash + retry; re-runs 36/36 x4; alternating probe build 105 vs 106: 2/12 vs 1/12 crashes = not
+  caused by 106; screenshot diffs only the PDF time stamp): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi
   type kr rate ko save kr skta hai ... costing bhi thik se ho jaye ... agr koi user costing kr tha na to uska rate na save bs wo ushi
   costing ke liye rate le ... khi pr koi error nhi aana chaiye". Done: in the costing search lists (Transfer, SIC, Private, Entry
   Ticket, Meal; also the ticket of "With Ticket" and "+ Add another ticket") a name that is not in the list shows
