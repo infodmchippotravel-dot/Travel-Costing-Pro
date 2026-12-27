@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 107 LIVE (27 Dec 2026, owner "Haan live karo"; 2nd regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY
+- Build 107 LIVE (27 Dec 2026, owner "Haan live karo", after live: "ok aacha hai"; 2nd regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY
   46/46 + 38/38); screenshot diffs only the known Services text-edge pixels + tablet dark settings flake; live Chrome t_ownrate
   laptop 38 + phone 38, t_tickets 38, t_noshake 25, t_firstpaint 5, t_onescreen 1100x620 146; live WebKit t_ownrate 38, t_iphone 32): owner asked about the admin
   saving a rate from the costing: "jish thr se save rate wale page me ... usko thik kro" → (misread as Adult+Child for Transfer,
