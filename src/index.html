@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-26-106';   /* change with every new version */
+window.SITE_BUILD='2026-12-27-107';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -10817,7 +10817,7 @@ try{(function(){
     var pk=el('efTkPick'),cur=pk.value,opts=savedOptions('ticket');
     pk.innerHTML='<option value="">'+(opts.length?'Select ticket':'No saved tickets yet')+'</option>'
       +opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>';}).join('')
-      +'<option value="'+CUSTOM+'">✏️ Type my own ticket</option>';
+      +(admin()?'<option value="'+CUSTOM+'">✏️ Type my own ticket</option>':'');   /* build 107: users only saved tickets */
     pk.value=cur;if(pk.value!==cur)pk.value='';
   }
   /* ---- vehicles: chosen by hand (Car / SUV / Van), more than one allowed ---- */
@@ -10851,7 +10851,7 @@ try{(function(){
     var opts=savedOptions('ticket');
     return '<option value="">'+(opts.length?'Select ticket':'No saved tickets yet')+'</option>'
       +opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>';}).join('')
-      +'<option value="'+CUSTOM+'">✏️ Type my own ticket</option>';
+      +(admin()?'<option value="'+CUSTOM+'">✏️ Type my own ticket</option>':'');   /* build 107: users only saved tickets */
   }
   function addTicketRow(vals){
     var i=++tkRowN,row=document.createElement('div');
@@ -10904,7 +10904,7 @@ try{(function(){
       var opts=savedOptions(cat),keepPick=resetValues?'':pick.value;
       pick.innerHTML='<option value="">'+(opts.length?'Select '+(info.noun||'item'):'Nothing saved yet')+'</option>'
         +opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>';}).join('')
-        +'<option value="'+CUSTOM+'">✏️ Type my own (not in the list)</option>';   // build 106: users too (only for this costing); the admin can also save it in Saved Rates
+        +(admin()?'<option value="'+CUSTOM+'">✏️ Type my own (not in the list)</option>':'');   // build 107 (owner): admin only (opens "Save the rate"); a user can only cost what the admin has saved
       pick.hidden=false;
       if(keepPick){pick.value=keepPick;if(pick.value!==keepPick)pick.value='';}
     }else{
@@ -11298,7 +11298,7 @@ try{(function(){
     var t=s.dataset.typed||'';delete s.dataset.typed;if(s.value!==CUSTOM)return;
     /* build 107 (owner): the ADMIN gets a small window to save the rate in Saved Rates; it closes and the item is chosen */
     var kind=s.id==='efPick'?(CATS[el('efCat').value]&&CATS[el('efCat').value].saved?el('efCat').value:null)
-      :(s.id==='efTkPick'||s.classList.contains('tkx-pick'))?'ticket':null;
+      :((s.id==='efTkPick'||s.classList.contains('tkx-pick'))&&!/^c(service|transfer)$/.test(el('efCat').value))?'ticket':null;   /* Custom Service / Custom Transfer stay "only for this costing" */
     if(kind&&admin()&&!rdCtx){rdOpen(s,kind,t);return;}
     if(!t)return;
     var nm=null,pr=null;
@@ -11348,6 +11348,9 @@ try{(function(){
         if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
       }
     });
+    /* a real modal: Esc works wherever the cursor is, and the cursor cannot leave the window while it is open */
+    document.addEventListener('keydown',function(e){if(e.key==='Escape'&&rdBox&&!rdBox.hidden&&!rdBox.contains(e.target)){e.preventDefault();e.stopPropagation();rdClose(false);}},true);
+    document.addEventListener('focusin',function(e){if(rdBox&&!rdBox.hidden&&!rdBox.contains(e.target)){var f=rdBox.querySelector('input:not([type=checkbox])');if(f)try{f.focus({preventScroll:true});}catch(x){}}},true);
     rdBox.addEventListener('input',function(e){
       var er=el('rdErr');if(er&&!er.hidden){er.hidden=true;er.textContent='';}
       if(e.target.classList.contains('v-invalid')){e.target.classList.remove('v-invalid');e.target.removeAttribute('aria-invalid');}
@@ -11374,6 +11377,7 @@ try{(function(){
     b.hidden=false;document.body.classList.add('rd-open');b.firstChild.scrollTop=0;
     var first=name?el(f.veh?'rdCar':'rdAdult'):el('rdName');
     try{first.focus({preventScroll:true});}catch(er){first.focus();}
+    setTimeout(function(){if(rdBox&&!rdBox.hidden&&!rdBox.contains(document.activeElement))try{first.focus({preventScroll:true});}catch(er){}},0);
   }
   function rdClose(ok){
     if(!rdBox||rdBox.hidden)return;
@@ -11510,7 +11514,7 @@ try{(function(){
     var pk=el('efMtPick'),curV=pk.value,opts=savedOptions('transfer');
     pk.innerHTML='<option value="">'+(opts.length?'Select transfer':'No saved transfers yet')+'</option>'
       +opts.map(function(o){return '<option value="'+esc(o.key)+'">'+esc(o.name)+'</option>';}).join('')
-      +'<option value="'+CUSTOM+'">✏️ Type my own transfer</option>';
+      +(admin()?'<option value="'+CUSTOM+'">✏️ Type my own transfer</option>':'');   /* build 107: users only saved transfers */
     pk.value=curV;if(pk.value!==curV)pk.value='';
   }
   function syncMealTransfer(){
@@ -11656,8 +11660,8 @@ try{(function(){
         var nm=baseName(s.name),opts=savedOptions(cat),f=opts.find(function(o){return o.name===nm;});
         key=f?f.key:CUSTOM;
       }
-      if(key===CUSTOM&&!admin()&&!s.ownPrice){
-        // a saved-rate item a user did not price himself: keep the saved item if it still exists
+      if(key===CUSTOM&&!admin()){
+        // users cannot type their own price for saved-rate items: keep the saved item if it still exists
         var f2=savedOptions(cat).find(function(o){return o.name===baseName(s.name);});key=f2?f2.key:'';
       }
       el('efPick').value=key;
@@ -12005,12 +12009,12 @@ try{(function(){
       list.innerHTML=hits.length?hits.map(function(o,i){
         var on=o.value===sel.value;
         return '<li role="option" id="'+id+'-o'+i+'" data-v="'+esc(o.value)+'" class="cb-opt'+(on?' is-sel':'')+'" aria-selected="'+(on?'true':'false')+'">'+esc(o.textContent)+'</li>';
-      }).join(''):'<li class="cb-none" aria-disabled="true">Nothing found'+(all.some(function(o){return o.value===CUSTOM;})?'':'')+'</li>';
+      }).join(''):'<li class="cb-none" aria-disabled="true">Nothing found'+(!admin()&&sel.closest&&sel.closest('#entryForm')?' — please ask the admin to add it in Saved Rates.':'')+'</li>';
       /* build 106: the typed name is not in the list → offer it straight away ("Use “…”"), price typed below */
       var typed=input.value.trim(),hasOwn=all.some(function(o){return o.value===CUSTOM;});
       if(q&&typed&&hasOwn&&!all.some(function(o){return o.value!==CUSTOM&&o.textContent.trim().toLowerCase()===q;})){
         if(!hits.length)list.innerHTML='';
-        list.insertAdjacentHTML('beforeend','<li role="option" id="'+id+'-ot" data-v="'+CUSTOM+'" data-typed="'+esc(typed)+'" class="cb-opt cb-typed" aria-selected="false">✏️ Use “'+esc(typed)+'” — type the price</li>');
+        list.insertAdjacentHTML('beforeend','<li role="option" id="'+id+'-ot" data-v="'+CUSTOM+'" data-typed="'+esc(typed)+'" class="cb-opt cb-typed" aria-selected="false">✏️ Add “'+esc(typed)+'” — save its rate</li>');
       }
       cb.active=-1;
     }

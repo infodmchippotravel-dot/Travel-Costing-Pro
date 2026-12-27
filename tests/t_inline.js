@@ -23,8 +23,10 @@ await p.evaluate(()=>{['car','suv','van'].forEach(k=>{const e=document.getElemen
 await p.fill('#efDate','2027-01-11');await add('transfer '+tn);
 // ticket with transfer
 await cat('ticket');await p.evaluate(()=>{const s=document.getElementById('efPick');s.value='__custom__';s.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(400);const tk='Big Buddha Test';
-await p.fill('#efName',tk);await p.dispatchEvent('#efName','input');await p.fill('#efDate','2027-01-12');await p.dispatchEvent('#efDate','change');
-for(const id of ['efRA','efRC'])if(await p.isVisible('#'+id)){await p.fill('#'+id,'300');await p.dispatchEvent('#'+id,'input');}
+/* build 107: an admin's own ticket is saved through the "Add a new entry ticket" window, then chosen */
+await p.fill('#rdName',tk);await p.fill('#rdAdult','300');await p.fill('#rdChild','300');await p.click('.rd-save');await p.waitForTimeout(600);
+await p.fill('#efDate','2027-01-12');await p.dispatchEvent('#efDate','change');
+for(const id of ['efRA','efRC'])if(await p.isVisible('#'+id)&&await p.isEditable('#'+id)){await p.fill('#'+id,'300');await p.dispatchEvent('#'+id,'input');}
 ok(await p.isVisible('#efMealBar'),'Entry Ticket shows the Transfer choice');
 await p.click('#efMealBar [data-mealopt=with]');await p.waitForTimeout(300);
 const tt=await pick('efMtPick');await p.waitForTimeout(300);
@@ -73,7 +75,7 @@ ok(await p.inputValue('#dashAdults')==='3'&&/3 Adult/.test(await p.textContent(L
 const ti=await p.evaluate(()=>services.findIndex(s=>/Big Buddha/.test(s.name)));
 const n0=(await st()).length;
 await toRow(ti);await p.click(LP+' tr[data-lp-i="'+ti+'"] [data-lp-item]');await p.waitForTimeout(800);
-ok(/Save change/.test(await p.textContent('#efAdd'))&&/Big Buddha/.test(await p.inputValue('#efName'))&&await noBox()&&await noIe(),'✎ Edit item: it opens in the form on the left ("Save change")');
+ok(/Save change/.test(await p.textContent('#efAdd'))&&/Big Buddha/.test(await p.inputValue('#efName')+' '+await p.evaluate(()=>{const s=document.getElementById('efPick');return s.selectedIndex>0?s.options[s.selectedIndex].text:'';}))&&await noBox()&&await noIe(),'✎ Edit item: it opens in the form on the left ("Save change")');
 ok(/Change item no\./.test(await p.textContent('#efTitle'))&&await p.isVisible('#efTitle'),'the form says which item is being changed');
 ok(await p.evaluate(()=>{const a=document.activeElement;return !!a&&!!a.closest('#entryForm')&&a.id!=='efCat';}),'the cursor is in the form');
 ok(await p.evaluate(i=>document.querySelector('#livePreview tr[data-lp-i="'+i+'"]').classList.contains('hx1-ie-on'),ti),'its line is marked in the quotation');

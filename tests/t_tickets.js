@@ -24,13 +24,14 @@ for(const [dev,vp] of [['laptop',undefined],['phone',{...L.devices['iPhone 13']}
  ok(await p.locator('#efTkRows .tkx-row').count()===2,dev+': two more ticket rows');
  await p.evaluate(()=>{const r=document.querySelectorAll('#efTkRows .tkx-row');const s1=r[0].querySelector('.tkx-pick');s1.value=[...s1.options].find(o=>/Big Buddha/.test(o.text)).value;s1.dispatchEvent(new Event('change',{bubbles:true}));
    const s2=r[1].querySelector('.tkx-pick');s2.value=[...s2.options].find(o=>/Type my own/.test(o.text)).value;s2.dispatchEvent(new Event('change',{bubbles:true}));});
- await p.waitForTimeout(300);
- ok(await p.locator('#efTkRows .tkx-row').nth(1).locator('.tkx-name').isVisible(),dev+': own ticket shows name + price boxes');
- // empty own ticket: a clear message, nothing added
- await p.click('#efAdd');await p.waitForTimeout(500);
- ok(/ticket name/i.test(await p.textContent('#efError'))&&await p.evaluate(()=>services.length)===n0,dev+': missing ticket name is asked, nothing added');
- await p.locator('#efTkRows .tkx-row').nth(1).locator('.tkx-name').fill('Elephant Camp');
- await p.locator('#efTkRows .tkx-row').nth(1).locator('.tkx-a').fill('500');await p.locator('#efTkRows .tkx-row').nth(1).locator('.tkx-c').fill('250');await p.waitForTimeout(400);
+ await p.waitForTimeout(400);
+ /* build 107: an admin's own ticket opens "Add a new entry ticket" (same as Saved Rates); Cancel → nothing chosen */
+ ok(await p.isVisible('.rd-card')&&await p.textContent('#rdTitle')==='Add a new entry ticket',dev+': own ticket opens the "Add a new entry ticket" window');
+ await p.click('.rd-cancel');await p.waitForTimeout(300);
+ ok(!await p.isVisible('.rd-card')&&await p.evaluate(()=>document.querySelectorAll('#efTkRows .tkx-pick')[1].value==='')&&await p.evaluate(()=>services.length)===n0,dev+': Cancel → window closed, row empty, nothing added');
+ await p.evaluate(()=>{const s2=document.querySelectorAll('#efTkRows .tkx-pick')[1];s2.value='__custom__';s2.dispatchEvent(new Event('change',{bubbles:true}));});await p.waitForTimeout(400);
+ await p.fill('#rdName','Elephant Camp');await p.fill('#rdAdult','500');await p.fill('#rdChild','250');await p.click('.rd-save');await p.waitForTimeout(700);
+ ok(!await p.isVisible('.rd-card')&&await p.evaluate(()=>{const s=document.querySelectorAll('#efTkRows .tkx-pick')[1];return s.options[s.selectedIndex].text==='Elephant Camp';}),dev+': Save → Elephant Camp saved and chosen in that row');
  const amt=await p.textContent('#efAmt');
  ok(/3,?750/.test(amt),dev+': "Total for this item" counts all 3 tickets: 2000 + 500 + 1250 = 3750 ('+amt+')');
  await p.click('#efAdd');await p.waitForTimeout(900);

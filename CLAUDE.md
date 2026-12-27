@@ -67,21 +67,27 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 107 IN PROGRESS, NOT LIVE (27 Dec 2026): owner asked 4 times about the admin saving a rate from the costing:
-  "jish thr se save rate wale page me ... usko thik kro" → (misread as Adult+Child for Transfer, refused: "transfer me jis thr se hai
-  ushi thr se bano", removed) → "transfer me car van suv ka rate lgta hai" → "jese hi jish chiz ka rate save krna hoga to uska
-  dialogue box opne ho rate save kr le or fir wo band ho jaye admin me" → "wo dialogue box same to same save rate jesa hona chaiye
-  ... transfer ka alg or sic ka alg or ticket ka alg".
-  Done (preview sent, waiting for the owner's OK before the regression): ADMIN picks a name that is not in the list ("Use “…”" or
-  "Type my own") in Transfer / SIC / Private / Entry Ticket / Meal (also the ticket of With Ticket and "+ Add another ticket") →
-  a window = the same form as Saved Rates for that kind ("Add a new transfer": name + Car / SUV / Van price; "Add a new SIC
-  transfer": name + Adult * + Child * + Closed on; "Add a new entry ticket": name + Adult * + Child + Closed on; "Add a new meal";
-  same help texts, stars, messages). Save → written in the same records (+ travelClosedDays via window.hxSetClosedDays), shared,
-  the window closes, the item is CHOSEN in the list (transfer: then "how many Car/SUV/Van"). Cancel / × / Esc → nothing saved,
-  nothing chosen. A name already saved → just chosen. The build 106 tick box is gone. USERS unchanged in idea: own price only for
-  this costing; a typed transfer now takes Car / SUV / Van price + how many vehicles (was one "Price / person"); users can Edit
-  their own typed line. Saved Rates page itself NOT changed. Code: rdOpen/rdSave (costing form script), CSS .rd-*.
-  TODO: t_ownrate admin part → dialog; new checks; noshake; regression. Backup: scratchpad bak_src_v106_before107b.html.
+- Build 107 IN REGRESSION, NOT LIVE (27 Dec 2026, owner "Haan live karo" for the window design): owner asked about the admin
+  saving a rate from the costing: "jish thr se save rate wale page me ... usko thik kro" → (misread as Adult+Child for Transfer,
+  refused: "transfer me jis thr se hai ushi thr se bano", removed) → "transfer me car van suv ka rate lgta hai" → "jese hi jish chiz
+  ka rate save krna hoga to uska dialogue box opne ho rate save kr le or fir wo band ho jaye admin me" → "wo dialogue box same to
+  same save rate jesa hona chaiye ... transfer ka alg or sic ka alg or ticket ka alg" → "user ko kuch nhi hona chaiye jb tak admin
+  ne rate save nhi kiya hai wo us ka costing nhi kr skta hai ... type on wala hata do user me se".
+  Done: ADMIN picks a name that is not in the list ("✏️ Add “…” — save its rate" or "Type my own") in Transfer / SIC / Entry Ticket /
+  Meal (also the ticket of Transfer → With Ticket and "+ Add another ticket") → a window = the Saved Rates form of that kind ("Add a
+  new transfer": name + Car / SUV / Van price; "Add a new SIC transfer": name + Adult * + Child * + Closed on; "Add a new entry
+  ticket": name + Adult * + Child + Closed on; "Add a new meal"; same help texts, stars, messages; Save / Cancel always visible on
+  phone). Save → written in the same records (+ travelClosedDays via window.hxSetClosedDays), shared, window closes, the item is
+  CHOSEN (transfer: then "how many Car/SUV/Van"). Cancel / × / Esc → nothing saved, nothing chosen. A name already saved → just
+  chosen. Real modal: Esc works and the cursor cannot leave the window. The build 106 tick box is gone. Custom Service / Custom
+  Transfer (admin only) keep their tickets "only for this costing" (no window). With Transfer of Meal / Ticket (one price for the
+  whole transfer) stays typed for the admin (no Saved Rates record of that kind).
+  USERS: NO "Type my own" / "Add …" anywhere in the costing (also not in With Ticket, "+ Add another ticket", With Transfer — these
+  were there even before build 106); typing an unknown name says "Nothing found — please ask the admin to add it in Saved Rates."
+  Old costings with a user's own line (build 106) are not changed; Edit of such a line keeps the saved item if it exists.
+  Saved Rates page itself NOT changed. Hotel / Other have no Saved Rates → unchanged. Code: rdOpen/rdSave (costing form script),
+  CSS .rd-*. Tests: t_ownrate 38 (admin window + user has nothing), t_tickets 38, t_inline / t_noshake updated for the window.
+  Backup: scratchpad bak_src_v106_before107b.html.
 - Build 106 LIVE (27 Dec 2026, owner "ok aacha hai"; regression all passed except WebKit t_tickets: the known WPE test-browser crash at the
   very start (Saved Rates tab), crash + retry; re-runs 36/36 x4; alternating probe build 105 vs 106: 2/12 vs 1/12 crashes = not
   caused by 106; screenshot diffs only the PDF time stamp): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi

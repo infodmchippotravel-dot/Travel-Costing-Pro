@@ -74,13 +74,15 @@ const say=(ok,msg)=>console.log((ok?'PASS':'FAIL')+' '+msg);
    await p.evaluate(POS);await inp.click();await p.keyboard.type(txt,{delay:90});await p.keyboard.press('ArrowDown');await p.waitForTimeout(700);
    r=await p.evaluate(()=>window.__fr);
    if(name!=='1366x657')say(changes(r)===0,name+' typing in "'+box+'": the page does not move (changes '+changes(r)+')');
-   await p.keyboard.press('Enter');await p.waitForTimeout(600);}
+   await p.keyboard.press('Enter');await p.waitForTimeout(600);
+   if(await p.isVisible('.rd-card')){await p.keyboard.press('Escape');await p.waitForTimeout(400);}}   /* build 107: the admin's "Add …" row opens the save window */
   if(name!=='1366x657'){   /* build 106: a name that is not saved → "Use “…”": the own-rate box comes in once, nothing jumps */
    await p.locator('.efc[data-cat="sic"]').filter({visible:true}).first().click();await p.waitForTimeout(900);
    const inp=p.locator('#'+await p.evaluate(()=>document.getElementById('efPick')._combo.input.id));await inp.scrollIntoViewIfNeeded();await inp.click();
    await p.keyboard.type('Zz Typed Tour',{delay:60});await p.waitForTimeout(500);
    await p.evaluate(POS);await p.locator('.cb-typed').filter({visible:true}).first().click();await p.waitForTimeout(900);
    r=await p.evaluate(()=>window.__fr);
-   say(changes(r)<=1,name+' choosing “Use …” for a name that is not saved: the form changes once (changes '+changes(r)+')');}
+   say(changes(r)<=1&&await p.isVisible('.rd-card'),name+' admin: “Add …” for a name that is not saved opens the save window, the form does not jump (changes '+changes(r)+')');
+   await p.keyboard.press('Escape');await p.waitForTimeout(400);}
   await p.context().close();}
  await b.close();})();
