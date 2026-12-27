@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-27-107';   /* change with every new version */
+window.SITE_BUILD='2026-12-27-108';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -22409,14 +22409,20 @@ try{(function(){
   gate.addEventListener('keydown',function(e){if(e.key==='Escape'&&!hasUser()&&!gate.classList.contains('lg-landing')){showLanding();}});
   /* keyboard: Tab stays on the first page (the app behind it cannot be used before logging in) */
   document.addEventListener('keydown',function(e){
-    if(e.key!=='Tab'||!gate.classList.contains('lg-landing')||!gateOpen())return;
-    var f=[].filter.call(land.querySelectorAll('a[href],button:not([disabled])'),function(x){return x.offsetParent!==null;});
+    if(e.key!=='Tab'||!gateOpen()||getComputedStyle(gate).display==='none')return;
+    /* Build 108: the login / sign-up box keeps the cursor too (before, Tab went on to the website menu behind it) */
+    var onLand=gate.classList.contains('lg-landing'),box=onLand?land:gate;
+    if(!onLand&&hasUser())return;
+    var f=[].filter.call(box.querySelectorAll('a[href],button:not([disabled]),summary,[tabindex="0"],input:not([type=hidden]):not([disabled]),select:not([disabled]),textarea:not([disabled])'),function(x){return (x.offsetParent!==null||x.tagName==='SUMMARY')&&(onLand||!land.contains(x));});
     var cc=document.getElementById('cacheConsent');if(cc)[].forEach.call(cc.querySelectorAll('a[href],button:not([disabled])'),function(x){if(x.getClientRects().length&&getComputedStyle(cc).visibility!=='hidden'&&getComputedStyle(cc).display!=='none')f.push(x);});
+    /* Build 108: skip links that are there but cannot take the cursor (photo credits of slides that are not shown,
+       aria-hidden / inert parts); before, Tab got stuck on "Log in" because the next link could not be focused */
+    f=f.filter(function(x){if(x.closest('[aria-hidden="true"],[inert]'))return false;var s=getComputedStyle(x);return s.visibility!=='hidden'&&s.display!=='none'&&x.tabIndex>=0;});
     if(!f.length)return;
     var a=document.activeElement,i=f.indexOf(a);
     e.preventDefault();
-    var n=i===-1?(e.shiftKey?f.length-1:0):(i+(e.shiftKey?-1:1)+f.length)%f.length;
-    f[n].focus();
+    var step=e.shiftKey?-1:1,n=i===-1?(e.shiftKey?f.length-1:0):(i+step+f.length)%f.length;
+    for(var k=0;k<f.length;k++){try{f[n].focus({preventScroll:false});}catch(err){}if(document.activeElement===f[n])break;n=(n+step+f.length)%f.length;}
   },true);
   (function(){var a=document.querySelector('#loginGate .lg-side-logo'),l=document.getElementById('loginLogo');if(a&&l&&!a.getAttribute('src'))a.src=l.src;})();
   /* one scrollbar: while the first page / login box is open, the website behind it does not scroll */

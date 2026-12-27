@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 108 IN REGRESSION, NOT LIVE (27 Dec 2026): owner asked for an A-Z audit; Part 1 (security, speed, SEO, a11y scan) and Part 2
+  (design / text / spacing / layout / mobile, 6 sizes x 11 pages x user/admin) reported in chat, nothing changed by the audit.
+  Owner: "nhi bano" to the user-login (password / OTP) plan → NOT doing it; the name + phone login stays as it is (only in the report).
+  Owner then "Pehle yeh theek karo" (Part 2 findings). Fixed only the two real bugs: 1) first page (logged out): Tab got stuck on the
+  4th button "Log in" (the next link, a photo credit inside the closed "Photo credits" box, cannot take the cursor → the trap looped);
+  now the trap skips what cannot be focused, includes the "Photo credits" summary + destination cards, and goes on. 2) log-in /
+  sign-up box: Tab went out to the website menu behind it (typed text landed there); now Tab / Shift+Tab stay inside the box (only
+  while nobody is logged in). Not changed (design, needs owner OK with preview): the 50 font sizes / 11 button corner sizes / 9 input
+  heights, small Edit pills, COST chip line on phone, H1 counts. Checked, no change needed: the phone chat button tucks aside while
+  scrolling (fab-tuck); Space Grotesk is used on purpose (footer headings, Home cards, PDF details), it is not a leftover font.
+  Test `tests/t_keyboard.js` 14 (laptop, phone, WebKit phone; build 107 fails 8). Backup: scratchpad bak_src_v107_before108.html.
 - Build 107 LIVE (27 Dec 2026, owner "Haan live karo", after live: "ok aacha hai"; owner checked on the REAL Firebase: admin saved a rate from the costing, it showed in Saved Rates on another device; 2nd regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY
   46/46 + 38/38); screenshot diffs only the known Services text-edge pixels + tablet dark settings flake; live Chrome t_ownrate
   laptop 38 + phone 38, t_tickets 38, t_noshake 25, t_firstpaint 5, t_onescreen 1100x620 146; live WebKit t_ownrate 38, t_iphone 32): owner asked about the admin
@@ -377,6 +388,10 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A focus trap that moves to "the next link" got stuck when that link could not take the cursor (inside a closed <details>).
+  A trap must skip what cannot be focused and check that focus really moved. Test Tab with the keyboard, not only clicks.
+- The audit first called Space Grotesk a "leftover" font after seeing it in one place. Check where a font is really used
+  (computed styles on every page) before calling it unused.
 - An unclear owner message ("child ka rate alg ... kaha aa raha hai") was turned into a change of how Transfer is priced.
   Owner refused: "transfer me jis thr se hai ushi thr se bano". When a message is unclear, ask for a screenshot of the exact place
   FIRST, and never change how an existing item works (Transfer = Car · SUV · Van) without the owner asking for that change.
