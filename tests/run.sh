@@ -35,7 +35,7 @@ check_count(){ # name, script, pattern, expected count
   # WebKit only: the Linux test browser (WPE) itself sometimes crashes (SIGSEGV in its compositing thread, core dump
   # checked 25 Dec 2026; not our page code, iPhone Safari draws with a different engine). Such a run is repeated ONCE and
   # said so; a normal failing check is never repeated. The first run stays in tests/out/<name>.crash1.txt.
-  if [ "$n" != "$4" ] && [ "$BR" = "webkit" ] && grep -qE "Page crashed|WebKit encountered an internal error|Target page, context or browser has been closed" "$1.txt"; then
+  if [ "$n" != "$4" ] && [ "${BR:-}" = "webkit" ] && grep -qE "Page crashed|WebKit encountered an internal error|Target page, context or browser has been closed" "$1.txt"; then
     mv "$1.txt" "$1.crash1.txt"; echo "RETRY $1 ($n/$4): the WebKit test browser crashed, running it once more (first run: tests/out/$1.crash1.txt)"
     n=$(node "$T/$2" 2>&1 | tee "$1.txt" | grep -c "$3")
   fi

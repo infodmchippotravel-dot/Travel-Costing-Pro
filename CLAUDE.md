@@ -84,7 +84,8 @@ Read this before every change. The owner should not have to repeat these.
   whole transfer) stays typed for the admin (no Saved Rates record of that kind).
   USERS: NO "Type my own" / "Add …" anywhere in the costing (also not in With Ticket, "+ Add another ticket", With Transfer — these
   were there even before build 106); typing an unknown name says "Nothing found — please ask the admin to add it in Saved Rates."
-  Old costings with a user's own line (build 106) are not changed; Edit of such a line keeps the saved item if it exists.
+  An OLD typed transfer line (one price per person) is edited the old way (ppOld), the new Car/SUV/Van boxes only for new
+  ones (the first regression found it at 1100x620: "Save change" pushed off screen). Old costings with a user's own line (build 106) are not changed; Edit of such a line keeps the saved item if it exists.
   Saved Rates page itself NOT changed. Hotel / Other have no Saved Rates → unchanged. Code: rdOpen/rdSave (costing form script),
   CSS .rd-*. Tests: t_ownrate 38 (admin window + user has nothing), t_tickets 38, t_inline / t_noshake updated for the window.
   Backup: scratchpad bak_src_v106_before107b.html.
@@ -377,6 +378,8 @@ Read this before every change. The owner should not have to repeat these.
 - An unclear owner message ("child ka rate alg ... kaha aa raha hai") was turned into a change of how Transfer is priced.
   Owner refused: "transfer me jis thr se hai ushi thr se bano". When a message is unclear, ask for a screenshot of the exact place
   FIRST, and never change how an existing item works (Transfer = Car · SUV · Van) without the owner asking for that change.
+- A new way of pricing (Car/SUV/Van for typed transfers) also changed how OLD lines open in Edit → keep old lines
+  editing the old way and test Edit of an old line (build 107).
 - A window's "Close" sent the form back to the "last small form", which was the same item → the window re-opened at once.
   After any Close, check that the window is still closed a moment later (t_onescreen does it now for Entry Ticket).
 - A space-saving trick (folding Client & trip into a "… Change" line) hid what the owner wants to see. Do not hide

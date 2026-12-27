@@ -10835,7 +10835,9 @@ try{(function(){
   }
   /* build 107: own per-vehicle prices of a transfer that is not in the list */
   function ownVehRate(){var o={perPerson:false,own:true};VEHS.forEach(function(v){o[v]=Math.max(0,num(el('efVP_'+v).value));});return o;}
-  function ownVehOn(){var cat=el('efCat').value;return cat==='transfer'&&el('efPick').value===CUSTOM;}
+  /* ppOld: an OLD typed transfer line (one price per person, before build 107) is edited the old way, so it is never changed by accident */
+  var ppOld=false;
+  function ownVehOn(){var cat=el('efCat').value;return cat==='transfer'&&el('efPick').value===CUSTOM&&!ppOld;}
   function vehSync(pfx,r){
     VEHS.forEach(function(v){
       var inp=el(pfx+v),pr=el(pfx+'p_'+v),has=r&&num(r[v])>0,hid=hideRates()&&!(r&&r.own);
@@ -10940,7 +10942,7 @@ try{(function(){
       el('efQty').value=1;el('efRA').value='';el('efRC').value='';
       el('efDate').value=(el('travelDate')&&el('travelDate').value)||'';
       el('efSvcType').value='sic';el('efTicket').value='without';el('efMealOpt').value='without';el('efRoute').value='direct';el('efEnPlace').value='';
-      el('efMtPick').value='';el('efMtName').value='';el('efMtPrice').value='';vehSet('efV_',null);vehSet('efMV_',null);VEHS.forEach(function(v){el('efVP_'+v).value='';});
+      ppOld=false;el('efMtPick').value='';el('efMtName').value='';el('efMtPrice').value='';vehSet('efV_',null);vehSet('efMV_',null);VEHS.forEach(function(v){el('efVP_'+v).value='';});
       el('efTkName').value='';el('efTkA').value='';el('efTkC').value='';el('efTkPick').value='';clearTicketRows();
     }
     var e=eff(cat);
@@ -11032,7 +11034,7 @@ try{(function(){
     if(info.qty==='pax'){
       var a=int(el('efA').value),c=int(el('efC').value);
       if(a+c===0)return strict?fail('efA','Please enter at least 1 adult or child.'):null;
-      var r=custom?(cat==='transfer'&&info.saved?ownVehRate():{perPerson:true,adult:num(el('efRA').value),child:info.rate==='one'?num(el('efRA').value):num(el('efRC').value)}):savedRate(cat,key);
+      var r=custom?(cat==='transfer'&&info.saved&&!ppOld?ownVehRate():{perPerson:true,adult:num(el('efRA').value),child:info.rate==='one'?num(el('efRA').value):num(el('efRC').value)}):savedRate(cat,key);
       if(!r)return strict?fail('efPick','Please select a '+info.noun+' from the list.'):null;
       if(!r.perPerson){
         if(r.own&&!(r.car||r.suv||r.van))return strict?fail('efVP_car','Please type the price of at least one vehicle (Car, SUV or Van).'):null;
@@ -11295,6 +11297,7 @@ try{(function(){
   /* "Use “…”" in a search list: the typed name goes into the name box, the cursor into the price */
   el('entryForm').addEventListener('change',function(e){
     var s=e.target;if(!s||s.tagName!=='SELECT')return;
+    if(s.id==='efPick')ppOld=false;
     var t=s.dataset.typed||'';delete s.dataset.typed;if(s.value!==CUSTOM)return;
     /* build 107 (owner): the ADMIN gets a small window to save the rate in Saved Rates; it closes and the item is chosen */
     var kind=s.id==='efPick'?(CATS[el('efCat').value]&&CATS[el('efCat').value].saved?el('efCat').value:null)
@@ -11666,6 +11669,7 @@ try{(function(){
       }
       el('efPick').value=key;
       if(el('efPick').value!==key)el('efPick').value='';
+      ppOld=cat==='transfer'&&el('efPick').value===CUSTOM&&!s.vehRates;
       VEHS.forEach(function(v){el('efVP_'+v).value=key===CUSTOM&&s.vehRates&&s.vehRates[v]?s.vehRates[v]:'';});
       if(!s.perPerson&&s.type!=='Ticket')vehSet('efV_',vehFromLine(s));
       syncItem();
