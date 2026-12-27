@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 107 IN REGRESSION, NOT LIVE (27 Dec 2026, owner "Haan live karo" for the window design): owner asked about the admin
+- Build 107 LIVE (27 Dec 2026, owner "Haan live karo"; 2nd regression ALL CHECKS PASSED (2 WebKit test-browser crashes, auto RETRY
+  46/46 + 38/38); screenshot diffs only the known Services text-edge pixels + tablet dark settings flake; live Chrome t_ownrate
+  laptop 38 + phone 38, t_tickets 38, t_noshake 25, t_firstpaint 5, t_onescreen 1100x620 146; live WebKit t_ownrate 38, t_iphone 32): owner asked about the admin
   saving a rate from the costing: "jish thr se save rate wale page me ... usko thik kro" → (misread as Adult+Child for Transfer,
   refused: "transfer me jis thr se hai ushi thr se bano", removed) → "transfer me car van suv ka rate lgta hai" → "jese hi jish chiz
   ka rate save krna hoga to uska dialogue box opne ho rate save kr le or fir wo band ho jaye admin me" → "wo dialogue box same to
