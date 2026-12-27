@@ -67,6 +67,23 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 109 IN REGRESSION, NOT LIVE (27 Dec 2026): audit Part 3 (functions + code, read-only) reported in chat; owner: "Phone bug pehle".
+  Bug: a user account was found from the LAST 9 digits of the phone only (regKey / credsFor / samePhone), so 98290 77777 and
+  88290 77777 were ONE account: the same name + the other number opened the first person's costings, a different person with
+  that number could not sign up ("already exists"), and his own "Delete my account" could mark the first person deleted.
+  Done (cloudAccount in src): existing accounts keep their record (nothing in the cloud is changed or moved); the FULL number saved
+  in the profile decides whether it is this person (samePerson: both numbers complete and different → not this person); then the
+  number gets its own record `phone:<full number>` (regKeyFull). Sign-up / log-in / old name-based accounts / selfDelete use it.
+  A normal new number still gets the old kind of record. NOT changed: the admin block list still matches the last 9 digits
+  (blocking one number also blocks its look-alike; changing it would unblock people already blocked); numbers shorter than
+  10 digits (some foreign) behave as before. Test `tests/t_phone.js` 16 (Chrome laptop + phone, WebKit phone; live build 108
+  fails it). Not tested on the real Firebase (only the test cloud). Backup: scratchpad bak_src_v108_before109.html.
+  Audit Part 3 other findings (owner has NOT asked to fix yet): past travel date taken silently; currency is free text (THB→INR
+  does not convert, no warning); hotel nights > trip nights no warning; same item twice no hint; costing with 0 items saves;
+  money shown with 1 decimal ("0.3"); qty 0 → 1 silently; no "copy whole costing"; My Lists has search only (no date filter /
+  sort); dead code (old chatbotKB with wrong "Google / email" text, retired-photo CSS rules + files, not downloaded);
+  assets/shared-data.json (16 transfer rates + company details) is public; Firestore rules not in the repo. Audit Part 4
+  (content, browsers, business, missing features, score, roadmap) still to do.
 - Build 108 LIVE (27 Dec 2026; regression ALL CHECKS PASSED, no RETRY; screenshot diffs only the known Services text-edge pixels; live Chrome t_keyboard laptop 14 + phone 14, t_noshake 25, t_firstpaint 5; live WebKit t_keyboard 14, t_iphone 32): owner asked for an A-Z audit; Part 1 (security, speed, SEO, a11y scan) and Part 2
   (design / text / spacing / layout / mobile, 6 sizes x 11 pages x user/admin) reported in chat, nothing changed by the audit.
   Owner: "nhi bano" to the user-login (password / OTP) plan → NOT doing it; the name + phone login stays as it is (only in the report).
@@ -388,6 +405,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- An account was found from only part of the phone number (last 9 digits, to ignore +91 / 0) → two real numbers became one
+  account. A login key must use the WHOLE identifier; when shortening is needed for old records, check the full value too.
 - A focus trap that moves to "the next link" got stuck when that link could not take the cursor (inside a closed <details>).
   A trap must skip what cannot be focused and check that focus really moved. Test Tab with the keyboard, not only clicks.
 - The audit first called Space Grotesk a "leftover" font after seeing it in one place. Check where a font is really used

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-27-108';   /* change with every new version */
+window.SITE_BUILD='2026-12-27-109';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -16180,10 +16180,28 @@ try{(function(){
   }
   /* one account per phone number: its record is found from the phone number alone */
   function regKey(phone){var d=String(phone||'').replace(/\D/g,'').replace(/^0+/,'');if(d.length>9)d=d.slice(-9);return 'phone:'+d;}
+  /* Build 109: the record above uses only the LAST 9 digits, so 98290 77777 and 88290 77777 found the same account
+     (the second person saw the first one's costings, or could not sign up). Existing accounts keep their record;
+     the full number saved in the profile now decides whether it is really this person. A second person whose
+     number only looks the same gets a record of the FULL number. */
+  function fullDigits(p){return String(p||'').replace(/\D/g,'').replace(/^0+/,'');}
+  function regKeyFull(phone){var d=fullDigits(phone);return d.length>9?'phone:'+d:regKey(phone);}
+  function last10(p){var d=fullDigits(p);return d.length>10?d.slice(-10):d;}
+  /* false only when both numbers are complete (10+ digits) and differ; older records without a full number stay as before */
+  function samePerson(profile,phone){var a=last10(profile&&profile.phone),b=last10(phone);return !(a.length>=10&&b.length>=10&&a!==b);}
   window.cloudAccount={
     regKey:regKey,
-    /* the account of this phone number → {exists, deleted, profile} */
-    lookup:function(phone){var k=regKey(phone);return this.check(k,phone);},
+    samePerson:samePerson,
+    /* the account of this phone number → {exists, deleted, profile, key} (key = the record to use for this number) */
+    lookup:function(phone){
+      var self=this,k=regKey(phone),k2=regKeyFull(phone);
+      return self.check(k,phone).then(function(r){
+        r.key=k;
+        if(k2===k||!(r.exists&&r.profile)||samePerson(r.profile,phone))return r;
+        /* the 9-digit record belongs to another number: this number has its own record */
+        return self.check(k2,phone).then(function(r2){r2.key=k2;return r2;});
+      });
+    },
     /* → {exists, deleted, profile} ; rejects when the internet / cloud cannot be reached */
     check:function(key,phone){
       return credsFor(key,phone).then(function(c){
@@ -16219,9 +16237,12 @@ try{(function(){
               /* this computer forgets the account's records (they stay in the cloud) */
               var mm=map();Object.keys(COLS).forEach(function(col){Object.keys(mm[col]).forEach(function(d){if(mm[col][d].owner===j.localId)delete mm[col][d];});});saveMap(mm);
               var cu=parse(get(K_USER),null);if(cu&&cu.uid===j.localId)set(K_USER,null);idt.user=null;set('travelCloudProfSig:'+key,null);
-              var rk=regKey(phone);if(rk===key)return n;
-              /* an older account (made with name + phone): the phone number's record is deleted too */
-              return credsFor(rk,phone).then(function(c2){return post(SIGNIN+CFG.apiKey,{email:c2.email,password:c2.password,returnSecureToken:true});}).then(function(j2){
+              var rk=regKey(phone);if(rk===key||key.indexOf('phone:')===0)return n;
+              /* an older account (made with name + phone): the phone number's record is deleted too
+                 (Build 109: the record of THIS number, never the one of a number that only looks the same) */
+              return window.cloudAccount.lookup(phone).then(function(rr){
+                if(!rr.exists||!rr.profile||(rr.profile.key&&rr.profile.key!==key))throw new Error('not this person');rk=rr.key;return credsFor(rk,phone);
+              }).then(function(c2){return post(SIGNIN+CFG.apiKey,{email:c2.email,password:c2.password,returnSecureToken:true});}).then(function(j2){
                 var b2={fields:{owner:{stringValue:j2.localId},ownerKey:{stringValue:key},ownerName:{stringValue:(pr&&pr.name)||''},data:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
                 return api(profPath(j2.localId,rk),{method:'PATCH',body:JSON.stringify(b2)},j2.idToken);
               }).catch(function(){}).then(function(){return n;});
@@ -22511,10 +22532,13 @@ try{(function(){
     var key=localOld(name,digits)||regK;   /* someone who already used this computer before keeps their work */
     var blockedP=typeof window.isPhoneBlocked==='function'?window.isPhoneBlocked(digits):Promise.resolve(false);
     blockedP.then(function(b){if(b)throw {shown:window.BLOCK_MSG||'You have been blocked by the admin.'};return cloudAccount.lookup(digits);}).then(function(r){
+      /* Build 109: the record of THIS full number (a number that only ends the same has its own) */
+      if(r.key&&r.key!==regK){if(key===regK)key=r.key;regK=r.key;}
       /* one account per phone number */
       if(r.exists&&!r.deleted&&r.profile)throw {shown:'An account with this phone number already exists. Please log in.',login:true};
       var older=(r.exists&&r.profile)?Promise.resolve({exists:false}):cloudAccount.check(oldKey,digits).catch(function(){return {exists:false};});
       return older.then(function(lg){
+        if(lg.exists&&lg.profile&&cloudAccount.samePerson&&!cloudAccount.samePerson(lg.profile,digits))lg={exists:false};   /* Build 109: same name, another number */
         if(lg.exists&&!lg.deleted)throw {shown:'An account with this phone number already exists. Please log in.',login:true};
         /* the same person again, after deleting their account with a backup (same name, phone, date of birth, gender) */
         var pp=r.deleted&&r.profile&&r.profile.deletedBy==='user'?r.profile:(lg.deleted&&lg.profile&&lg.profile.deletedBy==='user'?lg.profile:null);
@@ -22569,6 +22593,7 @@ try{(function(){
     var blockedL=typeof window.isPhoneBlocked==='function'?window.isPhoneBlocked(digits):Promise.resolve(false);
     blockedL.then(function(b){if(b)return {blocked:true};return cloudAccount.lookup(digits);}).then(function(r){
       if(r.blocked)return fail(window.BLOCK_MSG||'You have been blocked by the admin.');
+      if(r.key)regK=r.key;   /* Build 109: the record of THIS full number */
       if(r.exists&&r.profile){
         if(r.deleted){fail('This account was deleted. Please sign up again.');var b=$('toSignup');if(b)setTimeout(function(){b.focus();},30);return;}
         if(!sameName(r.profile.name,name))return fail('The name does not match the account of this phone number. Please type the name you signed up with.',nm);
@@ -22576,6 +22601,7 @@ try{(function(){
       }
       /* an older account, made with name + phone before: it now also belongs to the phone number */
       return cloudAccount.check(oldKey,digits).then(function(lg){
+        if(lg.exists&&lg.profile&&cloudAccount.samePerson&&!cloudAccount.samePerson(lg.profile,digits))lg={exists:false};   /* Build 109: same name, another number */
         if(!lg.exists)return fail('No account found with this phone number. Please check it, or press Sign up to make a new account.',ph);
         if(lg.deleted){fail('This account was deleted. Please sign up again.');return;}
         var p0=lg.profile||{};
