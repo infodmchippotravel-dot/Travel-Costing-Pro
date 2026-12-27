@@ -52,9 +52,15 @@ const n=s=>+String(s).replace(/[^\d.-]/g,'');
   /* transfer typed, saved (admin) */
   await openCat(p,'transfer');await p.waitForTimeout(400);
   await p.click('#'+inp);await p.keyboard.type((who==='admin'?'Zz Hotel - Pier':'Yy Hotel - Pier'),{delay:15});await p.waitForTimeout(300);await p.click('.cb-typed');await p.waitForTimeout(400);
-  await p.fill('#efRA','350');await p.click('#efAdd');await p.waitForTimeout(900);
+  /* build 107: a typed transfer is priced like Saved Rates → Transfers: Car · SUV · Van, then how many vehicles */
+  ok(await p.evaluate(()=>document.activeElement&&document.activeElement.id==='efVP_car'&&!efRA.offsetParent&&!!document.getElementById('efV_car').offsetParent),who+': typed transfer asks Car / SUV / Van price (cursor in Car price), no per-person price');
+  await p.click('#efAdd');await p.waitForTimeout(400);
+  ok(/at least one vehicle/.test(await p.evaluate(()=>efError.textContent)),who+': no vehicle price → clear message, nothing added');
+  await p.fill('#efVP_car','350');await p.waitForTimeout(200);await p.fill('#efV_car','2');await p.waitForTimeout(300);
+  ok(await p.evaluate(()=>document.getElementById('efV_suv').disabled&&/700/.test(efAmt.textContent)),who+': only a vehicle with a price can be counted; 2 Car x 350 = 700');
+  await p.click('#efAdd');await p.waitForTimeout(900);
   const tr=await p.evaluate(k=>(JSON.parse(localStorage.getItem('travelTransfers')||'[]')).find(x=>x.name===k)||null,who==='admin'?'Zz Hotel - Pier':'Yy Hotel - Pier');
-  ok(who==='admin'?!!tr&&tr.adult===350:!tr,who+': transfer in Saved Rates '+JSON.stringify(tr));
+  ok(who==='admin'?!!tr&&tr.car===350&&!tr.suv&&!tr.van&&tr.adult==null:!tr,who+': transfer in Saved Rates as Car · SUV · Van '+JSON.stringify(tr));
   /* error check: no price */
   await openCat(p,'meal');await p.waitForTimeout(400);
   await p.click('#'+inp);await p.keyboard.type((who==='admin'?'Zz Dinner':'Yy Dinner'),{delay:15});await p.waitForTimeout(300);await p.click('.cb-typed');await p.waitForTimeout(400);

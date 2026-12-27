@@ -2853,6 +2853,42 @@ body.dark .ef-tkadd{color:var(--gold)!important}
   .ef-vf input{height:48px}
 }
 @media (min-width:721px){.ef-vehs>.ef-lbl{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.ef-vf label{font-size:13px;margin-bottom:5px;white-space:nowrap}}
+.rd-back{position:fixed;inset:0;z-index:2147483000;background:rgba(10,30,24,.5);display:flex;align-items:center;justify-content:center;padding:12px}
+.rd-back[hidden]{display:none!important}
+.rd-card{background:#fff;color:var(--text,#1c2b25);border:1px solid var(--gold-line,#E6DCC7);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.28);width:100%;max-width:440px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);overflow:auto;padding:20px 22px 18px}
+.rd-head{display:flex;align-items:center;gap:10px;padding-bottom:10px;border-bottom:1px solid var(--gold-line,#E6DCC7);position:relative}
+.rd-head::after{content:'';position:absolute;left:0;bottom:-2px;width:36px;height:3px;border-radius:2px;background:var(--gold,#C9A464)}
+.rd-n{flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:#174C3C;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-family:'Playfair Display',Georgia,serif;font-size:14px;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--gold,#C9A464)}
+.rd-head h3{margin:0;flex:1 1 auto;font-family:'Playfair Display',Georgia,serif;font-size:21px;font-weight:700;color:var(--text,#1c2b25)}
+.rd-x{flex:0 0 auto;border:0;background:#EEF4F1;color:#174C3C;width:34px;height:34px;border-radius:50%;font-size:15px;cursor:pointer}
+.rd-help{margin:12px 0 6px;font-size:14px;color:var(--muted,#5b6b65);line-height:1.5}
+.rd-not{margin:0 0 12px;font-size:13px;color:#174C3C;background:#F3F8F6;border:1px dashed #BFD8CC;border-radius:10px;padding:7px 10px;line-height:1.45}
+.rd-f{display:flex;flex-direction:column;min-width:0}
+.rd-f label{font-size:15px;font-weight:700;margin-bottom:8px;color:var(--text,#1c2b25)}
+.rd-f label .req{color:#C0392B}
+.rd-f input{height:48px;border:1px solid #D9D2C3;border-radius:12px;padding:0 14px;font-size:16px;width:100%;box-sizing:border-box;background:#fff;color:inherit}
+.rd-f input:focus{outline:none;border-color:var(--gold,#C9A464);box-shadow:0 0 0 3px rgba(201,164,100,.25)}
+.rd-f input.v-invalid{border-color:#B42318;box-shadow:0 0 0 3px rgba(180,35,24,.15)}
+.rd-name{margin-bottom:14px}
+.rd-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rd-row.rd-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.rd-row.rd-3 .rd-f label{font-size:14px}
+.rd-row .rd-f input{text-align:right}
+.rd-hint{margin:8px 0 0;font-size:13px;color:var(--muted,#5b6b65);line-height:1.5}
+.rd-err{margin:10px 0 0;font-size:14px;font-weight:700;color:#B42318}
+.rd-btns{display:flex;gap:12px;margin:16px -22px -18px;padding:12px 22px 18px;position:sticky;bottom:-18px;background:inherit;border-radius:0 0 18px 18px;z-index:2}
+@media (max-width:420px){.rd-btns{margin:14px -14px -14px;padding:10px 14px 14px;bottom:-14px}}
+.rd-save{flex:1 1 auto;min-height:50px;border:0;border-radius:12px;background:linear-gradient(135deg,#1C5A46,#0F2E25);color:#fff;font-weight:700;font-size:16px;cursor:pointer;box-shadow:0 8px 18px rgba(15,46,37,.25)}
+.rd-cancel{min-height:50px;padding:0 22px;border:1px solid #D9D2C3;border-radius:12px;background:#fff;color:#174C3C;font-weight:700;font-size:16px;cursor:pointer}
+body.dark .rd-card{background:#18241F;color:#E8F0EC;border-color:#34463F}
+body.dark .rd-f input,body.dark .rd-cancel{background:#0F1A16;border-color:#34463F;color:#E8F0EC}
+body.dark .rd-head h3,body.dark .rd-f label{color:#E8F0EC}
+body.dark .rd-not{background:#13211C;border-color:#2C4A3E;color:#CFE7DC}
+@media (max-width:420px){.rd-card{padding:16px 14px 14px}.rd-row.rd-3{gap:8px}}
+@media print{.rd-back{display:none!important}}
+/* build 107: own transfer prices (Car · SUV · Van) + how many vehicles: both rows named */
+@media (min-width:721px){#entryForm .ef-vprices:not([hidden])~.ef-vehs>.ef-lbl{position:static!important;width:auto;height:auto;overflow:visible;clip:auto;font-size:13px;font-weight:700;margin-bottom:5px}}
+#entryForm .ef-vprices{flex:1 1 100%}
 /* PDF: hotel inclusions and service inclusions under their own headings */
 .pdf-incl-title{margin:14px 0 4px;padding:0 0 6px;border-bottom:1.5px solid var(--gold,#C6A76B);font-size:13.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0B1F3A;break-after:avoid;page-break-after:avoid}
 .pdf-incl-title:first-child{margin-top:4px}
@@ -10599,6 +10635,11 @@ try{(function(){
    +'<div class="ef-f ef-rate" data-r="a"><label for="efRA" id="efRALabel">Adult rate</label><input type="number" id="efRA" min="0" step="any" inputmode="decimal" placeholder="0"></div>'
    +'<div class="ef-f ef-rate" data-r="c"><label for="efRC">Child price</label><input type="number" id="efRC" min="0" step="any" inputmode="decimal" placeholder="0"></div>'
    +'<div class="ef-f ef-rate ef-saved" data-r="s"><span class="ef-lbl">Price</span><span class="ef-saved-txt">Fixed price</span></div>'
+   /* build 107: a transfer that is not in the list is priced like Saved Rates → Transfers: per vehicle (Car · SUV · Van) */
+   +'<div class="ef-vehs ef-vprices" data-vpr="1" hidden><span class="ef-lbl">Price for 1 vehicle (leave empty if not available)</span><div class="ef-vrow">'
+   +[['car','Car'],['suv','SUV'],['van','Van']].map(function(v){return '<div class="ef-vf"><label for="efVP_'+v[0]+'">'+v[1]+' price</label>'
+     +'<input type="number" id="efVP_'+v[0]+'" class="ef-vpin" data-v="'+v[0]+'" min="0" step="any" inputmode="decimal" placeholder="0"></div>';}).join('')
+   +'</div></div>'
    +vehBoxHtml('efV_','data-veh')
 
    +'<div class="ef-f ef-tkpick" data-tkp="1" hidden><label for="efTkPick">Ticket</label><select id="efTkPick"></select></div>'
@@ -10792,13 +10833,16 @@ try{(function(){
     if(s.vehicle&&m[s.vehicle])o[m[s.vehicle]]=1;
     return o;
   }
+  /* build 107: own per-vehicle prices of a transfer that is not in the list */
+  function ownVehRate(){var o={perPerson:false,own:true};VEHS.forEach(function(v){o[v]=Math.max(0,num(el('efVP_'+v).value));});return o;}
+  function ownVehOn(){var cat=el('efCat').value;return cat==='transfer'&&el('efPick').value===CUSTOM;}
   function vehSync(pfx,r){
     VEHS.forEach(function(v){
-      var inp=el(pfx+v),pr=el(pfx+'p_'+v),has=r&&num(r[v])>0;
+      var inp=el(pfx+v),pr=el(pfx+'p_'+v),has=r&&num(r[v])>0,hid=hideRates()&&!(r&&r.own);
       inp.disabled=!has;if(!has)inp.value='';
       inp.closest('.ef-vf').classList.toggle('is-na',!has);
-      pr.textContent=!has?'n/a':(hideRates()?'':money(r[v]));
-      inp.title=!has?vehicleName(v)+' not available for this transfer':(hideRates()?'':money(r[v])+' each');
+      pr.textContent=!has?(r&&r.own?'':'n/a'):(hid?'':money(r[v]));
+      inp.title=!has?(r&&r.own?'Type the '+vehicleName(v)+' price first':vehicleName(v)+' not available for this transfer'):(hid?'':money(r[v])+' each');
     });
   }
   /* ---- more than one entry ticket on one transfer ---- */
@@ -10896,7 +10940,7 @@ try{(function(){
       el('efQty').value=1;el('efRA').value='';el('efRC').value='';
       el('efDate').value=(el('travelDate')&&el('travelDate').value)||'';
       el('efSvcType').value='sic';el('efTicket').value='without';el('efMealOpt').value='without';el('efRoute').value='direct';el('efEnPlace').value='';
-      el('efMtPick').value='';el('efMtName').value='';el('efMtPrice').value='';vehSet('efV_',null);vehSet('efMV_',null);
+      el('efMtPick').value='';el('efMtName').value='';el('efMtPrice').value='';vehSet('efV_',null);vehSet('efMV_',null);VEHS.forEach(function(v){el('efVP_'+v).value='';});
       el('efTkName').value='';el('efTkA').value='';el('efTkC').value='';el('efTkPick').value='';clearTicketRows();
     }
     var e=eff(cat);
@@ -10965,6 +11009,9 @@ try{(function(){
     page.querySelector('[data-r="s"] .ef-saved-txt').textContent='Fixed price';
     show('[data-veh]',!!vehicleNote);
     if(vehicleNote){show('[data-r="a"]',false);show('[data-r="c"]',false);show('[data-r="s"]',false);vehSync('efV_',r);}
+    var ownV=ownVehOn();
+    show('[data-vpr]',ownV);
+    if(ownV){show('[data-r="a"]',false);show('[data-r="c"]',false);show('[data-r="s"]',false);show('[data-veh]',true);vehSync('efV_',ownVehRate());}
     updateAmount();
   }
   function readLine(strict){
@@ -10985,9 +11032,10 @@ try{(function(){
     if(info.qty==='pax'){
       var a=int(el('efA').value),c=int(el('efC').value);
       if(a+c===0)return strict?fail('efA','Please enter at least 1 adult or child.'):null;
-      var r=custom?{perPerson:true,adult:num(el('efRA').value),child:info.rate==='one'?num(el('efRA').value):num(el('efRC').value)}:savedRate(cat,key);
+      var r=custom?(cat==='transfer'&&info.saved?ownVehRate():{perPerson:true,adult:num(el('efRA').value),child:info.rate==='one'?num(el('efRA').value):num(el('efRC').value)}):savedRate(cat,key);
       if(!r)return strict?fail('efPick','Please select a '+info.noun+' from the list.'):null;
       if(!r.perPerson){
+        if(r.own&&!(r.car||r.suv||r.van))return strict?fail('efVP_car','Please type the price of at least one vehicle (Car, SUV or Van).'):null;
         var vc=vehRead('efV_');
         if(strict&&vehCount(vc)<1)return fail('efV_'+(num(r.car)?'car':num(r.suv)?'suv':'van'),'Please choose the vehicle: how many Car, SUV or Van.');
         var vt=vehText(vc)||'no vehicle';
@@ -10995,6 +11043,7 @@ try{(function(){
         if(cat!=='transfer')line.category=cat;
         line.detail='Per vehicle ('+vt+') · '+plural(a+c,'passenger','passengers');
         line.paxA=a;line.paxC=c;   // remembered for Edit (the price is per vehicle)
+        if(r.own)line.vehRates={car:r.car,suv:r.suv,van:r.van};   /* build 107: own vehicle prices, shown again on Edit */
       }else{
         if(strict&&custom&&a>0&&el('efRA').value==='')return fail('efRA','Please enter the '+(info.rate==='one'?'price':'adult price')+'.');
         if(strict&&custom&&info.rate==='two'&&c>0&&el('efRC').value==='')return fail('efRC','Please enter the child price (0 if free).');
@@ -11173,8 +11222,11 @@ try{(function(){
   function ownRates(){
     var out=[],cat=el('efCat').value,info=CATS[cat],pk=el('efPick');
     if(info&&info.saved&&pk.value===CUSTOM){
-      var a=el('efRA').value,c=info.rate==='one'?a:el('efRC').value;
-      out.push({cat:cat,name:el('efName').value.trim(),a:a,c:c});
+      if(cat==='transfer')out.push({cat:cat,name:el('efName').value.trim(),veh:ownVehRate()});   /* build 107: Car · SUV · Van */
+      else{
+        var a=el('efRA').value,c=info.rate==='one'?a:el('efRC').value;
+        out.push({cat:cat,name:el('efName').value.trim(),a:a,c:c});
+      }
     }
     var tp=el('efTkPick');
     if(tp&&tp.value===CUSTOM&&vis(tp.closest('[data-tkp]')))out.push({cat:'ticket',name:el('efTkName').value.trim(),a:el('efTkA').value,c:el('efTkC').value});
@@ -11191,7 +11243,7 @@ try{(function(){
     if(k===ownWas)return;   /* write only when it changes (no shaking) */
     ownWas=k;
     if(!k){box.hidden=true;box.innerHTML='';return;}
-    box.innerHTML=adm
+    box.innerHTML=false
       ?'<label class="ef-own-chk"><input type="checkbox" id="efSaveRate" checked> <span><b>💾 Also save this rate in Saved Rates</b><small>Next time everyone can simply choose it from the list.</small></span></label>'
       :'<p class="ef-own-note">✏️ <b>Your own price</b> — used only for this costing. It is not saved in Saved Rates.</p>';
     box.hidden=false;
@@ -11202,6 +11254,17 @@ try{(function(){
     if(!admin()||!list.length)return;
     var saved=[],skipped=[];
     list.forEach(function(r){
+      if(r.veh){   /* build 107: a transfer is saved like on Saved Rates → Transfers: Car · SUV · Van price */
+        var v=r.veh,tl=typeof transfers!=='undefined'&&Array.isArray(transfers)?transfers:null;
+        if(!r.name||!tl||!(v.car>0||v.suv>0||v.van>0)||tl.some(function(x){return x&&same(x.name,r.name);})){skipped.push(r.name||'(no name)');return;}
+        try{
+          tl.push({name:r.name,car:v.car,suv:v.suv,van:v.van});
+          if(typeof saveTransfers==='function')saveTransfers();
+          try{if(typeof loadTransfers==='function')loadTransfers();}catch(e){}
+          saved.push(r.name);
+        }catch(e){skipped.push(r.name);}
+        return;
+      }
       var a=num(r.a),c=r.c===''||r.c==null?0:num(r.c);
       if(!r.name||!(a>0)||c<0||!isFinite(a)||!isFinite(c)){skipped.push(r.name||'(no name)');return;}
       try{
@@ -11231,10 +11294,15 @@ try{(function(){
   }
   /* "Use “…”" in a search list: the typed name goes into the name box, the cursor into the price */
   el('entryForm').addEventListener('change',function(e){
-    var s=e.target;if(!s||s.tagName!=='SELECT'||!s.dataset.typed)return;
-    var t=s.dataset.typed;delete s.dataset.typed;if(s.value!==CUSTOM)return;
+    var s=e.target;if(!s||s.tagName!=='SELECT')return;
+    var t=s.dataset.typed||'';delete s.dataset.typed;if(s.value!==CUSTOM)return;
+    /* build 107 (owner): the ADMIN gets a small window to save the rate in Saved Rates; it closes and the item is chosen */
+    var kind=s.id==='efPick'?(CATS[el('efCat').value]&&CATS[el('efCat').value].saved?el('efCat').value:null)
+      :(s.id==='efTkPick'||s.classList.contains('tkx-pick'))?'ticket':null;
+    if(kind&&admin()&&!rdCtx){rdOpen(s,kind,t);return;}
+    if(!t)return;
     var nm=null,pr=null;
-    if(s.id==='efPick'){nm=el('efName');pr=el('efRA');}
+    if(s.id==='efPick'){nm=el('efName');pr=ownVehOn()?el('efVP_car'):el('efRA');}   /* build 107: a transfer asks the Car price first */
     else if(s.id==='efTkPick'){nm=el('efTkName');pr=el('efTkA');}
     else if(s.id==='efMtPick'){nm=el('efMtName');pr=el('efMtPrice');}   /* the transfer of a meal / ticket "With Transfer": only for this costing */
     else if(s.classList.contains('tkx-pick')){var row=s.closest('.tkx-row');nm=row&&row.querySelector('.tkx-name');pr=row&&row.querySelector('.tkx-a');}
@@ -11242,6 +11310,132 @@ try{(function(){
     if(pr&&vis(pr))setTimeout(function(){try{pr.focus({preventScroll:true});pr.select();}catch(er){}},0);
     updateAmount();
   });
+  /* ---- build 107: "Save the rate" window (admin) ----
+     Opens when the admin picks a name that is not in the list (or "Type my own"). Same records as the Saved Rates page:
+     transfer {name,car,suv,van} (price for 1 vehicle), ticket {adult,child}, SIC / private / meal {category,adult,child}.
+     Save → written, shared to every device by the shared-data script, the window closes, the item is chosen in the list.
+     Cancel / Esc / × → nothing saved, nothing chosen. */
+  var rdCtx=null,rdBox=null;
+  /* the same forms as Saved Rates (owner: "same to same save rate jesa ... transfer ka alg or sic ka alg or ticket ka alg") */
+  var RD={
+    transfer:{title:'Add a new transfer',name:'Transfer name',req:true,ph:'',
+      help:'Give a separate price for Car, SUV and Van. Type the name and price, then press <b>Save</b>.',
+      veh:true,note:'Price for 1 vehicle. In the costing you choose how many Car, SUV or Van. Leave a box empty if that vehicle is not available.'},
+    sic:{title:'Add a new SIC transfer',name:'SIC transfer name',req:true,ph:'',
+      help:'Shared transfer. Adults and children have different prices. Type the name and price, then press <b>Save</b>.',childReq:true,closed:'sic'},
+    'private':{title:'Add a new private transfer',name:'Private transfer name',req:true,ph:'',
+      help:'Private transfer. Adults and children have different prices. Type the name and price, then press <b>Save</b>.',childReq:true},
+    ticket:{title:'Add a new entry ticket',name:'Ticket name',req:true,ph:'',
+      help:'Park, show or island entry. Adults and children have different prices. Type the name and price, then press <b>Save</b>.',closed:'ticket'},
+    meal:{title:'Add a new meal',name:'Meal name',req:false,ph:'e.g. Thai lunch at hotel',
+      help:'One price per person. Adults and children have different prices. The transfer (if needed) is chosen in the costing, from the saved Transfers. Type the name and price, then press <b>Save</b>.'}
+  };
+  var RD_DAYS=[[1,'Mon','Monday'],[2,'Tue','Tuesday'],[3,'Wed','Wednesday'],[4,'Thu','Thursday'],[5,'Fri','Friday'],[6,'Sat','Saturday'],[0,'Sun','Sunday']];
+  function rdStar(on){return on?'<span class="req" aria-hidden="true"> *</span>':'';}
+  function rdNum(id,lab,req){return '<div class="rd-f"><label for="'+id+'">'+lab+rdStar(req)+'</label><input type="number" id="'+id+'" min="0" step="any" inputmode="decimal" placeholder="'+(req?'':'0')+'"'+(req?' aria-required="true"':'')+'></div>';}
+  function rdBuild(){
+    if(rdBox)return rdBox;
+    rdBox=document.createElement('div');rdBox.className='rd-back';rdBox.hidden=true;
+    rdBox.innerHTML='<div class="rd-card" role="dialog" aria-modal="true" aria-labelledby="rdTitle"></div>';
+    document.body.appendChild(rdBox);
+    rdBox.addEventListener('click',function(e){var b=e.target.closest('[data-rd]');if(!b)return;if(b.dataset.rd==='yes')rdSave();else rdClose(false);});
+    rdBox.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();e.stopPropagation();rdClose(false);return;}
+      if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='checkbox'){e.preventDefault();rdSave();return;}
+      if(e.key==='Tab'){   /* keep the keyboard inside the window */
+        var f=[].filter.call(rdBox.querySelectorAll('input,button'),function(n){return n.offsetParent||n.closest('.cd-day');});
+        if(!f.length)return;var i=f.indexOf(document.activeElement);
+        if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus();}
+      }
+    });
+    rdBox.addEventListener('input',function(e){
+      var er=el('rdErr');if(er&&!er.hidden){er.hidden=true;er.textContent='';}
+      if(e.target.classList.contains('v-invalid')){e.target.classList.remove('v-invalid');e.target.removeAttribute('aria-invalid');}
+    });
+    return rdBox;
+  }
+  function rdOpen(sel,kind,name){
+    var b=rdBuild(),f=RD[kind];
+    rdCtx={sel:sel,kind:kind,back:document.activeElement};
+    b.firstChild.innerHTML='<div class="rd-head"><span class="rd-n" aria-hidden="true">1</span><h3 id="rdTitle">'+f.title+'</h3>'
+      +'<button type="button" class="rd-x" data-rd="no" aria-label="Close">✕</button></div>'
+      +'<p class="rd-help">'+f.help+'</p>'
+      +'<p class="rd-not">✏️ Not in Saved Rates yet. After <b>Save</b> it is in Saved Rates for everyone, and it is chosen for this item.</p>'
+      +'<div class="rd-f rd-name"><label for="rdName">'+f.name+rdStar(f.req)+'</label><input type="text" id="rdName" autocomplete="off" placeholder="'+esc(f.ph)+'"'+(f.req?' aria-required="true"':'')+'></div>'
+      +(f.veh
+        ?'<div class="rd-row rd-3">'+rdNum('rdCar','Car price')+rdNum('rdSuv','SUV price')+rdNum('rdVan','Van price')+'</div><p class="rd-hint">'+f.note+'</p>'
+        :'<div class="rd-row">'+rdNum('rdAdult','Adult price',f.req)+rdNum('rdChild','Child price',f.childReq)+'</div>')
+      +(f.closed?'<fieldset class="cd-box rd-cd"><legend>Closed on <span class="opt-tag">optional</span></legend><div class="cd-days">'
+          +RD_DAYS.map(function(d){return '<label class="cd-day"><input type="checkbox" value="'+d[0]+'" aria-label="Closed on '+d[2]+'"><span>'+d[1]+'</span></label>';}).join('')
+          +'</div><p class="cd-hint">Tap the days it is closed (red). When a costing uses it on such a day, the website shows a message.</p></fieldset>':'')
+      +'<p class="rd-err" id="rdErr" role="alert" hidden></p>'
+      +'<div class="rd-btns"><button type="button" class="rd-save" data-rd="yes">Save</button><button type="button" class="rd-cancel" data-rd="no">Cancel</button></div>';
+    el('rdName').value=name||'';
+    b.hidden=false;document.body.classList.add('rd-open');b.firstChild.scrollTop=0;
+    var first=name?el(f.veh?'rdCar':'rdAdult'):el('rdName');
+    try{first.focus({preventScroll:true});}catch(er){first.focus();}
+  }
+  function rdClose(ok){
+    if(!rdBox||rdBox.hidden)return;
+    var c=rdCtx;rdBox.hidden=true;document.body.classList.remove('rd-open');
+    if(!ok&&c&&c.sel.value===CUSTOM){c.sel.value='';c.sel.dispatchEvent(new Event('change',{bubbles:true}));}
+    rdCtx=null;
+    var back=c&&c.sel._combo?c.sel._combo.input:c&&c.back;
+    if(back&&back.focus&&!ok)try{back.focus({preventScroll:true});}catch(er){}
+  }
+  function rdFail(id,msg){var er=el('rdErr');er.textContent='⚠️ '+msg;er.hidden=false;var f=el(id);if(f){f.classList.add('v-invalid');f.setAttribute('aria-invalid','true');try{f.focus({preventScroll:true});}catch(x){}}}
+  function rdSave(){
+    var c=rdCtx;if(!c)return;var f=RD[c.kind];
+    var name=el('rdName').value.trim().replace(/\s+/g,' ');
+    if(!name)return rdFail('rdName','Please type the '+f.name.toLowerCase()+'.');
+    var key=null,isNew=true;
+    var found=savedOptions(c.kind).find(function(o){return same(o.name,name);});
+    if(found){key=found.key;isNew=false;}
+    else if(c.kind==='transfer'){
+      var car=num(el('rdCar').value),suv=num(el('rdSuv').value),van=num(el('rdVan').value);
+      if(car<0||suv<0||van<0)return rdFail('rdCar','A price cannot be negative.');
+      if(!(car>0||suv>0||van>0))return rdFail('rdCar','Please enter at least one price (Car, SUV or Van).');
+      if(typeof transfers==='undefined'||!Array.isArray(transfers))return rdFail('rdCar','Could not save. Please try again.');
+      transfers.push({name:name,car:car,suv:suv,van:van});   // per vehicle, like Saved Rates → Transfers
+      if(typeof saveTransfers==='function')saveTransfers();
+      try{if(typeof loadTransfers==='function')loadTransfers();}catch(er){}
+    }else{
+      var ra=el('rdAdult').value,rc=el('rdChild').value,a=num(ra),ch=rc===''?0:num(rc);
+      if(ra===''||!(a>0))return rdFail('rdAdult',c.kind==='ticket'?'Please enter the adult ticket rate.':c.kind==='meal'?'Please enter the adult price.':'Please enter the adult rate.');
+      if(f.childReq&&rc==='')return rdFail('rdChild','Please enter the child rate (0 if children travel free).');
+      if(ch<0)return rdFail('rdChild','The child rate cannot be negative.');
+      if(c.kind==='ticket'){var t=getTickets();t[name]={adult:a,child:ch};saveJSON('travelTickets',t);}
+      else{
+        var o=getOther(),clash=Object.keys(o).find(function(k){return same(k,name);});
+        if(clash)return rdFail('rdName','This name is already used in Saved Rates for something else. Please use another name.');
+        o[name]={category:c.kind,adult:a,child:ch};saveJSON('travelOtherTransfers',o);
+      }
+      if(f.closed&&typeof window.hxSetClosedDays==='function'){
+        var days=[].map.call(rdBox.querySelectorAll('.rd-cd input:checked'),function(i){return +i.value;});
+        if(days.length)window.hxSetClosedDays(f.closed,name,days);
+      }
+    }
+    if(key==null){var n2=savedOptions(c.kind).find(function(o){return same(o.name,name);});key=n2&&n2.key;}
+    if(key==null)return rdFail('rdName','Could not save. Please try again.');
+    try{if(typeof fillLists==='function')fillLists();}catch(er){}
+    try{if(typeof renderServiceManager==='function')renderServiceManager();}catch(er){}
+    try{if(typeof renderRateList==='function')renderRateList();}catch(er){}
+    /* the new name goes into this list (and the other ticket lists of this form) and is chosen */
+    var label=found?found.name:name;
+    function addOpt(sel2){
+      if(!sel2||[].some.call(sel2.options,function(o){return o.value===String(key);}))return;
+      var op=document.createElement('option');op.value=String(key);op.textContent=label;
+      var own=[].find.call(sel2.options,function(o){return o.value===CUSTOM;});sel2.insertBefore(op,own||null);
+    }
+    if(c.kind==='ticket'){addOpt(el('efTkPick'));[].forEach.call(page.querySelectorAll('.tkx-pick'),addOpt);if(el('efCat').value==='ticket')addOpt(el('efPick'));}
+    else addOpt(c.sel);
+    var sel=c.sel;rdCtx=null;
+    rdBox.hidden=true;document.body.classList.remove('rd-open');
+    sel.value=String(key);sel.dispatchEvent(new Event('change',{bubbles:true}));
+    if(window.showToast)showToast(isNew?'💾 Saved in Saved Rates: '+label:'ℹ️ Already in Saved Rates: '+label+' — chosen from the list','success');
+    var nx=c.kind==='transfer'?page.querySelector('[data-veh]:not([hidden]) input:not(:disabled)'):el(sel.id==='efPick'?'efA':'efTkA');
+    if(nx&&vis(nx))try{nx.focus({preventScroll:true});}catch(er){}
+  }
   function clearErr(){
     el('efError').textContent='';
     page.querySelectorAll('#entryForm .v-invalid,#entryForm .cb-input.v-invalid').forEach(function(n){n.classList.remove('v-invalid');n.removeAttribute('aria-invalid');});
@@ -11346,6 +11540,7 @@ try{(function(){
   ['efA','efC'].forEach(function(id){el(id).addEventListener('input',function(){var c=el('efCat').value;if(CATS[c]&&CATS[c].saved)syncItem();});});
   el('entryForm').addEventListener('input',function(e){
     if(e.target.classList.contains('v-invalid')){e.target.classList.remove('v-invalid');e.target.removeAttribute('aria-invalid');el('efError').textContent='';}
+    if(e.target.classList.contains('ef-vpin')&&ownVehOn())vehSync('efV_',ownVehRate());   /* build 107: a vehicle can be counted once it has a price */
     updateAmount();
   });
   el('entryForm').addEventListener('submit',function(e){
@@ -11461,12 +11656,13 @@ try{(function(){
         var nm=baseName(s.name),opts=savedOptions(cat),f=opts.find(function(o){return o.name===nm;});
         key=f?f.key:CUSTOM;
       }
-      if(key===CUSTOM&&!admin()){
-        // users cannot type their own price for saved-rate items: keep the saved item if it still exists
+      if(key===CUSTOM&&!admin()&&!s.ownPrice){
+        // a saved-rate item a user did not price himself: keep the saved item if it still exists
         var f2=savedOptions(cat).find(function(o){return o.name===baseName(s.name);});key=f2?f2.key:'';
       }
       el('efPick').value=key;
       if(el('efPick').value!==key)el('efPick').value='';
+      VEHS.forEach(function(v){el('efVP_'+v).value=key===CUSTOM&&s.vehRates&&s.vehRates[v]?s.vehRates[v]:'';});
       if(!s.perPerson&&s.type!=='Ticket')vehSet('efV_',vehFromLine(s));
       syncItem();
       if(key===CUSTOM){el('efName').value=baseName(s.name);}
@@ -15171,6 +15367,7 @@ try{(function(){
   function removeName(kind,name){var d=load();if(d[kind][name]){delete d[kind][name];save(d);}}
   function dayList(days){return days.map(function(n){return SHORT[n];}).join(', ');}
   window.closedDaysOf=daysOf;
+  window.hxSetClosedDays=setDays;   /* build 107: the costing's "Save the rate" window */
 
   /* ---------- Saved Rates: the “Closed on” box ---------- */
   function box(id){

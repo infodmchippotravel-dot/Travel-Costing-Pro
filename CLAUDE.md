@@ -67,10 +67,21 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- 27 Dec 2026, NOT built (cancelled): owner: "jish thr se save rate wale page me child ka rate alg or adult ka rate alg aisa wala
-  kaha aa raha hai usko thik kro". A per-person Adult + Child price for Transfer was made on the test computer only, then the owner:
-  "aise kr ke nhi bano na transfer me jis thr se hai ushi thr se bano" → all of it removed (src back to build 106, nothing deployed).
-  Transfer stays EXACTLY as it is (Saved Rates: Car · SUV · Van). Still OPEN: what the owner really meant → ask for a screenshot.
+- Build 107 IN PROGRESS, NOT LIVE (27 Dec 2026): owner asked 4 times about the admin saving a rate from the costing:
+  "jish thr se save rate wale page me ... usko thik kro" → (misread as Adult+Child for Transfer, refused: "transfer me jis thr se hai
+  ushi thr se bano", removed) → "transfer me car van suv ka rate lgta hai" → "jese hi jish chiz ka rate save krna hoga to uska
+  dialogue box opne ho rate save kr le or fir wo band ho jaye admin me" → "wo dialogue box same to same save rate jesa hona chaiye
+  ... transfer ka alg or sic ka alg or ticket ka alg".
+  Done (preview sent, waiting for the owner's OK before the regression): ADMIN picks a name that is not in the list ("Use “…”" or
+  "Type my own") in Transfer / SIC / Private / Entry Ticket / Meal (also the ticket of With Ticket and "+ Add another ticket") →
+  a window = the same form as Saved Rates for that kind ("Add a new transfer": name + Car / SUV / Van price; "Add a new SIC
+  transfer": name + Adult * + Child * + Closed on; "Add a new entry ticket": name + Adult * + Child + Closed on; "Add a new meal";
+  same help texts, stars, messages). Save → written in the same records (+ travelClosedDays via window.hxSetClosedDays), shared,
+  the window closes, the item is CHOSEN in the list (transfer: then "how many Car/SUV/Van"). Cancel / × / Esc → nothing saved,
+  nothing chosen. A name already saved → just chosen. The build 106 tick box is gone. USERS unchanged in idea: own price only for
+  this costing; a typed transfer now takes Car / SUV / Van price + how many vehicles (was one "Price / person"); users can Edit
+  their own typed line. Saved Rates page itself NOT changed. Code: rdOpen/rdSave (costing form script), CSS .rd-*.
+  TODO: t_ownrate admin part → dialog; new checks; noshake; regression. Backup: scratchpad bak_src_v106_before107b.html.
 - Build 106 LIVE (27 Dec 2026, owner "ok aacha hai"; regression all passed except WebKit t_tickets: the known WPE test-browser crash at the
   very start (Saved Rates tab), crash + retry; re-runs 36/36 x4; alternating probe build 105 vs 106: 2/12 vs 1/12 crashes = not
   caused by 106; screenshot diffs only the PDF time stamp): owner: "koi Admin ... costing kr raha hai ... us ka rate save nhi hai to wo whi se hi
