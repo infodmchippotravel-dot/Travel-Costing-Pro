@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 108 IN REGRESSION, NOT LIVE (27 Dec 2026): owner asked for an A-Z audit; Part 1 (security, speed, SEO, a11y scan) and Part 2
+- Build 108 LIVE (27 Dec 2026; regression ALL CHECKS PASSED, no RETRY; screenshot diffs only the known Services text-edge pixels; live Chrome t_keyboard laptop 14 + phone 14, t_noshake 25, t_firstpaint 5; live WebKit t_keyboard 14, t_iphone 32): owner asked for an A-Z audit; Part 1 (security, speed, SEO, a11y scan) and Part 2
   (design / text / spacing / layout / mobile, 6 sizes x 11 pages x user/admin) reported in chat, nothing changed by the audit.
   Owner: "nhi bano" to the user-login (password / OTP) plan → NOT doing it; the name + phone login stays as it is (only in the report).
   Owner then "Pehle yeh theek karo" (Part 2 findings). Fixed only the two real bugs: 1) first page (logged out): Tab got stuck on the
