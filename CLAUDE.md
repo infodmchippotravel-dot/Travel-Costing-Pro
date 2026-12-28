@@ -67,6 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- PDF business parts (bank/UPI, cancellation, inclusions/exclusions, GST/TCS): owner said NO on 28 Dec 2026 ("Kuch nhi dalo samje na"). Do NOT add them and do not propose them again unless the owner asks.
 - Build 111 LIVE (28 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (differs only by the 0-items question, known since 110); screenshot diffs only footer phone + version, per person "Adult 0 THB", PDF header phone, landing / About text; live Chrome t_small111 1366 13 + 390 13, t_help 19, t_part3 30, t_noshake 25, t_firstpaint 5, t_lists 118; live WebKit t_small111 13, t_iphone 32): owner "Chhote fix pehle" (the small fixes from audit Part 4). Done in src:
   Help → Costing: "Where are my saved costings?" names 📋 Copy, Sort, Travel date; new questions "How do I make a new costing like
   an old one?" (Copy) and "The item I need is not in the list" (ask the admin to add it in Saved Rates); card now "6 questions".
