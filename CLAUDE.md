@@ -67,6 +67,18 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 113 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "Part 7 fix karo" (all 5 audit Part 7 findings). 1) Overview search: the
+  action cards (.big-actions, margin-top -72px over the photo) sat on the results' last line → while results are shown the cards
+  get margin-top 18px (no search: unchanged -72px). 2) Search heading counts ALL matches; > 6 → "See all N in My Lists →" (opens
+  My Lists with the same search; for costings the travel-date filter is set back to All dates). 3) Restore Backup: a .json with
+  none of the backup parts → "This is not a Travel Pro backup file … Nothing was changed." (no confirm, no reload); real backups
+  unchanged. 4) Help chat closed by × / Esc / button → cursor back on the opener or a visible chat button (the round button is
+  hidden while the chat is open, so the old code found nothing). 5) Photo credits: 9 lines removed for photos never shown
+  (Wat Arun night + day, Grand Palace, Maya Bay, Railay boat, Banana Beach, Ko Chang infinity pool (hidden log-in figure, display
+  none at 320..2560), 2 clouds); kept: hippotravel.in cards, Safari, Tiger, Cruise, Cabaret, Yacht (shown on the landing page).
+  Code: style part7fix113css + script part7fix113 (before part3fix110css), home search script (csAll/vsAll, data-hs-all),
+  importBackup wrapper (build 113 check). Test tests/t_part7.js 13 (1366, 1920, 1024, 390, WebKit 390 + 1024; live 112 fails it).
+  Backup: scratchpad bak_src_v112_before113.html.
 - Build 112 LIVE (28 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (0-items question, known since 110), 1 WebKit browser crash auto RETRY 38/38; screenshot diffs only footer/About version, PDF time stamp, 1px tablet dark settings flake; live Chrome t_zoom112 390 8 + 1024x768 8 + laptop 6, t_noshake 25, t_firstpaint 5, t_part3 30; live WebKit t_zoom112 8, t_iphone 32): owner "iPhone zoom fix karo" (audit Part 6 finding 1). On touch screens only
   (`@media (hover:none) and (pointer:coarse)`: iPhone, iPad, Android phones) every type-in box (input / select / textarea, not tick
   boxes) gets 16px letters, so iPhone Safari does not zoom when a box is tapped. Was 15px (phone) / 14px (tablet) in costing Client &
@@ -88,7 +100,7 @@ Read this before every change. The owner should not have to repeat these.
   Costing ...) at 1366, 1920, 1024, 390; 2) Home search shows at most 6 costings / 6 itineraries and the heading then says "(6)" even
   when 9 match, no "show all"; 3) Restore Backup takes ANY .json (e.g. {"hello":1}): "0 new ... restored successfully" + reload
   instead of "not a backup file" (nothing lost, checked); 4) chat x close: the cursor does not go back to the chat button;
-  5) Photo credits still list 7 photos that are no longer shown (Wat Arun night/day, Grand Palace, Maya Bay, Railay boat, 2 clouds).
+  5) Photo credits still list 7 photos that are no longer shown (Wat Arun night/day, Grand Palace, Maya Bay, Railay boat, 2 clouds). → all fixed in build 113.
   Not tested: real reset e-mail, AI chat server, voice, real iPhone.
 - Audit Part 6 DONE (28 Dec 2026, read-only, reported in chat, nothing changed): responsive, Chrome 13 sizes (320x568 .. 2560x1440, phone landscape 844x390, iPad 768/1024 portrait, 1024x768), admin pages + landing + log-in box + phone menu + Theme window. No sideways scroll, no page errors, phone menu reachable everywhere (landscape: the menu scrolls), Theme window Done always on screen. Findings (owner has NOT asked to fix yet): 1) costing "Client & trip" boxes (12) are 15px on phone / 14px on tablet + voucher notes 15px → iPhone Safari zooms in when they are tapped (rule "16px stops iOS zoom" exists at line ~1138 but later rules override it; zoom itself NOT tested, cloud has no real iPhone); 2) landing destination photos d-*.webp are only 337px wide → soft on phones/iPads (need 500-770px; fix would be Real-ESRGAN copies); home photo b-contact-720 on phones and b-1-1200 on iPad portrait a little under size; 3) touch sizes on phone/tablet: footer links 20px tall, photo-credit links 16px, sound switch 22px, Edit pens 24x22 + Add Custom 28px on iPad 1024x1366, margin box 31px; 4) iPad 1024x1366 quotation labels 10px; PDF preview text 9px on phones (it is a scaled A4 page).
 - Audit Part 5 DONE (28 Dec 2026, read-only, reported in chat, nothing changed): page layout (original audit list PART 5). Chrome 9 sizes (320..2560) x 11 pages (admin) + landing + log-in box; WebKit 1366 + 390. No sideways scroll anywhere, no page errors, no real overlap. Things that LOOK like problems in a scan but are on purpose: chat button half tucked at the right edge at page top/end (fab-tuck), Back to top hidden over the footer (sfx-dodge), sections fade out after scrolling past (sfx), the 1024x768 costing form scrolls inside its own column (lr-main), shine on Sign up buttons. Small notes only: photo-credit links 16px tall on phones; CSS has 33 z-index values (up to 2147483100), 24 fixed + 12 sticky rules, 45 max-widths (hard to look after, not a visible bug).
