@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 4 DONE (28 Dec 2026, read-only, reported in chat, nothing changed): content, browsers, business, missing features,
+  score, roadmap. Firefox can be tested: install it into the scratchpad only
+  (`PLAYWRIGHT_BROWSERS_PATH=<scratch>/pwff node <playwright>/cli.js install firefox`, then BR=firefox URL=http://localhost:8765,
+  NOT .../index.html: lib.js adds it). Firefox 1366: t_part3 30, t_tickets 38, t_phone 16, t_lists 118, t_noshake 25, t_help 19,
+  t_dates 10 (only when the test clicks the "mm" part of the date box; a click in the middle puts Firefox's typing in the year);
+  t_print cannot run (Playwright makes PDFs only in Chromium). Findings for the owner (NOT asked to fix yet): Help page does not
+  explain 📋 Copy / Sort / Travel date filter / "ask the admin to add it"; per person always 2 decimals (money2: "Adult 0.00 THB")
+  while totals use hxMoney; phone written "063506 06267" and "+91 91166 06780"; landing says "platform for travel agents",
+  About says "our own tool"; missing business parts: GST/TCS line, quote valid-till, Terms/cancellation/Exclusions on PDF,
+  bank/UPI details + payment list, status Draft/Sent/Confirmed, exchange rate, Hotel saved rates, admin reports, client list,
+  WhatsApp share, install as app. Old iPhones that cannot get iOS 16 (6s/7/SE 1st) do not know @container / color-mix (not tested).
 - Build 110 LIVE (28 Dec 2026, owner "Haan live karo"; regression: all passed except 2 WebKit page-reload timeouts at test start (t_sameprefs, t_tickets; re-runs 33 x3, 38 x4) + costing-word-backup differs only by the new 0-items question; screenshot diffs only known Services / tablet dark settings / PDF time stamp; live Chrome t_part3 1366 30 + 1920 30, t_lists 118, t_noshake 25, t_firstpaint 5; live WebKit t_part3 30 (29 once when 7 tests ran at the same time), t_iphone 32): owner "Part 3 baaki fix karo" (the other audit Part 3 findings). Done (style +
   script part3fix110 at the end of src, script money110 in <head>): notes that never block the work: past travel date, currency not a
   3-letter code, currency changed while items exist ("prices are not converted" — no real conversion: there is no exchange-rate
