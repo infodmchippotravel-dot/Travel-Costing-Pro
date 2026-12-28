@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-28-110';   /* change with every new version */
+window.SITE_BUILD='2026-12-28-111';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -520,6 +520,8 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
 </script>
 <script id="money110">/* Build 110: money with paise always shows 2 decimals (0.3 → 0.30, 199.5 → 199.50); whole amounts stay as before (1,250) */
 function hxMoney(n){var r=Math.round((+n||0)*100)/100;return r.toLocaleString('en-IN',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2});}
+/* build 111: an Indian number saved as 0XXXXXXXXXX is SHOWN as +91 XXXXX XXXXX (the saved value is not changed) */
+function hxPhoneShow(v){v=String(v==null?'':v).trim();var d=v.replace(/\D/g,'');if(/^0[6-9]\d{9}$/.test(d)&&!/^\+/.test(v))return '+91 '+d.slice(1,6)+' '+d.slice(6);return v;}
 </script>
 </head>
 <body>
@@ -4545,7 +4547,7 @@ try{(function(){
 <div class="card" id="companySettingsCard"><h2 class="card-title">🏢 Company details</h2><div style="max-width:340px"><label for="companyName">Company Name</label><input type="text" id="companyName" value="HIPPO TRAVEL" oninput="updateSettings()"></div>
 <input type="hidden" id="companyTagline" value="TRAVEL COSTING & SERVICES">
 <input type="hidden" id="companyAddress" value="Shop No - 25, 6V9F+C8Q, Haat Rd, Bhimganj Mandi, Kota, Rajasthan 324002">
-<input type="hidden" id="companyPhone" value="063506 06267">
+<input type="hidden" id="companyPhone" value="+91 63506 06267">
 </div>
 
 <div class="card" id="backupSettingsCard">
@@ -4616,7 +4618,7 @@ try{(function(){
 <h3>📍 Contact Details</h3>
 <p style="color:var(--muted);line-height:1.8">
 📍 Shop No - 25, 6V9F+C8Q, Haat Rd, Bhimganj Mandi, Kota, Rajasthan 324002<br>
-📞 <a href="tel:+916350606267" style="color:inherit">063506&nbsp;06267</a> &nbsp;|&nbsp; <a href="tel:+919116606780" style="color:inherit">+91&nbsp;91166&nbsp;06780</a><br>
+📞 <a href="tel:+916350606267" style="color:inherit">+91&nbsp;63506&nbsp;06267</a> &nbsp;|&nbsp; <a href="tel:+919116606780" style="color:inherit">+91&nbsp;91166&nbsp;06780</a><br>
 ✉️ <a href="mailto:info@hippotravel.in" style="color:inherit">info@hippotravel.in</a><br>
 🌐 <a href="https://hippotravel.in/" target="_blank" rel="noopener" style="color:inherit">hippotravel.in</a> &nbsp;|&nbsp; 📷 <a href="https://instagram.com/hippotravels_" target="_blank" rel="noopener" style="color:inherit">@hippotravels_</a>
 </p>
@@ -4639,7 +4641,7 @@ try{(function(){
 
 <footer class="sitefooter no-print" aria-label="Company contact details">
 <div class="foot-brand"><div class="foot-logo"><img alt="" data-same-logo></div><b id="footBrandName">Hippo Travel</b></div>
-<address class="foot-info"><span>📍 <a id="footMap" href="https://www.google.com/maps/search/?api=1&amp;query=Shop%20No%20-%2025%2C%206V9F%2BC8Q%2C%20Haat%20Rd%2C%20Bhimganj%20Mandi%2C%20Kota%2C%20Rajasthan%20324002" target="_blank" rel="noopener" title="Open in Google Maps" style="color:inherit;text-decoration:none"><span id="footAddress">Shop No - 25, 6V9F+C8Q, Haat Rd, Bhimganj Mandi, Kota, Rajasthan 324002</span></a></span><span>📞 <a href="tel:+916350606267" style="color:inherit;text-decoration:none"><span id="footPhone">063506&nbsp;06267</span></a></span><span>📞 <a href="tel:+919116606780" style="color:inherit;text-decoration:none">+91&nbsp;91166&nbsp;06780</a></span><span>✉️ <a href="mailto:info@hippotravel.in" style="color:inherit;text-decoration:none">info@hippotravel.in</a></span><span>🌐 <a href="https://hippotravel.in/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">hippotravel.in</a></span><span>📷 <a href="https://instagram.com/hippotravels_" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">@hippotravels_</a></span></address>
+<address class="foot-info"><span>📍 <a id="footMap" href="https://www.google.com/maps/search/?api=1&amp;query=Shop%20No%20-%2025%2C%206V9F%2BC8Q%2C%20Haat%20Rd%2C%20Bhimganj%20Mandi%2C%20Kota%2C%20Rajasthan%20324002" target="_blank" rel="noopener" title="Open in Google Maps" style="color:inherit;text-decoration:none"><span id="footAddress">Shop No - 25, 6V9F+C8Q, Haat Rd, Bhimganj Mandi, Kota, Rajasthan 324002</span></a></span><span>📞 <a href="tel:+916350606267" style="color:inherit;text-decoration:none"><span id="footPhone">+91&nbsp;63506&nbsp;06267</span></a></span><span>📞 <a href="tel:+919116606780" style="color:inherit;text-decoration:none">+91&nbsp;91166&nbsp;06780</a></span><span>✉️ <a href="mailto:info@hippotravel.in" style="color:inherit;text-decoration:none">info@hippotravel.in</a></span><span>🌐 <a href="https://hippotravel.in/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">hippotravel.in</a></span><span>📷 <a href="https://instagram.com/hippotravels_" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">@hippotravels_</a></span></address>
 <div class="foot-credit">✨ Created by Rishab Jha</div>
 </footer>
 
@@ -6025,7 +6027,7 @@ function saveWORD(){
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
 }
 function initials(name){return (name||'').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'TP'}
-function updateSettings(){footAddress.textContent=companyAddress.value||'---';try{var fm=document.getElementById('footMap');if(fm&&companyAddress.value)fm.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(companyAddress.value);}catch(e){}footPhone.textContent=companyPhone.value||'---'}
+function updateSettings(){footAddress.textContent=companyAddress.value||'---';try{var fm=document.getElementById('footMap');if(fm&&companyAddress.value)fm.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(companyAddress.value);}catch(e){}footPhone.textContent=hxPhoneShow(companyPhone.value)||'---'}
 
 function allSavedData(){
   return {
@@ -6147,7 +6149,7 @@ try{(function(){
   /* ---------------- shared helpers ---------------- */
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
   function money(n){return hxMoney(n);}
-  function money2(n){return (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money2(n){return hxMoney(n);}/* build 111: per person written like the totals (0.30, 1,500), was always 2 decimals */
   function curName(){return ($('currency')&&currency.value)||'THB';}
   function baseName(name){return String(name).replace(/ • [0-9 ]*(Car|SUV|Van)( \+ [0-9 ]*(Car|SUV|Van))*$/,'');}
   function newGroupId(){return 'g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
@@ -9484,8 +9486,8 @@ let chatbotLang=null; // 'en' or 'hi', chosen by the user on first open
 /* build 110: the old keyword list (chatbotKB) was removed: the help answers come from the newer list (window.chatbotMatch below); some of its text was out of date */
 function chatbotMatch(msg){
   return chatbotLang==='hi'
-    ? 'माफ़ कीजिए, इसका जवाब अभी मेरे पास नहीं है। आप 📞 063506 06267 या ✉️ info@hippotravel.in पर संपर्क करें, या ऊपर मेन्यू में <b>हेल्प</b> पेज देखें।'
-    : 'Sorry, I don\'t have an exact answer for that yet. You can reach us at 📞 063506 06267 or ✉️ info@hippotravel.in, or check the <b>❓ Help</b> page in the top menu.';
+    ? 'माफ़ कीजिए, इसका जवाब अभी मेरे पास नहीं है। आप 📞 +91 63506 06267 या ✉️ info@hippotravel.in पर संपर्क करें, या ऊपर मेन्यू में <b>हेल्प</b> पेज देखें।'
+    : 'Sorry, I don\'t have an exact answer for that yet. You can reach us at 📞 +91 63506 06267 or ✉️ info@hippotravel.in, or check the <b>❓ Help</b> page in the top menu.';
 }
 let chatbotVoicesReady=false,chatbotFemaleVoice=null,chatbotHindiVoiceWarned=false;
 function chatbotPickFemaleVoice(langCode){
@@ -10332,7 +10334,7 @@ try{(function(){
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
   function int(v){return Math.max(0,Math.round(num(v)));}
   function money(n){return hxMoney(n);}
-  function money2(n){return (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money2(n){return hxMoney(n);}/* build 111: per person written like the totals (0.30, 1,500), was always 2 decimals */
   function cur(){return ((el('currency')&&el('currency').value)||'THB').trim().toUpperCase()||'THB';}
   function esc(s){return escapeHtml(String(s==null?'':s));}
   function admin(){return typeof isAdminSession==='function'&&isAdminSession();}
@@ -11924,7 +11926,7 @@ try{(function(){
 
   /* Version label (shows which copy of the website is open) */
   var credit=document.querySelector('.sitefooter .foot-credit');
-  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: 15 Dec 2026 (68)</div>');
+  if(credit&&!el('siteVersion'))credit.insertAdjacentHTML('afterend','<div class="foot-version" id="siteVersion">Version: '+(function(){/* build 111: made from SITE_BUILD (was fixed at "15 Dec 2026 (68)") */var m=/^(\d{4})-(\d\d)-(\d\d)-(\d+)$/.exec(window.SITE_BUILD||'');if(!m)return '';return (+m[3])+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+m[2]-1]+' '+m[1]+' ('+(+m[4])+')';})()+'</div>');
 
   /* Help page: describe the one-page workflow */
   var help=el('help');
@@ -21265,7 +21267,7 @@ try{(function(){
     if(RX.doing.test(t)){say('😊 '+L('Waiting to help you! Shall I make a costing or answer a Thailand question?','आपकी मदद के लिए तैयार बैठा हूँ! कॉस्टिंग बनाऊँ या थाईलैंड का कोई सवाल?'),null,helpBtns());return true;}
     if(RX.sorry.test(t)){say('😊 '+L('No problem at all! How can I help?','कोई बात नहीं! बताइए क्या मदद करूँ?'));return true;}
     if(RX.okay.test(t)){say('👍 '+L('Okay! Anything else I can do for you?','ठीक है! और कुछ मदद करूँ?'),null,helpBtns());return true;}
-    if(RX.angry.test(t)&&t.split(' ').length<=8){say('🙏 '+L('Sorry that I could not help properly. Please tell me in simple words what you need, or check the website for problems. You can also call our team:','माफ़ कीजिए, मैं ठीक से मदद नहीं कर पाया। आसान शब्दों में बताइए क्या चाहिए, या वेबसाइट की जाँच कर लें। आप हमारी टीम को कॉल भी कर सकते हैं:')+' 📞 063506 06267 / +91 91166 06780',null,[[L('🩺 Website check','🩺 वेबसाइट जाँच'),function(){checkWebsite();},1],[L('🤖 What can you do?','🤖 आप क्या कर सकते हो?'),function(){abilities();}]]);return true;}
+    if(RX.angry.test(t)&&t.split(' ').length<=8){say('🙏 '+L('Sorry that I could not help properly. Please tell me in simple words what you need, or check the website for problems. You can also call our team:','माफ़ कीजिए, मैं ठीक से मदद नहीं कर पाया। आसान शब्दों में बताइए क्या चाहिए, या वेबसाइट की जाँच कर लें। आप हमारी टीम को कॉल भी कर सकते हैं:')+' 📞 +91 63506 06267 / +91 91166 06780',null,[[L('🩺 Website check','🩺 वेबसाइट जाँच'),function(){checkWebsite();},1],[L('🤖 What can you do?','🤖 आप क्या कर सकते हो?'),function(){abilities();}]]);return true;}
     if(RX.praise.test(t)&&t.split(' ').length<=8){say('😊 '+L('Thank you so much! That makes me happy. What next?','बहुत-बहुत धन्यवाद! सुनकर खुशी हुई। अब क्या करें?'));return true;}
     if(RX.joke.test(t)&&t.split(' ').length<=6){var j=JOKES[Math.floor(Math.random()*JOKES.length)];say(L(j[0],j[1]));return true;}
     if(RX.time.test(t)&&t.split(' ').length<=6){var d=new Date();say('🕒 '+L('It is ','अभी ')+d.toLocaleTimeString(hi()?'hi-IN':'en-IN',{hour:'numeric',minute:'2-digit'})+L(' now (on this device).',' बजे हैं (इस डिवाइस के समय से)।'));return true;}
@@ -21850,7 +21852,9 @@ try{(function(){
         +'<li><b>Add items</b> — press Transfer, SIC Transfer, Entry Ticket, Hotel, Other or Meal, fill the boxes and press <b>+ Add to Costing</b>. Each item shows as a new line.</li>'
         +'<li><b>Save</b> — check the total, then press <b>Save Complete Costing</b>. The number (COST-001…) is given by itself.</li>'
         +'<li><b>PDF / Word</b> — press <b>Print / PDF</b>, then <b>Print / Download PDF</b> (choose “Save as PDF”) or <b>Download Word file</b>.</li></ol>'
-        +'<div class="hp-faq"><details><summary>Where are my saved costings?</summary><p>In <b>My Costing &amp; Itinerary</b> (menu), and at the bottom of the Costing Sheet. Search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b> or <b>Delete</b>.</p></details>'
+        +'<div class="hp-faq"><details><summary>Where are my saved costings?</summary><p>In <b>My Costing &amp; Itinerary</b> (menu), and at the bottom of the Costing Sheet. Search by name, phone or COST number, then <b>Open / Edit</b>, <b>Print / PDF</b>, <b>Word file</b>, <b>📋 Copy</b> or <b>Delete</b>. <b>Sort</b> puts them in order (newest, travel date, name or total) and <b>Travel date</b> shows only upcoming, past, this month or next month.</p></details>'
+        +'<details><summary>How do I make a new costing like an old one?</summary><p>In <b>My Costing &amp; Itinerary</b> press <b>📋 Copy</b> on that costing. It opens as a <b>new</b> costing with a new number and the same client details and items. Change what you need and press <b>Save</b>. The old costing is not changed.</p></details>'
+        +'<details><summary>The item I need is not in the list</summary><p>Prices come from the <b>Saved Rates</b> list. If a transfer, ticket, tour or meal is not there, the list says <b>Nothing found</b>: please ask the admin to add it in <b>Saved Rates</b>. After that it can be chosen on every laptop and phone.</p></details>'
         +'<details><summary>How do I change a saved costing?</summary><p>Open it with <b>Open / Edit</b>, make the change and press <b>Save Changes</b>. The number stays the same.</p></details>'
         +'<details><summary>How do I make the itinerary from a costing?</summary><p>In <b>My Costing &amp; Itinerary</b> press <b>🗺️ Create Itinerary</b> on that costing. The day-by-day voucher is made by itself.</p></details>'
         +'<details><summary>Can I hide my company on the PDF?</summary><p>Yes. On the <b>Print / PDF</b> page turn on <b>Hide my company details</b>.</p></details></div>';}
@@ -22343,7 +22347,7 @@ try{(function(){
       var src=document.querySelector('.sitefooter .foot-info'),box=document.getElementById('ldContact');
       if(src&&box){box.innerHTML=src.innerHTML;box.querySelectorAll('[id]').forEach(function(e){e.removeAttribute('id');});
         box.querySelectorAll('a[target="_blank"]').forEach(function(a){a.rel='noopener';});
-        /* one line each: "063506 06267 | +91 …" stays together, the separators between groups go */
+        /* one line each: "+91 63506 06267 | +91 …" stays together, the separators between groups go */
         [].slice.call(box.childNodes).forEach(function(n){if(n.nodeType===3&&!n.textContent.trim())box.removeChild(n);});}
       var nm=document.getElementById('footBrandName');
       if(nm&&nm.textContent.trim())land.querySelectorAll('.ld-brand-name').forEach(function(e){e.textContent=nm.textContent.trim();});

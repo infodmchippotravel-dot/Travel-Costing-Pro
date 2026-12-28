@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 111 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "Chhote fix pehle" (the small fixes from audit Part 4). Done in src:
+  Help → Costing: "Where are my saved costings?" names 📋 Copy, Sort, Travel date; new questions "How do I make a new costing like
+  an old one?" (Copy) and "The item I need is not in the list" (ask the admin to add it in Saved Rates); card now "6 questions".
+  Per person (money2) written like the totals (hxMoney: "Adult 0 THB", 1,500, 0.30; was always .00), also in the PDF per-person
+  boxes. Phone written one way: +91 63506 06267 (About card, chat answers, default companyPhone); the footer shows a SAVED old
+  value 0XXXXXXXXXX as +91 XXXXX XXXXX (hxPhoneShow, display only, saved company details not changed). Found while checking: the
+  footer said "Version: 15 Dec 2026 (68)" (fixed text since build 68) → now made from SITE_BUILD. NOT changed, asked the owner:
+  landing says "platform that helps travel agents", About says "our own tool" — which one is right. Test tests/t_small111.js 12
+  (laptop, phone, WebKit phone; build 110 fails it). Backup: scratchpad bak_src_v110_before111.html.
 - Audit Part 4 DONE (28 Dec 2026, read-only, reported in chat, nothing changed): content, browsers, business, missing features,
   score, roadmap. Firefox can be tested: install it into the scratchpad only
   (`PLAYWRIGHT_BROWSERS_PATH=<scratch>/pwff node <playwright>/cli.js install firefox`, then BR=firefox URL=http://localhost:8765,
