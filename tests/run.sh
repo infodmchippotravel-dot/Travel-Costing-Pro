@@ -108,9 +108,9 @@ W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-keyboard-tab t_keyboard.js "^PASS " 14
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-phone-lookalike-accounts t_phone.js "^PASS " 16
 W=1366 H=900 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-part3-checks t_part3.js "^PASS " 30
-W=1366 H=900 check_count small111-laptop t_small111.js "^PASS " 12
-W=390 H=844 check_count small111-phone t_small111.js "^PASS " 12
-W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-small111 t_small111.js "^PASS " 12
+W=1366 H=900 check_count small111-laptop t_small111.js "^PASS " 13
+W=390 H=844 check_count small111-phone t_small111.js "^PASS " 13
+W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-small111 t_small111.js "^PASS " 13
 FX_TIME=2026-12-24T10:00:00 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-day-main-flows t_iphone.js "^PASS " 32
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"
