@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 112 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "iPhone zoom fix karo" (audit Part 6 finding 1). On touch screens only
+- Build 112 LIVE (28 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (0-items question, known since 110), 1 WebKit browser crash auto RETRY 38/38; screenshot diffs only footer/About version, PDF time stamp, 1px tablet dark settings flake; live Chrome t_zoom112 390 8 + 1024x768 8 + laptop 6, t_noshake 25, t_firstpaint 5, t_part3 30; live WebKit t_zoom112 8, t_iphone 32): owner "iPhone zoom fix karo" (audit Part 6 finding 1). On touch screens only
   (`@media (hover:none) and (pointer:coarse)`: iPhone, iPad, Android phones) every type-in box (input / select / textarea, not tick
   boxes) gets 16px letters, so iPhone Safari does not zoom when a box is tapped. Was 15px (phone) / 14px (tablet) in costing Client &
   trip + margin / advance, 13-14px in the iPad-landscape costing forms, 15px voucher notes, 14-15px inside Create Itinerary on iPad
