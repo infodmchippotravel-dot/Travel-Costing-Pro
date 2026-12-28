@@ -94,6 +94,8 @@ W=1366 H=768 check_count keyboard-tab-laptop t_keyboard.js "^PASS " 14
 W=390 H=844 check_count keyboard-tab-phone t_keyboard.js "^PASS " 14
 # two phone numbers that end with the same 9 digits are two accounts (build 109)
 W=1366 H=768 check_count phone-lookalike-accounts t_phone.js "^PASS " 16
+W=1366 H=900 check_count part3-checks-laptop t_part3.js "^PASS " 30
+W=1920 H=1080 check_count part3-checks-1920 t_part3.js "^PASS " 30
 # a festival day (24 Dec, Christmas wish on): nothing may shake or get blocked by the greeting
 FX_TIME=2026-12-24T10:00:00 check_count festival-day-no-shaking t_noshake.js "^PASS " 25
 # the same in Safari's engine (WebKit) with iPhone / iPad settings (owner: "asli iPhone ... ab se hona chahiye")
@@ -105,6 +107,7 @@ BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-entr
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-own-rate-in-costing t_ownrate.js "^PASS " 38
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-keyboard-tab t_keyboard.js "^PASS " 14
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-phone-lookalike-accounts t_phone.js "^PASS " 16
+W=1366 H=900 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-part3-checks t_part3.js "^PASS " 30
 FX_TIME=2026-12-24T10:00:00 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-day-main-flows t_iphone.js "^PASS " 32
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"

@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-27-109';   /* change with every new version */
+window.SITE_BUILD='2026-12-28-110';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -517,6 +517,9 @@ html:root ::-webkit-scrollbar-thumb:hover{background:var(--scroll-thumb-h)}
   var rgb=rgbOf((lo+hi)/2);
   var de=document.documentElement;de.style.backgroundColor='rgb('+rgb.join(',')+')';de.setAttribute('data-hx-early','1');
 }catch(e){}})();
+</script>
+<script id="money110">/* Build 110: money with paise always shows 2 decimals (0.3 → 0.30, 199.5 → 199.50); whole amounts stay as before (1,250) */
+function hxMoney(n){var r=Math.round((+n||0)*100)/100;return r.toLocaleString('en-IN',{minimumFractionDigits:r%1?2:0,maximumFractionDigits:2});}
 </script>
 </head>
 <body>
@@ -4048,7 +4051,7 @@ try{(function(){
 </select><input id="taglineNumber" autocomplete="tel-national" inputmode="tel" aria-label="Phone number" type="tel" placeholder="e.g. 98765 43210" oninput="calculate()" style="flex:1;width:auto"></div></div>
 <input id="pax" type="hidden" value="2">
 <div><label for="travelDate">Travel Date</label><input id="travelDate" type="date" oninput="calculate()" aria-describedby="travelDateHint"><p class="field-hint" id="travelDateHint">The day the trip starts.</p></div>
-<div><label for="currency">Currency</label><input type="text" id="currency" value="THB" placeholder="e.g. THB or INR" oninput="calculate()" aria-describedby="currencyHint"><p class="field-hint" id="currencyHint">The money used in this quotation, like THB or INR.</p></div>
+<div><label for="currency">Currency</label><input type="text" id="currency" value="THB" placeholder="e.g. THB or INR" oninput="calculate()" aria-describedby="currencyHint" list="hxCurList" autocomplete="off" maxlength="12"><datalist id="hxCurList"><option value="THB">Thai Baht</option><option value="INR">Indian Rupee</option><option value="USD">US Dollar</option><option value="EUR">Euro</option><option value="GBP">British Pound</option><option value="AED">UAE Dirham</option><option value="SGD">Singapore Dollar</option><option value="MYR">Malaysian Ringgit</option><option value="IDR">Indonesian Rupiah</option><option value="VND">Vietnamese Dong</option><option value="LKR">Sri Lankan Rupee</option><option value="NPR">Nepalese Rupee</option><option value="AUD">Australian Dollar</option><option value="JPY">Japanese Yen</option><option value="CNY">Chinese Yuan</option></datalist><p class="field-hint" id="currencyHint">The money used in this quotation, like THB or INR.</p></div>
 <div class="pax-pair" role="group" aria-labelledby="paxPairLabel"><span class="pax-pair-label" id="paxPairLabel">Travellers</span><div class="pax-pair-row">
 <div class="stepper-field">
   <label for="dashAdults">Adults</label>
@@ -4499,6 +4502,7 @@ try{(function(){
 <section class="card ml-col" id="mlCostCol" aria-labelledby="mlCostTitle">
 <div class="ml-head"><h2 id="mlCostTitle">💰 My Costings <span class="ml-n" id="mlCostN">0</span></h2><button type="button" class="green ml-new" onclick="newCostingFromHome()">＋ New Costing</button></div>
 <label class="visually-hidden" for="mlCostSearch">Search costings</label><input type="search" id="mlCostSearch" class="ml-search" placeholder="Search name, phone or COST-001" autocomplete="off">
+<div class="ml-tools"><label class="ml-tool"><span>Sort</span><select id="mlCostSort"><option value="">Newest first</option><option value="trip">Travel date — soonest first</option><option value="tripz">Travel date — latest first</option><option value="name">Client name A–Z</option><option value="total">Total — highest first</option></select></label><label class="ml-tool"><span>Travel date</span><select id="mlCostWhen"><option value="">All dates</option><option value="up">Upcoming trips</option><option value="past">Past trips</option><option value="m0">This month</option><option value="m1">Next month</option><option value="none">No travel date</option></select></label></div>
 <div id="mlCostDrafts"></div>
 <div class="ml-colhead" aria-hidden="true"><span>No.</span><span>Client</span><span>Travel date</span><span>Total</span><span></span></div><ul class="ml-list" id="mlCostList"></ul>
 <div class="ml-more" id="mlCostMore"></div>
@@ -6142,7 +6146,7 @@ try{(function(){
 
   /* ---------------- shared helpers ---------------- */
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
-  function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function money2(n){return (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function curName(){return ($('currency')&&currency.value)||'THB';}
   function baseName(name){return String(name).replace(/ • [0-9 ]*(Car|SUV|Van)( \+ [0-9 ]*(Car|SUV|Van))*$/,'');}
@@ -8504,6 +8508,8 @@ try{(function(){
     if(typeof original!=='function')return;
     window[fn]=function(){
       if(!checkDetails())return;
+      /* build 110: a costing with no items was saved without a word */
+      if(fn==='saveCurrentCosting'&&!services.length&&!confirm('This costing has no items yet.\n\nPress OK to save it anyway (only the client details), or Cancel to add items first.'))return;
       if(fn!=='saveCurrentCosting'&&!check('pdf'))return;
       if(fn!=='saveCurrentCosting'&&!services.length){alert('⚠️ Please add at least one transfer or service before downloading the quotation.');return;}
       return original.apply(this,arguments);
@@ -8818,7 +8824,7 @@ try{(function(){
   var PAGE_SIZE=5;   /* how many costings show before "Show all" (same as All Vouchers) */
   var state={sort:'number',dir:'desc',page:1};
 
-  function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function recordTotal(r){
     return (r.services||[]).reduce(function(a,s){return a+(typeof lineTotal==='function'?lineTotal(s):(s.type==='Ticket'?ticketTotal(s):(+s.price||0)));},0)+(+r.margin||0);   /* + Extra (margin): the price the client pays, same as the PDF */
   }
@@ -9242,7 +9248,7 @@ try{(function(){
   /* the price the client pays = costing total + Extra (margin); the same number the PDF shows */
   window.hxFinalText=function(){
     var t=parseFloat((($('total')||{}).textContent||'0').replace(/[^0-9.\-]/g,''))||0,m=parseFloat(($('marginAmount')||{}).value)||0;
-    return (Math.round((t+m)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});
+    return hxMoney(t+m);
   };
   function updateBar(){
     var page=activePage(),show=loggedIn()&&!!BAR_PAGES[page];
@@ -9475,58 +9481,8 @@ if($('extraDob'))$('extraDob').max=new Date().toISOString().slice(0,10);
 
 /* ===== Help Assistant (keyword-based, bilingual, voice-enabled — no external API) ===== */
 let chatbotLang=null; // 'en' or 'hi', chosen by the user on first open
-let chatbotKB=[
-  {kw:['costing','quotation','banao','banaye','banayein','dashboard','naya','new costing','create'],
-   hi:'कॉस्टिंग बनाने के लिए: पहले <b>डैशबोर्ड</b> पेज पर जाएं और क्लाइंट का नाम, लोगों की संख्या (पैक्स) और तारीख डालें। फिर <b>ट्रांसफर, टिकट और सर्विस</b> वाले पेज से चीज़ें जोड़ें। आखिर में <b>पीडीएफ</b> पेज पर जाकर देखें या डाउनलोड करें।',
-   en:'To create a costing: go to the <b>Dashboard</b> and enter the client name, pax, and date → add items from the <b>Transfers</b> and <b>Services</b> tabs → go to the <b>PDF</b> tab to preview or download it.'},
-  {kw:['pdf','download','print'],
-   hi:'पीडीएफ पाने के लिए <b>पीडीएफ</b> पेज पर जाएं। वहां पूरी कोटेशन दिखेगी, और उसके नीचे <b>डाउनलोड</b> या <b>प्रिंट</b> का बटन मिलेगा।',
-   en:'For the PDF, open the <b>PDF</b> tab — you\'ll see a full preview of the quotation there, with a <b>Download</b> or <b>Print</b> button below it.'},
-  {kw:['password','bhool','forgot','bhul'],
-   hi:'पासवर्ड भूल गए हैं तो एडमिन को बताएं, वो आपका अकाउंट रीसेट कर देंगे। या फिर नई ईमेल आईडी से दोबारा साइन-अप कर लें।',
-   en:'If you\'ve forgotten your password, ask the Admin to reset your account, or sign up again with a different email.'},
-  {kw:['contact','number','phone','call','sampark'],
-   hi:'📞 063506 06267 / +91 91166 06780<br>✉️ info@hippotravel.in<br>🌐 hippotravel.in',
-   en:'📞 063506 06267 / +91 91166 06780<br>✉️ info@hippotravel.in<br>🌐 hippotravel.in'},
-  {kw:['transfer'],
-   hi:'<b>ट्रांसफर</b> पेज खोलें, ट्रांसफर चुनें, + और − बटन से बड़ों और बच्चों की संख्या चुनें, फिर <b>पैकेज में जोड़ें</b> दबाएं। ट्रांसफर में बड़ों और बच्चों का रेट एक ही है।',
-   en:'Open the <b>Transfers</b> tab, choose a transfer, set the number of adults and children with the + and − buttons, and press <b>Add Transfer to Package</b>. Transfers have one flat rate per person — adults and children pay the same.'},
-  {kw:['ticket'],
-   hi:'<b>सर्विसेज़</b> पेज खोलें और <b>Entry Tickets</b> कार्ड चुनें। टिकट चुनें, + और − से बड़ों और बच्चों के टिकट की संख्या चुनें, फिर <b>पैकेज में जोड़ें</b> दबाएं।',
-   en:'Open the <b>Services</b> tab and tap <b>Entry Tickets</b>. Pick the ticket, set the number of <b>Adult tickets</b> and <b>Child tickets</b> with + and −, then press <b>Add to Package</b>.'},
-  {kw:['service','services'],
-   hi:'<b>सर्विसेज़</b> पेज पर कस्टम सर्विस भी जोड़ सकते हैं — कार्ड चुनें, फिर "Not in the list — type my own" चुनें और नाम व रेट डालें।',
-   en:'In the <b>Services</b> tab, tap a card and pick "Not in the list — type my own" to add a one-off item with your own price.'},
-  {kw:['admin','login as admin'],
-   hi:'लॉगिन पेज पर "एडमिन की तरह लॉगिन करें" लिंक से एडमिन लॉगिन कर सकते हैं। सिर्फ एडमिन ही ट्रांसफर, टिकट और सर्विस का पूरा डेटा बदल, सेव या डिलीट कर सकता है।',
-   en:'You can log in as Admin via the "Login as Admin" link on the login page. Only the Admin can edit, save, or delete the master Transfer/Ticket/Service data.'},
-  {kw:['user','normal user'],
-   hi:'आम यूज़र कॉस्टिंग बना सकता है और पीडीएफ निकाल सकता है, लेकिन मुख्य डेटा बदल या सेव नहीं कर सकता।',
-   en:'A regular User can create costings and generate PDFs, but cannot edit or save the master data.'},
-  {kw:['save','saved costing'],
-   hi:'<b>सेव्ड कॉस्टिंग</b> पेज से आप अभी की कॉस्टिंग सेव कर सकते हैं और बाद में फिर से खोल सकते हैं।',
-   en:'From the <b>Saved Costing</b> tab, you can save the current costing for later and reopen it anytime.'},
-  {kw:['dark','theme','light'],
-   hi:'ऊपर दाईं तरफ चांद 🌙 या सूरज ☀️ के बटन से डार्क या लाइट थीम बदल सकते हैं।',
-   en:'You can switch between Dark/Light theme using the 🌙/☀️ button in the top-right corner.'},
-  {kw:['backup','restore'],
-   hi:'<b>सेटिंग्स</b> पेज में "डाउनलोड बैकअप" से अपना डेटा सेव करें, और "रीस्टोर बैकअप" से उसे वापस ला सकते हैं।',
-   en:'In the <b>Settings</b> tab, use "Download Backup" to export your data, and "Restore Backup" to load it back.'},
-  {kw:['google'],
-   hi:'लॉगिन पेज पर "गूगल से लॉगिन करें" बटन दबाकर सीधे अपने गूगल अकाउंट से लॉगिन कर सकते हैं।',
-   en:'On the login page, use "Continue with Google" to log in directly with your Google account.'},
-  {kw:['help','madad'],
-   hi:'पूरी जानकारी के लिए ऊपर मेन्यू में <b>हेल्प</b> पेज देखें।',
-   en:'For a detailed guide, check the <b>❓ Help</b> page in the top menu.'},
-  {kw:['about','company','hippo'],
-   hi:'हिप्पो ट्रैवल ग्रुप के बारे में पूरी जानकारी <b>अबाउट</b> पेज पर मिलेगी।',
-   en:'Details about Hippo Travel Group are available on the <b>ℹ️ About</b> page.'}
-]
+/* build 110: the old keyword list (chatbotKB) was removed: the help answers come from the newer list (window.chatbotMatch below); some of its text was out of date */
 function chatbotMatch(msg){
-  let m=msg.toLowerCase();
-  for(let i=0;i<chatbotKB.length;i++){
-    if(chatbotKB[i].kw.some(function(k){return m.indexOf(k)!==-1})) return chatbotKB[i][chatbotLang||'en'];
-  }
   return chatbotLang==='hi'
     ? 'माफ़ कीजिए, इसका जवाब अभी मेरे पास नहीं है। आप 📞 063506 06267 या ✉️ info@hippotravel.in पर संपर्क करें, या ऊपर मेन्यू में <b>हेल्प</b> पेज देखें।'
     : 'Sorry, I don\'t have an exact answer for that yet. You can reach us at 📞 063506 06267 or ✉️ info@hippotravel.in, or check the <b>❓ Help</b> page in the top menu.';
@@ -10375,7 +10331,7 @@ try{(function(){
   function el(id){return document.getElementById(id);}
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
   function int(v){return Math.max(0,Math.round(num(v)));}
-  function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function money2(n){return (+n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function cur(){return ((el('currency')&&el('currency').value)||'THB').trim().toUpperCase()||'THB';}
   function esc(s){return escapeHtml(String(s==null?'':s));}
@@ -12393,7 +12349,7 @@ try{(function(){
 
   /* ---------- Meals: list, save, edit, delete ---------- */
   var mlEditing=null;
-  function mm(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function mm(n){return hxMoney(n);}
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
   function priceCell(a,c){
     if(a==null&&c==null)return '<span class="muted">—</span>';
@@ -13080,7 +13036,7 @@ try{(function(){
         var title=d.name||'No client name';
         var tag=d.draftOf?'<span class="draft-tag is-edit">Changes to '+esc(d.costingNumber||'saved costing')+'</span>':'<span class="draft-tag">New costing</span>';
         var meta=[n+(n===1?' item':' items'),
-          (Math.round(total(d)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2})+' '+esc(d.currency||''),
+          hxMoney(total(d))+' '+esc(d.currency||''),
           d.date?'Travel '+esc(d.date):'',d.destination?esc(d.destination):'',
           'Last change '+when(d.updatedAt)];
         if(admin&&d.createdBy&&d.createdBy.name&&d.createdBy.role!=='admin')meta.push('By '+esc(d.createdBy.name));
@@ -15643,7 +15599,7 @@ try{(function(){
   if(!R.every(function(r){return $(r[0])&&$(r[1]);}))return;
   function num(v){v=parseFloat(v);return isFinite(v)?v:0;}
   function cur(){var c=$('currency');return (c&&c.value||'').trim();}
-  function money(n){return (Math.round(n*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   var note=document.createElement('p');note.className='hx-note';
   note.innerHTML='Write <b>how many people</b> and the <b>price per person for the whole stay</b> (not per night). Leave 0 in a box you do not need.';
   box.insertBefore(note,box.firstChild);
@@ -17777,7 +17733,7 @@ try{(function(){
   function iso(d){return String(d.getFullYear()).padStart(4,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
   function addD(s,k){var d=day(s);if(!d)return '';d.setDate(d.getDate()+k);return iso(d);}
   function dm(s){var d=day(s);return d?d.getDate()+' '+MON[d.getMonth()]:'';}
-  function money(n){return (+n||0).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function icon(s){var t=String(s.type||''),c=String(s.category||'');
     if(t==='Hotel')return '🏨';if(t==='Ticket')return '🎫';if(t==='Meal')return '🍽️';
     if(/transfer/i.test(t)&&!/sic|private/i.test(c)&&s.customKind!=='service')return '🚐';
@@ -19458,7 +19414,7 @@ try{(function(){
   function admin(){return typeof isAdminSession==='function'&&isAdminSession();}
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function L(en,h){return hi()?h:en;}
-  function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function fmtD(d){var t=Date.parse(d||'');return isFinite(t)?new Date(t).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';}
   function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 
@@ -20458,7 +20414,7 @@ try{(function(){
   function L(en,h){return hi()?h:en;}
   function admin(){return typeof isAdminSession==='function'&&isAdminSession();}
   function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function pad(n){return String(n).padStart(2,'0');}
   function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
   function day0(s){var d=new Date(String(s||'')+'T00:00:00');return isNaN(d)?null:d;}
@@ -23318,7 +23274,7 @@ try{(function(){
     return String(s||'').toLowerCase().replace(/&/g,' and ').replace(/\b(to|and)\b/g,' ')
       .replace(/[^\p{L}\p{N}]+/gu,'');
   }
-  function fmt(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function fmt(n){return hxMoney(n);}
   function priceText(r){
     if(r==null)return '';
     if(typeof r!=='object')return fmt(r);
@@ -23829,7 +23785,7 @@ try{(function(){
   function dt(iso,add){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?new Date(+m[1],+m[2]-1,+m[3]+(add||0)):null;}
   function fd(x,y){return x?String(x.getDate()).padStart(2,'0')+' '+MON[x.getMonth()]+(y?' '+x.getFullYear():''):'';}
   function when(t){t=Date.parse(t||'');if(!isFinite(t))return '';var s=(Date.now()-t)/1000;if(s<60)return 'just now';if(s<3600)return Math.floor(s/60)+' min ago';if(s<86400)return Math.floor(s/3600)+' h ago';return fd(new Date(t),1);}
-  function money(n){return (Math.round((+n||0)*100)/100).toLocaleString('en-IN',{maximumFractionDigits:2});}
+  function money(n){return hxMoney(n);}
   function userKey(){try{return localStorage.getItem('travelCurrentUserKey')||'';}catch(e){return '';}}
   var LIM=10,allC=false,allI=false;
 
@@ -23865,9 +23821,16 @@ try{(function(){
     /* the PDF / Word file name ("Client - 20 Dec 2026 - Costing") is shown on each costing and found by search (owner, 18 Dec 2026) */
     function fileOf(r){try{return (window.hxFileName&&(r.name||r.date))?hxFileName('Costing',r.name||'',r.date||''):'';}catch(e){return '';}}
     var list=q?all.filter(function(r){return [r.name,r.costingNumber,r.taglineNumber,(r.phoneCode||'')+(r.taglineNumber||''),r.destination,fileOf(r)].join(' ').toLowerCase().indexOf(q)!==-1;}):all;
+    /* build 110: travel-date filter and sort (default = as before: newest number on top) */
+    var wh=(($('mlCostWhen')||{}).value)||'',so=(($('mlCostSort')||{}).value)||'',now0=new Date(),t0=new Date(now0.getFullYear(),now0.getMonth(),now0.getDate());
+    if(wh)list=list.filter(function(r){var d=dt(r.date);if(wh==='none')return !d;if(!d)return false;
+      if(wh==='up')return d>=t0;if(wh==='past')return d<t0;var m=now0.getMonth()+(wh==='m1'?1:0),y=now0.getFullYear()+Math.floor(m/12);m%=12;return d.getFullYear()===y&&d.getMonth()===m;});
+    if(so){list=list.slice();var dv=function(r,z){var d=dt(r.date);return d?+d:(z?-Infinity:Infinity);};
+      list.sort(function(a,b){if(so==='trip')return dv(a)-dv(b)||seq(b)-seq(a);if(so==='tripz')return dv(b,1)-dv(a,1)||seq(b)-seq(a);
+        if(so==='name')return String(a.name||'').localeCompare(String(b.name||''),'en',{sensitivity:'base'})||seq(b)-seq(a);return total(b)-total(a)||seq(b)-seq(a);});}
     var lim=allC?list.length:LIM;   /* a search shows 10 too (1000 matches drawn at once made typing slow) */
     if(!all.length)box.innerHTML='<li class="ml-empty">No saved costings yet. Press <b>＋ New Costing</b>, fill it in and press <b>💾 Save</b>.</li>';
-    else if(!list.length)box.innerHTML='<li class="ml-empty">No costing matches “'+esc(q)+'”.</li>';
+    else if(!list.length)box.innerHTML='<li class="ml-empty">'+(q?'No costing matches “'+esc(q)+'”':'No costing with this travel date')+(wh?' — <button type="button" class="btn-ghost" data-ml-allwhen>Show all dates</button>':'.')+'</li>';
     else box.innerHTML=list.slice(0,lim).map(function(r){
       var id=esc(r.id),name=esc(r.name||'—');
       var items=(r.services||[]).filter(function(s){return !(s.type==='Ticket'&&s.linked);}).length;
@@ -23881,6 +23844,7 @@ try{(function(){
         +'<button type="button" class="btn-ghost" data-ml-cost="print" data-id="'+id+'"'+(fileOf(r)?' title="Saves as: '+esc(fileOf(r))+'.pdf"':'')+' aria-label="Print or save PDF for '+name+'">🖨️ Print / PDF</button>'
         +'<button type="button" class="itin-make" data-ml-cost="itin" data-id="'+id+'" aria-label="Create itinerary for '+name+'">🗺️ Create Itinerary</button>'
         +'<button type="button" class="btn-ghost" data-ml-cost="word" data-id="'+id+'"'+(fileOf(r)?' title="Saves as: '+esc(fileOf(r))+'.docx"':'')+' aria-label="Download Word file for '+name+'">⬇️ Word file</button>'
+        +'<button type="button" class="btn-ghost" data-ml-cost="copy" data-id="'+id+'" title="Opens a new costing with the same details and items" aria-label="Make a copy of '+name+'">📋 Copy</button>'
         +'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></span></li>';+'<button type="button" class="red" data-ml-cost="del" data-id="'+id+'" aria-label="Delete '+name+'">🗑️ Delete</button></div></li>';
     }).join('');
     var more=$('mlCostMore');
@@ -24023,8 +23987,10 @@ try{(function(){
       else if(c==='print'&&window.printCosting)printCosting(id);
       else if(c==='itin'&&window.itinFromCosting)itinFromCosting(id);
       else if(c==='word'&&window.downloadCostingWord)downloadCostingWord(id);
+      else if(c==='copy'&&window.hxCopyCosting)hxCopyCosting(id);
       else if(c==='del'&&window.deleteCosting){deleteCosting(id);renderCost();}
       return;}
+    if(b.hasAttribute('data-ml-allwhen')){var wsel=$('mlCostWhen');if(wsel)wsel.value='';allC=false;renderCost();if(wsel)wsel.focus();return;}
     if(b.classList.contains('ml-x')){var row=b.closest('.ml-row'),on=!row.classList.contains('is-open');row.classList.toggle('is-open',on);b.setAttribute('aria-expanded',on?'true':'false');return;}
     if(b.hasAttribute('data-ml-vid')){if(window.homeOpenVoucher)homeOpenVoucher(b.getAttribute('data-ml-vid'));return;}
     if(b.hasAttribute('data-ml-vact')){itinDo(b.getAttribute('data-ml-vact'),b.getAttribute('data-vid'));return;}
@@ -24038,6 +24004,7 @@ try{(function(){
     if(m){if(m==='c'){allC=!allC;renderCost();}else{allI=!allI;renderItin();}var nb=page.querySelector('[data-ml-more="'+m+'"]');if(nb)nb.focus();}
   });
   /* typing waits 150 ms before the list is drawn again (no lag with many records) */
+  ['mlCostSort','mlCostWhen'].forEach(function(id){var x=$(id);if(x)x.addEventListener('change',function(){allC=false;renderCost();});});
   ['mlCostSearch','mlItinSearch'].forEach(function(id){var x=$(id),tm=0;if(x)x.addEventListener('input',function(){clearTimeout(tm);tm=setTimeout(function(){if(id==='mlCostSearch'){allC=false;renderCost();}else{allI=false;renderItin();if(oldOpen)renderOld();}},150);});});
 
   var prev=window.showPage;
@@ -24180,7 +24147,10 @@ body.dark .offline-note.is-back{background:#10291c;border-color:#24513a;color:#b
     if(isFinite(hi)&&w>hi)w=hi;
     if(w!==v){x.value=String(w);x.dispatchEvent(new Event('input',{bubbles:true}));
       /* say it (a minus price used to become 0 without a word) */
-      if(v<0&&isFinite(lo)&&lo>=0&&window.showToast)try{showToast('A price or number cannot be negative — it was changed to '+w+'.','error');}catch(er){}}
+      if(v<0&&isFinite(lo)&&lo>=0&&window.showToast)try{showToast('A price or number cannot be negative — it was changed to '+w+'.','error');}catch(er){}
+      /* build 110: other changes were silent too ("0" quantity became 1) */
+      else if(e.isTrusted&&window.showToast)try{var lb=(x.labels&&x.labels[0]&&x.labels[0].textContent||'').replace(/[*✱]/g,'').trim()||'This box';
+        showToast(lb+': '+v+' was changed to '+w+(isFinite(lo)&&v<lo?' (the smallest allowed is '+lo+').':isFinite(hi)&&v>hi?' (the largest allowed is '+hi+').':' (whole numbers only).'),'info');}catch(er){}}
   }
   document.addEventListener('change',fix,true);
 })();
@@ -26126,14 +26096,14 @@ body.dark #acctPanel.acct-panel>button.acct-logout:hover{background:#2A1A22!impo
 </style>
 <style id="hxThaiPhotos">
 /* Thailand photos: landing hero (sky, clouds, Wat Arun, Grand Palace), Home hero (Krabi), "Popular in Thailand" strip */
-html body #landing .ld-hero.ld-hero{background:#174C3C url(assets/img/hero-thailand-1400.webp) right bottom/cover no-repeat!important;background-image:-webkit-image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;background-image:image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;position:relative;min-height:480px}
+html body #landing .ld-hero.ld-hero{background:#174C3C right bottom/cover no-repeat!important;position:relative;min-height:480px}
 html body #landing .ld-hero .ld-logo-big{display:none!important}
 html body #landing .ld-hero.ld-hero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;background:linear-gradient(90deg,rgba(23,76,60,.55) 0%,rgba(23,76,60,.25) 40%,rgba(23,76,60,0) 60%)}
 html body #landing .ld-hero.ld-hero>.ld-wrap{position:relative;z-index:2}
 html body #landing .ld-sky{background:none!important}
 html body #landing .ld-sky>*,html body #landing .ld-orbit,html body #landing .ld-hero .ld-plane{display:none!important}
 html body #landing .ld-hero h1,html body #landing .ld-hero .ld-lead{text-shadow:0 1px 12px rgba(23,76,60,.45)}
-@media (max-width:720px){html body #landing .ld-hero.ld-hero{background:#174C3C url(assets/img/hero-thailand-phone.webp) center bottom/100% auto no-repeat!important;background-image:url(assets/img/hero-thailand-phone.webp)!important;padding-bottom:calc(57vw + 6px)!important;min-height:0}
+@media (max-width:720px){html body #landing .ld-hero.ld-hero{background:#174C3C center bottom/100% auto no-repeat!important;padding-bottom:calc(57vw + 6px)!important;min-height:0}
  html body #landing .ld-hero.ld-hero::after{background:linear-gradient(180deg,#174C3C 0%,#174C3C calc(100% - 57vw),rgba(23,76,60,0) calc(100% - 57vw + 60px))}}
 html body #landing .hx-dest{padding-top:36px!important;padding-bottom:0!important}
 .hx-dest h2{font:600 24px/1.25 Inter,"Segoe UI",Arial,sans-serif;color:#174C3C;margin:0 0 6px}
@@ -26144,10 +26114,10 @@ html body #landing .hx-dest{padding-top:36px!important;padding-bottom:0!importan
 .hx-dest figcaption{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;color:#fff;font:600 15px/1.2 Inter,"Segoe UI",Arial,sans-serif;background:linear-gradient(180deg,transparent,rgba(23,76,60,.85))}
 .hx-dest figcaption small{display:block;font-weight:400;font-size:12.5px;opacity:.85;margin-top:3px}
 @media (max-width:900px){.hx-dest-grid{grid-template-columns:repeat(2,1fr);gap:12px}}
-html body #home.page>.page-header.home-header.home-header{background:#174C3C url(assets/img/home-krabi-1400.webp) right bottom/cover no-repeat!important;background-image:-webkit-image-set(url(assets/img/home-krabi-1400.webp) 1x,url(assets/img/home-krabi-2400.webp) 2x)!important;background-image:image-set(url(assets/img/home-krabi-1400.webp) 1x,url(assets/img/home-krabi-2400.webp) 2x)!important}
+html body #home.page>.page-header.home-header.home-header{background:#174C3C right bottom/cover no-repeat!important;}
 html body #home.page>.page-header.home-header.home-header::before{background:linear-gradient(90deg,rgba(23,76,60,.6) 0%,rgba(23,76,60,.25) 40%,rgba(23,76,60,0) 60%)!important}
 html body #home .hx-route{visibility:hidden}
-@media (max-width:720px){html body #home.page>.page-header.home-header.home-header{background:#174C3C url(assets/img/home-krabi-phone.webp) center top/100% auto no-repeat!important;background-image:url(assets/img/home-krabi-phone.webp)!important;padding-top:calc(57vw - 96px)!important}
+@media (max-width:720px){html body #home.page>.page-header.home-header.home-header{background:#174C3C center top/100% auto no-repeat!important;padding-top:calc(57vw - 96px)!important}
  html body #home.page>.page-header.home-header.home-header::before{background:linear-gradient(180deg,rgba(23,76,60,0) 0,rgba(23,76,60,0) calc(57vw - 150px),#174C3C calc(57vw - 66px))!important}}
 .hx-credits{margin:14px 0 0;font-size:13px;color:#5A7970}
 .hx-credits summary{cursor:pointer;display:inline-block;padding:4px 0;color:#3F5951;font-weight:500}
@@ -26171,9 +26141,9 @@ html body.dark #itinEasyBar.easy-bar.easy-bar{background:#0B1512!important}
 /* Phase 4: Log in / Sign up / Admin — a calm Thailand photo behind a navy veil instead of planes flying over the text,
    line icons in the boxes (the same style as the rest of the site), and the admin boxes get their own title */
 html body #loginGate:not(.lg-landing) :is(.tw-sky,.x-plane,.login-plane,.login-route){display:none!important}
-html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(23,76,60,.94) 0%,rgba(14,55,43,.86) 50%,rgba(17,98,74,.80) 100%),url(assets/img/hero-thailand-1400.webp) center/cover no-repeat #174C3C!important}
-@media (min-width:1500px){html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(23,76,60,.94) 0%,rgba(14,55,43,.86) 50%,rgba(17,98,74,.80) 100%),url(assets/img/hero-thailand-2400.webp) center/cover no-repeat #174C3C!important}}
-html body.dark #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(4,19,14,.95) 0%,rgba(10,42,32,.89) 50%,rgba(11,65,49,.84) 100%),url(assets/img/hero-thailand-1400.webp) center/cover no-repeat #061913!important}
+html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(23,76,60,.94) 0%,rgba(14,55,43,.86) 50%,rgba(17,98,74,.80) 100%) center/cover no-repeat #174C3C!important}
+@media (min-width:1500px){html body #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(23,76,60,.94) 0%,rgba(14,55,43,.86) 50%,rgba(17,98,74,.80) 100%) center/cover no-repeat #174C3C!important}}
+html body.dark #loginGate:not(.lg-landing){background:linear-gradient(118deg,rgba(4,19,14,.95) 0%,rgba(10,42,32,.89) 50%,rgba(11,65,49,.84) 100%) center/cover no-repeat #061913!important}
 html body #loginGate .login-card .field-icon>span:has(.hx-fi){opacity:1!important;color:#6E8B82;font-size:0!important;line-height:0!important}
 html body.dark #loginGate .login-card .field-icon>span:has(.hx-fi){color:#80AA9E}
 html body #loginGate .login-card .field-icon:focus-within>span:has(.hx-fi){color:#114233}
@@ -26356,8 +26326,8 @@ body.dark #mylists .ml-line .ml-acts button.red:hover{background:rgba(249,112,10
 @media screen and (min-width:721px){
   html body #landing .ld-hero.ld-hero{overflow:hidden;isolation:isolate}
   html body #landing .ld-hero.ld-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
-    background:url(assets/img/hero-thailand-1400.webp) right bottom/cover no-repeat;
-    background-image:image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x);
+    background:none right bottom/cover no-repeat;
+    
     transform-origin:70% 60%;animation:hippoKenBurns 18s ease-in-out infinite alternate;will-change:transform}
   html body #landing .ld-hero.ld-hero::after{z-index:1;background:linear-gradient(95deg,#174C3C 22%,rgba(23,76,60,.45) 65%,rgba(23,76,60,0) 100%)}
 }
@@ -26493,7 +26463,7 @@ html body #landing .ld-lock{max-width:1136px!important}
 html body #landing .ld-hero.ld-hero{padding:64px 0 76px!important;min-height:0!important}
 @media (min-width:721px){
   html body #landing .ld-hero.ld-hero{background:#174C3C!important;background-image:none!important;overflow:hidden}
-  html body #landing .ld-hero .ld-sky{display:block!important;background:#174C3C url(assets/img/hero-thailand-1400.webp) right bottom/cover no-repeat!important;background-image:-webkit-image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;background-image:image-set(url(assets/img/hero-thailand-1400.webp) 1x,url(assets/img/hero-thailand-2400.webp) 2x)!important;transform-origin:80% 70%;animation:hxKenBurns 18s ease-in-out infinite alternate;will-change:transform}
+  html body #landing .ld-hero .ld-sky{display:block!important;background:#174C3C right bottom/cover no-repeat!important;transform-origin:80% 70%;animation:hxKenBurns 18s ease-in-out infinite alternate;will-change:transform}
   html body #landing .ld-hero.ld-hero::after{z-index:1!important;background:linear-gradient(95deg,#174C3C 22%,rgba(23,76,60,.45) 65%,transparent 100%)!important}
 }
 @keyframes hxKenBurns{from{transform:scale(1)}to{transform:scale(1.08) translate(-1%,-1%)}}
@@ -27639,6 +27609,94 @@ header.fx-c-xmas .fx-plate,.fx-c-xmas>.fx-plate{top:calc(100% + 14px)}
 .lk-card .fx-hero{align-self:stretch;max-width:100%;margin:2px 0 4px;gap:12px;animation:none}.lk-card .fx-hero::before{display:none}
 .lk-card .fx-art{width:72px;height:80px}.lk-card .fx-hero b{font-size:42px}.lk-card .fx-hx>span{font-size:14.5px}.lk-card .fx-hero i{font-size:21px}
 </style>
+
+<style id="part3fix110css">
+/* Build 110: My Lists — sort and travel-date filter under the search */
+#mylists .ml-tools{display:flex;flex-wrap:wrap;gap:8px 12px;margin:-2px 0 10px}
+#mylists .ml-tool{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;font-weight:600;color:var(--muted,#5A7970);flex:1 1 200px;max-width:360px;min-width:0}
+#mylists .ml-tool>span{flex:none}
+#mylists .ml-tool select{flex:1;min-width:0;height:38px;padding:0 8px;font-size:14px;margin:0}
+/* the 📋 Copy button: buttons a little closer together, so they stay on ONE line in the same 520px (the client column keeps its width, rows do not get taller) */
+@media screen and (min-width:1220px){#mlCostCol .ml-line .ml-acts{gap:3px!important}#mlCostCol .ml-line .ml-acts>button{padding-left:8px!important;padding-right:8px!important}}
+/* phone: Open / Edit + Create Itinerary on top, then Print, Word, Copy, Delete in ONE line (4 equal buttons) */
+@media screen and (max-width:640px){#mylists #mlCostList .ml-line .ml-acts{grid-template-columns:repeat(12,minmax(0,1fr))}#mylists #mlCostList .ml-acts>button{grid-column:span 3}#mylists #mlCostList .ml-acts>[data-ml-cost="open"],#mylists #mlCostList .ml-acts>[data-ml-cost="itin"]{grid-column:span 6}}
+#mylists .ml-empty .btn-ghost{margin-left:6px;padding:4px 10px;min-height:32px;font-size:13px}
+@media print{#mylists .ml-tools{display:none!important}}
+</style>
+<script id="part3fix110">
+/* Build 110 (audit Part 3): helpful notes that never block the work, and "Copy" for a whole costing */
+(function(){
+  function $(id){return document.getElementById(id);}
+  function say(m,k){try{if(window.showToast)showToast(m,k||'info');}catch(e){}}
+  var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function day(iso){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(iso||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null;}
+  function fd(d){return ('0'+d.getDate()).slice(-2)+' '+MON[d.getMonth()]+' '+d.getFullYear();}
+  function base(n){return String(n||'').replace(/ • [0-9 ]*(Car|SUV|Van)( \+ [0-9 ]*(Car|SUV|Van))*$/,'').trim().toLowerCase();}
+  function list(){try{return Array.isArray(services)?services:[];}catch(e){return [];}}
+
+  /* 1. travel date in the past: a note (old costings keep their date; nothing is changed) */
+  document.addEventListener('change',function(e){
+    var x=e.target;if(!x||x.id!=='travelDate'||!x.value||!(e.isTrusted||document.activeElement===x))return;   /* only when the person changes it (a date picker may send its own change event) */
+    var d=day(x.value),n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+    if(d&&d<t)say('Please check: the travel date '+fd(d)+' is in the past.','error');
+  },true);
+
+  /* 2. currency: a 3-letter code (THB, INR …); changing it does not change the prices */
+  var cur=$('currency'),was=cur?String(cur.value||'').trim().toUpperCase():'';
+  if(cur){
+    cur.addEventListener('focus',function(){was=String(cur.value||'').trim().toUpperCase();});
+    cur.addEventListener('change',function(e){
+      var v=String(cur.value||'').trim(),V=v.toUpperCase();
+      if(V!==cur.value){cur.value=V;try{cur.dispatchEvent(new Event('input',{bubbles:true}));}catch(er){}}
+      if(!(e.isTrusted||document.activeElement===cur)||!V)return;
+      if(!/^[A-Z]{3}$/.test(V))say('Currency “'+v+'” is not a 3-letter code. Please use a code like THB, INR or USD.','error');
+      else if(was&&V!==was&&list().length)say('Currency changed from '+was+' to '+V+'. The prices are not converted — please check every price.','error');
+      was=V;
+    });
+  }
+
+  /* 3. after "Add to Costing": same item twice, hotel nights longer than the trip */
+  var before=null;
+  document.addEventListener('submit',function(e){if(e.target&&e.target.id==='entryForm')before=list().slice();},true);
+  window.addEventListener('submit',function(e){
+    if(!e.target||e.target.id!=='entryForm'||!before)return;
+    var old=before,now=list();before=null;
+    var added=now.filter(function(s){return old.indexOf(s)===-1;});if(!added.length)return;
+    var notes=[];
+    added.forEach(function(s){
+      if(s.linked)return;
+      var b=base(s.name),dd=s.type==='Hotel'?s.checkIn:s.date;
+      var twin=now.some(function(o){return o!==s&&!o.linked&&o.type===s.type&&base(o.name)===b&&String((o.type==='Hotel'?o.checkIn:o.date)||'')===String(dd||'');});
+      if(twin&&notes.indexOf(b)===-1){notes.push(b);say('“'+String(s.name).split(' • ')[0]+'” is now twice in this costing'+(dd&&day(dd)?' on '+fd(day(dd)):'')+'. If that was a mistake, delete one with 🗑️.');}
+    });
+    if(added.some(function(s){return s.type==='Hotel';})){
+      var trip=parseInt((($('sheetNights')||{}).value)||'',10),hn=now.reduce(function(a,s){return a+(s.type==='Hotel'?(+s.nights||0):0);},0);
+      if(trip>0&&hn>trip)say('Please check: the hotels have '+hn+' night'+(hn>1?'s':'')+' but the trip has '+trip+' night'+(trip>1?'s':'')+'.','error');
+    }
+  });
+
+  /* 4. Copy a whole costing (My Lists → 📋 Copy): it opens as a NEW costing; the saved one is not changed */
+  window.hxCopyCosting=function(id){
+    var src=null;try{src=savedCostings.find(function(x){return x.id===id;});}catch(e){}
+    if(!src)return;
+    if(window.canSeeCosting&&!canSeeCosting(src))return;
+    var unsaved=list().length&&!currentCostingId;
+    if(unsaved&&!confirm('Make a copy of '+(src.costingNumber||'this costing')+'?\n\nThe costing you started but did not save will be cleared.'))return;
+    if(typeof resetNewEntry==='function')resetNewEntry();
+    var tmp=JSON.parse(JSON.stringify(src));tmp.id='__draft__copy'+Date.now();delete tmp.costingNumber;
+    savedCostings.unshift(tmp);
+    try{loadCosting(tmp.id);}
+    finally{
+      savedCostings=savedCostings.filter(function(x){return x.id!==tmp.id;});
+      try{var st=JSON.parse(localStorage.getItem('travelSavedCostings')||'[]');if(Array.isArray(st)&&st.some(function(x){return x&&x.id===tmp.id;}))localStorage.setItem('travelSavedCostings',JSON.stringify(savedCostings));}catch(e){}
+    }
+    currentCostingId=null;
+    if(window.refreshCostingNumber)refreshCostingNumber();else if(typeof calculate==='function')calculate();
+    if(typeof goToPage==='function')goToPage('dashboard');
+    say('📋 Copy of '+(src.costingNumber||'')+' '+(src.name?'('+src.name+') ':'')+'is open as a NEW costing. Change what you need and press Save.','success');
+  };
+})();
+</script>
 
 </body>
 </html>

@@ -67,6 +67,21 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 110 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "Part 3 baaki fix karo" (the other audit Part 3 findings). Done (style +
+  script part3fix110 at the end of src, script money110 in <head>): notes that never block the work: past travel date, currency not a
+  3-letter code, currency changed while items exist ("prices are not converted" — no real conversion: there is no exchange-rate
+  source, and saved rates are in their own currency), same item twice on the SAME date (different dates = normal, e.g. two airport
+  transfers), hotels' nights > trip nights; number boxes say when a typed number is changed ("Qty: 0 was changed to 1"; only for the
+  person's own typing); Save with 0 items asks first (OK still saves the client details: PDF/Word already needed items); money with
+  paise always 2 decimals (hxMoney: 0.3 → 0.30, whole amounts unchanged); currency box offers a list of codes (datalist) and writes
+  capitals. My Lists: "📋 Copy" on every costing row (opens it as a NEW costing with a new number, the saved one is not touched;
+  buttons a little closer together on >= 1220px so the row stays ONE line in the same 520px; phone: Print / Word / Copy / Delete in
+  one line), Sort (newest / travel date / name / total) + Travel date filter (upcoming / past / this month / next month / none).
+  Dead code removed: old chatbotKB list (wrong text, replaced long ago by window.chatbotMatch), retired photo CSS urls + the 6 files
+  hero-thailand-* / home-krabi-* (they were never downloaded any more). NOT changed (limits, told to the owner): assets/shared-data.json
+  stays public (GitHub Pages cannot hide a file; moving it into Firebase needs rules that cannot be tested here); Firestore rules are
+  not in the repo (only the owner can copy them from the Firebase console). Test tests/t_part3.js 30 (Chrome 1366 + 1920, WebKit);
+  t_lists expects the Copy button. Backup: scratchpad bak_src_v109_before110.html.
 - Build 109 LIVE (27 Dec 2026; regression ALL CHECKS PASSED, no RETRY; screenshot diffs only the known Services text-edge pixels; live Chrome t_phone laptop 16 + phone 16, t_keyboard 14, t_noshake 25, t_firstpaint 5; live WebKit t_phone 16, t_iphone 32): audit Part 3 (functions + code, read-only) reported in chat; owner: "Phone bug pehle".
   Bug: a user account was found from the LAST 9 digits of the phone only (regKey / credsFor / samePhone), so 98290 77777 and
   88290 77777 were ONE account: the same name + the other number opened the first person's costings, a different person with

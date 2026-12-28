@@ -18,7 +18,7 @@ for(const vp of [[1920,1080],[1536,864],[1366,900],[1024,768],[390,844]]){
  const box=await p.evaluate(()=>{const bad=[];document.querySelectorAll('#mylists .ml-row').forEach(row=>{const rr=row.getBoundingClientRect(),cr=row.closest('.ml-col').getBoundingClientRect();if(rr.right>cr.right+1||rr.left<cr.left-1)bad.push('row outside card');row.querySelectorAll('button,.ml-nm').forEach(x=>{const xr=x.getBoundingClientRect();if(xr.right>rr.right+1||xr.left<rr.left-1)bad.push('outside: '+x.textContent.trim());});const nm=row.querySelector('.ml-nm');if(nm&&nm.scrollWidth>nm.clientWidth+1)bad.push('name cut: '+nm.textContent);});return [...new Set(bad)];});
  want('nothing outside the box, names in full'+W,box.length===0,JSON.stringify(box));
  const lab=await p.evaluate(()=>{const c=[...document.querySelectorAll('#mlCostList .ml-row')][0],i=[...document.querySelectorAll('#mlItinList .ml-row')][0];return [c&&[...c.querySelectorAll('.ml-acts button')].map(b=>b.textContent.replace(/[^A-Za-z /]/g,'').trim()).join('|'),i&&[...i.querySelectorAll('.ml-acts button')].map(b=>b.textContent.replace(/[^A-Za-z /]/g,'').trim()).join('|')];});
- want('costing buttons have names'+W,lab[0]==='Open / Edit|Print / PDF|Create Itinerary|Word file|Delete',lab[0]);
+ want('costing buttons have names'+W,lab[0]==='Open / Edit|Print / PDF|Create Itinerary|Word file|Copy|Delete',lab[0]);
  want('itineraries newest on top'+W,ml.i.map(x=>x[0]).join()==='HT-0002,HT-0001',JSON.stringify(ml.i));
  want('itinerary buttons have names'+W,lab[1]==='Open / Edit|Print / PDF|Copy|Delete',lab[1]);
  if(vp[0]>=1280)want('one row per costing on a laptop'+W,await p.evaluate(()=>[...document.querySelectorAll('#mlCostList .ml-row,#mlItinList .ml-row')].every(r=>r.getBoundingClientRect().height<75)));
