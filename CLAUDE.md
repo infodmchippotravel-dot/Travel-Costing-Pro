@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 113 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "Part 7 fix karo" (all 5 audit Part 7 findings). 1) Overview search: the
+- Build 113 LIVE (28 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (0-items question, known since 110) and WebKit t_tickets (test-browser crash twice, re-run 3x: 1 crash, 38, 38); screenshot diffs only footer version, PDF time stamp, About page shorter (9 credit lines gone), Services/dashboard 1920 text-edge pixels; live Chrome t_part7 1366 13 + 390 13, t_noshake 25, t_firstpaint 5, t_part3 30; live WebKit t_part7 13, t_iphone 32): owner "Part 7 fix karo" (all 5 audit Part 7 findings). 1) Overview search: the
   action cards (.big-actions, margin-top -72px over the photo) sat on the results' last line → while results are shown the cards
   get margin-top 18px (no search: unchanged -72px). 2) Search heading counts ALL matches; > 6 → "See all N in My Lists →" (opens
   My Lists with the same search; for costings the travel-date filter is set back to All dates). 3) Restore Backup: a .json with
