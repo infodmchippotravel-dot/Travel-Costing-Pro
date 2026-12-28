@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 110 IN REGRESSION, NOT LIVE (28 Dec 2026): owner "Part 3 baaki fix karo" (the other audit Part 3 findings). Done (style +
+- Build 110 LIVE (28 Dec 2026, owner "Haan live karo"; regression: all passed except 2 WebKit page-reload timeouts at test start (t_sameprefs, t_tickets; re-runs 33 x3, 38 x4) + costing-word-backup differs only by the new 0-items question; screenshot diffs only known Services / tablet dark settings / PDF time stamp; live Chrome t_part3 1366 30 + 1920 30, t_lists 118, t_noshake 25, t_firstpaint 5; live WebKit t_part3 30 (29 once when 7 tests ran at the same time), t_iphone 32): owner "Part 3 baaki fix karo" (the other audit Part 3 findings). Done (style +
   script part3fix110 at the end of src, script money110 in <head>): notes that never block the work: past travel date, currency not a
   3-letter code, currency changed while items exist ("prices are not converted" — no real conversion: there is no exchange-rate
   source, and saved rates are in their own currency), same item twice on the SAME date (different dates = normal, e.g. two airport
