@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-28-111';   /* change with every new version */
+window.SITE_BUILD='2026-12-28-112';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -27614,6 +27614,15 @@ header.fx-c-xmas .fx-plate,.fx-c-xmas>.fx-plate{top:calc(100% + 14px)}
 .lk-card .fx-art{width:72px;height:80px}.lk-card .fx-hero b{font-size:42px}.lk-card .fx-hx>span{font-size:14.5px}.lk-card .fx-hero i{font-size:21px}
 </style>
 
+<style id="iosZoom112css">
+/* build 112: iPhone / iPad Safari zooms the page when a box with letters smaller than 16px is tapped.
+   On touch screens (no mouse) every type-in box gets at least 16px letters. Laptops / mouse: unchanged. */
+@media (hover:none) and (pointer:coarse){
+  /* html:not(#hx112a#hx112b#hx112c) only raises the weight of the rule (no element has these ids), so it wins over the
+     costing's own "#dashboard … input {font-size:14px/15px !important}" rules */
+  html:not(#hx112a#hx112b#hx112c) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select,textarea){font-size:16px!important}
+}
+</style>
 <style id="part3fix110css">
 /* Build 110: My Lists — sort and travel-date filter under the search */
 #mylists .ml-tools{display:flex;flex-wrap:wrap;gap:8px 12px;margin:-2px 0 10px}

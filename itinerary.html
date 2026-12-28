@@ -711,6 +711,15 @@ html.theme-dark #clientBox table.st input:focus{border-color:#c6a76b!important}
   html.theme-dark #clientBox table.st td[data-l]::before{color:#eee9df!important}
 }
 </style>
+<style id="iosZoom112css">
+/* build 112: iPhone / iPad Safari zooms the page when a box with letters smaller than 16px is tapped.
+   On touch screens (no mouse) every type-in box gets at least 16px letters. Laptops / mouse: unchanged. */
+@media (hover:none) and (pointer:coarse){
+  /* html:not(#hx112a#hx112b#hx112c) only raises the weight of the rule (no element has these ids), so it wins over the
+     costing's own "#dashboard … input {font-size:14px/15px !important}" rules */
+  html:not(#hx112a#hx112b#hx112c) body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]),select,textarea){font-size:16px!important}
+}
+</style>
 </head>
 <body>
 <script id="themeFrame93">/* Build 93: inside the website this page takes the person's theme colours too, before anything is shown
