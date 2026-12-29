@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-28-113';   /* change with every new version */
+window.SITE_BUILD='2026-12-29-114';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3773,7 +3773,7 @@ try{(function(){
       list.forEach(function(x){var a=x.split('/'),s=a[0],e=a[1]||a[0];
         if(today>=shift(s,-LEAD)&&today<=e&&!out.some(function(o){return o.f===f;}))out.push({f:f,s:s,e:e,id:f[0]+'-'+s.slice(0,4),on:today>=s});});});});
     out.sort(function(a,b){return (b.on-a.on)||(a.s<b.s?-1:a.s>b.s?1:0);});return out;}
-  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function esc(t){return String(t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function nice(s){try{return at(s).toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});}catch(e){return s;}}
   function title(a){var t=a.f[2];if(a.f[0]==='newyear')t+=' '+a.s.slice(0,4);return t;}
   var cur=[],today='',key='';
@@ -15003,7 +15003,7 @@ try{(function(){
   'use strict';
   var C={navy:'#0B1F3A',gold:'#A8874F',goldText:'#876830',gold2:'#D9C49A',cream:'#FAF6EE',text:'#1D2430',muted:'#667085',rule:'#E6DCC7',white:'#FFFFFF'};
   var SANS="'Segoe UI',Calibri,Arial,sans-serif",SERIF="'Segoe UI Semibold','Segoe UI',Calibri,Arial,sans-serif";
-  function esc(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   function shown(el,stop){for(var e=el;e&&e!==stop;e=e.parentElement){var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden')return false;}return !!el;}
   function txt(el){if(!el)return '';var c=el.cloneNode(true);c.querySelectorAll('.lux-emo,.pdf-emo,.lux-ico,svg').forEach(function(x){x.remove();});return c.textContent.replace(/\s+/g,' ').trim();}
   function q(root,sel){return root.querySelector(sel);}
@@ -20213,7 +20213,7 @@ try{(function(){
     var r=langOf(v).split('-')[1]||'',reg={in:'India',us:'USA',gb:'UK',au:'Australia',ca:'Canada',ie:'Ireland',nz:'New Zealand',za:'South Africa',sg:'Singapore'}[r]||r.toUpperCase();
     return n+(reg&&n.indexOf(reg)===-1?' · '+reg:'')+(v.localService===false?' · internet':'');
   }
-  function esc(x){return String(x).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function esc(x){return String(x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
   var panel=null,vbtn=null;
   function closeSet(){if(panel){panel.remove();panel=null;}if(vbtn)vbtn.setAttribute('aria-expanded','false');}
   function openSet(){
@@ -25609,7 +25609,7 @@ try{(function(){
     if(!dsum)return;
     var nm=val('personName'),ds=val('sheetDestination'),dt=val('travelDate'),n=val('sheetNights'),a=val('dashAdults')||'0',c=val('dashChildren')||'0',cu=val('currency');
     var d='';if(dt){var x=new Date(dt+'T00:00:00');if(!isNaN(x))d=x.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});}
-    function esc(s){return s.replace(/[&<>"]/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[ch];});}
+    function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch];});}
     var parts=[nm?'<b>'+esc(nm)+'</b>':'<span class="hx1-miss">Client name missing</span>'];
     if(ds)parts.push(esc(ds));if(d)parts.push(esc(d));if(n)parts.push(esc(n)+' nights');
     parts.push(esc(a)+(a==='1'?' adult':' adults')+(c&&c!=='0'?', '+esc(c)+(c==='1'?' child':' children'):''));if(cu)parts.push(esc(cu));
