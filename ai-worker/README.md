@@ -17,7 +17,8 @@ The website is public on GitHub, so an API key placed in its code would be visib
 |---|---|
 | Only logged-in people | Every question must carry the Firebase login token the website already has. The server checks it with Google's public keys: right project, not expired, signature correct. **Anonymous accounts are refused.** |
 | Only this website | The server answers only requests from `https://infodmchippotravel-dot.github.io` (`ALLOWED_ORIGIN`). |
-| No runaway bill | There is a daily limit per person (`USER_DAILY_LIMIT`, 40) and for everybody together (`GLOBAL_DAILY_LIMIT`, 800), counted in Cloudflare KV. The counts are approximate. Also set a monthly spend limit in the Anthropic Console. |
+| No runaway bill | There is a daily limit per person (`USER_DAILY_LIMIT`, 40), per internet address (`IP_DAILY_LIMIT`, 200, because anyone can make new logins) and for everybody together (`GLOBAL_DAILY_LIMIT`, 800), counted in Cloudflare KV. **Without the KV the server answers nothing** (it would have no limit). The counts are approximate. Also set a monthly spend limit in the Anthropic Console. |
+| Short error messages | A refused login gets only "Please log in to the website again." The reason (expired, wrong project, bad signature …) goes to the Cloudflare log (Workers → Logs), never the token or the question. |
 | Little data leaves | Only the words typed in the chat (and the last few chat turns) go to Anthropic. Costings, rates, phone numbers and client lists are **not** sent. |
 
 ## Cost (please read)
@@ -64,6 +65,9 @@ The test runs the real server code with a fake Google key list and a fake Claude
 
 ## Limitations
 
+- The daily counts are read and then written, so many questions sent at the very same moment can go a little over a limit. A fully exact count would need a Cloudflare Durable Object (a bigger change).
+- "Logged in" means any Firebase account of the project. The website's API key is public by design, so anyone can make such an account: this is why the per-address and whole-website limits exist. The Origin check only stops other websites in a browser, not a script.
+
 - People whose website login has no cloud account yet (anonymous) do not get AI answers. They get the normal Help chat answers.
 - The AI can be wrong. Every AI answer is marked "Answer by AI — please check important details". It is told never to invent prices, and to say that visa and entry rules must be checked on the official site.
 - Speaking to the chat (🎤) uses the browser's own speech recognition, not this server.
@@ -80,6 +84,7 @@ The test runs the real server code with a fake Google key list and a fake Claude
 
 - `TTS_GLOBAL_DAILY_CHARS` (30,000 a day, about 0.9 million a month) for the whole website;
 - `TTS_USER_DAILY_CHARS` (20,000) for each person.
+- `TTS_IP_DAILY_CHARS` (25,000) for one internet address.
 
 With these limits, the voice should stay inside the free amount. Also set a budget alert in Google Cloud.
 

@@ -67,6 +67,16 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Part 9 fixes DONE (29 Dec 2026, owner "Part 9 fix karo"): only ai-worker changed (NOT deployed anywhere, the website files
+  index.html / src / itinerary.html are untouched, no build number change, no site regression needed). worker.js: no LIMITS KV →
+  AI and voice refuse with 503 "daily limits are not set up" (ALLOW_NO_LIMITS="1" only for an own-computer test); limit per
+  internet address (CF-Connecting-IP: IP_DAILY_LIMIT 200 questions, TTS_IP_DAILY_CHARS 25000) because anyone can make new
+  logins; refused logins get only "Please log in to the website again." (reason goes to the Cloudflare log via note(), never
+  the token or the text); voice key checked before counting; unknown Google key id → key list loaded once more (rotation,
+  at most once a minute). README + wrangler.toml say the KV is REQUIRED. Tests 24 → 32 (all pass in a scratch copy with npm ci;
+  old code fails check 8). NOT fixed (told the owner): exact counting needs a Durable Object (bigger change); name + phone
+  cloud login stays (owner's choice, build 108); Firestore rules / server-side block need the owner's Firebase console.
+  Backup: scratchpad bak_worker_v114/.
 - Audit Part 9 DONE (29 Dec 2026, read-only, reported in chat, nothing changed): backend code. There is NO own server live: GitHub Pages
   (static files) + Firebase (Auth via identitytoolkit/securetoken REST, Firestore REST from the browser). ai-worker (Cloudflare
   Worker: /  = AI chat, /tts = voice) is in the repo but NOT deployed (HIPPO_AI_URL / HIPPO_TTS_URL empty). Worker checked in a

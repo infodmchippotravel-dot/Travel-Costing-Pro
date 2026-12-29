@@ -80,9 +80,9 @@ function b64urlJson(s) {
 
 /* ---------- Firebase ID token check ---------- */
 let jwksCache = { at: 0, keys: null, url: "" };
-async function googleKeys(env) {
+async function googleKeys(env, fresh = false) {
   const url = env.JWKS_URL || JWKS_URL_DEFAULT;
-  if (jwksCache.keys && jwksCache.url === url && Date.now() - jwksCache.at < 3600 * 1000) return jwksCache.keys;
+  if (!fresh && jwksCache.keys && jwksCache.url === url && Date.now() - jwksCache.at < 3600 * 1000) return jwksCache.keys;
   const r = await fetch(url);
   if (!r.ok) throw new Error("could not load the login keys");
   const j = await r.json();
@@ -104,7 +104,9 @@ export async function verifyFirebaseToken(token, env, now = Math.floor(Date.now(
   if (!claims.sub) throw new Error("no user");
   const provider = claims.firebase && claims.firebase.sign_in_provider;
   if (!provider || (provider === "anonymous" && !allowAnonymous)) throw new Error("anonymous login is not allowed");
-  const jwk = (await googleKeys(env)).find((k) => k.kid === head.kid);
+  let jwk = (await googleKeys(env)).find((k) => k.kid === head.kid);
+  /* Google changes its keys from time to time: a new key id → load the list once more (at most once a minute) */
+  if (!jwk && Date.now() - jwksCache.at > 60 * 1000) jwk = (await googleKeys(env, true)).find((k) => k.kid === head.kid);
   if (!jwk) throw new Error("unknown key");
   const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
   const ok = await crypto.subtle.verify(
@@ -117,20 +119,33 @@ export async function verifyFirebaseToken(token, env, now = Math.floor(Date.now(
   return claims;
 }
 
-/* ---------- daily limits (Cloudflare KV; counts are approximate) ---------- */
-async function countToday(env, uid) {
+/* ---------- daily limits (Cloudflare KV; counts are approximate) ----------
+   No KV → the server does NOT answer (it would have no limit at all and the bill could run away).
+   Only for a test on your own computer: ALLOW_NO_LIMITS = "1".
+   Besides the limit per login there is a limit per internet address (CF-Connecting-IP): anyone can make
+   new logins, so the per-login limit alone is not enough. An office shares one address: keep it well above
+   the per-login limit. */
+function noLimits(env) { return !env.LIMITS && env.ALLOW_NO_LIMITS !== "1"; }
+function ipOf(request) { return (request.headers.get("CF-Connecting-IP") || "").trim().slice(0, 64); }
+async function countToday(env, uid, ip) {
   if (!env.LIMITS) return { ok: true };
   const day = new Date().toISOString().slice(0, 10);
-  const userKey = "u:" + uid + ":" + day, allKey = "all:" + day;
-  const [u, a] = await Promise.all([env.LIMITS.get(userKey), env.LIMITS.get(allKey)]);
-  const nu = (+u || 0) + 1, na = (+a || 0) + 1;
-  const perUser = +env.USER_DAILY_LIMIT || 40, perAll = +env.GLOBAL_DAILY_LIMIT || 800;
+  const userKey = "u:" + uid + ":" + day, allKey = "all:" + day, ipKey = ip ? "ip:" + ip + ":" + day : "";
+  const [u, a, i] = await Promise.all([env.LIMITS.get(userKey), env.LIMITS.get(allKey), ipKey ? env.LIMITS.get(ipKey) : null]);
+  const nu = (+u || 0) + 1, na = (+a || 0) + 1, ni = (+i || 0) + 1;
+  const perUser = +env.USER_DAILY_LIMIT || 40, perAll = +env.GLOBAL_DAILY_LIMIT || 800, perIp = +env.IP_DAILY_LIMIT || 200;
   if (nu > perUser) return { ok: false, why: "user" };
+  if (ipKey && ni > perIp) return { ok: false, why: "ip" };
   if (na > perAll) return { ok: false, why: "all" };
   const ttl = { expirationTtl: 60 * 60 * 48 };
-  await Promise.all([env.LIMITS.put(userKey, String(nu), ttl), env.LIMITS.put(allKey, String(na), ttl)]);
+  const puts = [env.LIMITS.put(userKey, String(nu), ttl), env.LIMITS.put(allKey, String(na), ttl)];
+  if (ipKey) puts.push(env.LIMITS.put(ipKey, String(ni), ttl));
+  await Promise.all(puts);
   return { ok: true, left: perUser - nu };
 }
+
+/* ---------- log (Cloudflare → Workers → Logs): only what went wrong, never the token or the text ---------- */
+function note(what, why) { try { console.log(JSON.stringify({ at: new Date().toISOString(), what, why: String(why || "").slice(0, 120) })); } catch (e) {} }
 
 /* ---------- the chat turns from the website ---------- */
 function cleanTurns(list) {
@@ -152,16 +167,19 @@ function cleanTurns(list) {
 
 /* ---------- /tts: the online voice ---------- */
 const TTS_MAX = 400;
-async function countChars(env, uid, n) {
+async function countChars(env, uid, n, ip) {
   if (!env.LIMITS) return { ok: true };
   const day = new Date().toISOString().slice(0, 10);
-  const userKey = "tu:" + uid + ":" + day, allKey = "tall:" + day;
-  const [u, a] = await Promise.all([env.LIMITS.get(userKey), env.LIMITS.get(allKey)]);
-  const nu = (+u || 0) + n, na = (+a || 0) + n;
+  const userKey = "tu:" + uid + ":" + day, allKey = "tall:" + day, ipKey = ip ? "tip:" + ip + ":" + day : "";
+  const [u, a, i] = await Promise.all([env.LIMITS.get(userKey), env.LIMITS.get(allKey), ipKey ? env.LIMITS.get(ipKey) : null]);
+  const nu = (+u || 0) + n, na = (+a || 0) + n, ni = (+i || 0) + n;
   if (nu > (+env.TTS_USER_DAILY_CHARS || 20000)) return { ok: false, why: "user" };
+  if (ipKey && ni > (+env.TTS_IP_DAILY_CHARS || 25000)) return { ok: false, why: "ip" };
   if (na > (+env.TTS_GLOBAL_DAILY_CHARS || 30000)) return { ok: false, why: "all" };
   const ttl = { expirationTtl: 60 * 60 * 48 };
-  await Promise.all([env.LIMITS.put(userKey, String(nu), ttl), env.LIMITS.put(allKey, String(na), ttl)]);
+  const puts = [env.LIMITS.put(userKey, String(nu), ttl), env.LIMITS.put(allKey, String(na), ttl)];
+  if (ipKey) puts.push(env.LIMITS.put(ipKey, String(ni), ttl));
+  await Promise.all(puts);
   return { ok: true };
 }
 async function sha256hex(t) {
@@ -174,7 +192,8 @@ async function tts(request, env, cors) {
   try {
     claims = await verifyFirebaseToken(auth.replace(/^Bearer\s+/i, ""), env, undefined, env.TTS_ALLOW_ANONYMOUS !== "0");
   } catch (e) {
-    return json({ error: "Please log in to the website again.", detail: String(e.message || e) }, 401, cors);
+    note("tts login refused", e.message || e);
+    return json({ error: "Please log in to the website again." }, 401, cors);
   }
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: "Bad request." }, 400, cors); }
@@ -191,9 +210,10 @@ async function tts(request, env, cors) {
   const cacheKey = new Request("https://tts-cache.invalid/" + (await sha256hex(voice + "|" + rate.toFixed(2) + "|" + text)));
   if (cache) { const hit = await cache.match(cacheKey); if (hit) return send(await hit.arrayBuffer(), true); }
 
-  const lim = await countChars(env, claims.sub, text.length);
-  if (!lim.ok) return json({ error: lim.why === "user" ? "Today's online voice is used up for you." : "Today's online voice is used up for the website." }, 429, cors);
   if (!env.GOOGLE_TTS_KEY) return json({ error: "The voice key is not set on the server." }, 503, cors);
+  if (noLimits(env)) { note("tts refused", "no LIMITS KV"); return json({ error: "The daily limits are not set up on the server." }, 503, cors); }
+  const lim = await countChars(env, claims.sub, text.length, ipOf(request));
+  if (!lim.ok) { note("tts limit", lim.why); return json({ error: lim.why === "user" ? "Today's online voice is used up for you." : lim.why === "ip" ? "Today's online voice is used up for this internet connection." : "Today's online voice is used up for the website." }, 429, cors); }
   let r;
   try {
     r = await fetch((env.GOOGLE_TTS_URL || "https://texttospeech.googleapis.com") + "/v1/text:synthesize", {
@@ -202,7 +222,7 @@ async function tts(request, env, cors) {
       body: JSON.stringify({ input: { text }, voice: { languageCode: code, name: voice }, audioConfig: { audioEncoding: "MP3", speakingRate: rate } }),
     });
   } catch (e) { return json({ error: "Could not reach the voice service." }, 502, cors); }
-  if (!r.ok) return json({ error: "The voice service had a problem (" + r.status + ")." }, r.status === 429 ? 503 : 502, cors);
+  if (!r.ok) { note("tts google error", r.status); return json({ error: "The voice service had a problem (" + r.status + ")." }, r.status === 429 ? 503 : 502, cors); }
   const j = await r.json();
   if (!j.audioContent) return json({ error: "The voice service sent no sound." }, 502, cors);
   const bin = atob(j.audioContent), bytes = new Uint8Array(bin.length);
@@ -232,7 +252,8 @@ export default {
     try {
       claims = await verifyFirebaseToken(auth.replace(/^Bearer\s+/i, ""), env);
     } catch (e) {
-      return json({ error: "Please log in to the website again.", detail: String(e.message || e) }, 401, cors);
+      note("ai login refused", e.message || e);
+      return json({ error: "Please log in to the website again." }, 401, cors);
     }
 
     let body;
@@ -241,14 +262,16 @@ export default {
     if (!turns) return json({ error: "Nothing to answer." }, 400, cors);
     const lang = body.lang === "hi" ? "hi" : "en";
 
-    const lim = await countToday(env, claims.sub);
+    if (!env.ANTHROPIC_API_KEY) return json({ error: "The AI key is not set on the server." }, 503, cors);
+    if (noLimits(env)) { note("ai refused", "no LIMITS KV"); return json({ error: "The daily limits are not set up on the server." }, 503, cors); }
+    const lim = await countToday(env, claims.sub, ipOf(request));
     if (!lim.ok) {
+      note("ai limit", lim.why);
       return json({ error: lim.why === "user"
         ? "Today's AI questions are used up for you. Try again tomorrow."
+        : lim.why === "ip" ? "Today's AI questions are used up for this internet connection. Try again tomorrow."
         : "Today's AI questions for the whole website are used up. Try again tomorrow." }, 429, cors);
     }
-
-    if (!env.ANTHROPIC_API_KEY) return json({ error: "The AI key is not set on the server." }, 503, cors);
     const client = new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, baseURL: env.ANTHROPIC_BASE_URL || undefined, maxRetries: 1, timeout: 60000 });
 
     /* the long fixed instructions are cached; the language rule goes after them as a system message, so the cache is the same for everybody */
@@ -272,9 +295,10 @@ export default {
       const text = response.content.filter((b) => b.type === "text").map((b) => b.text).join("\n").trim();
       return json({ text, cut: response.stop_reason === "max_tokens", left: lim.left }, 200, cors);
     } catch (e) {
+      note("ai error", (e && e.status) || (e && e.name) || "unknown");
       if (e instanceof Anthropic.RateLimitError) return json({ error: "The AI is busy. Please try again in a minute." }, 503, cors);
       if (e instanceof Anthropic.AuthenticationError) return json({ error: "The AI key on the server is wrong." }, 503, cors);
-      if (e instanceof Anthropic.BadRequestError) return json({ error: "The AI could not read this question.", detail: e.message }, 502, cors);
+      if (e instanceof Anthropic.BadRequestError) return json({ error: "The AI could not read this question." }, 502, cors);
       if (e instanceof Anthropic.APIError) return json({ error: "The AI had a problem (" + e.status + "). Please try again." }, 502, cors);
       return json({ error: "Could not reach the AI. Please try again." }, 502, cors);
     }

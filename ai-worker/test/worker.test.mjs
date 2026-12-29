@@ -17,10 +17,11 @@ async function token(over = {}, kid = "k1", key = kp.privateKey) {
 }
 
 /* fake Google keys + fake Claude API */
+const jwksExtra = [];
 let last = null, reply = { stop_reason: "end_turn", text: "Phuket is best from November to April." };
 const srv = http.createServer((req, res) => {
   let b = ""; req.on("data", (d) => (b += d)); req.on("end", () => {
-    if (req.url.startsWith("/jwks")) { res.setHeader("Content-Type", "application/json"); return res.end(JSON.stringify({ keys: [pub] })); }
+    if (req.url.startsWith("/jwks")) { res.setHeader("Content-Type", "application/json"); return res.end(JSON.stringify({ keys: [pub, ...jwksExtra] })); }
     last = { url: req.url, headers: req.headers, body: JSON.parse(b || "{}") };
     res.setHeader("Content-Type", "application/json");
     res.end(JSON.stringify({ id: "msg_1", type: "message", role: "assistant", model: last.body.model, content: [{ type: "text", text: reply.text }], stop_reason: reply.stop_reason, stop_details: null, usage: { input_tokens: 10, output_tokens: 5 } }));
@@ -41,11 +42,14 @@ let n = 0; const ok = (name) => console.log("  ok", ++n, name);
 let r = await ask(null, null, ORIGIN, "OPTIONS"); assert.equal(r.status, 204); assert.equal(r.cors, ORIGIN); ok("CORS pre-check for the website");
 r = await ask(await token(), Q, "https://evil.example"); assert.equal(r.status, 403); ok("another website is refused");
 r = await ask(null, Q); assert.equal(r.status, 401); ok("no login is refused");
-r = await ask(await token({ firebase: { sign_in_provider: "anonymous" } }), Q); assert.equal(r.status, 401); assert.match(r.body.detail, /anonymous/); ok("anonymous login is refused");
+r = await ask(await token({ firebase: { sign_in_provider: "anonymous" } }), Q); assert.equal(r.status, 401);
+await assert.rejects(verifyFirebaseToken(await token({ firebase: { sign_in_provider: "anonymous" } }), env), /anonymous/); ok("anonymous login is refused");
 r = await ask(await token({ exp: Math.floor(Date.now() / 1000) - 10 }), Q); assert.equal(r.status, 401); ok("expired login is refused");
 r = await ask(await token({ aud: "other-project" }), Q); assert.equal(r.status, 401); ok("login of another Firebase project is refused");
 const other = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
-r = await ask(await token({}, "k1", other.privateKey), Q); assert.equal(r.status, 401); assert.match(r.body.detail, /signature/); ok("a forged token (wrong key) is refused");
+r = await ask(await token({}, "k1", other.privateKey), Q); assert.equal(r.status, 401);
+await assert.rejects(verifyFirebaseToken(await token({}, "k1", other.privateKey), env), /signature/); ok("a forged token (wrong key) is refused");
+assert.deepEqual(Object.keys(r.body), ["error"]); ok("a refused login gets only a short message (no inside reason)");
 r = await ask(await token(), { messages: [] }); assert.equal(r.status, 400); ok("empty question is refused");
 
 last = null; r = await ask(await token(), Q);
@@ -73,6 +77,28 @@ r = await ask(await token(), Q); assert.equal(r.status, 200); assert.equal(r.bod
 const noKey = { ...env, ANTHROPIC_API_KEY: "" };
 r = await worker.fetch(new Request("https://ai.example/chat", { method: "POST", headers: { Origin: ORIGIN, Authorization: "Bearer " + (await token()) }, body: JSON.stringify(Q) }), noKey);
 assert.equal(r.status, 503); ok("no key on the server: clear message, no crash");
+
+/* Part 9 fixes */
+const plain = (e, ip) => worker.fetch(new Request("https://ai.example/chat", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json", ...(ip ? { "CF-Connecting-IP": ip } : {}) }, body: JSON.stringify(Q) }), e);
+const withTok = async (e, sub, ip) => worker.fetch(new Request("https://ai.example/chat", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json", Authorization: "Bearer " + (await token({ sub })), ...(ip ? { "CF-Connecting-IP": ip } : {}) }, body: JSON.stringify(Q) }), e);
+reply = { stop_reason: "end_turn", text: "ok" };
+last = null; r = await withTok({ ...env, LIMITS: undefined }, "nokv");
+assert.equal(r.status, 503); assert.match((await r.json()).error, /limits are not set up/); assert.equal(last, null, "Claude is not asked");
+ok("no KV for the limits: the AI does not answer (no bill without limits)");
+r = await withTok({ ...env, LIMITS: undefined, ALLOW_NO_LIMITS: "1" }, "nokv2"); assert.equal(r.status, 200); ok("ALLOW_NO_LIMITS=1 (own computer test only) still answers");
+kv.clear();
+const ipEnv = { ...env, USER_DAILY_LIMIT: "40", IP_DAILY_LIMIT: "3" };
+for (let i = 0; i < 3; i++) assert.equal((await withTok(ipEnv, "new-account-" + i, "203.0.113.7")).status, 200);
+r = await withTok(ipEnv, "new-account-9", "203.0.113.7"); assert.equal(r.status, 429); assert.match((await r.json()).error, /internet connection/);
+assert.equal((await withTok(ipEnv, "new-account-9", "198.51.100.2")).status, 200, "another address still can ask");
+ok("new logins from one internet address: limit per address");
+kv.clear();
+const kp2 = await crypto.subtle.generateKey({ name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" }, true, ["sign", "verify"]);
+const pub2 = await crypto.subtle.exportKey("jwk", kp2.publicKey); pub2.kid = "k2"; pub2.alg = "RS256"; pub2.use = "sig";
+jwksExtra.push(pub2);
+const orig = Date.now; Date.now = () => orig() + 2 * 60 * 1000;   /* the key list was loaded more than a minute ago */
+try { const c = await verifyFirebaseToken(await token({}, "k2", kp2.privateKey), env); assert.equal(c.sub, "user123"); } finally { Date.now = orig; }
+ok("Google's new key (rotation) is found: the key list is loaded again once");
 
 /* ---------- /tts: the online voice ---------- */
 let ttsCalls = 0;
@@ -104,6 +130,12 @@ r = await say(await token(), { text: "x".repeat(50), lang: "en" }); assert.equal
 r = await say(await token({ sub: "third" }), { text: "y".repeat(55), lang: "en" }); assert.equal(r.status, 200); r = await say(await token({ sub: "third2" }), { text: "z".repeat(30), lang: "en" }); assert.equal(r.status, 429); ok("tts: daily characters for the whole website");
 r = await say(await token({ sub: "fourth" }), { text: "   " }); assert.equal(r.status, 400); ok("tts: empty text is refused");
 kv.clear(); r = await say(await token({ sub: "fifth" }), { text: "no key here" }, ORIGIN, { ...tenv, GOOGLE_TTS_KEY: "" }); assert.equal(r.status, 503); ok("tts: no key on the server: clear message");
+assert.equal(kv.size, 0); ok("tts: no key on the server: nothing is counted");
+r = await say(await token({ sub: "sixth" }), { text: "no kv" }, ORIGIN, { ...tenv, LIMITS: undefined }); assert.equal(r.status, 503); ok("tts: no KV for the limits: no voice");
+kv.clear(); { const e = { ...tenv, TTS_USER_DAILY_CHARS: "1000", TTS_GLOBAL_DAILY_CHARS: "1000", TTS_IP_DAILY_CHARS: "20" };
+  const sayIp = async (sub, text, ip) => (await worker.fetch(new Request("https://ai.example/tts", { method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json", Authorization: "Bearer " + (await token({ sub })), "CF-Connecting-IP": ip }, body: JSON.stringify({ text, lang: "en" }) }), e)).status;
+  assert.equal(await sayIp("a1", "a".repeat(15), "203.0.113.9"), 200); assert.equal(await sayIp("a2", "b".repeat(15), "203.0.113.9"), 429); assert.equal(await sayIp("a3", "c".repeat(15), "198.51.100.9"), 200); }
+ok("tts: limit per internet address");
 r = await say(await token({ firebase: { sign_in_provider: "anonymous" }, sub: "anon2" }), { text: "anonymous off" }, ORIGIN, { ...tenv, TTS_ALLOW_ANONYMOUS: "0" }); assert.equal(r.status, 401); ok("tts: anonymous logins can be switched off");
 gsrv.close();
 

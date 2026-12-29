@@ -11,13 +11,16 @@ MODEL = "claude-opus-5-5"
 EFFORT = "low"
 USER_DAILY_LIMIT = "40"
 GLOBAL_DAILY_LIMIT = "800"
+IP_DAILY_LIMIT = "200"         # AI questions a day from one internet address (an office shares one; anyone can make new logins)
 # Help chat online voice (/tts). The Google key is a secret:  npx wrangler secret put GOOGLE_TTS_KEY
 TTS_VOICE_HI = "hi-IN-Neural2-A"
 TTS_VOICE_EN = "en-IN-Neural2-A"
 TTS_USER_DAILY_CHARS = "20000"
 TTS_GLOBAL_DAILY_CHARS = "30000"   # about 0.9 million characters a month: inside Google's free monthly amount for these voices
+TTS_IP_DAILY_CHARS = "25000"   # voice characters a day from one internet address
 TTS_ALLOW_ANONYMOUS = "1"
 
+# REQUIRED: without this KV the server refuses every AI question and every voice request (no limits = no bill guard).
 # Daily limits are kept here. Make it once with:  npx wrangler kv namespace create LIMITS
 # then put the id it prints below and remove the # signs.
 # [[kv_namespaces]]
