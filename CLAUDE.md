@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 115 IN REGRESSION, NOT LIVE (29 Dec 2026): owner "Part 10 fix karo". Done: finding 1 (wrong device clock). Every cloud
+- Build 115 LIVE (29 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (0-items question, known since 110) and WebKit t_phone 5/16 (reload hiccup: cookie note covered Save; re-run 16 x3), 1 WebKit browser crash auto RETRY 38/38; screenshot diffs only footer/About version, PDF time stamp, Services text-edge pixels; live Chrome t_clock115 11, t_sameprefs 33, t_presence 14, t_phone 16, t_noshake 25, t_firstpaint 5, t_part3 30; live WebKit t_clock115 11, t_iphone 32): owner "Part 10 fix karo". Done: finding 1 (wrong device clock). Every cloud
   answer carries the cloud's time (updateTime / readTime); api() learns the difference to this device (learn(), localStorage
   travelCloudSkew) and every updatedAt is written as window.hxSrvNow() (13 places); the admin's "last look" marker too; before the
   first upload of a page one small runQuery (limit 1, at most 1 read) teaches the clock (clockFirst). Admin computers make ONE full
