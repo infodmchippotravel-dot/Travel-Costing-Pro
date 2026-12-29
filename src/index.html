@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-29-115';   /* change with every new version */
+window.SITE_BUILD='2026-12-29-116';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -4692,7 +4692,7 @@ let __memStorageFallback={};
 function __cookieSet(k,v){
   try{
     let d=new Date();d.setTime(d.getTime()+365*24*60*60*1000);
-    document.cookie=k+'='+encodeURIComponent(v)+';expires='+d.toUTCString()+';path=/;SameSite=Lax';
+    document.cookie=k+'='+encodeURIComponent(v)+';expires='+d.toUTCString()+';path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'');
   }catch(e){}
 }
 function __cookieGet(k){
@@ -4707,7 +4707,7 @@ function __cookieGet(k){
   return null;
 }
 function __cookieRemove(k){
-  try{document.cookie=k+'=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;SameSite=Lax';}catch(e){}
+  try{document.cookie=k+'=;expires=Thu, 01 Jan 1970 00:00:00 UTC;path=/;SameSite=Lax'+(location.protocol==='https:'?';Secure':'');}catch(e){}
 }
 /* Login session now persists in localStorage (survives page refresh) instead of
    sessionStorage (which resets on refresh in some browsers/environments, e.g.
@@ -4737,9 +4737,14 @@ function safeStorageGet(k){
   if(sv!==null&&sv!==undefined)return sv;
   return __memStorageFallback[k]||null;
 }
+/* Build 116: old cookie copies are removed while localStorage keeps the value (nothing else changes) */
+try{if(!window.__storageInMemory)['travelCurrentUserKey','travelAdminName','travelCacheConsent'].forEach(function(k){
+  var c=__cookieGet(k);if(c!==null&&localStorage.getItem(k)!==null)__cookieRemove(k);});}catch(e){}
 function safeStorageSet(k,v){
-  try{localStorage.setItem(k,v);}catch(e){}
-  __cookieSet(k,v);
+  let lsOk=false;try{localStorage.setItem(k,v);lsOk=!window.__storageInMemory&&localStorage.getItem(k)===String(v);}catch(e){}
+  /* Build 116 (audit Part 11): the cookie copy is made ONLY when this browser cannot keep localStorage
+     (a cookie is sent to the web server with every visit, and the login key holds the phone number) */
+  if(!lsOk)__cookieSet(k,v);else __cookieRemove(k);
   __sessionSet(k,v);
   __memStorageFallback[k]=v;
 }
@@ -8126,8 +8131,8 @@ try{(function(){
   'use strict';
   /* The built-in admin login is kept ONLY as a PBKDF2 hash (310,000 rounds) —
      the password itself is not written anywhere in the website code. */
-  var DEFAULT={id:'Hippotravel.in',salt:'d8353856ac1ded2b4b491cdae34c91f5',iter:310000,
-    hash:'7e3d7217d8edae3ada0424e2a2930ff7090c229381b9171041648a891d5b39b9'};
+  /* Build 116: the old built-in password hash is removed from the public code (the admin logs in with Firebase). */
+  var DEFAULT={id:'Hippotravel.in',salt:'',iter:310000,hash:''};
   var DEFAULT_ID=DEFAULT.id,ITER=310000;
   var subtle=window.crypto&&window.crypto.subtle;
 
@@ -8157,7 +8162,7 @@ try{(function(){
   function time(c){var t=Date.parse(c&&c.updatedAt||'');return isFinite(t)?t:0;}
   function stored(){var l=localC(),g=globalC();if(!g)return l;if(!l)return g;return time(l)>time(g)?l:g;}
   function isDefaultPass(id,pass){
-    if(String(id).trim().toLowerCase()!==DEFAULT.id.toLowerCase())return Promise.resolve(false);
+    if(!DEFAULT.hash||String(id).trim().toLowerCase()!==DEFAULT.id.toLowerCase())return Promise.resolve(false);
     return pbkdf2(pass,DEFAULT.salt,DEFAULT.iter).then(function(h){return same(h,DEFAULT.hash);});
   }
   function storeNew(id,pass){
@@ -16838,7 +16843,11 @@ try{(function(){
   window.verifyAdminCreds=function(id,pass){
     id=String(id||'').trim();why='';
     if(!isEmail(id)){why='Admin login now uses the admin e-mail (not the old Admin ID) and its password.';return Promise.resolve(false);}
-    return window.cloudConnectAdmin(id,String(pass||'')).then(function(){return true;},function(e){why=msgFor(e.code||e.message||'');return false;});
+    var pw=String(pass||'');
+    return window.cloudConnectAdmin(id,pw).then(function(){
+      /* Build 116 (audit Part 11): a password made on Firebase's reset page can be shorter than the website's rule → say so once */
+      if(pw.length<8||!/[A-Za-z]/.test(pw)||!/[0-9]/.test(pw))setTimeout(function(){try{window.showToast('⚠️ Your admin password is weak. Please change it in Settings → Admin login (at least 8 characters, letters and numbers).','info');}catch(e){}},2500);
+      return true;},function(e){why=msgFor(e.code||e.message||'');return false;});
   };
   window.adminIdIsRight=function(){return true;};
   window.adminTypedOldDefault=function(){return Promise.resolve(false);};
