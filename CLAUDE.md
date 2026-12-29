@@ -67,6 +67,23 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 10 DONE (29 Dec 2026, read-only, reported in chat, nothing changed): database. No access to the real Firestore (not
+  probed: production data); checked from the code + the test cloud (tests/fbmock.js). Model: Firestore collections costings /
+  drafts / vouchers (+ drafts kind profile / prefs / presence, shared/main = Saved Rates etc.); doc id <uid>_<device>_<local id>;
+  fields owner, ownerKey, ownerName, data (whole record as ONE JSON string), updatedAt (client clock), deleted, kind. No tables /
+  foreign keys (NoSQL); queries need only Firestore's automatic one-field indexes. In the browser everything is in localStorage
+  (~5 MB per site; "This browser is full" message exists). Records > 880,000 chars stay local; data: photos > 150 KB not sent.
+  Delete = soft (deleted:true, data kept as the admin's backup; never removed). Findings (owner has NOT asked to fix):
+  1) CONFIRMED in the test cloud: admin's later downloads ask only "updatedAt >= last look - 5 min" and updatedAt is the WRITING
+  device's own clock → a phone/laptop whose clock is 2 h behind: its new costing never reached the admin computer that had
+  already looked (a fresh admin computer got it); marker travelCloudDl is reset only on admin reconnect. Fix idea: server time
+  (commit with REQUEST_TIME transform) or compare updateTime. 2) CONFIRMED: two users both get COST-001 (number counted per
+  browser) → the admin has several quotations with the same number. 3) Read cost: a user downloads ALL own records every 5 min
+  while the tab is open (no "since"), e.g. 300 records x 12/h x 8 h = ~29k reads a day per person (Firestore free plan 50k/day).
+  4) Backup: only the admin's manual JSON download + soft delete; no automatic backup / export (Firestore backups or PITR are
+  console settings, unknown). 5) Validation / permissions: only in the browser + Firestore rules (rules not in the repo).
+  6) "Delete my account" / deleted costings stay in the cloud (on purpose for the admin) — note for privacy requests.
+  Not tested: real Firestore, its rules, indexes, real data size, real duplicates.
 - Part 9 fixes DONE (29 Dec 2026, owner "Part 9 fix karo"): only ai-worker changed (NOT deployed anywhere, the website files
   index.html / src / itinerary.html are untouched, no build number change, no site regression needed). worker.js: no LIMITS KV →
   AI and voice refuse with 503 "daily limits are not set up" (ALLOW_NO_LIMITS="1" only for an own-computer test); limit per
