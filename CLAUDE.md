@@ -67,6 +67,16 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 115 IN REGRESSION, NOT LIVE (29 Dec 2026): owner "Part 10 fix karo". Done: finding 1 (wrong device clock). Every cloud
+  answer carries the cloud's time (updateTime / readTime); api() learns the difference to this device (learn(), localStorage
+  travelCloudSkew) and every updatedAt is written as window.hxSrvNow() (13 places); the admin's "last look" marker too; before the
+  first upload of a page one small runQuery (limit 1, at most 1 read) teaches the clock (clockFirst). Admin computers make ONE full
+  look after this build (travelCloudDlFix115) so records missed before 115 come in (costs one full read of all records once).
+  Test tests/t_clock115.js 11 (device 2 h behind + 3 h ahead, later change, old missed record, no copies; Chrome + WebKit; live 114
+  fails 6). NOT changed (told the owner): 2) COST-001 for two users is the existing design "each person has their own serial"
+  (renumber(), comment in src) — changing it would change existing numbers; 3) read cost: incremental download for users needs a
+  composite index (owner + updatedAt) made in the Firebase console; 4) backups / PITR and 5) rules are Firebase console settings;
+  6) deleted data kept on purpose. Backup: scratchpad bak_src_v114_before115.html.
 - Audit Part 10 DONE (29 Dec 2026, read-only, reported in chat, nothing changed): database. No access to the real Firestore (not
   probed: production data); checked from the code + the test cloud (tests/fbmock.js). Model: Firestore collections costings /
   drafts / vouchers (+ drafts kind profile / prefs / presence, shared/main = Saved Rates etc.); doc id <uid>_<device>_<local id>;

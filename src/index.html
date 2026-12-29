@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-29-114';   /* change with every new version */
+window.SITE_BUILD='2026-12-29-115';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -16133,7 +16133,7 @@ try{(function(){
   }
   function writeProfile(j,key,pr){
     pr=Object.assign({key:key},pr);var sg=JSON.stringify(pr);
-    var body={fields:{owner:{stringValue:j.localId},ownerKey:{stringValue:pr.key},ownerName:{stringValue:pr.name||''},data:{stringValue:sg},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'profile'}}};
+    var body={fields:{owner:{stringValue:j.localId},ownerKey:{stringValue:pr.key},ownerName:{stringValue:pr.name||''},data:{stringValue:sg},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'profile'}}};
     return api(profPath(j.localId,key),{method:'PATCH',body:JSON.stringify(body)},j.idToken).then(function(){if(pr.key===key)set('travelCloudProfSig:'+key,sg);});
   }
   /* one account per phone number: its record is found from the phone number alone */
@@ -16187,10 +16187,10 @@ try{(function(){
         return ownDocs(j).then(function(docs){
           var chain=Promise.resolve(),n=0;
           docs.forEach(function(d){var f=d.fields||{};if(val(f,'kind')==='profile')return;
-            chain=chain.then(function(){return api('/'+d.col+'/'+encodeURIComponent(d.doc)+'?updateMask.fieldPaths=archived&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{archived:{booleanValue:true},updatedAt:{timestampValue:new Date().toISOString()}}})},j.idToken).then(function(){n++;});});});
+            chain=chain.then(function(){return api('/'+d.col+'/'+encodeURIComponent(d.doc)+'?updateMask.fieldPaths=archived&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{archived:{booleanValue:true},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())}}})},j.idToken).then(function(){n++;});});});
           return chain.then(function(){
             var data=Object.assign({},pr||{},{key:key,deletedBy:'user',deletedAt:Date.now(),backup:!!keep});
-            var body={fields:{owner:{stringValue:j.localId},ownerKey:{stringValue:key},ownerName:{stringValue:(pr&&pr.name)||''},data:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
+            var body={fields:{owner:{stringValue:j.localId},ownerKey:{stringValue:key},ownerName:{stringValue:(pr&&pr.name)||''},data:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
             return api(profPath(j.localId,key),{method:'PATCH',body:JSON.stringify(body)},j.idToken).then(function(){
               /* this computer forgets the account's records (they stay in the cloud) */
               var mm=map();Object.keys(COLS).forEach(function(col){Object.keys(mm[col]).forEach(function(d){if(mm[col][d].owner===j.localId)delete mm[col][d];});});saveMap(mm);
@@ -16201,7 +16201,7 @@ try{(function(){
               return window.cloudAccount.lookup(phone).then(function(rr){
                 if(!rr.exists||!rr.profile||(rr.profile.key&&rr.profile.key!==key))throw new Error('not this person');rk=rr.key;return credsFor(rk,phone);
               }).then(function(c2){return post(SIGNIN+CFG.apiKey,{email:c2.email,password:c2.password,returnSecureToken:true});}).then(function(j2){
-                var b2={fields:{owner:{stringValue:j2.localId},ownerKey:{stringValue:key},ownerName:{stringValue:(pr&&pr.name)||''},data:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
+                var b2={fields:{owner:{stringValue:j2.localId},ownerKey:{stringValue:key},ownerName:{stringValue:(pr&&pr.name)||''},data:{stringValue:JSON.stringify(data)},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
                 return api(profPath(j2.localId,rk),{method:'PATCH',body:JSON.stringify(b2)},j2.idToken);
               }).catch(function(){}).then(function(){return n;});
               });
@@ -16215,7 +16215,7 @@ try{(function(){
         return ownDocs(j).then(function(docs){
           var chain=Promise.resolve(),n=0;
           docs.forEach(function(d){var f=d.fields||{};if(val(f,'archived')!==true)return;
-            chain=chain.then(function(){return api('/'+d.col+'/'+encodeURIComponent(d.doc)+'?updateMask.fieldPaths=archived&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{archived:{booleanValue:false},updatedAt:{timestampValue:new Date().toISOString()}}})},j.idToken).then(function(){n++;});});});
+            chain=chain.then(function(){return api('/'+d.col+'/'+encodeURIComponent(d.doc)+'?updateMask.fieldPaths=archived&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{archived:{booleanValue:false},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())}}})},j.idToken).then(function(){n++;});});});
           return chain.then(function(){userDlAt=0;return n;});
         });
       });
@@ -16238,7 +16238,7 @@ try{(function(){
           list.forEach(function(t){var u=t[1];var docs=(u.docs&&u.docs.length)?u.docs:(u.doc&&u.owner?[[u.doc,u.owner]]:[]);if(!docs.length)return;
             docs.forEach(function(x){
               chain=chain.then(function(){
-                var body={fields:{owner:{stringValue:x[1]},ownerKey:{stringValue:k},ownerName:{stringValue:u.name||''},data:{stringValue:'{}'},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
+                var body={fields:{owner:{stringValue:x[1]},ownerKey:{stringValue:k},ownerName:{stringValue:u.name||''},data:{stringValue:'{}'},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:true},kind:{stringValue:'profile'}}};
                 return api('/drafts/'+encodeURIComponent(x[0]),{method:'PATCH',body:JSON.stringify(body)},me.token);
               });
             });
@@ -16255,9 +16255,21 @@ try{(function(){
   };
 
   /* ---------- Firestore (REST) ---------- */
+  /* Build 115: the cloud's own clock. "updatedAt" was written with this device's clock, and the admin brings only what changed
+     since its last look → a phone whose clock was 2 hours behind never reached the admin. Every cloud answer carries the cloud's
+     time (updateTime / readTime): the difference to this device is learned and every updatedAt is written in cloud time. */
+  var srvOff=+get('travelCloudSkew')||0,srvLearned=false;
+  function learn(j,t0,t1){
+    var x=Array.isArray(j)?(j[0]&&j[0].readTime):(j&&(j.updateTime||j.readTime||j.commitTime));
+    var T=x?Date.parse(x):NaN;if(!isFinite(T))return;
+    var off=Math.round(T-(t0+t1)/2);if(!isFinite(off)||Math.abs(off)>366*864e5)return;
+    srvOff=off;srvLearned=true;set('travelCloudSkew',String(off));
+  }
+  window.hxSrvNow=function(){return new Date(Date.now()+srvOff).toISOString();};
   function api(path,opt,tok){
     opt=opt||{};opt.headers=Object.assign({'Content-Type':'application/json','Authorization':'Bearer '+tok},opt.headers||{});
-    return fetch(BASE+path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(!r.ok){var e=new Error((j&&j.error&&j.error.message)||('error '+r.status));e.status=r.status;throw e;}return j;});});
+    var t0=Date.now();
+    return fetch(BASE+path,opt).then(function(r){return r.json().catch(function(){return {};}).then(function(j){if(r.ok)try{learn(j,t0,Date.now());}catch(e){}if(!r.ok){var e=new Error((j&&j.error&&j.error.message)||('error '+r.status));e.status=r.status;throw e;}return j;});});
   }
   function slim(rec){   /* big pictures (e.g. a flight ticket) stay on the computer that made them */
     return JSON.stringify(rec,function(k,v){return typeof v==='string'&&v.length>150000&&/^data:/.test(v)?'':v;});
@@ -16265,7 +16277,7 @@ try{(function(){
   function fields(owner,rec,deleted,col){
     var who=rec&&rec.createdBy||{};
     return {fields:{owner:{stringValue:owner},ownerKey:{stringValue:String(who.key||'')},ownerName:{stringValue:String(who.name||'')},
-      data:{stringValue:deleted?'{}':slim(rec)},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:!!deleted},kind:{stringValue:col}}};
+      data:{stringValue:deleted?'{}':slim(rec)},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:!!deleted},kind:{stringValue:col}}};
   }
   function val(f,k){var x=f&&f[k];return x?(x.stringValue!=null?x.stringValue:x.booleanValue!=null?x.booleanValue:x.timestampValue):null;}
 
@@ -16298,7 +16310,7 @@ try{(function(){
     var pr={key:key,name:u.name||((u.firstName||'')+' '+(u.lastName||'')).trim()||'',method:u.method||'',phone:u.phone||'',country:u.country||'',gender:u.gender||'',dob:u.dob||'',createdAt:u.createdAt||0,lastLoginAt:u.lastLoginAt||0};
     var sg=JSON.stringify(pr),sk='travelCloudProfSig:'+key;
     if(get(sk)===sg)return Promise.resolve();
-    var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:key},ownerName:{stringValue:pr.name},data:{stringValue:sg},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'profile'}}};
+    var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:key},ownerName:{stringValue:pr.name},data:{stringValue:sg},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'profile'}}};
     return api('/drafts/'+encodeURIComponent(me.uid+'_profile_'+safe(key)),{method:'PATCH',body:JSON.stringify(body)},me.token).then(function(){set(sk,sg);},function(){});
   }
   function upload(me){
@@ -16341,7 +16353,7 @@ try{(function(){
     jobs.forEach(function(j){
       chain=chain.then(function(){
         /* a delete only marks the record deleted: what was in it stays in the cloud (the admin's backup of all users' work) */
-        var req=j.del?api('/'+j.col+'/'+encodeURIComponent(j.doc)+'?updateMask.fieldPaths=deleted&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{deleted:{booleanValue:true},updatedAt:{timestampValue:new Date().toISOString()}}})},me.token)
+        var req=j.del?api('/'+j.col+'/'+encodeURIComponent(j.doc)+'?updateMask.fieldPaths=deleted&updateMask.fieldPaths=updatedAt',{method:'PATCH',body:JSON.stringify({fields:{deleted:{booleanValue:true},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())}}})},me.token)
           :api('/'+j.col+'/'+encodeURIComponent(j.doc),{method:'PATCH',body:JSON.stringify(fields(j.owner,j.rec,false,j.col))},me.token);
         return req.then(function(){
           var mm=map();
@@ -16378,7 +16390,7 @@ try{(function(){
   function download(me){
     var chain=Promise.resolve(),people={},prof={},goneProf={};
     Object.keys(COLS).forEach(function(col){
-      var started=new Date().toISOString();
+      var started=window.hxSrvNow();
       chain=chain.then(function(){return listAll(col,me.token,me);}).then(function(docs){
         var m=map(),list=listOf(col),idx={},changed=false;
         list.forEach(function(r,i){if(r&&r.id!=null)idx[r.id]=i;});
@@ -16461,12 +16473,20 @@ try{(function(){
   /* ---------- run ---------- */
   /* a user brings back their own records (changed by the admin) on opening, then at most every 5 minutes */
   var userDlAt=0,USER_DL_GAP=300000;
+  /* one small question (at most 1 record read) teaches this page the cloud's clock before anything is written */
+  function clockFirst(me){
+    if(me.which==='admin'&&get('travelCloudDlFix115')!=='1'){set(K_DL,null);set('travelCloudDlFix115','1');}   /* records written with a wrong clock before build 115: one full look brings them */
+    if(srvLearned)return Promise.resolve();
+    var q={structuredQuery:{from:[{collectionId:'costings'}],limit:1}};
+    if(me.which!=='admin')q.structuredQuery.where={fieldFilter:{field:{fieldPath:'owner'},op:'EQUAL',value:{stringValue:me.uid}}};
+    return api(':runQuery',{method:'POST',body:JSON.stringify(q)},me.token).then(function(){},function(){});
+  }
   function run(){
     if(busy){again=true;return Promise.resolve();}
     if(!navigator.onLine){lastErr='';show();return Promise.resolve();}
     busy=true;show();
     return identity().then(function(me){
-      return upload(me).then(function(){return uploadProfile(me);}).then(function(){if(me.which==='admin')return download(me);if(Date.now()-userDlAt<USER_DL_GAP)return null;userDlAt=Date.now();return download(me);}).then(function(){lastErr='';lastOk=Date.now();set(K_AT,new Date().toISOString());});
+      return clockFirst(me).then(function(){return upload(me);}).then(function(){return uploadProfile(me);}).then(function(){if(me.which==='admin')return download(me);if(Date.now()-userDlAt<USER_DL_GAP)return null;userDlAt=Date.now();return download(me);}).then(function(){lastErr='';lastOk=Date.now();set(K_AT,new Date().toISOString());});
     }).catch(function(e){if(!/not connected/.test(e.message))lastErr=lastErr||('Could not reach the cloud: '+e.message);})
       .then(function(){busy=false;show();if(again){again=false;setTimeout(run,500);}});
   }
@@ -16507,7 +16527,7 @@ try{(function(){
     var txt=JSON.stringify(list);
     if(txt.length>890000)return Promise.reject(new Error('This file is too big for the cloud (max about 850 KB).'));
     return adminTok().then(function(me){
-      var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:'admin:main'},ownerName:{stringValue:'Admin'},data:{stringValue:txt},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'oldvouchers'}}};
+      var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:'admin:main'},ownerName:{stringValue:'Admin'},data:{stringValue:txt},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'oldvouchers'}}};
       return api(OLDV_DOC,{method:'PATCH',body:JSON.stringify(body)},me.token);
     }).then(function(){oldvCache=Promise.resolve(list);return list.length;});
   };
@@ -16521,7 +16541,7 @@ try{(function(){
   };
   window.cloudSaveBlockInfo=function(o){
     return adminTok().then(function(me){
-      var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:'admin:main'},ownerName:{stringValue:'Admin'},data:{stringValue:JSON.stringify(o||{})},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'blockinfo'}}};
+      var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:'admin:main'},ownerName:{stringValue:'Admin'},data:{stringValue:JSON.stringify(o||{})},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'blockinfo'}}};
       return api(BLOCK_DOC,{method:'PATCH',body:JSON.stringify(body)},me.token);
     });
   };
@@ -16601,7 +16621,7 @@ try{(function(){
   function presName(key){var u=(parse(get('travelLoginUsers'),{})||{})[key]||{};return String(u.name||((u.firstName||'')+' '+(u.lastName||'')).trim()||'');}
   function presDoc(uid,key){return '/drafts/'+encodeURIComponent(uid+'_presence_'+device()+'_'+safe(key));}
   function presBody(uid,key,state){return JSON.stringify({fields:{owner:{stringValue:uid},ownerKey:{stringValue:key},ownerName:{stringValue:presName(key)},
-    data:{stringValue:'presence|'+state+'|'+Date.now()},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'presence'}}});}
+    data:{stringValue:'presence|'+state+'|'+Date.now()},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'presence'}}});}
   function presSend(state){
     var key=presKey();
     if(!key||admin()||presBusy||navigator.onLine===false)return;
@@ -16697,7 +16717,7 @@ try{(function(){
   function pfPush(key,p){
     return pfMe(key).then(function(me){
       var body={fields:{owner:{stringValue:me.uid},ownerKey:{stringValue:key},ownerName:{stringValue:presName(key)},
-        data:{stringValue:'prefs|'+encodeURIComponent(JSON.stringify(p))},updatedAt:{timestampValue:new Date().toISOString()},deleted:{booleanValue:false},kind:{stringValue:'prefs'}}};
+        data:{stringValue:'prefs|'+encodeURIComponent(JSON.stringify(p))},updatedAt:{timestampValue:(window.hxSrvNow?window.hxSrvNow():new Date().toISOString())},deleted:{booleanValue:false},kind:{stringValue:'prefs'}}};
       return api(pfDoc(me.uid,key),{method:'PATCH',body:JSON.stringify(body)},me.token);
     });
   }
