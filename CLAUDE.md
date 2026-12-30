@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 117 IN PROGRESS (30 Dec 2026, owner "Part 14 fix karo"): audit Part 14 findings. Done in src (style a11y117css + script
+  a11y117 before part3fix110css; hp-acc markup): 1) dark mode selected tab / chip text on the gold #174C3C -> #123F31 (4.28 ->
+  5.13:1; Rates tab, My Lists jump, Settings side item, service pills, sd-pill, lpb seg/print, list-more hover) + the locked
+  website "Login ➜" button (same pair, light too, found while fixing); themes recolour it like every brand green (blue theme
+  checked); light-mode tabs unchanged (white on green). The audit said "phone light" too: wrong, that test ran with dark synced.
+  2) "Back to top" is inert while invisible (page top / over footer); if it had the cursor, the cursor goes to the page.
+  3) Settings file buttons: NOT a bug (the ring is on the label, .file-btn:focus-within, since long; test checks it).
+  4) landing: website top bar is inert while the first page / log-in box covers it (one banner); role=list/listitem removed
+  from the destination cards (figure). 5) parts that scroll by themselves get tabindex=0 only while they really scroll
+  (log-in photo side on short laptops, phone trips row + tour-packages row, named regions) + focus ring. axe 0 problems on
+  every checked page. Test tests/t_a11y117.js 46 (+ VP=phone WebKit 11). Backup: scratchpad bak_src_v116_before117_a11y.html.
 - Audit Part 14 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): accessibility, live build 116, Chrome, test cloud
   (admin). axe-core 4.14 (WCAG 2.0/2.1/2.2 A+AA + best practice; installed in scratchpad only) on landing, log-in box and 7 pages,
   laptop light + dark and phone. Clean: all 7 admin pages laptop light; labels on every box, button names, alt texts, lang, no
