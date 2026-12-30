@@ -67,6 +67,12 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Speed Step 3 Phase A TRIED on copies only, NOT done (30 Dec 2026, owner "Step 3 Phase A karo"). Prototype on copies of build
+  116 (slow 4G + 4x CPU, phone, 2 rounds): all style moved to ONE file loaded async (best case for the first page) -> much WORSE:
+  splash gone 7.5 s (was 3.1), Google FCP 7.4-7.7 s (was 4.4), page ready 10.5 s (was 6.0) (the style file competes with the page
+  and the boot code); the same file loaded normally (blocking) -> dark first paint 1.8 s (was 0.26), splash gone 2.8 s (0.3 s
+  better), FCP same 4.4 s. Real critical-CSS split would also need: theme recolour of a late sheet, style ids used by code, cascade
+  order checks. Gain <= 0.3 s for a big risk -> stopped, src/index.html unchanged (build 116).
 - Speed Step 3 PLAN given (30 Dec 2026, owner "Step 3 ka plan do"), nothing changed. Measured locally (copies of build 116, same
   gzip server, slow 4G + 4x CPU, phone): page 541 KB gzip = code 346 + style 141 + markup 50. First paint (dark) 0.26 s, splash
   logo 1.1 s, splash gone / first page visible ~3.0 s (hideSplash runs when the parser reaches it, ~34% into the file), Google FCP
