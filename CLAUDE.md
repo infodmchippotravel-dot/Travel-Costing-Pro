@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 117 IN PROGRESS (30 Dec 2026, owner "Part 14 fix karo"): audit Part 14 findings. Done in src (style a11y117css + script
+- Build 117 LIVE (30 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110) and 3 FESTIVAL-DAY test artefacts, same on build 116, pass with FX_TIME on a normal day: part7 phone + WebKit (New Year wish makes the Home photo taller, the search card is below the fold and its scroll-in animation (sfx, translate 56px) has not run; after scrolling the gap is 18px) and WebKit part3 "Same thing" (WebKit cannot type the date, the 2nd line went to the next day); screenshot diffs only Services 1920 text-edge pixels): owner "Part 14 fix karo". Audit Part 14 findings fixed: audit Part 14 findings. Done in src (style a11y117css + script
   a11y117 before part3fix110css; hp-acc markup): 1) dark mode selected tab / chip text on the gold #174C3C -> #123F31 (4.28 ->
   5.13:1; Rates tab, My Lists jump, Settings side item, service pills, sd-pill, lpb seg/print, list-more hover) + the locked
   website "Login ➜" button (same pair, light too, found while fixing); themes recolour it like every brand green (blue theme
