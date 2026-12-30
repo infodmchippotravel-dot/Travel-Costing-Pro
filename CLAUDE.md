@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Speed Step 2 TRIED, NOT LIVE, all undone (30 Dec 2026, owner "Step 2 shuru karo": Costing Sheet click faster). Measured locally
+  (admin, 1366, CPU 4x slower, trace): FIRST open of the sheet ~900 ms, later opens ~380 ms (1x CPU: ~160 / ~95 ms). The layout
+  code all() runs only 2x per open (swap at once + soon 70 ms); the time is the browser restyling the whole page (~120-140 ms per
+  full restyle at 4x, 6,500 CSS rules / 5,416 !important) + the first-ever layout of the sheet + focus. Tried: swap() via
+  requestAnimationFrame (one pass per frame) -> later opens got SLOWER (~380 -> ~450 ms), undone. No safe gain found without a
+  CSS clean-up (design risk, owner rule 1). src/index.html unchanged (build 116). On a normal laptop 160 ms is under Google's
+  "good" limit (200 ms).
 - Speed Step 1 TRIED, NOT LIVE, all undone (30 Dec 2026, owner "Speed fix plan do" -> "Step 1 shuru karo"): 1) preload of the
   first page's top photo (h-nang-yuan-v2-*, same file as the styles pick) when logged out; 2) Overview photo (b-contact) asked
   only after load. Measured A/B on this computer (same gzip server, slow 4G + 4x CPU, 3 rounds): 2) made Google's LCP much WORSE
