@@ -10,11 +10,11 @@ let pass=0,fail=0;const ok=(c,m)=>{console.log((c?'PASS ':'FAIL ')+m);c?pass++:f
 (async()=>{
  const b=await L.chromium.launch();
  const D=await L.fresh(b,PHONE?{viewport:{width:W,height:H},isMobile:true,hasTouch:true}:{viewport:{width:W,height:H}});const p=D.p;
- const act=()=>p.evaluate(()=>{const e=document.activeElement;return {t:(e.id||e.textContent.trim()||e.tagName).slice(0,24),inGate:document.getElementById('loginGate').contains(e),body:e===document.body};});
+ const act=()=>p.evaluate(()=>{const e=document.activeElement;return {t:(e.id||e.textContent.trim()||e.tagName).slice(0,24),k:[...document.querySelectorAll('*')].indexOf(e),/* build 118: k tells two buttons with the same name apart (header + landing "Sign up") */inGate:document.getElementById('loginGate').contains(e),body:e===document.body};});
  // 1) first page
- const seen=[];for(let i=0;i<60;i++){await p.keyboard.press('Tab');seen.push((await act()).t);}
+ const seen=[],seenK=[];for(let i=0;i<60;i++){await p.keyboard.press('Tab');const a=await act();seen.push(a.t);seenK.push(a.k);}
  const uniq=[...new Set(seen)];
- let stuck=0;for(let i=1;i<seen.length;i++)if(seen[i]===seen[i-1])stuck++;
+ let stuck=0;for(let i=1;i<seenK.length;i++)if(seenK[i]===seenK[i-1])stuck++;
  ok(uniq.length>=15,'first page: Tab reaches many places ('+uniq.length+' different)');
  ok(stuck===0,'first page: Tab never stays on the same place (repeats '+stuck+')');
  ok(uniq.includes('Photo credits'),'first page: Tab reaches "Photo credits"');

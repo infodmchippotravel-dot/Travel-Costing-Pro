@@ -67,6 +67,24 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 118 IN PROGRESS (30 Dec 2026, owner "Part 15 fix karo"): audit Part 15 content fixes. Done in src: Transfers page (old,
+  no menu button any more) + Saved Rates transfer caption say "price per vehicle (Car, SUV, Van)", per vehicle is no longer called
+  "old" for transfers (SIC/Private keep "old per-vehicle", that IS old there); landing: "Sign up" (no "It's Free"), headings in
+  sentence case, "Everything our team needs", Costing Sheet card "hotel prices are typed in"; log-in side "Transfers, tickets, meals
+  and tours" (no hotels); sign-up hint no longer the same sentence twice; Services hidden price labels follow the kind (no "ticket"
+  for transfers), "Not in the list?" hidden while the list is empty, empty-state lines; "* Required" (was "* Must fill"); messages
+  that point to the menu say "My Costing & Itinerary" (Drafts toasts, chat button, home empty line); My Lists line "Newest first
+  (highest number on top)"; Help "Help centre"; Settings: user subtitle "Your profile and sounds" (script content118, admin keeps the
+  full line), user login type "User login (name + phone)", phone "+91 98290 77777"; PDF: no "Prepared by Admin" (shared admin
+  account; users keep their name), "Valid until". assets/itinerary-tours.js (built-in list, 280 tours kept): 3 client names removed,
+  173 times to 12-hour + small am/pm ("17:30 Pm" -> "05:30 pm"), spellings (Nong Nooch, Chao Phraya, Half Day, Dinner, Station, Mall,
+  Buddha, Greet, sunglasses, SIC, Wat Phra Kaew / Pho, "excluded, at"). NOT changed (told the owner): "Check out Hotel" + "Kids"
+  (his voucher style, printed on vouchers), duplicate tour titles / Bali tour / empty cities (his data), PDF layout (QUOTATION twice,
+  address top + bottom = design), gallery captions + Tiger Park photo (photos), My Lists "Costings" counters (design), costing
+  "Price / person" before a transfer is chosen (true for old per-person transfers). The owner's OWN tour list (if he edited it in
+  Saved Rates -> Tours, kept in the cloud shared data) is not changed by the built-in file: names there must be removed by him.
+  Test tests/t_content118.js 24 (laptop, phone, WebKit phone; build 117 fails). t_keyboard: "stuck" now compares the element, not
+  the name (header + landing both "Sign up"). Backups: scratchpad bak_src_v117_before118.html, bak_tours_v117_before118.js.
 - Audit Part 15 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): content, live build 117, Chrome, test cloud (admin +
   a user), normal day (FX_TIME) + today's New Year wish. Text collected from landing, log-in/sign-up box, 11 pages, every costing
   form, Saved Rates 5 tabs, chat quick answers, assets/itinerary-tours.js (280 built-in tours); spell check (pyspellchecker in scratchpad
