@@ -67,6 +67,20 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 14 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): accessibility, live build 116, Chrome, test cloud
+  (admin). axe-core 4.14 (WCAG 2.0/2.1/2.2 A+AA + best practice; installed in scratchpad only) on landing, log-in box and 7 pages,
+  laptop light + dark and phone. Clean: all 7 admin pages laptop light; labels on every box, button names, alt texts, lang, no
+  tabindex > 0, skip link "Skip to main content", 1 main, focus ring on every Tab stop, nav click moves focus to the page H1,
+  log-in empty -> role=alert "Please enter your name." + aria-invalid + focus on the box, closed chat is inert, 30
+  reduced-motion rules. Findings (owner has NOT asked to fix): 1) selected tab/chip = green text #174C3C on gold #C6A76B = 4.28:1
+  (needs 4.5:1) on phone (light) and laptop dark: My Lists "Costings" jump, Saved Rates active tab, Settings active side item;
+  2) "Back to top" button takes Tab focus while invisible (opacity 0 at page top) on Home / My Lists / Rates; 3) Settings: the two
+  hidden file inputs (Restore Backup, Upload old vouchers) take Tab focus without a visible ring (the visible part is the label);
+  4) landing: 2 header (banner) landmarks without names, 7 items with role=listitem on an element that does not allow it;
+  5) scroll boxes without keyboard focus: log-in photo side (.lg-side, laptop) and the phone landing trips row (.hx-exp-grid).
+  First quick Tab scan showed many "hidden/off-screen" stops = fade/scroll animation timing (700 ms wait: gone). Not tested:
+  real screen readers (NVDA / VoiceOver / TalkBack), WebKit/Firefox keyboard, 200% zoom text-only, the costing form errors,
+  Create Itinerary frame.
 - Audit Part 13 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): SEO, live build 116. The site is HIDDEN from search
   engines on purpose: index.html, itinerary.html, 404.html and the public copy src/index.html all have <meta name="robots"
   content="noindex, nofollow"> (right for a private team tool; Google traffic belongs on hippotravel.in, not checked here).
