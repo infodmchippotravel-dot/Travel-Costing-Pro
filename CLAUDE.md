@@ -67,6 +67,29 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 15 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): content, live build 117, Chrome, test cloud (admin +
+  a user), normal day (FX_TIME) + today's New Year wish. Text collected from landing, log-in/sign-up box, 11 pages, every costing
+  form, Saved Rates 5 tabs, chat quick answers, assets/itinerary-tours.js (280 built-in tours); spell check (pyspellchecker in scratchpad
+  only). Website text itself: no spelling mistakes. Findings (owner has NOT asked to fix): 1) WRONG info: Transfers page + Saved Rates
+  Transfer table say "one flat rate per person, adults and children pay the same" but transfers are priced Car/SUV/Van per vehicle
+  (build 107); Transfers page also says "with adult and child prices"; login side + landing say hotels come from the saved rates (hotels
+  have no saved rates); Services SIC/Private hint says "Price per adult ticket"; costing Transfer form shows "Price / person" until a
+  transfer is chosen. 2) Built-in tours (printed on client vouchers): 2 templates contain real client names (public file); 2 carry the
+  voucher emergency line; 112 lines like "17:30 Pm" (24-hour time + pm), Am/am/AM mixed, "Check out Hotel", "Sic", "sunglass",
+  "excluded.at", Nong Nooch spelt 5 ways, Chao Phraya 4 ways, "Haf Day", "Dinne", "Railway Stat", "Maill", "Big Budha", "Meet & Gre et",
+  duplicate titles (Departure x5, Day at Leisure x5 ...), 1 Bali tour, 2 tours without city, "Arrival in Pattaya + ..." starting with
+  "Breakfast at hotel. Check out Hotel." 3) Names: the same page is "My Costing & Itinerary" (menu) / "My Costings" (help, home) /
+  "My Saved Costings" (card) / "Client Records"; the PDF button is "Print / PDF", "Print / Download PDF", "Download PDF"; Children vs
+  Kids (itinerary); "Login type: Phone" (Settings) vs "Name + phone" (Home); user phone shown 9829077777 unformatted in Settings.
+  4) PDF: "Prepared by Admin" when the admin makes it; "QUOTATION" twice; "Valid Till"; address printed top + bottom. 5) Repeated /
+  confusing: sign-up says "fill in your details once" twice; My Lists shows Costings 0 three times + "Newest on top: 9, 8, 7 … 1";
+  Services "No saved SIC transfers yet" twice + "Tap one of the 3 options" while one is already chosen; "* Must fill"; user Settings
+  subtitle promises "company details and backups" (user sees only profile + sounds). 6) Style: headings mix Title Case
+  ("Thailand Destinations We Cover", "Popular Tours & Experiences") and sentence case; "HELP CENTER" (US) on an otherwise UK-spelt
+  site; landing "Sign up — It's Free" + "Everything a travel agent needs" on the team's own tool; gallery captions repeat ("Krabi" x4,
+  "Railay, Krabi" x3); Tiger Park card (Pattaya) uses a Chiang Mai photo (credits say so). Good: chat visa answer is hedged ("rules
+  change, check the embassy"), wish date right (Fri 1 Jan), no lorem/test text, all CTAs present. Not checked: Hindi texts, every chat
+  answer, every toast, the owner's own edited tour list (kept in his browser), real vouchers / PDFs of real clients.
 - Build 117 LIVE (30 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110) and 3 FESTIVAL-DAY test artefacts, same on build 116, pass with FX_TIME on a normal day: part7 phone + WebKit (New Year wish makes the Home photo taller, the search card is below the fold and its scroll-in animation (sfx, translate 56px) has not run; after scrolling the gap is 18px) and WebKit part3 "Same thing" (WebKit cannot type the date, the 2nd line went to the next day); screenshot diffs only Services 1920 text-edge pixels): owner "Part 14 fix karo". Audit Part 14 findings fixed: audit Part 14 findings. Done in src (style a11y117css + script
   a11y117 before part3fix110css; hp-acc markup): 1) dark mode selected tab / chip text on the gold #174C3C -> #123F31 (4.28 ->
   5.13:1; Rates tab, My Lists jump, Settings side item, service pills, sd-pill, lpb seg/print, list-more hover) + the locked
