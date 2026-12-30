@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 118 IN PROGRESS (30 Dec 2026, owner "Part 15 fix karo"): audit Part 15 content fixes. Done in src: Transfers page (old,
+- Build 118 LIVE (30 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year festival-day artefacts (part7 phone + WebKit, WebKit part3; part7 phone 13 with FX_TIME) and 1 WebKit reload timeout at start (t_iphone re-run 32 x2); 2 WebKit crash auto RETRY; it FOUND that 3 tour titles with a fixed spelling became the same as another tour and the itinerary list showed 277 of 280 -> those 3 titles kept as they were ("Noong Nooch Village + Lunch + Show", "Chao Pharya Dinner Cruise", "Nong Noch Village"), itinerary same as baseline again; screenshot diffs only the changed texts (landing, home empty line, My Lists line), Home greeting time of day, footer version) (owner "Part 15 fix karo"): audit Part 15 content fixes. Done in src: Transfers page (old,
   no menu button any more) + Saved Rates transfer caption say "price per vehicle (Car, SUV, Van)", per vehicle is no longer called
   "old" for transfers (SIC/Private keep "old per-vehicle", that IS old there); landing: "Sign up" (no "It's Free"), headings in
   sentence case, "Everything our team needs", Costing Sheet card "hotel prices are typed in"; log-in side "Transfers, tickets, meals
@@ -651,6 +651,8 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- Spelling fixes in the tour list made 3 titles equal to other tours; the itinerary list joins tours with the same city + title
+  (pkey), so 3 tours vanished from the picker. After changing data with names / titles, count the unique keys before and after.
 - A speed trick that "obviously" helps (preload the top photo, delay a hidden photo) made Google's numbers worse: LCP also
   counts elements painted UNDER an overlay, and a preload takes bandwidth from a big single page. Measure old vs new (A/B, slow
   network, several rounds, look at the LCP element) BEFORE the regression, and drop the change when it does not win.
