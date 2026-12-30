@@ -67,6 +67,18 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 13 DONE (30 Dec 2026, read-only, reported in chat, nothing changed): SEO, live build 116. The site is HIDDEN from search
+  engines on purpose: index.html, itinerary.html, 404.html and the public copy src/index.html all have <meta name="robots"
+  content="noindex, nofollow"> (right for a private team tool; Google traffic belongs on hippotravel.in, not checked here).
+  Good: title "Hippo Travel – Costing & Itinerary" (35 chars), description 108 chars, lang="en", viewport, theme-color, full
+  Open Graph + Twitter card (og-image.jpg 1200x630 real size, answers 200) so WhatsApp/Facebook previews work, 404.html gives a
+  real 404 + noindex, all visible images have alt (2 decorative alt=""), no link without text, all target=_blank links have rel.
+  Notes (not errors for a noindex site): no robots.txt / sitemap.xml (404; do NOT add "Disallow", Google must be able to read the
+  noindex), no canonical, no structured data; one page address for everything (pages do not change the URL or the title);
+  logged-out first page has 2 visible H1 ("Thailand Travel Costing ..." + the Home "Good morning" H1 behind it) and the chat
+  heading H2 comes before the H1; src/index.html is a second public copy (also noindex). dup_*.png in the repo folder are local
+  only (.git/info/exclude, live 404). Not checked: whether Google already lists the site (no Google search from the cloud),
+  links to instagram / google maps (not reachable from the cloud; Part 7).
 - Speed Step 3 Phase A TRIED on copies only, NOT done (30 Dec 2026, owner "Step 3 Phase A karo"). Prototype on copies of build
   116 (slow 4G + 4x CPU, phone, 2 rounds): all style moved to ONE file loaded async (best case for the first page) -> much WORSE:
   splash gone 7.5 s (was 3.1), Google FCP 7.4-7.7 s (was 4.4), page ready 10.5 s (was 6.0) (the style file competes with the page
