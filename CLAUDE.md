@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Speed Step 1 TRIED, NOT LIVE, all undone (30 Dec 2026, owner "Speed fix plan do" -> "Step 1 shuru karo"): 1) preload of the
+  first page's top photo (h-nang-yuan-v2-*, same file as the styles pick) when logged out; 2) Overview photo (b-contact) asked
+  only after load. Measured A/B on this computer (same gzip server, slow 4G + 4x CPU, 3 rounds): 2) made Google's LCP much WORSE
+  on phones (4.4 s -> 7.5-8.6 s: the Overview header painted UNDER the first page is the LCP element there) -> removed; 1) photo
+  bytes ~0.7 s earlier, but phone LCP same and laptop LCP 0.4-0.6 s WORSE (the photo takes bandwidth from the 545 KB page, page
+  ready later; with or without fetchpriority high). Not deployed, src/index.html unchanged (still build 116). Real bottleneck
+  = the size of index.html (plan Step 3).
 - Audit Part 12 DONE (29 Dec 2026, read-only, reported in chat, nothing changed): speed, measured on the LIVE site (build 116),
   Chrome headless from the cloud (scripts in scratchpad a12/). Server: GitHub Pages (Fastly), TTFB ~0.11-0.3 s, gzip for html/js
   (no brotli), cache-control max-age=600 for EVERY file (GitHub Pages fixed, cannot be changed; repeat visit within 10 min = 0 KB).
@@ -546,6 +553,9 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A speed trick that "obviously" helps (preload the top photo, delay a hidden photo) made Google's numbers worse: LCP also
+  counts elements painted UNDER an overlay, and a preload takes bandwidth from a big single page. Measure old vs new (A/B, slow
+  network, several rounds, look at the LCP element) BEFORE the regression, and drop the change when it does not win.
 - An account was found from only part of the phone number (last 9 digits, to ignore +91 / 0) → two real numbers became one
   account. A login key must use the WHOLE identifier; when shortening is needed for old records, check the full value too.
 - A focus trap that moves to "the next link" got stuck when that link could not take the cursor (inside a closed <details>).
