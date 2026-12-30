@@ -67,6 +67,13 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Speed Step 3 PLAN given (30 Dec 2026, owner "Step 3 ka plan do"), nothing changed. Measured locally (copies of build 116, same
+  gzip server, slow 4G + 4x CPU, phone): page 541 KB gzip = code 346 + style 141 + markup 50. First paint (dark) 0.26 s, splash
+  logo 1.1 s, splash gone / first page visible ~3.0 s (hideSplash runs when the parser reaches it, ~34% into the file), Google FCP
+  4.3 s, whole file downloaded 5.3 s. Copy WITHOUT style: FCP 0.36 s -> the 141 KB style at the top of <body> holds the first paint.
+  Copy with ALL code moved to one deferred file: FCP same, LCP WORSE (6.8-7.3 s: the first page needs the boot code). Repeat
+  visits use the browser copy (etag / 304). Recommendation told to the owner: Step 3 = big rewrite with risk; gain only on a
+  FIRST visit on a slow phone.
 - Speed Step 2 TRIED, NOT LIVE, all undone (30 Dec 2026, owner "Step 2 shuru karo": Costing Sheet click faster). Measured locally
   (admin, 1366, CPU 4x slower, trace): FIRST open of the sheet ~900 ms, later opens ~380 ms (1x CPU: ~160 / ~95 ms). The layout
   code all() runs only 2x per open (swap at once + soon 70 ms); the time is the browser restyling the whole page (~120-140 ms per
