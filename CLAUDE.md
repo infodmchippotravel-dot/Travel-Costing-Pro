@@ -67,6 +67,19 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 17 DONE (31 Dec 2026, read-only, reported in chat, nothing changed): business & conversion, live build 120, Chrome
+  (+ WebKit for the phone check), test cloud. Purpose clear (H1 + "Hippo Travel Group's own website for our team"), contact
+  complete (address + map, 2 phones, e-mail, hippotravel.in, Instagram) on the first page footer, sign-up 5 boxes -> Home in ~4 s,
+  no page errors, footer year automatic (ldYear). FOUND BUG: on festival days the logged-out first page is WIDER than a phone:
+  the New Year wish (and other long wishes) makes the grid column of .ld-wrap 451 px (390 screen: 358 px) -> H1, intro text,
+  "Log in" button and the wish are cut on the right (no sideways scroll, overflow hidden, so scrollWidth tests missed it).
+  At 390: New Year, Republic Day, Independence Day, Rakhi, Janmashtami, Ganesh; at 320: every festival. Normal days fine.
+  Notes: a normal user can still add any name + price with "+ Add Custom Transfer / Custom Service" (owner build 107 said users
+  should only cost saved rates; asked him); anyone can sign up and use the site at once (no admin approval; block list exists);
+  the landing shows client-style sections (tours, packages, trip types, 80 cards, 44 not clickable) but its only actions are
+  Sign up / Log in (no enquiry / WhatsApp for a client who lands there); hanging festival sign covers headings while scrolling
+  (pointer-events none); sign-up asks date of birth + gender (not needed for a costing). Not tested: real phones, real users,
+  analytics (none on the site), the stranger price view (probe did not finish).
 - Costing item dates = Build 120 LIVE (31 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year festival-day artefacts and WebKit t_phone 14/16 (reload timeout at start; re-run 16 x2); screenshot diffs only the known Services text-edge pixels; live Chrome t_dates120 1366/1024/390 8, t_dateflow, t_dates 10, t_noshake 25, t_firstpaint 5, t_tickets 38; live WebKit t_dates120 5, t_iphone 32 in 2 of 4 runs, the other 2 = 31 with only the WebKit console note "runQuery due to access control checks" (a test-cloud read cancelled during a reload; seen also on build 118 in audit Part 16, not caused by 120, not shown to users); owner: "kb se bol raha hu ... date Autometic ... jb tak change nhi kre tb tak change na ho"
   -> asked, answer: "jese hi travel date dale ge to wese hi ek ek kr ke sab servish ek date me oder me aajye ek line se ... jb tak date
   change na kre tb tak change na ho ... alg alg date me aa jaye ... koi error nhi"). Found (build 119, test cloud): Nights empty -> every
