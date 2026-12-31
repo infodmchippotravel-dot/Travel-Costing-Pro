@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-30-118';   /* change with every new version */
+window.SITE_BUILD='2026-12-31-119';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -972,7 +972,7 @@ body.dark .chatbot-voice-btn:hover{background:#16382E}
 .cache-consent button:hover{filter:brightness(1.08)}
 body.app-locked .topbar{pointer-events:none;opacity:.45;filter:grayscale(70%)}
 body.app-locked .topbar #showLoginBtn{pointer-events:auto;opacity:1;filter:none}
-body.app-locked main,body.app-locked .sitefooter{pointer-events:none;opacity:.4;filter:grayscale(70%);user-select:none}
+body.app-locked main,body.app-locked .sitefooter{pointer-events:none;opacity:.4;filter:grayscale(70%);-webkit-user-select:none;user-select:none}
 .locked-hint{display:none;position:fixed;top:100px;left:50%;transform:translateX(-50%);z-index:9000;background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:13px 24px;border-radius:14px;font-size:13.5px;font-weight:700;box-shadow:0 14px 34px -10px #000a;text-align:center;max-width:90vw}
 
 /* ===== New light "storefront" style topbar + hero, matching reference design ===== */
@@ -13256,7 +13256,7 @@ try{(function(){
   #pdf .pdf-page .pdf-thanks{break-before:avoid;page-break-before:avoid}
 }
 /* Plain PDF switch */
-.pdf-plain-switch{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1.5px solid var(--line,#e2e8f0);border-radius:12px;background:#fff;cursor:pointer;min-height:48px;user-select:none}
+.pdf-plain-switch{display:flex;align-items:center;gap:10px;padding:8px 14px;border:1.5px solid var(--line,#e2e8f0);border-radius:12px;background:#fff;cursor:pointer;min-height:48px;-webkit-user-select:none;user-select:none}
 .pdf-plain-switch input{position:absolute;opacity:0;width:1px;height:1px}
 .pdf-plain-switch .pps-track{position:relative;flex-shrink:0;width:44px;height:24px;border-radius:12px;background:#cbd5e1;transition:background .2s}
 .pdf-plain-switch .pps-dot{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:transform .2s}
@@ -15288,7 +15288,7 @@ try{(function(){
 .cd-days{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .cd-day{position:relative}
 .cd-day input{position:absolute;opacity:0;width:1px;height:1px}
-.cd-day span{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #d9cdb4;background:#fff;color:#174C3C;font-weight:800;font-size:13px;cursor:pointer;user-select:none}
+.cd-day span{display:inline-flex;align-items:center;justify-content:center;min-width:52px;min-height:40px;padding:0 10px;border-radius:10px;border:1.5px solid #d9cdb4;background:#fff;color:#174C3C;font-weight:800;font-size:13px;cursor:pointer;-webkit-user-select:none;user-select:none}
 .cd-day input:checked+span{background:#b42318;border-color:#b42318;color:#fff}
 .cd-day input:checked+span::before{content:'✕';margin-right:5px;font-size:11px}
 .cd-day input:focus-visible+span{outline:3px solid #127C5C;outline-offset:2px}

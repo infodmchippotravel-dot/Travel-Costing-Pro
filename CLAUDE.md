@@ -67,6 +67,10 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 119 IN PROGRESS (31 Dec 2026, owner "Part 16 fix karo"): the one audit Part 16 finding. The 3 rules with user-select:none
+  (body.app-locked main/.sitefooter, .pdf-plain-switch, .cd-day span) also get -webkit-user-select:none, so Safari before 27.3
+  stops the text selection too. Nothing else changed (Chrome / Firefox already read the plain form). Test tests/t_safari119.js 6
+  (Chrome + WebKit laptop + Firefox; WebKit on live 118 fails 4). Backup: scratchpad bak_src_v118_before119.html.
 - Audit Part 16 DONE (31 Dec 2026, read-only, reported in chat, nothing changed): browser compatibility, live build 118, test cloud.
   Firefox 1366 (installed in scratchpad pwff): t_part3 30, t_tickets 38, t_phone 16, t_lists 118, t_noshake 25, t_help 19,
   t_content118 24, t_keyboard 14, t_part7 13, t_a11y117 46, t_theme 40, t_small111 13, itinerary = baseline. WebKit 1366 (Mac Safari
