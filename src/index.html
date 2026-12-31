@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-31-119';   /* change with every new version */
+window.SITE_BUILD='2026-12-31-120';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -17142,7 +17142,7 @@ try{(function(){
     var st=($('travelDate')&&$('travelDate').value)||'',n=parseInt(($('sheetNights')&&$('sheetNights').value)||'0',10)||0;
     var hs=list().filter(function(x){return x&&x.type==='Hotel'&&x.checkOut;}),end=st&&n?addD(st,n):'';
     hs.forEach(function(x){if(!end||x.checkOut>end)end=x.checkOut;});
-    return {start:st,end:end||st};
+    return {start:st,end:end||st,open:!end};   /* build 120: open = no nights and no hotel yet (no last day known) */
   }
   function kind(t){
     var m=/^(.*?)\s*[-–→]\s*(.*)$/.exec(String(t||''));
@@ -17162,7 +17162,7 @@ try{(function(){
     var items=list().filter(function(x){return x&&x.type!=='Hotel'&&!x.linked;});
     var k=kind(chosenName());
     if(k==='arr')return items.some(function(x){return kind(x.name)==='arr';})?nextFree(T,items):T.start;
-    if(k==='dep')return T.end;
+    if(k==='dep')return T.open?nextFree(T,items):T.end;
     if(k==='move'){
       var hs=list().filter(function(x){return x&&x.type==='Hotel'&&x.checkIn;}).sort(function(a,b){return a.checkIn<b.checkIn?-1:1;});
       var moves=items.filter(function(x){return kind(x.name)==='move';}).length;
@@ -17178,7 +17178,7 @@ try{(function(){
     var last='';items.forEach(function(x){if(x.date&&x.date>last&&kind(x.name)!=='dep')last=x.date;});
     if(!last)return T.start;
     var nx=addD(last,1);
-    if(T.end&&nx>=T.end)return last;
+    if(!T.open&&T.end&&nx>T.end)return last>T.end?last:T.end;   /* build 120: the last day counts too; never past it */
     return nx;
   }
   var touched=false;
@@ -17187,10 +17187,13 @@ try{(function(){
   ['input','change'].forEach(function(t){dateEl.addEventListener(t,function(e){if(e.isTrusted)touched=true;});});
   document.addEventListener('click',function(e){
     var c=e.target.closest&&e.target.closest('#dashboard .efc,#dpSheet .efc');
-    if(c){touched=false;setTimeout(fill,0);}
+    /* build 120: your own date stays when you only switch the kind of service (until Add, or a new costing) */
+    if(c){var mine=touched&&!editing()&&/^\d{4}-\d{2}-\d{2}$/.test(dateEl.value)?dateEl.value:'';setTimeout(function(){if(mine&&!editing()){dateEl.value=mine;touched=true;}else{touched=false;fill();}},0);}
     if(e.target.closest&&e.target.closest('#efAdd'))setTimeout(function(){touched=false;fill();},60);
   },true);
   var pk=$('efPick');if(pk)pk.addEventListener('change',function(){setTimeout(fill,0);});
+  /* build 120: a new costing starts with the automatic dates again */
+  if(typeof window.resetNewEntry==='function'){var rne=window.resetNewEntry;window.resetNewEntry=function(){touched=false;return rne.apply(this,arguments);};}
   var nm=$('efName');if(nm)nm.addEventListener('input',function(){clearTimeout(nm._t);nm._t=setTimeout(fill,250);});
   /* travel date / nights changed: the open Add form takes the new trip date too (not when you typed the item date yourself) */
   ['travelDate','sheetNights'].forEach(function(id){var x=$(id);if(x)['input','change'].forEach(function(t){x.addEventListener(t,function(){setTimeout(fill,0);});});});

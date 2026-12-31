@@ -71,7 +71,12 @@ Read this before every change. The owner should not have to repeat these.
   -> asked, answer: "jese hi travel date dale ge to wese hi ek ek kr ke sab servish ek date me oder me aajye ek line se ... jb tak date
   change na kre tb tak change na ho ... alg alg date me aa jaye ... koi error nhi"). Found (build 119, test cloud): Nights empty -> every
   new service got the travel date (all on one day); more services than nights -> they piled up on the day BEFORE the last day; a date
-  typed in the item form went back to the travel date when another service button was clicked. Fix = build 120.
+  typed in the item form went back to the travel date when another service button was clicked. Build 120 (src, the "smart date"
+  script of the Add form: trip().open, nextFree, tile click keeps a typed date, resetNewEntry resets): Nights empty -> 1, 2, 3 ...
+  (no last day yet); with nights the services go day by day up to the LAST day (was one day before), never past it; your own typed
+  date stays when another service button is clicked, until Add (then the next day again) or a new costing. Hotels, Edit, departure
+  with nights, travel date moving all dates: unchanged. Test tests/t_dates120.js 8 (1366, 1024, phone; WebKit 5: it cannot type a
+  date); live 119 fails it. Backup: scratchpad bak_src_v119_before120.html.
 - Build 119 LIVE (31 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year
   festival-day artefacts (part7 phone + WebKit, WebKit part3) and WebKit festival-day main flows 11/32 (timeout; re-run 32 x2); 1 WebKit
   crash auto RETRY; screenshot diffs only the known tablet dark settings flake + falling festival lights) (owner "Part 16 fix karo"): the one audit Part 16 finding. The 3 rules with user-select:none
