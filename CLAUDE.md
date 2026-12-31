@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Costing item dates IN PROGRESS (31 Dec 2026, owner: "kb se bol raha hu ... date Autometic ... jb tak change nhi kre tb tak change na ho"
+- Costing item dates = Build 120 LIVE (31 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year festival-day artefacts and WebKit t_phone 14/16 (reload timeout at start; re-run 16 x2); screenshot diffs only the known Services text-edge pixels; owner: "kb se bol raha hu ... date Autometic ... jb tak change nhi kre tb tak change na ho"
   -> asked, answer: "jese hi travel date dale ge to wese hi ek ek kr ke sab servish ek date me oder me aajye ek line se ... jb tak date
   change na kre tb tak change na ho ... alg alg date me aa jaye ... koi error nhi"). Found (build 119, test cloud): Nights empty -> every
   new service got the travel date (all on one day); more services than nights -> they piled up on the day BEFORE the last day; a date
