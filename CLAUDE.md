@@ -67,6 +67,19 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 16 DONE (31 Dec 2026, read-only, reported in chat, nothing changed): browser compatibility, live build 118, test cloud.
+  Firefox 1366 (installed in scratchpad pwff): t_part3 30, t_tickets 38, t_phone 16, t_lists 118, t_noshake 25, t_help 19,
+  t_content118 24, t_keyboard 14, t_part7 13, t_a11y117 46, t_theme 40, t_small111 13, itinerary = baseline. WebKit 1366 (Mac Safari
+  engine): same tests pass except the known test-browser limits: part3 "Same thing" (WPE cannot type a date; passes in Chrome +
+  Firefox) and WPE "Page crashed" (noshake 1 of 3 runs, a11y117 laptop 3 of 3 runs; same crash type as 25 Dec, inside WPE);
+  itinerary = baseline. Support data from @mdn/browser-compat-data 8.1.14 (scratchpad only). Lowest browsers for the full design:
+  Chrome/Edge 111, Safari/iPhone 16.2 (color-mix, @container), Firefox 121 (:has, 49 rules); older ones get a plainer look in
+  places, the page code itself (no optional chaining, no lookbehind regex) reads on Safari ~13+; requestIdleCallback and
+  SpeechRecognition are guarded; backdrop-filter / mask / background-clip:text have their -webkit- twin. ONE verified finding:
+  user-select:none without -webkit- (3 rules: body.app-locked main/.sitefooter, .pdf-plain-switch, .cd-day span) does nothing in
+  Safari before 27.3 (WebKit 26.6 computes "text"). Notes: log-in laptop heights use only dvh (Chrome < 108 / Safari < 15.4 fall
+  back to their other rules). Not tested: real Safari / iPhone / iPad, Edge + Samsung Internet (same engine as Chrome), old
+  browser versions, printing / PDF in Safari + Firefox (Playwright prints only in Chromium).
 - Build 118 LIVE (30 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year festival-day artefacts (part7 phone + WebKit, WebKit part3; part7 phone 13 with FX_TIME) and 1 WebKit reload timeout at start (t_iphone re-run 32 x2); 2 WebKit crash auto RETRY; it FOUND that 3 tour titles with a fixed spelling became the same as another tour and the itinerary list showed 277 of 280 -> those 3 titles kept as they were ("Noong Nooch Village + Lunch + Show", "Chao Pharya Dinner Cruise", "Nong Noch Village"), itinerary same as baseline again; screenshot diffs only the changed texts (landing, home empty line, My Lists line), Home greeting time of day, footer version) (owner "Part 15 fix karo"): audit Part 15 content fixes. Done in src: Transfers page (old,
   no menu button any more) + Saved Rates transfer caption say "price per vehicle (Car, SUV, Van)", per vehicle is no longer called
   "old" for transfers (SIC/Private keep "old per-vehicle", that IS old there); landing: "Sign up" (no "It's Free"), headings in
