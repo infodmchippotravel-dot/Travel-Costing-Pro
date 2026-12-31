@@ -67,7 +67,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 119 IN PROGRESS (31 Dec 2026, owner "Part 16 fix karo"): the one audit Part 16 finding. The 3 rules with user-select:none
+- Costing item dates IN PROGRESS (31 Dec 2026, owner: "kb se bol raha hu ... date Autometic ... jb tak change nhi kre tb tak change na ho"
+  -> asked, answer: "jese hi travel date dale ge to wese hi ek ek kr ke sab servish ek date me oder me aajye ek line se ... jb tak date
+  change na kre tb tak change na ho ... alg alg date me aa jaye ... koi error nhi"). Found (build 119, test cloud): Nights empty -> every
+  new service got the travel date (all on one day); more services than nights -> they piled up on the day BEFORE the last day; a date
+  typed in the item form went back to the travel date when another service button was clicked. Fix = build 120.
+- Build 119 LIVE (31 Dec 2026, owner "Haan live karo"; regression all passed except costing-word-backup (known since 110), the 3 New Year
+  festival-day artefacts (part7 phone + WebKit, WebKit part3) and WebKit festival-day main flows 11/32 (timeout; re-run 32 x2); 1 WebKit
+  crash auto RETRY; screenshot diffs only the known tablet dark settings flake + falling festival lights) (owner "Part 16 fix karo"): the one audit Part 16 finding. The 3 rules with user-select:none
   (body.app-locked main/.sitefooter, .pdf-plain-switch, .cd-day span) also get -webkit-user-select:none, so Safari before 27.3
   stops the text selection too. Nothing else changed (Chrome / Firefox already read the plain form). Test tests/t_safari119.js 6
   (Chrome + WebKit laptop + Firefox; WebKit on live 118 fails 4). Backup: scratchpad bak_src_v118_before119.html.
