@@ -77,6 +77,11 @@ Read this before every change. The owner should not have to repeat these.
   replaced by canCloud() (same result, token was always empty). Test tests/t_dead122.js 12 (laptop, phone, WebKit phone; live
   121 fails 3 = only the removed-code checks). Quick tests: t_part11 10, t_rates 28, t_keyboard 14, t_a11y117 46, t_noshake 25,
   t_firstpaint 5, t_part7 13, t_sameprefs 33. Backup: scratchpad bak_src_v121_before_deadcode.html.
+  Regression (1 Jan, New Year festival day): stopped at the 2 h limit after WebKit festival-day main flows; the rest (keep, logout,
+  crawl, clickall, clickfr, 136 screenshots) run by hand: PASS. New checks old-code-removed 12 (laptop, phone, WebKit). Fails = the
+  same as build 121 / live 120 (costing-word-backup, festival-day part7-phone + WebKit part7 / part3, machine WebKit main flows 20/32,
+  theme 24/40, clock115 0/11, a11y117 phone 10/11). Screenshots 6 of 136 identical; the rest only the footer / About version
+  121 -> 122, Services text-edge pixels (same words) and the PDF time stamp. WAITING for the owner's "Haan live karo".
 - Part 19 clean-up DONE (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Galat comments + README"): src/index.html two
   wrong comments corrected (first-frame script: no "cache buster redirect"; voice: Piper Kristin + Indus Inaya, 65 / 180 MB);
   index.html built again = byte for byte the same as before (comments are removed by the build), so NO deploy, no build number.
