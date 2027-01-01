@@ -67,7 +67,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 122 IN PROGRESS (1 Jan 2027, owner "Purana code bhi hatao", asked "koi problem to nhi hoga na website pr"): the old code
+- Build 122 LIVE (1 Jan 2027, owner "Haan live karo"; live index.html = the built file; live Chrome t_dead122 12 (laptop + phone),
+  t_part11 10, t_noshake 25, t_firstpaint 5, t_rates 28, t_keyboard 14; live WebKit phone t_dead122 12, t_part11 10) (owner "Purana code bhi hatao", asked "koi problem to nhi hoga na website pr"): the old code
   that never ran removed from src: adminPublishLogin (GitHub copy of the admin password) + adminSetPasswordAfterOtp; Settings
   GitHub token box (inside the hidden old admin-credentials card) + its save message; EmailJS "Forgot password?" OTP (empty
   EMAILJS_CONFIG, admin e-mail box, send / code / save steps + their markup, fp-old rule); shared-data GitHub write path (token,
@@ -81,7 +82,7 @@ Read this before every change. The owner should not have to repeat these.
   crawl, clickall, clickfr, 136 screenshots) run by hand: PASS. New checks old-code-removed 12 (laptop, phone, WebKit). Fails = the
   same as build 121 / live 120 (costing-word-backup, festival-day part7-phone + WebKit part7 / part3, machine WebKit main flows 20/32,
   theme 24/40, clock115 0/11, a11y117 phone 10/11). Screenshots 6 of 136 identical; the rest only the footer / About version
-  121 -> 122, Services text-edge pixels (same words) and the PDF time stamp. WAITING for the owner's "Haan live karo".
+  121 -> 122, Services text-edge pixels (same words) and the PDF time stamp.
 - Part 19 clean-up DONE (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Galat comments + README"): src/index.html two
   wrong comments corrected (first-frame script: no "cache buster redirect"; voice: Piper Kristin + Indus Inaya, 65 / 180 MB);
   index.html built again = byte for byte the same as before (comments are removed by the build), so NO deploy, no build number.
