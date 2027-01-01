@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 121 IN PROGRESS (1 Jan 2027, owner "Haan bug theek karo" = the audit Part 17 bug): festival days, phone, logged-out first
+- Build 121 LIVE (1 Jan 2027, owner "Haan live karo"; live Chrome t_fx121 3, t_festival 46, t_noshake 25, t_firstpaint 5, t_keyboard 14; live WebKit t_fx121 3, t_dates120 5, t_festival 46; live phone 390 + 320 screenshots looked at; owner "Haan bug theek karo" = the audit Part 17 bug): festival days, phone, logged-out first
   page cut on the right. Style fxNarrow121css (before part3fix110css, only <= 900px): #landing hero grid column minmax(0,1fr), the
   wish max-width 100% (so fit() in festive94 makes the title letters smaller), signature may wrap. Normal days and laptops
   unchanged (1366 heading width same). Test tests/t_fx121.js 3 (all 11 festivals at 320 + 390, laptop same; live 120 fails 2).
@@ -708,6 +708,10 @@ Read this before every change. The owner should not have to repeat these.
 - Not tested yet: a real iPhone (only an iPhone-sized browser).
 
 ## Galtiyan jo dobara nahi karni (mistakes already made)
+- A page can be too wide WITHOUT a sideways scroll (overflow hidden): scrollWidth tests missed the festival phone cut. Check that
+  every text / button box stays inside the screen (getBoundingClientRect right <= screen width), on festival days too (FX_TIME).
+- On a new cloud machine WebKit crashed on every page: read the crash with gdb first (it was the GL driver using a CPU instruction
+  the machine lacks), and compare slow / odd WebKit results with the live build before blaming the change.
 - Spelling fixes in the tour list made 3 titles equal to other tours; the itinerary list joins tours with the same city + title
   (pkey), so 3 tours vanished from the picker. After changing data with names / titles, count the unique keys before and after.
 - A speed trick that "obviously" helps (preload the top photo, delay a hidden photo) made Google's numbers worse: LCP also
