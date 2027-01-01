@@ -76,6 +76,12 @@ Read this before every change. The owner should not have to repeat these.
   sets GALLIUM_DRIVER=softpipe + WEBKIT_SKIA_ENABLE_CPU_RENDERING=1 for BR=webkit. Then WebKit runs (normal day ~60 fps) but on
   festival days only ~1 fps, and Playwright's "stable" wait on the Theme window buttons never ends (also on build 120, normal day
   too) -> compare WebKit results of 121 with live 120.
+  Regression (1 Jan, New Year = festival day): stopped at the 2 h limit after "every page x screen x theme" (WebKit slow); the rest
+  (clickall, clickfr, 136 screenshots) run by hand: PASS. Chrome: all passed except costing-word-backup (known) and part7-phone
+  (New Year artefact; passes with FX_TIME normal day). WebKit fails = the machine: main flows 20/32 (x2), theme 24/40, clock115
+  0/11, a11y117 phone 10/11, part3 29/30 (date typing), part7 12/13 -> live 120 gives the same numbers in WebKit. New tests pass:
+  t_fx121 Chrome 3 + WebKit 3, t_dates120 WebKit 5. Screenshots: only the phone first page (the fix: text no longer cut, wish fits),
+  footer / About version 120 -> 121, PDF time stamp, text-edge pixels.
 - Audit Part 17 DONE (31 Dec 2026, read-only, reported in chat, nothing changed): business & conversion, live build 120, Chrome
   (+ WebKit for the phone check), test cloud. Purpose clear (H1 + "Hippo Travel Group's own website for our team"), contact
   complete (address + map, 2 phones, e-mail, hippotravel.in, Instagram) on the first page footer, sign-up 5 boxes -> Home in ~4 s,
