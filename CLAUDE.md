@@ -67,7 +67,8 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 123 READY on the work branch, NOT live yet (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Chhote safe fix" = audit
+- Build 123 LIVE (1 Jan 2027, owner "Haan live karo"; live index.html = the built file; live Chrome t_small123 laptop 10 + phone
+  10, t_noshake 25, t_firstpaint 5, t_theme 40, t_keyboard 14; live WebKit phone t_small123 10, t_iphone 34) (owner "Pehle kuch fix karo" -> chose only "Chhote safe fix" = audit
   Part 21 #9, #10, #13): 1) while the Theme window is open the round chat button (#chatbotFab) and "Back to top" (.sfx-top) are
   hidden (CSS body:has(#themeDlg:not([hidden])), next to #themeDlg[hidden]); on phones the chat button sat 7px over "Done"
   (z-index 9500 over the window's 4000); it comes back when the window closes. 2) photo-credit links .hx-credits a padding 0 ->
