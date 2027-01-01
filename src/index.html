@@ -25,13 +25,8 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google" content="notranslate">
 <script>
-/* ===== Guaranteed stale-cache buster (safe version) =====
-   Forces a fresh network fetch on every normal load by redirecting to a
-   URL with a unique timestamp — this defeats GitHub Pages' browser/CDN
-   caching without needing any server header control. Guarded to only
-   run when the page is the actual top-level page (a real visit in a
-   browser tab), never when embedded in an iframe/preview — that guard
-   is what avoids the earlier 404-in-preview issue. */
+/* First frame: decides what is drawn before anything else (logged in: no login screen; logged out: the first page).
+   The check for a newer version of the website is further down (assets/version.json); it does not reload every visit. */
 /* logged in: no login screen from the first moment (the website decides after it has loaded) */
 try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.classList.add('boot-in');
   /* not logged in: the first page (company details) is the first thing drawn — not the login box and not the website behind it */
@@ -19918,8 +19913,9 @@ try{(function(){
     if(speakingBtnText===tag)setBtn('play');   /* this device's voice starts at once */
   }
   /* ---------- the website's own voice: the same clear voice in every browser (Brave, Firefox …) ----------
-     Kokoro-82M (Apache-2.0) runs on this device in a background worker (assets/voice). Nothing is sent anywhere.
-     It is downloaded once (about 105 MB) and then kept by the browser. */
+     English: Piper voice "Kristin"; Hindi: Indus Pocket TTS "Inaya" (details + licences in assets/voice/README.md).
+     They run on this device in background workers (assets/voice). Nothing is sent anywhere.
+     Downloaded once (English about 65 MB, Hindi about 180 MB only when the chat is used in Hindi), then kept by the browser. */
   var SV=(function(){
     /* per language: 'off' | 'loading' | 'ready' | 'failed'.
        English = Piper "Kristin" (one helper, fast). Hindi = Indus Pocket TTS "Inaya" (two helpers: frames → sound, played while it is made) */

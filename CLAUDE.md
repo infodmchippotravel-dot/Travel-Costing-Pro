@@ -67,6 +67,12 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Part 19 clean-up DONE (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Galat comments + README"): src/index.html two
+  wrong comments corrected (first-frame script: no "cache buster redirect"; voice: Piper Kristin + Indus Inaya, 65 / 180 MB);
+  index.html built again = byte for byte the same as before (comments are removed by the build), so NO deploy, no build number.
+  tests/README.md brought up to date (no moving plane, later-build checks, WebKit + https, FX_TIME, software drawing, not covered).
+  NOT done (owner did not choose): removing the old code (GitHub / EmailJS), the 26 unused photos, the t_iphone theme tap.
+  Backup: scratchpad bak_src_v121_before_comments.html.
 - Audit Part 19 DONE (1 Jan 2027, read-only, reported in chat, nothing changed): file by file, build 121. index.html = exact build
   of src (checked by building a copy); tools npm audit 0. Findings with lines (src/index.html): 21-23 cache metas do nothing
   (browsers ignore http-equiv Cache-Control); 27-34 comment "stale-cache buster ... redirecting" sits above other code (the real

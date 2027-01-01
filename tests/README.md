@@ -28,14 +28,23 @@ Results go to `tests/out/` (not committed). The last line says `ALL CHECKS PASSE
 | Refresh: the open page comes back with no overview flash; unfinished work comes back; logout | `t_flash2.js`, `t_keep.js`, `t_lo.js` |
 | Every page × 5 screen sizes × light/dark × user/admin: no overflow, broken images, unnamed buttons, errors | `t_crawl.js` |
 | Clicking every safe button (not delete / logout / restore …) gives no error | `t_clickall.js`, `t_clickfr.js` |
+| Each later build's own checks (costing form, dates, tickets, own rates, lists, printing / PDF / Word, theme colours, festival wishes, keyboard, accessibility, phone accounts, clock, nothing shakes, first paint …) — counted with `check_count` in `run.sh` | `t_*.js` named in `run.sh` |
+| iPhone engine (WebKit, iPhone 13 / iPad settings, needs the https server `https_serve.py`) | `t_iphone.js` + the WebKit lines in `run.sh` |
 | 136 full-page screenshots compared with the older version | `shots.js` + `cmp.js` (look at `tests/out/diffs`) |
 
-Expected screenshot differences: the version number in the footer, the About page, the moving plane on the login page,
-and sometimes a 1px shift on the Help / Services pages.
+Expected screenshot differences: the version number in the footer and About page, the time stamp on the PDF page,
+the time-of-day greeting on Home, moving festival decorations on festival days, and sometimes a 1px shift or text-edge
+pixels on the Help / Services / Settings pages.
+
+On a festival day a few checks depend on the date; run them with `FX_TIME=<a normal day>` to compare (see `lib.js`).
+Some cloud computers cannot draw WebKit with the graphics card, so `lib.js` always uses software drawing for WebKit
+(slower; set GALLIUM_DRIVER yourself to change it). A few WebKit checks can time out then: compare with the live version
+before blaming a change.
 
 Other scripts: `perf.js` (speed of the live site), `live_*.js` (quick checks of the live site; Firebase is still the stand-in),
-`t_axehome.js`, `t_cut.js`, `t_chat.js`, `t_tours.js`, `t_rt.js` (single checks).
+`t_axehome.js`, `t_cut.js`, `t_chat.js`, `t_tours.js`, `t_rt.js` (single checks, not in `run.sh`).
 
 ## Not covered
 
-Real Firefox / Safari, the real Firebase rules, and the real admin password (it is never put in a test).
+A real iPhone / iPad / Android phone (only WebKit, Safari's engine, on Linux), Firefox (can be run by hand with `BR=firefox`
+after installing it), the real Firebase rules, and the real admin password (it is never put in a test).
