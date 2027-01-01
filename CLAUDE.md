@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 121 IN PROGRESS (1 Jan 2027, owner "Haan bug theek karo" = the audit Part 17 bug): festival days, phone, logged-out first
+  page cut on the right. Style fxNarrow121css (before part3fix110css, only <= 900px): #landing hero grid column minmax(0,1fr), the
+  wish max-width 100% (so fit() in festive94 makes the title letters smaller), signature may wrap. Normal days and laptops
+  unchanged (1366 heading width same). Test tests/t_fx121.js 3 (all 11 festivals at 320 + 390, laptop same; live 120 fails 2).
+  Backup: scratchpad bak_src_v120_before121.html. TEST MACHINE (new cloud computer, 1 Jan 2027): WebKit crashed on EVERY page,
+  even about:blank (crash dump: vcvtph2psx = AVX512-FP16 instruction from Mesa llvmpipe, this CPU has no avx512fp16) -> tests/lib.js
+  sets GALLIUM_DRIVER=softpipe + WEBKIT_SKIA_ENABLE_CPU_RENDERING=1 for BR=webkit. Then WebKit runs (normal day ~60 fps) but on
+  festival days only ~1 fps, and Playwright's "stable" wait on the Theme window buttons never ends (also on build 120, normal day
+  too) -> compare WebKit results of 121 with live 120.
 - Audit Part 17 DONE (31 Dec 2026, read-only, reported in chat, nothing changed): business & conversion, live build 120, Chrome
   (+ WebKit for the phone check), test cloud. Purpose clear (H1 + "Hippo Travel Group's own website for our team"), contact
   complete (address + map, 2 phones, e-mail, hippotravel.in, Instagram) on the first page footer, sign-up 5 boxes -> Home in ~4 s,

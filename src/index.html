@@ -39,7 +39,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2026-12-31-120';   /* change with every new version */
+window.SITE_BUILD='2027-01-01-121';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -27750,6 +27750,18 @@ try{(function(){
     window.addEventListener('storage',function(e){if(!e.key||e.key==='travelCurrentUserKey')set();});}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();
 })();}catch(e){}</script>
+<style id="fxNarrow121css">
+/* build 121 (audit Part 17): on festival days the wish's long one-line title ("Happy New Year 2027", "Happy Independence Day" ...)
+   made the first page's single grid column wider than the phone (451px on a 390 screen), so the heading, the intro text and the
+   "Log in" button were cut on the right. The column may now never be wider than the screen (minmax(0,1fr)); the wish keeps to that
+   width, so the title fit (fit() in festive94) makes its letters smaller instead. Only below 900px (one column). */
+@media (max-width:900px){
+  html body #landing .ld-hero.ld-hero>.ld-wrap{grid-template-columns:minmax(0,1fr)}
+  html body #landing .ld-hero .fx-hero{max-width:100%;min-width:0;box-sizing:border-box}
+  html body #landing .ld-hero .fx-hero .fx-sig{min-width:0;max-width:100%}
+  html body #landing .ld-hero .fx-hero i .fx-nw{white-space:normal}
+}
+</style>
 <style id="part3fix110css">
 /* Build 110: My Lists — sort and travel-date filter under the search */
 #mylists .ml-tools{display:flex;flex-wrap:wrap;gap:8px 12px;margin:-2px 0 10px}
