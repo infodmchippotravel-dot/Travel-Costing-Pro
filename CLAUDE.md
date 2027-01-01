@@ -67,6 +67,12 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 21 DONE (1 Jan 2027, read-only, exact fix list of 24 issues given in chat, nothing changed). Measured on LIVE build 122:
+  photo-credit links 16px tall (.hx-credits a padding 0!important, line ~25968); Add Custom Transfer 28px on iPad sheet (line ~24704,
+  passes WCAG 2.2 AA 24px); phone Theme window: chat button (#chatbotFab z-index 9500) sits 7px over "Done" (#themeDlg z-index 4000,
+  line ~27147); landing d-*.webp 337px natural, shown ~231px at 3x (needs ~700px). Old Part 6 notes now OK: footer links 40px tall,
+  margin box 34px, no 10px labels on iPad 1024x1366; sound switch 22px but its label "Play sounds" is the tap area (not a bug).
+  Part 22 (roadmap) still to do.
 - Part 20 clean-up LIVE (1 Jan 2027, owner "Haan main par daalo"; live: removed photos answer 404, live index.html same, first page
   1366 / 390 / 1920 + user pages asked 56 photos, 0 failed, 0 page errors; live Chrome t_firstpaint 5, t_noshake 25; live WebKit
   t_iphone 34) (owner "Pehle kuch fix karo" -> chose only "Unused photos +
