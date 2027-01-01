@@ -67,6 +67,16 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 122 IN PROGRESS (1 Jan 2027, owner "Purana code bhi hatao", asked "koi problem to nhi hoga na website pr"): the old code
+  that never ran removed from src: adminPublishLogin (GitHub copy of the admin password) + adminSetPasswordAfterOtp; Settings
+  GitHub token box (inside the hidden old admin-credentials card) + its save message; EmailJS "Forgot password?" OTP (empty
+  EMAILJS_CONFIG, admin e-mail box, send / code / save steps + their markup, fp-old rule); shared-data GitHub write path (token,
+  b64, why, REPO / BRANCH); CSP no longer allows api.emailjs.com + api.github.com. KEPT: "Forgot password?" opens the panel and
+  "Back" (small script), the Firebase reset link, cloud sharing of Saved Rates, the old local admin-credentials code (card is
+  hidden; not asked), localStorage cleanup of travelGhToken. Found while doing it: one status line still called token() ->
+  replaced by canCloud() (same result, token was always empty). Test tests/t_dead122.js 12 (laptop, phone, WebKit phone; live
+  121 fails 3 = only the removed-code checks). Quick tests: t_part11 10, t_rates 28, t_keyboard 14, t_a11y117 46, t_noshake 25,
+  t_firstpaint 5, t_part7 13, t_sameprefs 33. Backup: scratchpad bak_src_v121_before_deadcode.html.
 - Part 19 clean-up DONE (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Galat comments + README"): src/index.html two
   wrong comments corrected (first-frame script: no "cache buster redirect"; voice: Piper Kristin + Indus Inaya, 65 / 180 MB);
   index.html built again = byte for byte the same as before (comments are removed by the build), so NO deploy, no build number.

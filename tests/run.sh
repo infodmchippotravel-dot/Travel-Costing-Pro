@@ -138,6 +138,9 @@ W=390 H=844 check_count dates120-phone t_dates120.js "^PASS " 8
 W=390 H=844 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-dates120 t_dates120.js "^PASS " 5
 check_count festival-phone-fit t_fx121.js "^PASS " 3
 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-phone-fit t_fx121.js "^PASS " 3
+check_count old-code-removed t_dead122.js "^PASS " 12
+VP=phone check_count old-code-removed-phone t_dead122.js "^PASS " 12
+VP=phone BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-old-code-removed t_dead122.js "^PASS " 12
 FX_TIME=2026-12-24T10:00:00 BR=webkit URL=https://127.0.0.1:8768 NO_PROXY='*' check_count iphone-engine-festival-day-main-flows t_iphone.js "^PASS " 32
 node "$T/t_keep.js" > keep.txt 2>&1; [ "$(sed -n '2,4p' keep.txt)" = "$(sed -n '6,8p' keep.txt)" ] && ok "refresh: unfinished work comes back" || bad "refresh: unfinished work (see tests/out/keep.txt)"
 node "$T/t_lo.js" > logout.txt 2>&1; grep -q "landing: 'block'" logout.txt && ok "logout + refresh" || bad "logout + refresh (see tests/out/logout.txt)"

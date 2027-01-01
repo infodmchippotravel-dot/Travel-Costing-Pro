@@ -21,7 +21,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com https://inputtools.google.com https://api.emailjs.com https://api.github.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://translate.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://translate.google.com https://translate.googleapis.com https://translate-pa.googleapis.com https://www.gstatic.com; style-src 'self' 'unsafe-inline' https://www.gstatic.com https://translate.googleapis.com https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://translate.googleapis.com https://translate-pa.googleapis.com https://inputtools.google.com https://firestore.googleapis.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src 'self' https://translate.google.com; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests;">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="google" content="notranslate">
 <script>
@@ -34,7 +34,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2027-01-01-121';   /* change with every new version */
+window.SITE_BUILD='2027-01-01-122';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -3445,20 +3445,6 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
 
     <div id="loginPanel-forgot" class="login-panel" role="group" aria-labelledby="fpHead">
 <h3 class="login-panel-title" id="fpHead">🔐 Reset admin password</h3>
-<p class="login-field-hint" id="fpIntro">We send a 6-digit code (OTP) to the admin e-mail. Type the code and choose a new password.</p>
-<div id="fpStep1">
-<button class="blue login-main-btn" id="fpSend" type="button">📧 Send code to the admin e-mail</button>
-</div>
-<div id="fpStep2" hidden>
-<label for="fpCode">6-digit code from the e-mail</label>
-<div class="field-icon"><span aria-hidden="true">🔢</span><input id="fpCode" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="e.g. 482913"></div>
-<label for="fpNew" style="margin-top:12px">New admin password</label>
-<div class="field-icon"><span aria-hidden="true">🔒</span><input id="fpNew" type="password" autocomplete="new-password" placeholder="At least 8 characters, letters + numbers"></div>
-<label for="fpNew2" style="margin-top:12px">Type the new password again</label>
-<div class="field-icon"><span aria-hidden="true">🔒</span><input id="fpNew2" type="password" autocomplete="new-password" placeholder="Same password again"></div>
-<button class="blue login-main-btn" id="fpSave" type="button" style="margin-top:14px">✅ Change password</button>
-<div style="text-align:center;margin-top:8px"><button type="button" class="login-back-link login-switch" id="fpResend">↻ Send the code again</button></div>
-</div>
 <p class="login-field-hint" id="fpMsg" role="status" aria-live="polite" hidden></p>
 <div style="text-align:center;margin-top:12px"><button type="button" class="login-back-link login-switch" id="fpBack">← Back to admin login</button></div>
 </div>
@@ -8282,40 +8268,6 @@ try{(function(){
         $('adminPasswordInput').value='';
         alert('✅ Admin ID and password updated. Use them the next time you log in as Admin.');
       });
-    });
-  };
-  /* After a correct e-mail OTP: save the new admin password (same rules and hashing as Settings) */
-  var GH_REPO='infodmchippotravel-dot/Travel-Costing-Pro',GH_BRANCH='main',GH_PATH='assets/admin-login.json';
-  function b64(t){return btoa(unescape(encodeURIComponent(t)));}
-  window.adminPublishLogin=function(token,email){
-    return Promise.reject(new Error('The admin password is kept in Firebase now — it is never put on GitHub.'));
-    var c=stored();if(!c||!c.hash)return Promise.reject(new Error('Nothing to publish.'));
-    var g=globalC()||{};
-    var rec={_note:'Admin login for every computer and phone. Only a salted PBKDF2 hash — never the password. Changed from Settings → Admin Login Credentials.',
-      id:c.id,salt:c.salt,iter:+c.iter||ITER,hash:c.hash,kdf:'pbkdf2',isDefault:!!c.isDefault,email:email!=null?String(email):(g.email||''),updatedAt:c.updatedAt||new Date().toISOString()};
-    var url='https://api.github.com/repos/'+GH_REPO+'/contents/'+GH_PATH;
-    var h={'Authorization':'Bearer '+String(token).trim(),'Accept':'application/vnd.github+json'};
-    function why(r){return r.text().then(function(t){var m='';try{m=JSON.parse(t).message||'';}catch(e){}
-      if(r.status===401)throw new Error('The GitHub token is not right (or has expired). Make a new one and try again.');
-      if(r.status===403||r.status===404)throw new Error('This GitHub token cannot change the website. Give it "Contents: Read and write" for the Travel-Costing-Pro repository.');
-      if(r.status===409||r.status===422)throw new Error('Someone changed the login at the same moment. Please press Update again.');
-      throw new Error('GitHub did not accept the change ('+r.status+(m?': '+m:'')+'). Please try again.');});}
-    return fetch(url+'?ref='+GH_BRANCH,{headers:h,cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)return why(r);return r.json();})
-      .then(function(cur){
-        var body={message:'Admin login updated from the website',content:b64(JSON.stringify(rec,null,2)+'\n'),branch:GH_BRANCH};
-        if(cur&&cur.sha)body.sha=cur.sha;
-        return fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(body)});
-      }).then(function(r){if(!r.ok)return why(r);window.__adminGlobal=rec;saveJSON(GLOBAL_KEY,rec);return rec;});
-  };
-  window.adminSetPasswordAfterOtp=function(pass){
-    pass=String(pass||'');
-    if(!subtle)return Promise.reject(new Error('This browser cannot store the password safely. Please open the site with https://'));
-    if(pass.trim().length<8)return Promise.reject(new Error('The password is too short — use at least 8 characters.'));
-    if(!/[A-Za-z]/.test(pass)||!/[0-9]/.test(pass))return Promise.reject(new Error('Please use letters and numbers in the password (e.g. Phuket2026Trip).'));
-    var c=stored(),id=c?c.id:DEFAULT_ID;
-    return isDefaultPass(id,pass).then(function(isDef){
-      if(isDef)throw new Error('This is the old default password. Please choose a new one.');
-      return storeNew(id,pass).then(function(){noteResult(true);return id;});
     });
   };
   window.renderAdminCredsCard=function(){
@@ -14800,24 +14752,6 @@ try{(function(){
   rules.className='field-hint';rules.style.cssText='margin:6px 0 0';
   rules.textContent='At least 8 characters, with letters and numbers (e.g. Phuket2026Trip). Not the old default password.';
   var pwBox=pwEl.closest('.pw-wrap')||pwEl;pwBox.parentNode.insertBefore(rules,pwBox.nextSibling);
-  /* GitHub token: lets "Update Credentials" change the login for every computer and phone */
-  var TOK='travelGhToken';
-  var gh=document.createElement('div');gh.id='ghTokenBox';gh.style.cssText='margin-top:14px';
-  gh.innerHTML='<label for="ghTokenInput">GitHub token <span class="opt-tag">to change it for every computer and phone</span></label>'
-    +'<input id="ghTokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…">'
-    +'<label class="switch-row" style="margin-top:6px;font-weight:600"><input type="checkbox" id="ghTokenRemember"> Keep the token until this browser is closed</label>'
-    +'<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;color:#7a5f2c">How do I get a GitHub token?</summary><ol style="margin:6px 0 0;padding-left:20px;line-height:1.7;color:var(--muted)">'
-    +'<li>On github.com open <b>Settings → Developer settings → Personal access tokens → Fine-grained tokens</b> → <b>Generate new token</b>.</li>'
-    +'<li>Repository access: <b>Only select repositories</b> → <b>Travel-Costing-Pro</b>.</li>'
-    +'<li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>'
-    +'<li>Press <b>Generate token</b>, copy it (it starts with <b>github_pat_</b>) and paste it here. Never send it to anyone.</li></ol></details>';
-  pwBox.parentNode.insertBefore(gh,rules.nextSibling);
-  var tokEl=document.getElementById('ghTokenInput'),remEl=document.getElementById('ghTokenRemember');
-  /* the token is kept only until the browser is closed (sessionStorage) — never stored for good on the computer */
-  try{localStorage.removeItem(TOK);}catch(e){}
-  try{var savedTok=sessionStorage.getItem(TOK);if(savedTok){tokEl.value=savedTok;remEl.checked=true;}}catch(e){}
-  function token(){var t=(tokEl.value||'').trim();try{if(remEl.checked&&t)sessionStorage.setItem(TOK,t);else sessionStorage.removeItem(TOK);}catch(e){}return t;}
-  window.__adminToken=token;
   function say(t,ok){msg.textContent=t;msg.hidden=!t;msg.style.color=ok?'#166534':'#b42318';}
   function stamp(){try{return (JSON.parse(localStorage.getItem('travelAdminCreds')||'null')||{}).updatedAt||'';}catch(e){return '';}}
   /* after a new admin password is saved, this admin page logs out by itself (no "Log out?" question),
@@ -14848,17 +14782,9 @@ try{(function(){
     (function check(){
       tries++;
       if(stamp()!==before){
-        var t=token();
         var BYE=' You will be logged out in 3 seconds — log in again with the new password.';
-        if(!t){say('✅ Saved on THIS browser only. To use the new password on every computer and phone, paste the GitHub token and press Update Credentials again after you log in.'+BYE,true);
-          autoLogout(id,'✅ Password changed on this browser only. Log in with the new password.');return;}
-        say('Saving for every computer and phone…',true);
-        var em='';try{em=localStorage.getItem('travelAdminEmail')||'';}catch(e){}
-        window.adminPublishLogin(t,em||null).then(function(){
-          say('✅ Saved for every computer and phone. Other devices get it in about 1–2 minutes (refresh the page there). Write the password down.'+BYE,true);
-          autoLogout(id,'✅ Password changed for every computer and phone. Log in with the new password.');
-        },function(err){say('Saved on this browser, but not for everyone: '+err.message+BYE);
-          autoLogout(id,'✅ Password changed on this browser only (the GitHub token did not work). Log in with the new password.');});
+        say('✅ Saved on this browser.'+BYE,true);
+        autoLogout(id,'✅ Password changed on this browser. Log in with the new password.');
         return;
       }
       var t=[].slice.call(document.querySelectorAll('.toast-msg')).map(function(x){return x.textContent;}).join(' ');
@@ -14879,124 +14805,17 @@ body.dark .fp-link{color:#EBD9AC!important}
 #fpMsg.is-ok{color:#166534;font-weight:700}#fpMsg.is-err{color:#b42318;font-weight:700}
 </style>
 <script>
-/* =====================================================================
-   FORGOT ADMIN PASSWORD — 6-digit code (OTP) by e-mail
-     • Settings → Admin Login Credentials has an "Admin e-mail" box.
-     • Login → Admin → "Forgot password?" sends a 6-digit code to that
-       e-mail (via EmailJS), valid for 10 minutes, 5 tries. With the right
-       code the admin chooses a new password (same rules as Settings).
-     • The code itself is never stored — only a salted hash of it.
-     • E-mail sending needs the site owner's EmailJS details below.
-   ===================================================================== */
-var EMAILJS_CONFIG={serviceId:'',templateId:'',publicKey:''};   /* fill in from emailjs.com */
+/* Login → Admin → "Forgot password?": opens the reset panel and "← Back to admin login" goes back.
+   The reset itself is done by Firebase (a reset link by e-mail, in the cloud login script further down). */
 try{(function(){
   'use strict';
   function $(id){return document.getElementById(id);}
-  var EMAIL_KEY='travelAdminEmail',OTP_KEY='travelAdminOtp',OTP_MIN=10,MAX_TRIES=5,RESEND_S=60;
-  var subtle=window.crypto&&window.crypto.subtle;
-  function getEmail(){var e='';try{e=(localStorage.getItem(EMAIL_KEY)||'').trim();}catch(x){}
-    if(!e){try{var g=window.__adminGlobal||JSON.parse(localStorage.getItem('travelAdminGlobal')||'null');e=((g&&g.email)||'').trim();}catch(x){}}
-    return e;}
-  function okEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);}
-  function mask(e){var m=/^(.)(.*)(@.*)$/.exec(e);return m?m[1]+m[2].replace(/./g,'•').slice(0,6)+m[3]:e;}
-  function configured(){var c=EMAILJS_CONFIG;return !!(c.serviceId&&c.templateId&&c.publicKey);}
-  function hex(buf){return Array.prototype.map.call(new Uint8Array(buf),function(b){return ('0'+b.toString(16)).slice(-2);}).join('');}
-  function sha(t){return subtle.digest('SHA-256',new TextEncoder().encode(t)).then(hex);}
-
-  /* ---------- Settings: admin e-mail box ---------- */
-  (function(){
-    var card=$('adminCredsCard'),idEl=$('adminIdInput');if(!card||!idEl)return;
-    var wrap=document.createElement('div');wrap.className='admin-email-field';
-    wrap.innerHTML='<label for="adminEmailInput">Admin e-mail <span class="opt-tag">for “Forgot password?”</span></label>'
-      +'<input id="adminEmailInput" type="email" autocomplete="email" placeholder="e.g. info@hippotravel.in">'
-      +'<p class="field-hint" style="margin:6px 0 0">A 6-digit code is sent here when the admin forgets the password.</p>'
-      +'<div class="builder-actions" style="margin-top:8px"><button class="btn-ghost" type="button" id="adminEmailSave">💾 Save e-mail</button></div>'
-      +'<p id="adminEmailMsg" role="status" aria-live="polite" style="margin:8px 0 0;font-weight:700" hidden></p>';
-    wrap.style.cssText='margin-top:18px;padding-top:16px;border-top:1px solid rgba(198,167,107,.35);max-width:520px';
-    card.appendChild(wrap);   // its own part of the card, under the ID / password / Update button
-    var inp=$('adminEmailInput'),msg=$('adminEmailMsg');
-    function say(t,ok){msg.textContent=t;msg.hidden=!t;msg.style.color=ok?'#166534':'#b42318';}
-    function fill(){inp.value=getEmail();}
-    fill();
-    var prev=window.renderAdminCredsCard;
-    if(typeof prev==='function')window.renderAdminCredsCard=function(){var r=prev.apply(this,arguments);fill();return r;};
-    $('adminEmailSave').addEventListener('click',function(){
-      if(!(typeof isAdminSession==='function'&&isAdminSession()))return say('Only the admin can change this.');
-      var e=inp.value.trim();
-      if(!okEmail(e)){inp.focus();return say('Please type a correct e-mail address.');}
-      try{localStorage.setItem(EMAIL_KEY,e);}catch(x){return say('Could not save — browser storage is full.');}
-      var t=window.__adminToken&&window.__adminToken();
-      if(t&&window.adminPublishLogin){say('Saving for every computer and phone…',true);
-        window.adminPublishLogin(t,e).then(function(){say('✅ Saved for every computer and phone. The “Forgot password?” code will go to '+e+'.',true);},function(err){say('Saved on this browser, but not for everyone: '+err.message);});return;}
-      say('✅ Saved. The “Forgot password?” code will go to '+e+'.',true);
-    });
-  })();
-
-  /* ---------- Login: Forgot password? ---------- */
   var panel=$('loginPanel-forgot');if(!panel||!$('fpOpen'))return;
-  var msg=$('fpMsg'),resendAt=0;
-  function say(t,ok){msg.textContent=t||'';msg.hidden=!t;msg.className='login-field-hint '+(t?(ok?'is-ok':'is-err'):'');}
+  var msg=$('fpMsg');
+  function say(t){if(!msg)return;msg.textContent=t||'';msg.hidden=!t;msg.className='login-field-hint';}
   function show(id){document.querySelectorAll('.login-panel').forEach(function(p){p.classList.toggle('active',p.id===id);});if(typeof showLoginError==='function')showLoginError('');}
-  function intro(){
-    var e=getEmail();
-    $('fpIntro').innerHTML=e?'We send a 6-digit code (OTP) to <b>'+escapeHtml(mask(e))+'</b>. Type the code and choose a new password.'
-      :'No admin e-mail is saved on this browser yet. The admin adds it in <b>Settings → Admin Login Credentials → Admin e-mail</b>.';
-    $('fpSend').disabled=!e;
-  }
-  $('fpOpen').addEventListener('click',function(){show('loginPanel-forgot');intro();say('');$('fpStep1').hidden=false;$('fpStep2').hidden=true;});
+  $('fpOpen').addEventListener('click',function(){show('loginPanel-forgot');say('');});
   $('fpBack').addEventListener('click',function(){show('loginPanel-admin');});
-
-  function send(){
-    var e=getEmail();
-    if(!e)return say('No admin e-mail is saved on this browser.');
-    if(!configured())return say('E-mail sending is not set up yet on this website (EmailJS). Please ask the website owner.');
-    if(!subtle)return say('This browser cannot do this safely. Please open the site with https://');
-    if(Date.now()<resendAt)return say('Please wait '+Math.ceil((resendAt-Date.now())/1000)+' seconds before sending another code.');
-    var a=new Uint32Array(1);crypto.getRandomValues(a);var code=String(100000+(a[0]%900000));
-    var salt=hex(crypto.getRandomValues(new Uint8Array(16)).buffer);
-    $('fpSend').disabled=true;$('fpResend').disabled=true;say('Sending the code…',true);
-    fetch('https://api.emailjs.com/api/v1.0/email/send',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({service_id:EMAILJS_CONFIG.serviceId,template_id:EMAILJS_CONFIG.templateId,user_id:EMAILJS_CONFIG.publicKey,
-        template_params:{to_email:e,otp:code,minutes:String(OTP_MIN),site:location.host||'Hippo Travel'}})})
-    .then(function(r){if(!r.ok)return r.text().then(function(t){throw new Error(t||('HTTP '+r.status));});
-      return sha(salt+code).then(function(h){
-        try{sessionStorage.setItem(OTP_KEY,JSON.stringify({h:h,salt:salt,until:Date.now()+OTP_MIN*60000,tries:0}));}catch(x){}
-        code='';resendAt=Date.now()+RESEND_S*1000;
-        $('fpStep1').hidden=true;$('fpStep2').hidden=false;$('fpCode').value='';$('fpCode').focus();
-        say('📧 Code sent to '+mask(e)+'. It works for '+OTP_MIN+' minutes. Check the Spam folder too.',true);
-      });})
-    .catch(function(err){console.error('OTP e-mail failed:',err);say('The code could not be sent. Check the internet and try again.');})
-    .then(function(){$('fpSend').disabled=!getEmail();$('fpResend').disabled=false;});
-  }
-  $('fpSend').addEventListener('click',send);
-  $('fpResend').addEventListener('click',send);
-
-  $('fpSave').addEventListener('click',function(){
-    var o=null;try{o=JSON.parse(sessionStorage.getItem(OTP_KEY)||'null');}catch(e){}
-    if(!o)return say('Please send a code first.');
-    if(Date.now()>o.until){try{sessionStorage.removeItem(OTP_KEY);}catch(e){}$('fpStep1').hidden=false;$('fpStep2').hidden=true;return say('The code has expired. Please send a new code.');}
-    if(o.tries>=MAX_TRIES)return say('Too many wrong codes. Please send a new code.');
-    var code=($('fpCode').value||'').replace(/\D/g,''),p1=$('fpNew').value,p2=$('fpNew2').value;
-    if(code.length!==6){$('fpCode').focus();return say('Please type the 6-digit code from the e-mail.');}
-    if(p1!==p2){$('fpNew2').focus();return say('The two new passwords are not the same.');}
-    $('fpSave').disabled=true;
-    sha(o.salt+code).then(function(h){
-      if(h!==o.h){o.tries++;try{sessionStorage.setItem(OTP_KEY,JSON.stringify(o));}catch(e){}throw new Error(o.tries>=MAX_TRIES?'Too many wrong codes. Please send a new code.':'This code is not right. Please check the e-mail and try again.');}
-      return window.adminSetPasswordAfterOtp(p1);
-    }).then(function(id){
-      try{sessionStorage.removeItem(OTP_KEY);}catch(e){}
-      /* a remembered GitHub token → the new password is saved for every computer and phone too */
-      var tk='';try{tk=sessionStorage.getItem('travelGhToken')||'';}catch(e){}
-      if(tk&&window.adminPublishLogin)window.adminPublishLogin(tk,null).catch(function(err){console.error('Could not save the new password for every device:',err);});
-      ['fpCode','fpNew','fpNew2'].forEach(function(x){$(x).value='';});
-      show('loginPanel-admin');
-      if($('adminLoginId'))$('adminLoginId').value=id;
-      if($('adminLoginPassword'))$('adminLoginPassword').value='';
-      if(typeof showLoginError==='function')showLoginError('');
-      var h=$('adminPwHint');if(h){h.textContent='✅ Password changed. Log in with the new password.';h.hidden=false;}
-    },function(err){say(err.message||String(err));})
-    .then(function(){$('fpSave').disabled=false;});
-  });
 })();}catch(err){console.error('Forgot password failed to start:',err);}
 </script>
 <script>
@@ -15666,13 +15485,12 @@ body.dark .sd-pill button.sd-ghost{background:transparent;color:inherit;border-c
        (Costings and vouchers stay in each browser — they hold customer data.)
      • The file assets/shared-data.json is read on every page load, every
        2 minutes and when the page is opened again.
-     • When the admin saves one of these, it is written to that file through
-       the GitHub API with the admin's GitHub token (the same token as for the
-       admin password). Other devices get it in about 1–2 minutes.
+     • When the admin saves one of these, it is written to the cloud (Firebase, shared/main) and
+       other devices get it in about 1–2 minutes. (The old way through GitHub was removed in build 122.)
    ===================================================================== */
 try{(function(){
   'use strict';
-  var PATH='assets/shared-data.json',REPO='infodmchippotravel-dot/Travel-Costing-Pro',BRANCH='main';
+  var PATH='assets/shared-data.json';
   var K_HASH='travelSharedHash',K_AT='travelSharedAt',K_DIRTY='travelSharedDirty',K_CO='travelCompanyName';
   var KEYS=['travelTransfers','travelTickets','travelOtherTransfers','travelTourList','travelClosedDays',K_CO,'tv.settings.v1','travelBlockList'];
   var ITIN_SHARED=['company','partner','prefix','currency','notes','closing'];
@@ -15851,24 +15669,12 @@ try{(function(){
     if(e.key===K_HASH||e.key===K_DIRTY)show();
   });
 
-  function token(){
-    var t='';try{t=(window.__adminToken&&window.__adminToken())||'';}catch(e){}
-    var s='';try{s=sessionStorage.getItem('travelGhToken')||'';}catch(e){}
-    return t||s||'';
-  }
-  function b64(s){return btoa(unescape(encodeURIComponent(s)));}
-  function why(r){
-    var m=r.status===401?'The GitHub token is not right (or has expired). Make a new one in GitHub and paste it in Settings → Admin Login Credentials.'
-      :(r.status===403||r.status===404)?'The GitHub token cannot write to this website. It needs “Contents: Read and write” for Travel-Costing-Pro.'
-      :'GitHub did not save it (error '+r.status+'). Please try again.';
-    var e=new Error(m);e.status=r.status;throw e;
-  }
   var busy=false,lastErr='';
   var movedOnce=false;
   function canCloud(){return typeof window.cloudAdminReady==='function'&&window.cloudAdminReady();}
   function share(force){
     if(!admin())return Promise.reject(new Error('Only the admin can share changes.'));
-    var t=canCloud()?'cloud':token();
+    var t=canCloud()?'cloud':'';
     if(t!=='cloud'&&remote&&remote.fs){   /* the prices are kept in the cloud now: a GitHub copy would not be seen */
       lastErr='The prices are kept in the cloud now. Connect in Settings → ☁️ Online copy (Firebase e-mail and password) to share.';show();return Promise.reject(new Error('connect'));}
     if(!t){lastErr='';show();return Promise.reject(new Error('no token'));}
@@ -15898,25 +15704,10 @@ try{(function(){
       set(K_HASH,hashOf(d));set(K_AT,now);set(K_DIRTY,null);
       busy=false;lastShared=Date.now();show();
     }).catch(function(e){busy=false;lastErr=e.message||String(e);show();throw e;});
-    var url='https://api.github.com/repos/'+REPO+'/contents/'+PATH,h={'Authorization':'Bearer '+t,'Accept':'application/vnd.github+json'};
-    function put(sha){
-      var body={message:'Shared data updated from the website',content:b64(JSON.stringify(file,null,1)+'\n'),branch:BRANCH};if(sha)body.sha=sha;
-      return fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},h),body:JSON.stringify(body)});
-    }
-    function getSha(){return fetch(url+'?ref='+BRANCH+'&t='+Date.now(),{headers:h,cache:'no-store'}).then(function(r){if(r.status===404)return null;if(!r.ok)return why(r);return r.json().then(function(j){return j.sha;});});}
-    return getSha().then(put).then(function(r){
-      if(r.status===409||r.status===422)return getSha().then(put);   // the file changed in between: try once more
-      return r;
-    }).then(function(r){
-      if(!r.ok)return why(r);
-      remote=file;remoteMissing=false;conflict=false;
-      set(K_HASH,hashOf(d));set(K_AT,now);set(K_DIRTY,null);
-      busy=false;lastShared=Date.now();show();
-    }).catch(function(e){busy=false;lastErr=e.message||String(e);show();throw e;});
   }
   var autoT=0;
   function autoShare(){
-    if(!admin()||!(token()||canCloud())||conflict)return;
+    if(!admin()||!canCloud()||conflict)return;
     if(!canCloud()&&remote&&remote.fs){show();return;}
     if(autoT)return;   // already on its way (it takes what is saved at that moment)
     autoT=setTimeout(function(){autoT=0;share().then(function(){if(get(K_DIRTY)==='1')autoShare();},function(){});},2500);
@@ -15957,13 +15748,13 @@ try{(function(){
     }
     if(busy){cls='is-busy';html='<span class="sd-txt">⏳ Sharing your changes with every computer and phone…</span>';}
     else if(lastErr){cls='is-err';html='<span class="sd-txt">⚠️ Not shared: '+escapeHtml(lastErr)+'</span><button type="button" data-sd="share">Try again</button>';}
-    else if(dirty||remoteMissing&&!get(K_HASH)){cls='is-warn';html='<span class="sd-txt">⚠️ '+(remoteMissing&&!get(K_HASH)?'Your prices, tours and company details are on this computer only.':'Your last changes are on this computer only.')+(canCloud()||(token()&&!(remote&&remote.fs))?'':' Connect in <b>Settings → ☁️ Online copy</b> (Firebase e-mail and password) to share automatically.')+'</span><button type="button" data-sd="share">Share with everyone</button>';}
+    else if(dirty||remoteMissing&&!get(K_HASH)){cls='is-warn';html='<span class="sd-txt">⚠️ '+(remoteMissing&&!get(K_HASH)?'Your prices, tours and company details are on this computer only.':'Your last changes are on this computer only.')+(canCloud()?'':' Connect in <b>Settings → ☁️ Online copy</b> (Firebase e-mail and password) to share automatically.')+'</span><button type="button" data-sd="share">Share with everyone</button>';}
     else{html='<span class="sd-txt">✅ Every computer and phone uses these prices, tours and company details'+(get(K_AT)?' (shared '+escapeHtml(fmt(get(K_AT)))+')':'')+'.'+(lastShared&&Date.now()-lastShared<180000?(remote&&remote.fs?' Other devices get it within about a minute.':' Other devices get it in about 1–2 minutes.'):'')+'</span>';}
     list.forEach(function(el){el.className='sd-pill '+cls;if(el.innerHTML!==html)el.innerHTML=html;el.hidden=false;});
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest&&e.target.closest('[data-sd]');if(!b)return;
-    if(b.dataset.sd==='share'){if(!token()&&!canCloud()){lastErr='Not connected yet. Connect in Settings → ☁️ Online copy with the Firebase e-mail and password.';show();try{showPage('settings');var g=$('clEmail');if(g)g.focus();}catch(x){}return;}share(true).catch(function(){});}
+    if(b.dataset.sd==='share'){if(!canCloud()){lastErr='Not connected yet. Connect in Settings → ☁️ Online copy with the Firebase e-mail and password.';show();try{showPage('settings');var g=$('clEmail');if(g)g.focus();}catch(x){}return;}share(true).catch(function(){});}
     if(b.dataset.sd==='load'){if(confirm('Use the shared prices? Your changes on this computer that are not shared will be replaced.'))loadSharedData();}
   });
   ['finishLogin','logoutUser','showPage'].forEach(function(fn){var p=window[fn];if(typeof p==='function')window[fn]=function(){var r=p.apply(this,arguments);setTimeout(show,0);return r;};});
@@ -16783,7 +16574,6 @@ try{(function(){
 <style id="fbLoginCss">
 /* Admin login = the admin e-mail and password in Firebase */
 #adminCredsCard{display:none!important}
-#loginPanel-forgot .fp-old{display:none!important}
 #fbAdminCard .fa-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end}
 #fbAdminCard .fa-row button{min-height:44px}
 #fbAdminCard .fa-msg{margin:8px 0 0;font-weight:700}
@@ -16903,7 +16693,6 @@ try{(function(){
   /* ---- Forgot password: Firebase sends a reset e-mail ---- */
   var fp=$('loginPanel-forgot');
   if(fp){
-    ['fpStep1','fpStep2','fpIntro'].forEach(function(id){var x=$(id);if(x)x.classList.add('fp-old');});
     var box=document.createElement('div');box.id='fbReset';
     box.innerHTML='<p class="login-field-hint">Type the admin e-mail. Google (Firebase) sends a link to choose a new password.</p>'
       +'<label for="fbResetEmail">Admin e-mail</label><div class="field-icon"><span aria-hidden="true">✉️</span><input id="fbResetEmail" type="email" autocomplete="username" placeholder="Admin e-mail"></div>'
@@ -26219,8 +26008,8 @@ html body #loginGate #loginPanel-admin>.login-panel-title,html body #loginGate #
     hash:'<path d="M5 9h15M4 15h15M10 3 8 21M16 3l-2 18"/>'
   };
   var MAP={loginUserName:'person',suName:'person',adminFullName:'person',loginUserPhone:'phone',suPhone:'phone',extraPhone:'phone',
-    adminLoginId:'mail',fbResetEmail:'mail',adminLoginPassword:'lock',fpNew:'lock',fpNew2:'lock',suDob:'cal',extraDob:'cal',
-    suGender:'who',extraGender:'who',extraCountry:'globe',fpCode:'hash'};
+    adminLoginId:'mail',fbResetEmail:'mail',adminLoginPassword:'lock',suDob:'cal',extraDob:'cal',
+    suGender:'who',extraGender:'who',extraCountry:'globe'};
   function icons(){
     Object.keys(MAP).forEach(function(id){
       var f=document.getElementById(id),w=f&&f.closest?f.closest('.field-icon'):null,s=w?w.querySelector(':scope>span[aria-hidden="true"]'):null;
