@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 20 DONE (1 Jan 2027, read-only, final report A-V given in chat, nothing changed): score 72/100 (own judgement, equal
+  weight of 10 areas: flows 9, stability 9, responsive 9, a11y 8.5, content 8, design consistency 7, data 6.5, security 6, speed 5,
+  code upkeep 4.5). Fresh checks on LIVE build 122 (New Year festival day): logged-out first page 320/390/768/1024/1366/1920 = 0 page
+  errors, nothing outside the screen; t_crawl (user + admin, 5 sizes, light + dark, 11 pages + itinerary frame) = no overflow /
+  off-screen / broken image / nameless button / page error / console error; its "textCut" 88 = only visually-hidden labels (1px wide:
+  search labels, "Costing No.", "Create Itinerary", "Voucher No.") and "smallTap" 6 = hidden file inputs (label is the visible part)
+  -> not bugs; t_clickall page errors 0; tools npm audit 0. Code build 122: 27,638 lines, built 2,028 KB (gzip 552 KB), 124 styles,
+  112 scripts, 5,417 !important, 385 empty catch, 30 showPage wrappers, 23 esc copies, 109 inline handlers, CSP 'unsafe-inline'.
+  Open (not fixed, owner not asked): Firestore rules not in repo / not testable; name + phone login + open sign-up (owner choice);
+  slow first visit on slow phones (LCP ~6 s, Part 12); user read cost every 5 min; no automatic backup; Custom Transfer / Custom
+  Service still usable by users (Part 17 question unanswered); 26 unused photos; Part 18 missing features. Parts 21 + 22 still to do.
 - Build 122 LIVE (1 Jan 2027, owner "Haan live karo"; live index.html = the built file; live Chrome t_dead122 12 (laptop + phone),
   t_part11 10, t_noshake 25, t_firstpaint 5, t_rates 28, t_keyboard 14; live WebKit phone t_dead122 12, t_part11 10) (owner "Purana code bhi hatao", asked "koi problem to nhi hoga na website pr"): the old code
   that never ran removed from src: adminPublishLogin (GitHub copy of the admin password) + adminSetPasswordAfterOtp; Settings
