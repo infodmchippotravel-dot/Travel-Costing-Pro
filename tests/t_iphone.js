@@ -58,8 +58,14 @@ ok(await p.isVisible('#colorBtn'),T+'phone menu has "Theme colour"');
 await p.tap('#colorBtn').catch(()=>p.click('#colorBtn'));await p.waitForTimeout(500);
 const card=await p.evaluate(()=>{const c=document.querySelector('#themeDlg .td-card');if(!c)return null;const r=c.getBoundingClientRect();return {l:r.left,r:r.right,w:innerWidth};});
 ok(card&&card.l>=0&&card.r<=card.w+0.5,T+'the colour window fits the screen '+JSON.stringify(card));
-await p.tap('#themeDlg .td-opt[data-c="#1d4e89"]').catch(()=>p.click('#themeDlg .td-opt[data-c="#1d4e89"]'));await p.waitForTimeout(300);
-await p.locator('#themeDone').scrollIntoViewIfNeeded();await p.tap('#themeDone').catch(()=>p.click('#themeDone'));await p.waitForTimeout(300);
+/* tap with force: on a software-drawing test machine the festival animation never looks "stable" to Playwright and a normal tap
+   waits forever. So first check that nothing covers the button (what a finger would hit at its middle IS the button), then tap. */
+const onTop=sel=>p.evaluate(s=>{const e=document.querySelector(s);if(!e)return false;e.scrollIntoView({block:'center'});const r=e.getBoundingClientRect();const x=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !!x&&(x===e||e.contains(x));},sel);
+const OPT='#themeDlg .td-opt[data-c="#1d4e89"]';
+ok(await onTop(OPT),T+'"Ocean Blue" is not covered');
+await p.tap(OPT,{force:true,timeout:10000}).catch(()=>p.click(OPT,{force:true,timeout:10000}));await p.waitForTimeout(300);
+ok(await onTop('#themeDone'),T+'"Done" is not covered');
+await p.tap('#themeDone',{force:true,timeout:10000}).catch(()=>p.click('#themeDone',{force:true,timeout:10000}));await p.waitForTimeout(300);
 let h=hue(await p.evaluate(()=>getComputedStyle(document.querySelector('header.topbar')).backgroundColor));ok(h>=200&&h<=225,T+'Ocean Blue is on (menu bar hue '+h+')');
 await p.addInitScript(firstLook);await p.reload();await p.waitForTimeout(2500);
 let f=await p.evaluate(()=>window.__first);h=hue(f&&f.bg);ok(h>=200&&h<=225,T+'refresh: blue from the first moment (hue '+h+')');

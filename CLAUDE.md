@@ -67,6 +67,18 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Part 20 clean-up DONE on the work branch, NOT on main yet (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Unused photos +
+  test"): 26 photo files that no file of the repo names (checked by name, by exact path for b-1 / b-2 / h-nang-yuan, and no code
+  builds image names) removed: hp/b-1, hp/b-2, hp/h-nang-yuan, hp/b-khao-sok-1200, hp/g-yellow-dress, hp/t-doi-inthanon,
+  th-dest-bangkok/krabi/pattaya/phuket, th-*-800 (cruise, grand-palace, maya-bay, pattaya, phuket, railay-boat, safari, show, tiger,
+  wat-arun, yacht), th-*-v2 (cruise, safari, show, tiger, yacht); 2.2 MB; the landing keeps th-*-600. Backup: scratchpad
+  bak_unused_photos_v122/photos.tar (+ git history). index.html / src / itinerary.html / 404.html NOT changed (no build number).
+  Checked: whole logged-out first page at 1366 / 390 / 1920 asked 55 photos, 0 failed; user + admin pages at 4 sizes 0 failed;
+  t_firstpaint PASS. tests/t_iphone.js: the theme taps waited forever for "stable" on software-drawing machines -> new check
+  "not covered" (what a finger hits in the middle of Ocean Blue / Done IS that button, after scrolling it to the middle), then a
+  force tap with 10 s timeout; 34 checks (run.sh both lines 32 -> 34). WebKit 34/34 on New Year (148 s), Christmas (140 s), a normal
+  day (94 s). Seen while checking (not changed): the round chat button sits a little over the right edge of the Theme window's
+  "Done" on a phone (Done's middle is free). Backup: scratchpad bak_t_iphone_v122.js.
 - Audit Part 20 DONE (1 Jan 2027, read-only, final report A-V given in chat, nothing changed): score 72/100 (own judgement, equal
   weight of 10 areas: flows 9, stability 9, responsive 9, a11y 8.5, content 8, design consistency 7, data 6.5, security 6, speed 5,
   code upkeep 4.5). Fresh checks on LIVE build 122 (New Year festival day): logged-out first page 320/390/768/1024/1366/1920 = 0 page
@@ -115,7 +127,7 @@ Read this before every change. The owner should not have to repeat these.
   copy (16 transfers, prices are in the cloud). ai-worker: not deployed, KV commented (README says required), ALLOWED_ORIGIN split
   written 3x (53, 240, 246). tests: README old (mentions the moving plane on login, says no Firefox/Safari, table lists only old
   tests); 9 scripts not in run.sh (t_axehome, t_chat, t_cut, t_rt, t_tours, live_*, perf); t_iphone theme tap (line 61) waits for
-  "stable" forever on software-drawing machines. Not opened line by line: the whole 27,853-line src and 3,210-line itinerary
+  "stable" forever on software-drawing machines (fixed in the test 1 Jan 2027). Not opened line by line: the whole 27,853-line src and 3,210-line itinerary
   (searched + read parts), voice model / pdf.js vendor files (binary / minified, licences present), 99 images one by one.
 - Audit Part 18 DONE (1 Jan 2027, read-only, reported in chat, nothing changed): missing features, live build 121, checked in
   src + live URLs. Missing (with value): no web app manifest / service worker (404: "Add to Home Screen" is only a bookmark, the
