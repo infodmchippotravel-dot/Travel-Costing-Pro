@@ -67,6 +67,23 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 19 DONE (1 Jan 2027, read-only, reported in chat, nothing changed): file by file, build 121. index.html = exact build
+  of src (checked by building a copy); tools npm audit 0. Findings with lines (src/index.html): 21-23 cache metas do nothing
+  (browsers ignore http-equiv Cache-Control); 27-34 comment "stale-cache buster ... redirecting" sits above other code (the real
+  update check is 95-110, no redirect on every load); 24 CSP still allows api.emailjs.com + api.github.com only for old code;
+  14803-14806 adminPublishLogin returns at once, code after it never runs; 14809 GitHub token box (hidden in Settings, checked
+  in the test cloud); 14890-15000 EmailJS admin "forgot password" code with empty EMAILJS_CONFIG (real reset = Firebase
+  sendOobCode, 16923); 15900-15915 GitHub write path for shared data (only when the cloud is not connected); 19921 comment says
+  Kokoro-82M ~105 MB, files are Piper Kristin ~65 MB + Indus Hindi; 48 showPage wrappers (first 9148), 5,418 !important, 363 empty
+  catch, 24 esc copies (all safe; 24792 skips ' but only used in "" attributes), 24 setInterval, 69 MutationObserver, hx1-ie 73 /
+  lpEd 18 refs (partly used). itinerary.html: frame guard 41-45 OK, pdf.js isEvalSupported false (810, 1459) OK, 276 !important,
+  29 empty catch. 404.html fine (own navy design, fonts fall back). assets: 26 image files never used (b-1, b-2, th-*-800/-v2,
+  th-dest-*, h-nang-yuan, g-yellow-dress, t-doi-inthanon, b-khao-sok-1200; never downloaded, only repo size); shared-data.json old
+  copy (16 transfers, prices are in the cloud). ai-worker: not deployed, KV commented (README says required), ALLOWED_ORIGIN split
+  written 3x (53, 240, 246). tests: README old (mentions the moving plane on login, says no Firefox/Safari, table lists only old
+  tests); 9 scripts not in run.sh (t_axehome, t_chat, t_cut, t_rt, t_tours, live_*, perf); t_iphone theme tap (line 61) waits for
+  "stable" forever on software-drawing machines. Not opened line by line: the whole 27,853-line src and 3,210-line itinerary
+  (searched + read parts), voice model / pdf.js vendor files (binary / minified, licences present), 99 images one by one.
 - Audit Part 18 DONE (1 Jan 2027, read-only, reported in chat, nothing changed): missing features, live build 121, checked in
   src + live URLs. Missing (with value): no web app manifest / service worker (404: "Add to Home Screen" is only a bookmark, the
   site cannot open without internet; iPhone icon is a data: URL, not checked on a real iPhone); no quotation status (Draft/Sent/
