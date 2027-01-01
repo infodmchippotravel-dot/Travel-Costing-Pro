@@ -67,6 +67,19 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 18 DONE (1 Jan 2027, read-only, reported in chat, nothing changed): missing features, live build 121, checked in
+  src + live URLs. Missing (with value): no web app manifest / service worker (404: "Add to Home Screen" is only a bookmark, the
+  site cannot open without internet; iPhone icon is a data: URL, not checked on a real iPhone); no quotation status (Draft/Sent/
+  Confirmed); no exchange rate (currency not converted); no hotel saved rates; no admin report (costings per user / month); no
+  client list; no CSV/Excel export (only JSON backup, PDF, Word); no history of who changed a saved rate; no share button
+  (navigator.share / WhatsApp with the PDF; only the company WhatsApp link); dark mode does not follow the phone setting
+  (prefers-color-scheme 0); no enterkeyhint on phone boxes; no admin 2-step login, no e-mail check for new accounts, no admin
+  approval for sign-ups, block list + limits only in the browser, Firestore rules not in the repo; no security headers
+  (GitHub Pages cannot send them; CSP meta + antiClickjack exist); SEO: no robots.txt / sitemap / canonical / structured data
+  (correct for a noindex team tool, nothing to add); speed: one 2 MB page (Step 3 rewrite tried, not worth it). Already there
+  (not missing): Undo after delete, idle lock 5 min, Copy costing, search + sort + filter in My Lists, list "more" buttons,
+  offline notes for a page already open, reduced motion, inputmode / autocomplete, lazy images, password reset (admin), 404 page.
+  NOT proposed (owner said no): PDF business parts (bank/UPI, cancellation, GST), user password / OTP login.
 - Build 121 LIVE (1 Jan 2027, owner "Haan live karo"; live Chrome t_fx121 3, t_festival 46, t_noshake 25, t_firstpaint 5, t_keyboard 14; live WebKit t_fx121 3, t_dates120 5, t_festival 46; live phone 390 + 320 screenshots looked at; owner "Haan bug theek karo" = the audit Part 17 bug): festival days, phone, logged-out first
   page cut on the right. Style fxNarrow121css (before part3fix110css, only <= 900px): #landing hero grid column minmax(0,1fr), the
   wish max-width 100% (so fit() in festive94 makes the title letters smaller), signature may wrap. Normal days and laptops
