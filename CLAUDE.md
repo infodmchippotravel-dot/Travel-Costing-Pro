@@ -67,7 +67,9 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Part 20 clean-up DONE on the work branch, NOT on main yet (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Unused photos +
+- Part 20 clean-up LIVE (1 Jan 2027, owner "Haan main par daalo"; live: removed photos answer 404, live index.html same, first page
+  1366 / 390 / 1920 + user pages asked 56 photos, 0 failed, 0 page errors; live Chrome t_firstpaint 5, t_noshake 25; live WebKit
+  t_iphone 34) (owner "Pehle kuch fix karo" -> chose only "Unused photos +
   test"): 26 photo files that no file of the repo names (checked by name, by exact path for b-1 / b-2 / h-nang-yuan, and no code
   builds image names) removed: hp/b-1, hp/b-2, hp/h-nang-yuan, hp/b-khao-sok-1200, hp/g-yellow-dress, hp/t-doi-inthanon,
   th-dest-bangkok/krabi/pattaya/phuket, th-*-800 (cruise, grand-palace, maya-bay, pattaya, phuket, railay-boat, safari, show, tiger,
