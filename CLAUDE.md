@@ -67,6 +67,20 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 123 READY on the work branch, NOT live yet (1 Jan 2027, owner "Pehle kuch fix karo" -> chose only "Chhote safe fix" = audit
+  Part 21 #9, #10, #13): 1) while the Theme window is open the round chat button (#chatbotFab) and "Back to top" (.sfx-top) are
+  hidden (CSS body:has(#themeDlg:not([hidden])), next to #themeDlg[hidden]); on phones the chat button sat 7px over "Done"
+  (z-index 9500 over the window's 4000); it comes back when the window closes. 2) photo-credit links .hx-credits a padding 0 ->
+  4px 0 (tap height 16 -> 24px, text does not move: screenshots equal). 3) the 3 cache meta tags (Cache-Control / Pragma /
+  Expires) removed (browsers ignore them; GitHub Pages sends its own headers). Test tests/t_small123.js 10 (laptop, phone, WebKit
+  phone; live 122 fails 5; it reads URL with the same default as lib.js). Quick tests: t_noshake 25, t_firstpaint 5, t_theme 40,
+  t_keyboard 14, t_a11y117 46, t_part7 13, t_help 19, t_small111 13, t_dead122 12, t_sameprefs 33. Regression (New Year festival
+  day): stopped at the 2 h limit before the festival-day WebKit main flows; rest run by hand: keep, logout, crawl, clickall,
+  clickfr PASS; small-fixes-123 10 / phone 10 / WebKit 10; festival-day WebKit main flows 28/34 once (admin login button "stable"
+  wait), then 34 x2 on 123 and 34 x2 on 122. Fails = known: costing-word-backup, festival-day part7-phone + WebKit part7 / part3,
+  machine WebKit theme 24/40, clock115 0/11, a11y117 phone 10/11. WebKit main flows now 34/34 (t_iphone fix of Part 20). Screenshots
+  6 of 136 identical, the rest only footer / About version 122 -> 123, PDF time stamp and known 1px text-edge shifts.
+  Backup: scratchpad bak_src_v122_before123.html.
 - Audit Part 21 DONE (1 Jan 2027, read-only, exact fix list of 24 issues given in chat, nothing changed). Measured on LIVE build 122:
   photo-credit links 16px tall (.hx-credits a padding 0!important, line ~25968); Add Custom Transfer 28px on iPad sheet (line ~24704,
   passes WCAG 2.2 AA 24px); phone Theme window: chat button (#chatbotFab z-index 9500) sits 7px over "Done" (#themeDlg z-index 4000,
