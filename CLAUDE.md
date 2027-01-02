@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 127 IN PROGRESS (2 Jan 2027, owner "Landing par WhatsApp enquiry button dalo" = audit Part 22 Phase 3): logged-out first page,
+- Build 127 LIVE (2 Jan 2027, owner "Haan live karo"; regression stopped at the 2 h limit after logout + refresh, crawl / clickall / clickfr run by hand: PASS; fails = known: costing-word-backup, WebKit theme 4/40 (live 126 also 4/40, re-run 24/40 = machine "stable" wait), WebKit part3 29/30, a11y117 phone 9/11, small-fixes-123 8/10 (re-run 10); whatsapp-enquiry-127 laptop 20, phone 20, WebKit 20; screenshots 6 of 136 identical, rest only version / known Services + phone settings text-edge pixels; live index.html + itinerary.html = built files; live Chrome t_enq127 laptop 20 + phone 20, t_noshake 25, t_firstpaint 5, t_keyboard 14, t_signup126 13; live WebKit phone t_enq127 20, t_iphone 34) (owner "Landing par WhatsApp enquiry button dalo" = audit Part 22 Phase 3): logged-out first page,
   new card right after "Our tour packages" (class ld-enq, same dark green .ld-cta style as "Ready to start?"): "Planning a Thailand
   trip?" + "WhatsApp enquiry" (white button, WhatsApp icon, https://wa.me/916350606267 with a ready message "Hello Hippo Travel, I would
   like to ask about a Thailand trip.", new tab, rel noopener) + "Call +91 63506 06267" (tel:). Number = the first company phone, the same
