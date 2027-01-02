@@ -31,7 +31,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2027-01-02-125';   /* change with every new version */
+window.SITE_BUILD='2027-01-02-126';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -426,6 +426,7 @@ body.dark .login-card .login-home:hover{background:#0E2E24}
 .login-card .su-two .field-icon,.login-card .su-two input,.login-card .su-two select{width:100%;min-width:0}
 .login-card .su-hint{margin-top:6px!important}
 .login-card #suGender{appearance:auto}
+.login-card .su-opt{font-weight:400;opacity:.75}
 body.dark .login-card .su-switch{color:#9CBCB2}
 body.dark .login-card .su-link{color:#c6a76b}
 @media (max-width:420px){.login-card .su-two{grid-template-columns:1fr;gap:0}}
@@ -3371,7 +3372,7 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
       <h2 id="ldHowHead">How it works</h2>
       <p class="ld-sec-sub">Three easy steps.</p>
       <div class="ld-steps">
-        <div class="ld-card ld-step"><span class="n" aria-hidden="true">1</span><h3>Sign up once, then log in</h3><p>Sign up once with your name, phone number, date of birth and gender. After that, log in with only your name and phone number — on any laptop or phone.</p></div>
+        <div class="ld-card ld-step"><span class="n" aria-hidden="true">1</span><h3>Sign up once, then log in</h3><p>Sign up once with your name and phone number (date of birth and gender are optional). After that, log in with only your name and phone number — on any laptop or phone.</p></div>
         <div class="ld-card ld-step"><span class="n" aria-hidden="true">2</span><h3>Make the costing</h3><p>Fill in the client details, add the items, then press Save.</p></div>
         <div class="ld-card ld-step"><span class="n" aria-hidden="true">3</span><h3>Itinerary and PDF</h3><p>Make the day-by-day itinerary, then print it or save it as a PDF for your client.</p></div>
       </div>
@@ -3421,10 +3422,10 @@ html body .login-card select.cc-sel{flex:0 0 128px;width:128px;min-width:0;paddi
       <label for="suPhone" style="margin-top:12px">Phone number<span class="req" aria-hidden="true"> *</span></label>
       <div class="phone-row"><select id="suCc" class="cc-sel notranslate" translate="no" aria-label="Country code" autocomplete="tel-country-code"><option value="91|India" selected>+91 India</option></select><div class="field-icon"><span aria-hidden="true">📱</span><input id="suPhone" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="20" placeholder="98290 11111" aria-required="true"></div></div>
       <div class="su-two">
-        <div><label for="suDob" style="margin-top:12px">Date of birth<span class="req" aria-hidden="true"> *</span></label>
-        <div class="field-icon"><span aria-hidden="true">🎂</span><input id="suDob" type="date" autocomplete="bday" min="1906-01-01" aria-required="true"></div></div>
-        <div><label for="suGender" style="margin-top:12px">Gender<span class="req" aria-hidden="true"> *</span></label>
-        <div class="field-icon"><span aria-hidden="true">🧑</span><select id="suGender" aria-required="true"><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div></div>
+        <div><label for="suDob" style="margin-top:12px">Date of birth <span class="su-opt">(optional)</span></label>
+        <div class="field-icon"><span aria-hidden="true">🎂</span><input id="suDob" type="date" autocomplete="bday" min="1906-01-01"></div></div>
+        <div><label for="suGender" style="margin-top:12px">Gender <span class="su-opt">(optional)</span></label>
+        <div class="field-icon"><span aria-hidden="true">🧑</span><select id="suGender"><option value="">Not given</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></div></div>
       </div>
       <p class="login-field-hint" id="suHint">Use your real name and phone number: you need them to log in on any laptop or phone.</p>
       <button class="blue login-main-btn" id="suBtn" type="button">Sign up ➜</button>
@@ -22331,14 +22332,18 @@ try{(function(){
     var pc=typeof phoneCheck==='function'?phoneCheck(ph.value,cc&&cc.value):{problem:'',digits:String(ph.value||'').replace(/\D/g,'')};
     if(pc.problem)return err(pc.problem,ph);
     if(cc&&pc.code&&cc.value.split('|')[0]!==pc.code){var m=[].filter.call(cc.options,function(o){return o.value.split('|')[0]===pc.code;})[0];if(m)cc.value=m.value;}
+    /* Build 126: date of birth + gender are optional; a date that IS given is still checked */
     var dob=db.value;
-    if(!dob||!/^\d{4}-\d{2}-\d{2}$/.test(dob)||isNaN(new Date(dob+'T00:00:00').getTime()))return err('Please enter your date of birth.',db);
+    if(!dob&&db.validity&&db.validity.badInput)return err('Please enter the whole date of birth, or leave it empty.',db);
+    if(dob){
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(dob)||isNaN(new Date(dob+'T00:00:00').getTime()))return err('Please enter a valid date of birth, or leave it empty.',db);
     if(dob>today())return err('The date of birth cannot be in the future.',db);
     var age=ageOn(dob);
     if(age<18)return err('You must be at least 18 years old to sign up. Please check your date of birth.',db);
     if(age>100)return err('Please check the year of your date of birth.',db);
+    }
     var gender=gd.value;
-    if(['Male','Female','Other'].indexOf(gender)<0)return err('Please choose your gender.',gd);
+    if(gender&&['Male','Female','Other'].indexOf(gender)<0)return err('Please choose your gender.',gd);
     if(!window.cloudAccount)return err('Sign up is not possible right now. Please refresh the page and try again.');
     var name=n.name,digits=pc.digits,regK=cloudAccount.regKey(digits),oldKey='name:'+name.toLowerCase();
     err('');working=true;var btn=$('suBtn'),restored=0;busy(btn,true,'⏳ Checking…');
