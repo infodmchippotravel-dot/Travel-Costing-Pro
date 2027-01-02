@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 127 IN PROGRESS (2 Jan 2027, owner "Landing par WhatsApp enquiry button dalo" = audit Part 22 Phase 3): logged-out first page,
+  new card right after "Our tour packages" (class ld-enq, same dark green .ld-cta style as "Ready to start?"): "Planning a Thailand
+  trip?" + "WhatsApp enquiry" (white button, WhatsApp icon, https://wa.me/916350606267 with a ready message "Hello Hippo Travel, I would
+  like to ask about a Thailand trip.", new tab, rel noopener) + "Call +91 63506 06267" (tel:). Number = the first company phone, the same
+  one the Help page WhatsApp link uses. Nothing else on the landing moved (hero, buttons, festival wish unchanged). Test tests/t_enq127.js
+  20 (laptop, phone, WebKit phone; light + dark; click answered by the test because wa.me is blocked in the cloud; live 126 fails).
+  WebKit on this machine opens the new tab 14-18 s after the click (software drawing) -> the test waits 30 s. Quick tests: t_keyboard 14
+  (+ phone 14), t_noshake 25, t_firstpaint 5, t_a11y117 46, t_theme 40, t_festival 46, t_fx121 3, t_content118 24, t_small111 13,
+  t_small123 10, t_dphotos124 8. Backup: scratchpad bak_src_v126_before127.html.
 - Build 126 LIVE (2 Jan 2027, owner "Haan live karo"; regression stopped at the 2 h limit after clickfr (all checks before it ran), screenshots by hand: 8 of 136 identical, rest only footer / About version 125 -> 126; fails = known: costing-word-backup, WebKit theme 24/40, WebKit a11y117 phone 10/11; signup-optional-126 laptop 13, phone 13, WebKit 13; live index.html + itinerary.html = built files; live Chrome t_signup126 laptop 13 + phone 13, t_noshake 25, t_firstpaint 5, t_keyboard 14, t_sameprefs 33; live WebKit phone t_signup126 13, t_iphone 34) (owner "Ab agla phase shuru karo" -> chose "Sign-up: DOB + gender optional" = audit Part 22
   Phase 3): sign-up box: Date of birth and Gender say "(optional)", no * / aria-required; gender first option "Not given". signup():
   empty date / gender allowed (saved as ""); a date that IS typed is still checked (whole date, not future, 18+, <= 100). Landing
