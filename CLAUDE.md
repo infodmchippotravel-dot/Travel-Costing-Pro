@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 126 IN PROGRESS (2 Jan 2027, owner "Ab agla phase shuru karo" -> chose "Sign-up: DOB + gender optional" = audit Part 22
+- Build 126 LIVE (2 Jan 2027, owner "Haan live karo"; regression stopped at the 2 h limit after clickfr (all checks before it ran), screenshots by hand: 8 of 136 identical, rest only footer / About version 125 -> 126; fails = known: costing-word-backup, WebKit theme 24/40, WebKit a11y117 phone 10/11; signup-optional-126 laptop 13, phone 13, WebKit 13; live index.html + itinerary.html = built files; live Chrome t_signup126 laptop 13 + phone 13, t_noshake 25, t_firstpaint 5, t_keyboard 14, t_sameprefs 33; live WebKit phone t_signup126 13, t_iphone 34) (owner "Ab agla phase shuru karo" -> chose "Sign-up: DOB + gender optional" = audit Part 22
   Phase 3): sign-up box: Date of birth and Gender say "(optional)", no * / aria-required; gender first option "Not given". signup():
   empty date / gender allowed (saved as ""); a date that IS typed is still checked (whole date, not future, 18+, <= 100). Landing
   step 1 text says they are optional. NOT changed: existing accounts and their saved dob / gender; the old extra-info step
