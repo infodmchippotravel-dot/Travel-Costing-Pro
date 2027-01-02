@@ -67,6 +67,14 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Audit Part 22 DONE (2 Jan 2027, read-only, roadmap in 8 phases given in chat, nothing changed; live build 123). Order: Phase 1
+  security (Firestore rules copied from the console + tested in the emulator, sign-up approval = owner choice, CSP / tokens =
+  limits told); Phase 2 backend (user read cost: composite index owner+updatedAt, automatic backup PITR/export, Custom Transfer for
+  users #8 = owner question, COST-001 duplicates shown with owner name for admin, old shared-data.json); Phase 3 UI/UX (landing
+  enquiry / WhatsApp, DOB + gender optional, dark mode follows phone, Part 18 features one by one); Phase 4 type / spacing tokens
+  (preview first); Phase 5 mobile (landing d-*.webp Real-ESRGAN copies, Add Custom 28px optional); Phase 6 speed (no safe gain left
+  without a big rewrite); Phase 7 SEO ok (noindex) + real screen-reader test + festival dates 2031 before end 2030; Phase 8 QA (full
+  regression + WebKit every deploy, real iPhone by owner). Waiting for the owner to choose a phase / fix.
 - Build 123 LIVE (1 Jan 2027, owner "Haan live karo"; live index.html = the built file; live Chrome t_small123 laptop 10 + phone
   10, t_noshake 25, t_firstpaint 5, t_theme 40, t_keyboard 14; live WebKit phone t_small123 10, t_iphone 34) (owner "Pehle kuch fix karo" -> chose only "Chhote safe fix" = audit
   Part 21 #9, #10, #13): 1) while the Theme window is open the round chat button (#chatbotFab) and "Back to top" (.sfx-top) are
