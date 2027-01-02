@@ -67,6 +67,15 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 124 IN PROGRESS (2 Jan 2027, owner "Landing photos sharp" = audit Part 21 #11): the 7 city cards of the logged-out first
+  page (Bangkok, Phuket, Pattaya, Krabi, Koh Samui, Chiang Mai, Chiang Rai) were 337x506 (hippotravel.in has them only at 337 px).
+  Real-ESRGAN (RealESRGAN_x4plus, spandrel) 4x from the hippotravel.in originals, then down to 674x1012 webp q80 ->
+  assets/img/hp/d-<city>-674.webp (61-117 KB each, were 21-36 KB; lazy, below the fold). Phuket: hippotravel.in now shows a
+  DIFFERENT photo there (Phuket Old Town = already used as t-phuket-old-town), so our own boat copy d-phuket.webp was the source.
+  Old 7 d-<city>.webp removed (named nowhere else). Shown: laptop open card 389 px (1.6x+ now), phone 231 px x 3 = 693 px needed
+  (674 = 97%, was 49%). Crop / card size unchanged (screenshots). Test tests/t_dphotos124.js 8 (laptop, phone, WebKit phone; live
+  123 fails 4). WebKit loads a lazy photo only while it is on screen -> the test waits per card. Backups: scratchpad
+  bak_src_v123_before124.html, bak_dphotos_v123.tar.
 - Audit Part 22 DONE (2 Jan 2027, read-only, roadmap in 8 phases given in chat, nothing changed; live build 123). Order: Phase 1
   security (Firestore rules copied from the console + tested in the emulator, sign-up approval = owner choice, CSP / tokens =
   limits told); Phase 2 backend (user read cost: composite index owner+updatedAt, automatic backup PITR/export, Custom Transfer for
