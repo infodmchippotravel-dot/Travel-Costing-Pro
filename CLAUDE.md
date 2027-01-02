@@ -67,7 +67,11 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 124 IN PROGRESS (2 Jan 2027, owner "Landing photos sharp" = audit Part 21 #11): the 7 city cards of the logged-out first
+- Build 124 LIVE (2 Jan 2027, owner "Haan live karo"; regression all passed except the known fails (costing-word-backup, machine WebKit theme 24/40,
+  a11y117 phone 10/11) and WebKit small-fixes-123 8/10 under load (re-run 10 x2, live 123 10); stopped at the 2 h limit after clickfr,
+  screenshots by hand: 6 of 136 identical, rest only footer / About version and known Services text-edge pixels; live index.html = built
+  file, old d-<city>.webp 404; live Chrome t_dphotos124 laptop 8 + phone 8, t_noshake 25, t_firstpaint 5; live WebKit phone t_dphotos124 8,
+  t_iphone 34) (owner "Landing photos sharp" = audit Part 21 #11): the 7 city cards of the logged-out first
   page (Bangkok, Phuket, Pattaya, Krabi, Koh Samui, Chiang Mai, Chiang Rai) were 337x506 (hippotravel.in has them only at 337 px).
   Real-ESRGAN (RealESRGAN_x4plus, spandrel) 4x from the hippotravel.in originals, then down to 674x1012 webp q80 ->
   assets/img/hp/d-<city>-674.webp (61-117 KB each, were 21-36 KB; lazy, below the fold). Phuket: hippotravel.in now shows a
