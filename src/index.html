@@ -31,7 +31,7 @@ try{if(localStorage.getItem('travelCurrentUserKey'))document.documentElement.cla
     setTimeout(function(){bo.classList.remove('boot-out');},4000);}   /* never stays hidden */
 }catch(e){}
 try{localStorage.removeItem('travelGhToken');}catch(e){}   /* a GitHub token is never kept on the computer */
-window.SITE_BUILD='2027-01-02-124';   /* change with every new version */
+window.SITE_BUILD='2027-01-02-125';   /* change with every new version */
 /* Help chat AI server (ai-worker/ in this repository). Empty = the AI is off and nothing is sent anywhere.
    When it is set, also add the same address to connect-src in the Content-Security-Policy above. */
 window.HIPPO_AI_URL=window.HIPPO_AI_URL||'';
@@ -528,7 +528,15 @@ function hxPhoneShow(v){v=String(v==null?'':v).trim();var d=v.replace(/\D/g,'');
   var BASE_H=162,BASE_S=0.535,LO=146.5,HI=190,KEY='travelColorTheme';
   function ls(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   /* 1. Dark mode now, not after the whole page has loaded */
-  try{if(ls('travelTheme')==='dark')document.body.classList.add('dark');}catch(e){}
+  /* Build 125 (owner, 2 Jan 2027: "Dark mode phone setting se karo"): localStorage travelTheme = "dark" / "light" (the person pressed
+     the Dark / Light button) or "auto" / nothing = follow the phone / computer setting (prefers-color-scheme). Before 125 "light"
+     was simply the default, so it is read once as "auto"; a saved "dark" stays dark. */
+  try{
+    if(ls('hxThemeAuto125')!=='1'){if(ls('travelTheme')==='light')localStorage.setItem('travelTheme','auto');localStorage.setItem('hxThemeAuto125','1');}
+  }catch(e){}
+  window.hxSysDark=function(){try{return !!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);}catch(e){return false;}};
+  window.hxDarkWanted=function(){var v=ls('travelTheme');return v==='dark'||(v!=='light'&&hxSysDark());};
+  try{if(hxDarkWanted())document.body.classList.add('dark');}catch(e){}
   function parse(s){try{var v=JSON.parse(s);return v&&typeof v==='object'?v:{};}catch(e){return {};}}
   function valid(c){return typeof c==='string'&&/^#[0-9a-f]{6}$/i.test(c)?c.toLowerCase():'';}
   function chosen(){
@@ -5345,8 +5353,20 @@ function deleteWebsiteUser(key){
   saveLoginUsers(users);
   renderAboutPage();
 }
-function toggleTheme(){document.body.classList.toggle('dark');let dark=document.body.classList.contains('dark');localStorage.setItem('travelTheme',dark?'dark':'light');themeIcon.textContent=dark?'☀️':'🌙';themeLabel.textContent=dark?'Light':'Dark';}
-function loadTheme(){let dark=localStorage.getItem('travelTheme')==='dark';document.body.classList.toggle('dark',dark);themeIcon.textContent=dark?'☀️':'🌙';themeLabel.textContent=dark?'Light':'Dark';}
+/* build 125: pressing Dark / Light saves the person's choice; choosing the same as the phone / computer setting goes back to "auto"
+   (follow the phone again) */
+function toggleTheme(){let dark=!document.body.classList.contains('dark');localStorage.setItem('travelTheme',dark===hxSysDark()?'auto':(dark?'dark':'light'));hxShowDark(dark);}
+function hxShowDark(dark){document.body.classList.toggle('dark',dark);try{themeIcon.textContent=dark?'☀️':'🌙';themeLabel.textContent=dark?'Light':'Dark';var b=document.getElementById('themeBtn');if(b){b.setAttribute('aria-pressed',String(dark));b.setAttribute('aria-label',dark?'Switch to light theme':'Switch to dark theme');}}catch(e){}}
+function loadTheme(){hxShowDark(hxDarkWanted());}
+/* the phone / computer switches between light and dark (e.g. at night): follow it at once while the person has not chosen */
+(function(){try{var mq=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)');if(!mq)return;
+  var on=function(){var v=localStorage.getItem('travelTheme');if(v==='dark'||v==='light')return;var d=hxDarkWanted();if(document.body.classList.contains('dark')===d)return;
+    var na=document.createElement('style');na.textContent='*,*::before,*::after{transition:none!important}';document.head.appendChild(na);
+    hxShowDark(d);try{if(typeof window.hxAcctSync==='function')hxAcctSync();}catch(e){}
+    requestAnimationFrame(function(){requestAnimationFrame(function(){na.remove();});});};
+  if(mq.addEventListener)mq.addEventListener('change',on);else if(mq.addListener)mq.addListener(on);
+  /* also when the person comes back to the website (phone setting changed in another app / at night while away) */
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)on();});window.addEventListener('focus',on);window.addEventListener('pageshow',on);}catch(e){}})();
 function spawnPillRipple(e){
   let btn=e.currentTarget;
   let rect=btn.getBoundingClientRect();
@@ -6021,7 +6041,7 @@ function allSavedData(){
     otherTransfers:getOther(),
     costings:savedCostings,
     appState:loadJSON('travelAppState',null),
-    theme:localStorage.getItem('travelTheme')||'light',
+    theme:localStorage.getItem('travelTheme')||'auto',themeV125:1,
     companyName:companyName.value,
     companyTagline:companyTagline.value,
     companyAddress:companyAddress.value,
@@ -6060,7 +6080,7 @@ function importBackup(event){
         savedCostings=valid;saveJSON('travelSavedCostings',savedCostings);
       }
       if(d.appState)saveJSON('travelAppState',d.appState);
-      if(d.theme){localStorage.setItem('travelTheme',d.theme);}
+      if(d.theme){localStorage.setItem('travelTheme',d.theme==='dark'?'dark':d.theme==='light'&&d.themeV125?'light':'auto');}
       if(d.companyName)companyName.value=d.companyName;
       if(d.companyTagline)companyTagline.value=d.companyTagline;
       if(d.companyAddress)companyAddress.value=d.companyAddress;
@@ -12180,6 +12200,7 @@ try{(function(){
     var prev=window[fn];if(typeof prev!=='function')return;
     window[fn]=function(){var r=prev.apply(this,arguments);try{syncAcct();}catch(e){}return r;};
   });
+  window.hxAcctSync=syncAcct;   /* build 125: called when the phone / cloud changes dark mode */
   syncAcct();
   window.addEventListener('online',syncAcct);window.addEventListener('offline',syncAcct);
 
@@ -16471,7 +16492,7 @@ try{(function(){
   function pfKey(){var k=get('travelCurrentUserKey')||'';return k&&get('travelAccountDeleted')!==k?k:'';}
   function pfGather(key){
     var ct=parse(get('travelColorTheme'),{})||{},lp=parse(get('hippoLangPref'),{})||{};
-    return {c:key==='admin:main'?'':((ct.by&&typeof ct.by==='object'&&ct.by[key])||''),d:get('travelTheme')==='dark'?1:0,l:key==='admin:main'?'':(lp[key]||'en'),s:get('travelSounds')==='off'?'off':'on',
+    return {c:key==='admin:main'?'':((ct.by&&typeof ct.by==='object'&&ct.by[key])||''),d:get('travelTheme')==='dark'?1:get('travelTheme')==='light'?'l':'a',l:key==='admin:main'?'':(lp[key]||'en'),s:get('travelSounds')==='off'?'off':'on',
       p:get('travelPdfPlain')==='1'?'1':'0',g:get('travelGuideHidden')==='1'?'1':'',ch:key==='admin:main'?'':(get('hxChatLang')||''),cur:get('travelLastCurrency')||'',
       pc:get('travelLastPhoneCode')||'',v:get('hxVoicePref')||''};
   }
@@ -16491,8 +16512,9 @@ try{(function(){
       var oldC=ct.by[key]||'';if(c)ct.by[key]=c;else delete ct.by[key];ct.last=c;set('travelColorTheme',JSON.stringify(ct));
       if(oldC!==c&&window.hxTheme&&typeof hxTheme.refresh==='function')hxTheme.refresh();
       }
-      var dk=!!+p.d;if(document.body.classList.contains('dark')!==dk){if(typeof toggleTheme==='function'){try{toggleTheme();}catch(e){document.body.classList.toggle('dark',dk);}}else document.body.classList.toggle('dark',dk);}
-      set('travelTheme',dk?'dark':'light');
+      /* build 125: d = 1 dark, "l" light (chosen), anything else (0 from before 125, "a") = follow the phone / computer */
+      var dv=String(p.d==null?'':p.d);set('travelTheme',dv==='1'?'dark':dv==='l'?'light':'auto');
+      var dk=hxDarkWanted();if(document.body.classList.contains('dark')!==dk){if(typeof hxShowDark==='function')hxShowDark(dk);else document.body.classList.toggle('dark',dk);try{if(typeof window.hxAcctSync==='function')hxAcctSync();}catch(e){}}
       if(key!=='admin:main'){   /* build 96: an admin's website language stays on that computer too (like the colour) */
       var l=/^[A-Za-z-]{2,10}$/.test(p.l||'')?p.l:'en',lp=parse(get('hippoLangPref'),{})||{};if(lp[key]!==l){lp[key]=l;set('hippoLangPref',JSON.stringify(lp));}
       try{if(window.HippoLang&&HippoLang.target()!==l&&typeof window.chooseLanguage==='function'){var sel=document.getElementById('siteLang'),lv=sel&&sel.querySelector('option[value="'+l+'"]')?l:'en';if(sel)sel.value=lv;window.chooseLanguage(lv,true);}}catch(e){}

@@ -67,6 +67,17 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
+- Build 125 IN PROGRESS (2 Jan 2027, owner "Dark mode phone setting se karo" = audit Part 22 Phase 3): dark mode follows the phone /
+  computer setting (prefers-color-scheme) until the person presses Dark / Light. localStorage travelTheme = "dark" / "light" (own choice)
+  or "auto" / empty (follow). Pressing the button to the SAME as the phone goes back to "auto" (no new button). Old saved "light" was only
+  the default -> read once as "auto" (marker hxThemeAuto125); old "dark" stays dark. Live switch (matchMedia change) + re-check when the
+  person comes back (visibilitychange / focus / pageshow); the switch is drawn in one frame (transitions off). Prefs sync (build 90): d = 1
+  dark, "l" light, "a" / 0 (before 125) = follow. Backup export theme "auto" + themeV125. itinerary.html (frame) follows too (hxItDark).
+  Logged-out first page + log-in box in dark = the existing dark design (screenshots looked at, phone + laptop). Test tests/t_dark125.js 21
+  (laptop, phone, WebKit phone; live 124 fails 12). NOTE: the WebKit test browser sends NO "change" event for an emulated colour
+  scheme (Chrome does, real Safari does), so in WebKit the test uses the come-back check. Quick tests: t_sameprefs 33 (+ WebKit 33),
+  t_theme 40, t_firstpaint 5, t_noshake 25, t_a11y117 46, t_keyboard 14, WebKit t_iphone 34. Backups: scratchpad
+  bak_src_v124_before125.html, bak_itin_v124_before125.html.
 - Build 124 LIVE (2 Jan 2027, owner "Haan live karo"; regression all passed except the known fails (costing-word-backup, machine WebKit theme 24/40,
   a11y117 phone 10/11) and WebKit small-fixes-123 8/10 under load (re-run 10 x2, live 123 10); stopped at the 2 h limit after clickfr,
   screenshots by hand: 6 of 136 identical, rest only footer / About version and known Services text-edge pixels; live index.html = built
