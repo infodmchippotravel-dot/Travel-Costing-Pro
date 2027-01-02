@@ -67,7 +67,7 @@ Read this before every change. The owner should not have to repeat these.
 - [ ] After deploy: live `version.json` shows the new build, live site checked, owner told in Hinglish.
 
 ## Kaam ki list (pending work)
-- Build 125 IN PROGRESS (2 Jan 2027, owner "Dark mode phone setting se karo" = audit Part 22 Phase 3): dark mode follows the phone /
+- Build 125 LIVE (2 Jan 2027, owner "Haan live karo"; regression stopped at the 2 h limit after clickfr (all checks before it ran), screenshots by hand: 6 of 136 identical, rest only footer / About version 124 -> 125, PDF time stamp, known Services 1920 + phone dark help text-edge pixels; fails = known: costing-word-backup, WebKit theme 24/40, WebKit a11y117 phone 9/11 (live 124 also 9/11: trips row arrow keys + axe rates phone contrast flake), WebKit small-fixes-123 8/10 under load (re-run 10); dark-follows-phone-125 laptop 21, phone 21, WebKit 21; festival-day WebKit main flows 34; live index.html + itinerary.html = built files; live Chrome t_dark125 laptop 21 + phone 21, t_noshake 25, t_firstpaint 5, t_sameprefs 33; live WebKit phone t_dark125 21, t_iphone 34) (owner "Dark mode phone setting se karo" = audit Part 22 Phase 3): dark mode follows the phone /
   computer setting (prefers-color-scheme) until the person presses Dark / Light. localStorage travelTheme = "dark" / "light" (own choice)
   or "auto" / empty (follow). Pressing the button to the SAME as the phone goes back to "auto" (no new button). Old saved "light" was only
   the default -> read once as "auto" (marker hxThemeAuto125); old "dark" stays dark. Live switch (matchMedia change) + re-check when the
